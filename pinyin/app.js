@@ -1673,8 +1673,21 @@
   function dailySec(title, key) {
     var sec = el('section', 'daily-sec');
     sec.setAttribute('data-sec', key);
+    if (key === 'tone') sec.setAttribute('data-parent-read', '1');
     var head = el('div', 'daily-sec-head');
     head.appendChild(el('h2', 'daily-sec-title', title));
+    if (key === 'tone') {
+      /* 四声只标拼音、不交给 TTS：拼音字母会被英文语音读成字母，改由家长带读。 */
+      var tag = el('span', 'daily-parent-tag', '家长带读');
+      tag.setAttribute('title', '这一节请家长带读，朗读按钮会跳过');
+      head.appendChild(tag);
+    } else {
+      var read = el('button', 'daily-sec-read no-print', '🔊');
+      read.type = 'button';
+      read.setAttribute('data-read', key);
+      read.setAttribute('aria-label', '只读这一节：' + title);
+      head.appendChild(read);
+    }
     sec.appendChild(head);
     return sec;
   }
@@ -1691,7 +1704,8 @@
     var i, j, v, row, val;
     for (i = 0; i < data.vowels.length; i++) {
       v = data.vowels[i];
-      row = dailyLine('daily-tone-row', v.tones.join(' '));
+      /* 不挂 data-speak：这一节的四声行只给孩子看，朗读按钮整节跳过。 */
+      row = dailyLine('daily-tone-row');
       row.setAttribute('data-vowel', v.v);
       row.appendChild(el('span', 'daily-tone-lab', TRACE_LABEL[v.v] || v.v));
       for (j = 0; j < v.tones.length; j++) {
@@ -1753,7 +1767,8 @@
     var grid = el('div', 'daily-blend-grid');
     var i, cell, ini, fin, syl, hz;
     for (i = 0; i < data.blends.length; i++) {
-      cell = dailyLine('daily-blend', data.blends[i].hz || data.blends[i].syl);
+      /* 只读拼出来的汉字；没有例字就不读，绝不把 n ǐ nǐ 交给 TTS。 */
+      cell = dailyLine('daily-blend', data.blends[i].hz || '');
       cell.setAttribute('data-answer', data.blends[i].syl);
       cell.setAttribute('data-initial', data.blends[i].ini);
       ini = el('span', 'dc-ini', data.blends[i].ini);
@@ -1803,20 +1818,35 @@
     return sign;
   }
 
-  /* ---- 朗读：speechSynthesis，一行一句排队读 ---- */
+  /* ---- 朗读：只读汉字，拼音字母一律不交给 TTS ----
+     四声那一节只显示拼音，请家长带读；其余三节读例字 / 词语 / 拼出来的汉字。
+     朗读前统一 lang='zh-CN'，并优先选 lang 以 zh 开头的中文语音。 */
+  var DAILY_NO_ZH = '浏览器没有中文朗读，请家长带读';
+  var DAILY_TONE_HINT = '这一节请家长带读，不朗读拼音。';
+  /* 整段必须全是汉字：a ā á、yi、nǐ 这类拼音 / 英文一个都不放行。 */
+  var SPEAK_RE = /^[\u3400-\u9fff]+$/;
+  var speakSerial = 0;
+
   function hasSpeech() {
     return typeof window !== 'undefined' && !!window.speechSynthesis &&
       !!window.SpeechSynthesisUtterance;
   }
 
+  function speechVoices() {
+    if (!hasSpeech()) return [];
+    try { return window.speechSynthesis.getVoices() || []; } catch (e) { return []; }
+  }
+
   function pickZhVoice() {
-    var voices = [], i;
-    try { voices = window.speechSynthesis.getVoices() || []; } catch (e) { voices = []; }
+    var voices = speechVoices(), fallback = null, i, lang;
     for (i = 0; i < voices.length; i++) {
-      if (/^zh/i.test(voices[i].lang || '') ||
-        /Chinese|Mandarin|中文|普通话/i.test(voices[i].name || '')) return voices[i];
+      lang = voices[i].lang || '';
+      if (!/^zh/i.test(lang)) continue;
+      /* 普通话优先（zh-CN / zh_CN / zh），其次才是 zh-HK、zh-TW 等中文语音。 */
+      if (/^zh([-_]?CN)?$/i.test(lang) || /^zh[-_]?CN[-_]/i.test(lang)) return voices[i];
+      if (!fallback) fallback = voices[i];
     }
-    return null;
+    return fallback;
   }
 
   function clearReading() {
@@ -1826,39 +1856,59 @@
 
   function speakDaily(nodes, statusEl) {
     clearReading();
-    if (!nodes.length) {
-      if (statusEl) statusEl.textContent = '这一节没有可读的内容。';
+    var serial = ++speakSerial, list = [], i, text;
+    for (i = 0; i < nodes.length; i++) {
+      text = (nodes[i].getAttribute('data-speak') || '').replace(/^\s+|\s+$/g, '');
+      if (!SPEAK_RE.test(text)) continue;
+      list.push({ node: nodes[i], text: text });
+    }
+    if (!list.length) {
+      if (statusEl) statusEl.textContent = DAILY_TONE_HINT;
       return;
     }
     if (!hasSpeech()) {
-      if (statusEl) statusEl.textContent = '这个浏览器不支持朗读，换 Edge / Chrome 或手机自带浏览器试试。';
+      if (statusEl) statusEl.textContent = DAILY_NO_ZH;
       return;
     }
     var synth = window.speechSynthesis;
     try { synth.cancel(); } catch (e) { /* 某些浏览器 cancel 会抛错，不影响后面 */ }
-    var voice = pickZhVoice(), i, text, u;
-    if (statusEl) statusEl.textContent = '正在朗读…';
-    for (i = 0; i < nodes.length; i++) {
-      text = nodes[i].getAttribute('data-speak') || nodes[i].textContent || '';
-      if (!text) continue;
-      u = new window.SpeechSynthesisUtterance(text);
-      u.lang = 'zh-CN';
-      u.rate = 0.72;
-      u.pitch = 1.05;
-      if (voice) u.voice = voice;
-      (function (node, utt, last) {
-        utt.onstart = function () { node.classList.add('reading'); };
-        utt.onend = function () {
-          node.classList.remove('reading');
-          if (last && statusEl) statusEl.textContent = '读完啦。';
-        };
-        utt.onerror = function () {
-          node.classList.remove('reading');
-          if (statusEl) statusEl.textContent = '朗读中断了，再点一次试试。';
-        };
-      })(nodes[i], u, i === nodes.length - 1);
-      synth.speak(u);
+
+    var waits = 0;
+    function start() {
+      if (serial !== speakSerial) return;
+      var voice = pickZhVoice(), u, j;
+      if (!voice) {
+        /* 语音列表可能还没加载完：等一小会儿再选；确定没有中文语音就提示家长。 */
+        if (speechVoices().length || waits >= 8) {
+          if (statusEl) statusEl.textContent = DAILY_NO_ZH;
+          return;
+        }
+        waits += 1;
+        window.setTimeout(start, 150);
+        return;
+      }
+      if (statusEl) statusEl.textContent = '正在朗读…（一、四声请家长带读）';
+      for (j = 0; j < list.length; j++) {
+        u = new window.SpeechSynthesisUtterance(list[j].text);
+        u.lang = 'zh-CN';
+        u.rate = 0.72;
+        u.pitch = 1.05;
+        try { u.voice = voice; } catch (e) { /* 个别浏览器 voice 只读，lang 仍是中文 */ }
+        (function (node, utt, last) {
+          utt.onstart = function () { node.classList.add('reading'); };
+          utt.onend = function () {
+            node.classList.remove('reading');
+            if (last && statusEl) statusEl.textContent = '读完啦。';
+          };
+          utt.onerror = function () {
+            node.classList.remove('reading');
+            if (statusEl) statusEl.textContent = '朗读中断了，再点一次试试。';
+          };
+        })(list[j].node, u, j === list.length - 1);
+        synth.speak(u);
+      }
     }
+    start();
   }
 
   function dailyReadBar() {
@@ -1867,38 +1917,30 @@
     status.setAttribute('aria-live', 'polite');
     var all = el('button', 'btn primary', '🔊 读一读');
     all.type = 'button';
-    all.setAttribute('aria-label', '逐行朗读整页');
+    all.setAttribute('aria-label', '朗读可读的部分（一、四声请家长带读）');
     bar.appendChild(all);
-
-    var groups = [
-      ['tone', '一、四声'],
-      ['whole', '二、整体认读'],
-      ['word', '三、音节词'],
-      ['blend', '四、拼一拼']
-    ];
-    var i, btn;
-    for (i = 0; i < groups.length; i++) {
-      btn = el('button', 'btn', groups[i][1]);
-      btn.type = 'button';
-      btn.setAttribute('data-read', groups[i][0]);
-      btn.setAttribute('aria-label', '读一读：' + groups[i][1]);
-      bar.appendChild(btn);
-    }
     bar.appendChild(status);
-
-    all.addEventListener('click', function () {
-      speakDaily($$('.daily-page .daily-line'), status);
-    });
-    $$('.daily-readbar [data-read]').forEach(function (b) {
-      b.addEventListener('click', function () {
-        var sec = $('.daily-page [data-sec="' + b.getAttribute('data-read') + '"]');
-        speakDaily(sec ? $$('.daily-line', sec) : [], status);
-      });
-    });
-    if (!hasSpeech()) {
-      status.textContent = '（这个浏览器没有中文朗读）';
-    }
+    if (!hasSpeech()) status.textContent = DAILY_NO_ZH;
     return bar;
+  }
+
+  /* 页面的「读一读」和每节标题旁的小喇叭都只收 data-speak（汉字）。 */
+  function bindDailyRead(bar) {
+    var status = $('.daily-read-status', bar);
+    var all = $('.btn.primary', bar), i, b;
+    if (all) {
+      all.addEventListener('click', function () {
+        speakDaily($$('.daily-page .daily-line[data-speak]'), status);
+      });
+    }
+    var secBtns = $$('.daily-page .daily-sec-read');
+    function bindOne(btn) {
+      btn.addEventListener('click', function () {
+        var sec = $('.daily-page [data-sec="' + btn.getAttribute('data-read') + '"]');
+        speakDaily(sec ? $$('.daily-line[data-speak]', sec) : [], status);
+      });
+    }
+    for (i = 0; i < secBtns.length; i++) bindOne(secBtns[i]);
   }
 
   function renderDaily() {
@@ -1909,7 +1951,8 @@
       setNote('');
       return;
     }
-    preview.appendChild(dailyReadBar());
+    var bar = dailyReadBar();
+    preview.appendChild(bar);
 
     var page = newPage();
     var box = el('div', 'daily-page');
@@ -1920,6 +1963,7 @@
     box.appendChild(dailyBlendSection(data));
     box.appendChild(dailySign());
     page.appendChild(box);
+    bindDailyRead(bar);
 
     setInfo('第 ' + data.day + ' 天 · 1 页',
       '四声 ' + data.vowels.length + ' 组 · 整体认读 ' + data.whole.length + ' 个 · ' +

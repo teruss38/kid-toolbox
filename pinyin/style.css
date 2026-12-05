@@ -239,6 +239,15 @@ input[type=text]::placeholder{color:var(--muted)}
 .daily-sec-head{height:7mm;display:flex;align-items:center;justify-content:space-between}
 .daily-sec-title{margin:0;font-family:var(--p-hanzi);font-size:11.5pt;font-weight:700;
                  color:var(--p-ink);letter-spacing:.5px}
+.daily-sec-read{flex:0 0 auto;width:7mm;height:5.6mm;padding:0;
+                border:.2mm solid var(--p-line);border-radius:1.4mm;background:#fff;
+                color:var(--p-ink-2);font-size:9pt;line-height:1;
+                display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.daily-sec-read:hover{background:#eef4ff;border-color:#9db8dc}
+.daily-parent-tag{flex:0 0 auto;font-family:var(--p-hanzi);font-size:8.5pt;font-weight:700;
+                  color:#9a3412;background:#fff1e6;border:.2mm solid #f0b27a;
+                  border-radius:1.4mm;padding:.5mm 2mm;line-height:1.3;
+                  white-space:nowrap;letter-spacing:.5px}
 .daily-tone-grid{display:grid;grid-template-columns:1fr 1fr;gap:1mm 5mm}
 .daily-tone-row{height:16mm;display:flex;align-items:center;gap:2.4mm;padding:0 2mm;
                 border-bottom:.2mm dashed var(--p-line)}
@@ -450,7 +459,7 @@ select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
   .sh-meta,.kex-py,.beq-op,.beq-tone,.thlab,.thcol,
   .fno,.fop,.ansno,.ansfull,
   .trace-pos,.whole-tone,.daily-word-hz,.dc-op,.dc-hz,.daily-head-info,
-  .daily-sign,.daily-sign-line{color:#333 !important}
+  .daily-parent-tag,.daily-sign,.daily-sign-line{color:#333 !important}
   .kgrid text{fill:#000 !important}
   .ltrace text{fill:#e8a9a9 !important}
   .trace-model text{fill:#e8a9a9 !important}
