@@ -565,7 +565,11 @@ function fit(){
 }
 
 const DEMO = 'mix, mural, ocean, sand, seaweed, seashell, jellyfish, starfish, artist, draw, pen, shape, bedroom, boat, pencil, animal, mountain, teacher';
-document.getElementById('words').value = DEMO;
+(function () {
+  var w = null;
+  try { w = new URLSearchParams(location.search).get('words'); } catch (e) { /* 忽略 */ }
+  document.getElementById('words').value = (w && String(w).trim()) ? w : DEMO;
+})();
 document.getElementById('words').addEventListener('input', () => { clearTimeout(window.__t); window.__t = setTimeout(render, 180); });
 document.getElementById('demo').onclick = () => { document.getElementById('words').value = DEMO; render(); };
 document.getElementById('clear').onclick = () => { document.getElementById('words').value = ''; render(); };
