@@ -84,7 +84,7 @@
   body.land .scaler{ width:calc(297mm * var(--s)); height:calc(210mm * var(--s)); }
   .page.land{ width:297mm; height:210mm; padding:9mm 11mm 8mm; }
   .page.land .foot{ left:11mm; right:11mm; }
-  .row.land{ height:14mm; }
+  .row.land{ height:17mm; }
   .row.land .lno{ display:inline-block; font-family:'Andika','PingFang SC',sans-serif;
                   font-size:7pt; font-weight:700; color:#9aa7b4; }
   .row.land .lab,.row.land .dno{ text-align:center; }
@@ -345,13 +345,14 @@ function chooseLayout(items){
 }
 
 /* ===== SVG 四线三格 ===== */
-function gridSVG(width, blanks, cell, example, exW, tint, noShrink){
-  const h = SPACE * 3, ex = exW == null ? cell : exW;
+function gridSVG(width, blanks, cell, example, exW, tint, noShrink, fsOverride, spaceOverride){
+  const sp = spaceOverride || SPACE;
+  const h = sp * 3, ex = exW == null ? cell : exW;
   const out = [];
   out.push('<svg class="ln" viewBox="0 0 ' + width.toFixed(3) + ' ' + h.toFixed(3) +
            '" preserveAspectRatio="none" style="width:' + width.toFixed(3) + 'mm;height:' + h.toFixed(3) + 'mm">');
   if (tint) out.push('<rect x="0" y="0" width="' + ex.toFixed(3) + '" height="' + h.toFixed(3) + '" fill="#fdfaf3"/>');
-  [[0,.32,'#93a5b7'],[SPACE,.26,'#b6c4d2'],[2*SPACE,.48,'#6f869e'],[3*SPACE,.26,'#a7b7c7']]
+  [[0,.32,'#93a5b7'],[sp,.26,'#b6c4d2'],[2*sp,.48,'#6f869e'],[3*sp,.26,'#a7b7c7']]
     .forEach(([y,w,c]) => out.push('<line x1="0" y1="' + y + '" x2="' + width.toFixed(3) + '" y2="' + y +
       '" stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="square"/>'));
   const xs = example ? Array.from({length: blanks}, (_, k) => ex + cell * k)
@@ -360,9 +361,9 @@ function gridSVG(width, blanks, cell, example, exW, tint, noShrink){
     out.push('<line x1="' + x.toFixed(3) + '" y1="0" x2="' + x.toFixed(3) + '" y2="' + h +
       '" stroke="#cfd9e3" stroke-width="0.25"/>'); });
   if (example) {
-    /* 纵向：4 个空格时格宽较窄，长词按格宽缩字号；横向宽版格宽 ≥45mm，传 noShrink 固定 FS */
-    const fsW = noShrink ? FS : Math.min(FS, (ex - PAD_CELL) / Math.max(0.8, ew(example)));
-    out.push('<text x="' + (ex / 2).toFixed(3) + '" y="' + (2 * SPACE) +
+    /* 纵向：4 个空格时格宽较窄，长词按格宽缩字号；横向宽版用 fsOverride 放大字号填满格子 */
+    const fsW = fsOverride || (noShrink ? FS : Math.min(FS, (ex - PAD_CELL) / Math.max(0.8, ew(example))));
+    out.push('<text x="' + (ex / 2).toFixed(3) + '" y="' + (2 * sp) +
       '" text-anchor="middle" font-family="Andika" font-size="' + fsW.toFixed(3) + '" fill="#1b1b1b">' +
       example + '</text>');
   }
@@ -415,7 +416,7 @@ const LAND = {
   CONTENT: 275,                 /* 297 - 11 - 11，与纵向同样的左右页边距 */
   NUM_W: 4,                     /* 行号栏 */
   CELL: 45, NB: 4,              /* 1 范例 + 4 空格，5 格 = 225mm */
-  ROW_H: 14, INFO_W: 46,        /* 右侧信息列 */
+  ROW_H: 17, INFO_W: 46,        /* 右侧信息列 */
   PAGE_H: 210, PAD_T: 9, PAD_B: 8, HEAD_H: 13, FOOT_GAP: 6
 };
 LAND.GRID_W = (LAND.NB + 1) * LAND.CELL;
@@ -437,18 +438,26 @@ function chooseLayoutLand(items){
            hints, hintW, rightW: LAND.INFO_W };
 }
 
+/* 横向宽版：按本页最长词算统一字号，让单词尽量填满格子；格高随字号放大 */
+function landMetrics(rows){
+  const live = rows.filter(x => !x.blank);
+  const maxEw = Math.max(1, ...live.map(r => ew(r.w || '')));
+  const fs = Math.min(10, (LAND.CELL - 6) / maxEw);
+  return { fs: fs, sp: fs / 2 };
+}
 function page1Land(rows, L){
   const gw = (L.nb + 1) * L.cell;
+  const lm = landMetrics(rows);
   const cols = L.left.toFixed(2) + 'mm ' + gw.toFixed(2) + 'mm minmax(0,1fr)';
   const body = rows.map(it => {
     if (it.blank) return '<div class="row land" style="grid-template-columns:' + cols + '"><div class="lab"><span class="lno">' +
-      it.n + '</span></div><div class="gridwrap">' + gridSVG(gw, L.nb + 1, L.cell) +
+      it.n + '</span></div><div class="gridwrap">' + gridSVG(gw, L.nb + 1, L.cell, null, null, false, false, null, lm.sp) +
       '</div><div class="linfo"></div></div>';
     const lv = it.cefr ? '<span class="lv">' + it.cefr + '</span>' : '';
     const st = freqStars(it.w) ? '<span class="fr">' + freqStars(it.w) + '</span>' : '';
     const hk = it.hook ? '<div class="hook">' + it.hook + '</div>' : '';
     return '<div class="row land" style="grid-template-columns:' + cols + '"><div class="lab"><span class="lno">' +
-      it.n + '</span></div><div class="gridwrap">' + gridSVG(gw, L.nb, L.cell, it.w, L.cell, true, true) +
+      it.n + '</span></div><div class="gridwrap">' + gridSVG(gw, L.nb, L.cell, it.w, L.cell, true, true, lm.fs, lm.sp) +
       '</div><div class="linfo"><div class="l1"><span class="lipa">/' + (it.ipa || '') + '/</span>' +
       '<span class="lph">' + (it.ph || '') + '</span></div>' +
       '<div class="l2">' + lv + st + '<span class="lzh">' + (it.zh || '') + '</span></div>' + hk + '</div></div>';
@@ -459,15 +468,16 @@ function page1Land(rows, L){
 
 function page2Land(rows, L){
   const gw = L.nb * L.cell;
+  const lm = landMetrics(rows);
   const cols = L.left.toFixed(2) + 'mm ' + L.zhW.toFixed(2) + 'mm ' + L.ipaW.toFixed(2) + 'mm ' +
     gw.toFixed(2) + 'mm minmax(0,1fr)';
   const body = rows.map((it, i) => {
     if (it.blank) return '<div class="row land drow" style="grid-template-columns:' + cols + '"><span class="dno">' +
       it.n + '</span><span class="dzh"></span><span class="dipa"></span><div class="gridwrap">' +
-      gridSVG(gw, L.nb, L.cell) + '</div><span class="dhint"></span></div>';
+      gridSVG(gw, L.nb, L.cell, null, null, false, false, null, lm.sp) + '</div><span class="dhint"></span></div>';
     return '<div class="row land drow" style="grid-template-columns:' + cols + '"><span class="dno">' +
       it.n + '</span><span class="dzh">' + (it.zh || '') + '</span><span class="dipa">/' + (it.ipa || '') +
-      '/</span><div class="gridwrap">' + gridSVG(gw, L.nb, L.cell) + '</div><span class="dhint">' +
+      '/</span><div class="gridwrap">' + gridSVG(gw, L.nb, L.cell, null, null, false, false, null, lm.sp) + '</div><span class="dhint">' +
       L.hints[i] + '</span></div>';
   }).join('');
   return '<div class="page land">' + headHTML('默写练习', '看中文写英文，写完再看右边的重点音标<br>写不出来的先空着，最后再对照课本补') +
