@@ -187,6 +187,15 @@
 </footer>
 
 <script src="../data/textbook.js"></script>
+<script>
+/* 本机私有教材（英孚）：只在 localhost / file:// 下加载，线上不请求、不进仓库 */
+(function () {
+  var h = location.hostname;
+  if (h === '127.0.0.1' || h === 'localhost' || location.protocol === 'file:') {
+    document.write('<script src="../data/textbook-hf.local.js"><\/script>');
+  }
+})();
+</script>
 <script src="../data/textbook-zh.js"></script>
 <script src="../assets/textbook-ui.js"></script>
 <script src="app.js"></script>
