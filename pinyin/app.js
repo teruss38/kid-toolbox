@@ -1,12 +1,14 @@
 /* 拼音卡 / 拼读练习 —— 纯原生 JS：无框架、无 npm、不联网，全部在本机浏览器里生成。
    写法保持 ES5（var / function / IIFE），双击 file:// 也能直接用。
-   六种模式：
+   八种模式：
      card   拼音卡（声母 / 韵母 / 整体认读，剪开就能用）
      blend  拼读练习（b — a → ba，可带四声）
      tone   四声练习（bā bá bǎ bà 四线三格 + 例字）
      letter 字母书写纸（四线格描红 + 自写，大小写）
+     trace  拼音描红（每个字母 4 行：描红 + 自写 + 四声，每页 2 个字母）
      fill   音节填空（写声母 / 写韵母 / 拼一拼，屏幕 10 题、打印 20 题 + 答案）
-     wordpy 词语注音（写字表 2 字词，屏幕 10 词、打印 10 词 + 答案） */
+     wordpy 词语注音（写字表 2 字词，屏幕 10 词、打印 10 词 + 答案）
+     daily  每日拼读（20 天，每天一页：四声 / 整体认读 / 音节词 / 拼一拼） */
 (function () {
   'use strict';
 
@@ -43,6 +45,30 @@
   var WORD_SCREEN = 10;                      /* 词语注音屏幕题量 */
   var WORD_PRINT = 10;                       /* 词语注音打印题量 */
   var TRACE_INK = '#eeb2b2';                 /* 描红字母的淡红 */
+  /* 拼音描红：单韵母 6 个 + 声母 23 个，顺序照学校描红本（先韵母后声母）。
+     zh / ch / sh 是多字母声母，URL 里用逗号分开。 */
+  var TRACE_ORDER = ['a', 'o', 'e', 'i', 'u', 'ü',
+    'b', 'p', 'm', 'f', 'd', 't', 'n', 'l', 'g', 'k', 'h', 'j', 'q', 'x',
+    'zh', 'ch', 'sh', 'r', 'z', 'c', 's', 'y', 'w'];
+  /* 标题里的「占哪几格」：中格 / 上中格 / 中下格 / 上中下格 */
+  var TRACE_POS = {
+    a: '中格', o: '中格', e: '中格', i: '中格', u: '中格', 'ü': '中格',
+    b: '上中格', p: '中下格', m: '中格', f: '上中格', d: '上中格', t: '上中格',
+    n: '中格', l: '上中格', g: '中下格', k: '上中格', h: '上中格',
+    j: '上中下格', q: '中下格', x: '中格',
+    zh: '上中格', ch: '上中格', sh: '上中格', r: '中格',
+    z: '中格', c: '中格', s: '中格', y: '中下格', w: '中格'
+  };
+  var TRACE_LABEL = { a: 'ɑ' };               /* 标题用课本里的单层 ɑ，格子里仍用 Andika 的 a */
+  /* 声母块第 3 行练四声：声母 + 一个能拼的韵母。b + a → bā bá bǎ bà；
+     j / q / x 用 ia（jiā…），r 用 e（rē…），避免拼不出来的组合。 */
+  var TRACE_TONE_FINAL = { j: 'ia', q: 'ia', x: 'ia', r: 'e' };
+  var TRACE_PER_PAGE = 2;
+  var TRACE_ROWS = 4;
+  var TRACE_CELLS = 8;
+  var DAILY_DAYS = 20;                       /* 每日拼读：20 天 */
+  var DAILY_DAY_ROWS = 3;                    /* 音节词每天 6 个（2 列 × 3 行） */
+  var DAILY_BLENDS = 10;                     /* 拼一拼每天 10 个 */
   /* Andika 的字形比例，measureFontRatios() 会用 canvas 实测覆盖；
      后备值只用于字体还没下载完的第一帧。fs = 目标高度 / 比例。 */
   var XR = 0.52;                             /* x 高 / 字号 */
@@ -148,6 +174,73 @@
     tu: ['突', '图', '土', '兔'],
     ke: ['科', '壳', '可', '课']
   };
+
+  /* ================================================================== *
+   * 二·五、每日拼读 20 天的内容表
+   *   第 1~6 天逐个认识单韵母四声、整体认读音节，后面循环复习并加长；
+   *   音节词和拼一拼由 buildDaily() 按天从拼音数据里选，越往后越长。
+   * ================================================================== */
+  var DAILY_VOWEL_PLAN = [
+    ['a', 'o'], ['e', 'i'], ['u', 'ü'],
+    ['a', 'o', 'e'], ['i', 'u', 'ü'],
+    ['a', 'o', 'e', 'i'], ['u', 'ü', 'a'], ['o', 'e', 'i', 'u'],
+    ['a', 'o', 'e', 'i', 'u'], ['a', 'o', 'e', 'i', 'u', 'ü'],
+    ['a', 'o'], ['e', 'i'], ['u', 'ü'],
+    ['a', 'e', 'i'], ['o', 'u', 'ü'],
+    ['a', 'i', 'u'], ['o', 'e', 'ü'],
+    ['a', 'o', 'e', 'i', 'u'], ['a', 'o', 'e', 'i', 'u', 'ü'],
+    ['a', 'o', 'e', 'i', 'u', 'ü']
+  ];
+
+  var DAILY_WHOLE_PLAN = [
+    ['yi', 'wu', 'yu'],
+    ['zhi', 'chi', 'shi', 'ri'],
+    ['zi', 'ci', 'si'],
+    ['yi', 'wu', 'yu', 'ye', 'yue'],
+    ['zhi', 'chi', 'shi', 'ri', 'zi', 'ci', 'si'],
+    ['ye', 'yue', 'yuan', 'yin', 'yun', 'ying'],
+    ['yi', 'wu', 'yu', 'ye', 'yue', 'yuan', 'yin', 'yun', 'ying'],
+    ['zhi', 'chi', 'shi', 'ri', 'zi', 'ci', 'si', 'yi', 'wu', 'yu'],
+    ['zhi', 'chi', 'shi', 'ri', 'zi', 'ci', 'si', 'yi'],
+    ['wu', 'yu', 'ye', 'yue', 'yuan', 'yin', 'yun', 'ying'],
+    ['zhi', 'chi', 'shi', 'ri', 'yi', 'wu', 'yu', 'ye'],
+    ['zi', 'ci', 'si', 'yue', 'yuan', 'yin', 'yun', 'ying'],
+    ['yi', 'wu', 'yu', 'zhi', 'chi', 'shi', 'ri', 'zi'],
+    ['ci', 'si', 'ye', 'yue', 'yuan', 'yin', 'yun', 'ying'],
+    ['zhi', 'chi', 'shi', 'ri', 'zi', 'ci', 'si'],
+    ['yi', 'wu', 'yu', 'ye', 'yue', 'yuan', 'yin', 'yun', 'ying'],
+    ['zhi', 'chi', 'shi', 'ri', 'zi', 'ci', 'si', 'yi', 'wu', 'yu'],
+    ['ye', 'yue', 'yuan', 'yin', 'yun', 'ying', 'zhi', 'chi', 'shi', 'ri'],
+    ['yi', 'wu', 'yu', 'zhi', 'chi', 'shi', 'ri', 'zi', 'ci', 'si', 'ye', 'yue'],
+    ['zhi', 'chi', 'shi', 'ri', 'zi', 'ci', 'si', 'yi', 'wu', 'yu',
+      'ye', 'yue', 'yuan', 'yin', 'yun', 'ying']
+  ];
+
+  /* 每天 6 个音节词。拼音优先从 window.PINYIN 取，轻声 / 多音字在
+     DAILY_WORD_PY 里单独修（只修词语层面，数据文件不动）。 */
+  var DAILY_WORD_LIST = ('衣服 马路 大米 飞机 爸爸 妈妈 老师 学校 中国 朋友 ' +
+    '白云 小鱼 花朵 火车 草地 太阳 月亮 星星 苹果 香蕉 铅笔 书包 教室 同学 ' +
+    '早上 晚上 吃饭 喝水 睡觉 起床 洗手 看书 写字 画画 唱歌 跳舞 跑步 打球 ' +
+    '下雨 下雪 春天 夏天 秋天 冬天 小鸟 大树 小河 大山 蓝天 大海 公园 医院 ' +
+    '面包 牛奶 鸡蛋 西瓜 草莓 土豆 白菜 米饭 面条 饺子 月饼 粽子 哥哥 弟弟 ' +
+    '姐姐 妹妹 爷爷 奶奶 你好 再见 谢谢 东西').split(' ');
+  var DAILY_WORD_PY = {
+    '衣服': 'yī fu', '爸爸': 'bà ba', '妈妈': 'mā ma', '朋友': 'péng you',
+    '月亮': 'yuè liang', '星星': 'xīng xing', '早上': 'zǎo shang', '晚上': 'wǎn shang',
+    '睡觉': 'shuì jiào', '饺子': 'jiǎo zi', '粽子': 'zòng zi',
+    '哥哥': 'gē ge', '弟弟': 'dì di',
+    '姐姐': 'jiě jie', '妹妹': 'mèi mei', '爷爷': 'yé ye', '奶奶': 'nǎi nai',
+    '谢谢': 'xiè xie', '东西': 'dōng xi'
+  };
+  var DAILY_WORD_DAY1 = ['衣服', '马路', '大米', '飞机', '爸爸', '妈妈'];
+
+  var WHOLE_CARDS = {};
+  (function () {
+    var rows = CARDS.zheng, i;
+    for (i = 0; i < rows.length; i++) {
+      WHOLE_CARDS[rows[i][0]] = { hz: rows[i][1], py: rows[i][2] };
+    }
+  })();
 
   /* ================================================================== *
    * 三、标调 / 拼读（纯函数，node 里跑单测用）
@@ -569,6 +662,10 @@
     letters: LETTERS.slice(),
     trace: 2,
     write: 4,
+    /* 拼音描红 */
+    traceLetters: TRACE_ORDER.slice(),
+    /* 每日拼读 */
+    day: 1,
     /* 音节填空 / 词语注音 */
     fillKind: 'random',
     view: 'screen',
@@ -578,6 +675,7 @@
   var preview = null, statEl = null, statusEl = null, countEl = null, noteEl = null;
   var cardOpts = null, blendOpts = null, toneOpts = null;
   var letterOpts = null, fillOpts = null, wordOpts = null;
+  var traceOpts = null, dailyOpts = null, daySel = null, dayPrev = null, dayNext = null;
   var sylInput = null, sylTimer = null;
 
   /* ================================================================== *
@@ -608,6 +706,39 @@
     return out;
   }
 
+  /* 描红字母：认 a,o,ü,zh,ch,sh 这样的写法，也认连写 aoeiuvbpmfzhchsh。
+     多字母声母先按 zh / ch / sh 整块取，再取单字母；v 当 ü。 */
+  function keepTraceLetters(raw) {
+    var text = String(raw == null ? '' : raw).toLowerCase()
+      .replace(/[，、；;\/\|]+/g, ',').replace(/[^a-zü,v\s]/g, '');
+    var tokens = text.split(/[,\s]+/), out = [], seen = {}, i, j, tok, pair, c;
+    function addOne(k) {
+      if (TRACE_ORDER.indexOf(k) < 0 || seen[k]) return;
+      seen[k] = 1;
+      out.push(k);
+    }
+    for (i = 0; i < tokens.length; i++) {
+      tok = tokens[i];
+      for (j = 0; j < tok.length;) {
+        pair = tok.substr(j, 2);
+        if ((pair === 'zh' || pair === 'ch' || pair === 'sh') && TRACE_ORDER.indexOf(pair) >= 0) {
+          addOne(pair);
+          j += 2;
+          continue;
+        }
+        c = tok.charAt(j);
+        if (c === 'v') c = 'ü';
+        addOne(c);
+        j += 1;
+      }
+    }
+    out.sort(function (a, b) { return TRACE_ORDER.indexOf(a) - TRACE_ORDER.indexOf(b); });
+    return out;
+  }
+  function traceLettersQS() {
+    return cfg.traceLetters.map(function (x) { return encodeURIComponent(x); }).join(',');
+  }
+
   function readURL() {
     var q = null, v, per;
     try { q = new URLSearchParams(location.search); } catch (e) { q = null; }
@@ -615,7 +746,8 @@
 
     v = q.get('mode');
     if (v === 'card' || v === 'blend' || v === 'tone' ||
-      v === 'letter' || v === 'fill' || v === 'wordpy') cfg.mode = v;
+      v === 'letter' || v === 'trace' || v === 'fill' ||
+      v === 'wordpy' || v === 'daily') cfg.mode = v;
 
     if (q.has('cat')) cfg.cats = keepList(q.get('cat'), CATS);
     if (q.has('ex')) cfg.showEx = q.get('ex') === '0' ? 0 : 1;
@@ -631,13 +763,19 @@
       cfg.sylText = String(q.get('syl') || '').replace(/[,，、；;\/\|]+/g, ' ');
     }
 
-    if (q.has('letters')) cfg.letters = keepLetters(q.get('letters'));
+    if (q.has('letters')) {
+      if (cfg.mode === 'trace') cfg.traceLetters = keepTraceLetters(q.get('letters'));
+      else cfg.letters = keepLetters(q.get('letters'));
+    }
     v = q.get('case');
     if (v === 'both' || v === 'upper' || v === 'lower') cfg.letterCase = v;
     per = parseInt(q.get('trace'), 10);
     if (per === 1 || per === 2) cfg.trace = per;
     per = parseInt(q.get('write'), 10);
     if (per === 3 || per === 4 || per === 5) cfg.write = per;
+
+    per = parseInt(q.get('day'), 10);
+    if (per >= 1) cfg.day = Math.min(DAILY_DAYS, per);
 
     v = q.get('kind');
     if (v === 'random' || v === 'initial' || v === 'final' || v === 'blend') cfg.fillKind = v;
@@ -674,6 +812,10 @@
         '&letters=' + cfg.letters.join('') +
         '&trace=' + cfg.trace +
         '&write=' + cfg.write;
+    } else if (cfg.mode === 'trace') {
+      qs = 'mode=trace&letters=' + traceLettersQS();
+    } else if (cfg.mode === 'daily') {
+      qs = 'mode=daily&day=' + cfg.day;
     } else if (cfg.mode === 'fill') {
       qs = 'mode=fill&kind=' + cfg.fillKind +
         '&view=' + cfg.view +
@@ -1099,7 +1241,7 @@
         }
       }
     } catch (e) { /* canvas 不可用就继续用后备比例 */ }
-    if (force && preview && cfg.mode === 'letter' &&
+    if (force && preview && (cfg.mode === 'letter' || cfg.mode === 'trace') &&
       (Math.abs(oldX - XR) > 0.005 || Math.abs(oldC - CAPR) > 0.005 ||
         Math.abs(oldA - ASR) > 0.005 || Math.abs(oldD - DSR) > 0.005)) {
       render();
@@ -1262,6 +1404,527 @@
       '每页 ' + LETTER_ROWS + ' 行 · ' + caseLabel() +
       ' · 描红 ' + cfg.trace + ' 格 + 自写 ' + cfg.write + ' 格 · A4 纵向');
     setNote('大写占上两格，小写占中格；g / y / p 的尾巴伸到第四格。');
+  }
+
+  /* ================================================================== *
+   * 十·五·二、拼音描红（每页 2 个字母，每个字母 4 行）
+   *   第 1 行：淡红描红 ×3 + 空白 ×5
+   *   第 2 行：空白 ×8
+   *   第 3 行：四声描红 ×4 + 空白 ×4
+   *   第 4 行：空白 ×8
+   * ================================================================== */
+  function traceMetrics() {
+    var blockH = BODY_H / TRACE_PER_PAGE;
+    var titleH = 9;
+    var padY = 1.5;
+    var rowH = (blockH - titleH - padY * 2) / TRACE_ROWS;
+    var cw = (CONTENT_W - 2 * (TRACE_CELLS - 1)) / TRACE_CELLS;
+    var gh = Math.min(19, rowH - 3);
+    var s = gh / 3;
+    /* 和字母书写纸同一套比例：小写字母的 x 高正好占中格，上伸 / 下伸不出格 */
+    var fs = Math.max(5, Math.min(
+      (s - 0.2) / XR,
+      (2 * s - 0.2) / ASR,
+      (s - 0.1) / DSR
+    ));
+    return { blockH: blockH, titleH: titleH, rowH: rowH, cw: cw, gh: gh, fs: fs };
+  }
+
+  function traceGridSVG(text, m) {
+    var s = fourLine(m.cw, m.gh);
+    s.setAttribute('class', 'trace-svg' + (text ? ' trace-model' : ''));
+    if (!text) return s;
+    var fs = m.fs, maxW = m.cw - 2.5;
+    var tw = emWidth(text) * fs;
+    if (tw > maxW) fs = fs * maxW / tw;
+    var t = svgTag('text');
+    t.setAttribute('x', num(m.cw / 2));
+    t.setAttribute('y', num(m.gh * 2 / 3));
+    t.setAttribute('text-anchor', 'middle');
+    t.setAttribute('font-family', PY_SVG);
+    t.setAttribute('font-size', num(fs));
+    t.setAttribute('fill', TRACE_INK);
+    t.setAttribute('lang', 'zh-Latn-pinyin');
+    t.textContent = text;
+    s.appendChild(t);
+    return s;
+  }
+
+  /* 声母块第 3 行：声母 + a（j/q/x 用 ia、r 用 e）的四声，比如 bā bá bǎ bà */
+  function traceTones(letter) {
+    if (letter.length === 1 && 'aoeiuü'.indexOf(letter) >= 0) return tones4(letter);
+    var fin = TRACE_TONE_FINAL[letter] || 'a';
+    var t4 = tones4(fin);
+    for (var i = 0; i < t4.length; i++) t4[i] = letter + t4[i];
+    return t4;
+  }
+
+  function traceCell(text, m, kind, toneNo) {
+    var cell = el('div', 'trace-cell');
+    if (kind) cell.className += ' is-' + kind;
+    if (kind === 'model') cell.setAttribute('data-model', '1');
+    if (kind === 'tone') {
+      cell.setAttribute('data-tone', String(toneNo));
+      cell.className += ' trace-tone';
+    }
+    cell.appendChild(traceGridSVG(text, m));
+    return cell;
+  }
+
+  function traceBlock(letter, m) {
+    var block = el('div', 'trace-block');
+    block.setAttribute('data-letter', letter);
+    block.setAttribute('aria-label', '描红字母 ' + letter + '，占' + TRACE_POS[letter] + '格');
+
+    var title = el('div', 'trace-title');
+    var name = el('span', 'trace-letter', TRACE_LABEL[letter] || letter);
+    name.setAttribute('lang', 'zh-Latn-pinyin');
+    title.appendChild(name);
+    title.appendChild(document.createTextNode(' '));
+    title.appendChild(el('span', 'trace-pos', '占' + TRACE_POS[letter]));
+    block.appendChild(title);
+
+    var tones = traceTones(letter), r, i, row;
+
+    /* 第 1 行：描红 3 + 空白 5 */
+    row = el('div', 'trace-row');
+    row.setAttribute('data-row', '1');
+    for (i = 0; i < TRACE_CELLS; i++) {
+      if (i < 3) row.appendChild(traceCell(letter, m, 'model'));
+      else row.appendChild(traceCell('', m, 'write'));
+    }
+    block.appendChild(row);
+
+    /* 第 2 行：空白 8 */
+    row = el('div', 'trace-row');
+    row.setAttribute('data-row', '2');
+    for (i = 0; i < TRACE_CELLS; i++) row.appendChild(traceCell('', m, 'write'));
+    block.appendChild(row);
+
+    /* 第 3 行：四声描红 4 + 空白 4 */
+    row = el('div', 'trace-row');
+    row.setAttribute('data-row', '3');
+    for (i = 0; i < TRACE_CELLS; i++) {
+      if (i < 4) row.appendChild(traceCell(tones[i], m, 'tone', i + 1));
+      else row.appendChild(traceCell('', m, 'write'));
+    }
+    block.appendChild(row);
+
+    /* 第 4 行：空白 8 */
+    row = el('div', 'trace-row');
+    row.setAttribute('data-row', '4');
+    for (i = 0; i < TRACE_CELLS; i++) row.appendChild(traceCell('', m, 'write'));
+    block.appendChild(row);
+
+    return block;
+  }
+
+  function renderTrace() {
+    var list = cfg.traceLetters;
+    if (!list.length) {
+      showEmpty('还没有选描红的字母',
+        '左边勾几个字母，或者点「全选」把单韵母和声母都排上。');
+      setInfo('共 0 个字母 · 0 页', '先选字母再打印');
+      setNote('');
+      return;
+    }
+    var m = traceMetrics();
+    var total = Math.ceil(list.length / TRACE_PER_PAGE);
+
+    for (var p = 0; p < total; p++) {
+      var page = newPage();
+      page.style.setProperty('--tcw', num(m.cw) + 'mm');
+      page.appendChild(sheetHead('拼音描红',
+        '第 ' + (p + 1) + ' / ' + total + ' 页 · 每页 ' + TRACE_PER_PAGE + ' 个字母'));
+
+      var box = el('div', 'trace-blocks');
+      box.style.height = num(BODY_H) + 'mm';
+      for (var k = 0; k < TRACE_PER_PAGE; k++) {
+        var letter = list[p * TRACE_PER_PAGE + k];
+        if (letter) box.appendChild(traceBlock(letter, m));
+      }
+      page.appendChild(box);
+    }
+
+    setInfo('共 ' + list.length + ' 个字母 · ' + total + ' 页',
+      '每页 ' + TRACE_PER_PAGE + ' 个字母 · 每个字母 4 行 · 描红 + 四声 · A4 纵向');
+    setNote('先描淡红的，再在空四线格里自己写；第 3 行是四声，写完读一读。');
+  }
+
+  /* ================================================================== *
+   * 十·五·三、每日拼读（20 天，每天一页）
+   *   一、熟读单韵母四声  二、整体认读音节  三、音节词  四、拼一拼 10 个
+   *   屏幕上方「读一读」用 speechSynthesis 逐行朗读，打印时隐藏。
+   * ================================================================== */
+  var DAILY_WORD_CACHE = null;
+  function dailyWordPool() {
+    if (DAILY_WORD_CACHE) return DAILY_WORD_CACHE;
+    var dict = (typeof window !== 'undefined') ? window.PINYIN : null;
+    var out = [], i, w, py, parts, a, b;
+    for (i = 0; i < DAILY_WORD_LIST.length; i++) {
+      w = DAILY_WORD_LIST[i];
+      if (w.length !== 2) continue;
+      py = DAILY_WORD_PY[w];
+      if (!py && dict) {
+        a = dict[w.charAt(0)];
+        b = dict[w.charAt(1)];
+        if (a && b) py = a + ' ' + b;
+      }
+      if (!py) continue;
+      parts = py.split(' ');
+      if (parts.length !== 2) continue;
+      if (!PY_CH.test(parts[0]) || !PY_CH.test(parts[1])) continue;
+      if (!has(SYL, stripTones(parts[0])) || !has(SYL, stripTones(parts[1]))) continue;
+      out.push({
+        w: w, py: py,
+        score: stripTones(parts[0]).length + stripTones(parts[1]).length
+      });
+    }
+    DAILY_WORD_CACHE = out;
+    return out;
+  }
+
+  function dailyWordsForDay(day) {
+    var pool = dailyWordPool(), byW = {}, i;
+    for (i = 0; i < pool.length; i++) byW[pool[i].w] = pool[i];
+    if (day === 1) {
+      var first = [];
+      for (i = 0; i < DAILY_WORD_DAY1.length; i++) {
+        if (byW[DAILY_WORD_DAY1[i]]) first.push(byW[DAILY_WORD_DAY1[i]]);
+      }
+      if (first.length === DAILY_DAY_ROWS * 2) return first;
+    }
+    var sorted = pool.slice();
+    sorted.sort(function (a, b) {
+      return a.score - b.score || (a.w < b.w ? -1 : (a.w > b.w ? 1 : 0));
+    });
+    var need = DAILY_DAY_ROWS * 2;
+    var start = Math.floor((day - 1) / (DAILY_DAYS - 1) * Math.max(0, sorted.length - need));
+    var win = sorted.slice(start, start + Math.max(need + 10, 16));
+    if (win.length < need) win = sorted.slice(Math.max(0, sorted.length - need));
+    var rng = rngFromSeed(day * 911 + 37);
+    return shuffled(win, rng).slice(0, need);
+  }
+
+  function dailyBlendsForDay(day) {
+    var pool = buildSylPool(), simple = [], comp = [], nasal = [];
+    var simpleFin = ['a', 'o', 'e', 'i', 'u', 'ü'];
+    var compFin = ['ai', 'ei', 'ui', 'ao', 'ou', 'iu', 'ie', 'üe', 'er'];
+    var nasalFin = ['an', 'en', 'in', 'un', 'ün', 'ang', 'eng', 'ing', 'ong'];
+    var i, it;
+    for (i = 0; i < pool.length; i++) {
+      it = pool[i];
+      if (!it.ini || has(WHOLE_SET, it.base)) continue;   /* 整体认读不拆 */
+      if (simpleFin.indexOf(it.finBase) >= 0) simple.push(it);
+      else if (compFin.indexOf(it.finBase) >= 0) comp.push(it);
+      else if (nasalFin.indexOf(it.finBase) >= 0) nasal.push(it);
+    }
+    var allowed;
+    if (day <= 5) allowed = simple;
+    else if (day <= 10) allowed = simple.concat(comp);
+    else if (day <= 15) allowed = comp.concat(nasal);
+    else allowed = pool.filter(function (x) {
+      return x.ini && !has(WHOLE_SET, x.base);
+    });
+
+    /* 同一天尽量不重复同一个音节（只差声调也算重复） */
+    var seen = {}, uniq = [];
+    for (i = 0; i < allowed.length; i++) {
+      if (seen[allowed[i].base]) continue;
+      seen[allowed[i].base] = 1;
+      uniq.push(allowed[i]);
+    }
+    var rng = rngFromSeed(day * 613 + 17);
+    var out = shuffled(uniq, rng).slice(0, DAILY_BLENDS);
+    if (out.length < DAILY_BLENDS) {
+      var more = shuffled(allowed, rng), k = 0;
+      while (out.length < DAILY_BLENDS && k < more.length) {
+        if (out.indexOf(more[k]) < 0) out.push(more[k]);
+        k++;
+      }
+    }
+    return out;
+  }
+
+  /* 纯数据：node 里也能跑，方便核对 20 天的内容 */
+  function buildDaily(day) {
+    day = parseInt(day, 10) || 1;
+    if (day < 1) day = 1;
+    if (day > DAILY_DAYS) day = DAILY_DAYS;
+    var vowels = [], whole = [], i, vp, wp, c;
+    vp = DAILY_VOWEL_PLAN[day - 1] || DAILY_VOWEL_PLAN[0];
+    for (i = 0; i < vp.length; i++) {
+      vowels.push({ v: vp[i], tones: tones4(vp[i]) });
+    }
+    wp = DAILY_WHOLE_PLAN[day - 1] || DAILY_WHOLE_PLAN[0];
+    for (i = 0; i < wp.length; i++) {
+      c = WHOLE_CARDS[wp[i]];
+      if (c) whole.push({ syl: wp[i], py: c.py, hz: c.hz });
+    }
+    return {
+      day: day,
+      vowels: vowels,
+      whole: whole,
+      words: dailyWordsForDay(day),
+      blends: dailyBlendsForDay(day)
+    };
+  }
+
+  function dailySec(title, key) {
+    var sec = el('section', 'daily-sec');
+    sec.setAttribute('data-sec', key);
+    var head = el('div', 'daily-sec-head');
+    head.appendChild(el('h2', 'daily-sec-title', title));
+    sec.appendChild(head);
+    return sec;
+  }
+
+  function dailyLine(cls, speak) {
+    var line = el('div', 'daily-line ' + cls);
+    if (speak) line.setAttribute('data-speak', speak);
+    return line;
+  }
+
+  function dailyToneSection(data) {
+    var sec = dailySec('一、熟读单韵母四声', 'tone');
+    var grid = el('div', 'daily-tone-grid');
+    var i, j, v, row, val;
+    for (i = 0; i < data.vowels.length; i++) {
+      v = data.vowels[i];
+      row = dailyLine('daily-tone-row', v.tones.join(' '));
+      row.setAttribute('data-vowel', v.v);
+      row.appendChild(el('span', 'daily-tone-lab', TRACE_LABEL[v.v] || v.v));
+      for (j = 0; j < v.tones.length; j++) {
+        val = el('span', 'daily-tone-val', v.tones[j]);
+        val.setAttribute('lang', 'zh-Latn-pinyin');
+        row.appendChild(val);
+      }
+      grid.appendChild(row);
+    }
+    sec.appendChild(grid);
+    return sec;
+  }
+
+  function dailyWholeSection(data) {
+    var sec = dailySec('二、整体认读音节', 'whole');
+    var grid = el('div', 'daily-whole-grid');
+    var n = data.whole.length;
+    var cols = n <= 4 ? Math.max(1, n) :
+      (n === 5 ? 5 : (n === 6 ? 3 : (n <= 8 ? 4 : (n <= 10 ? 5 : (n <= 12 ? 6 : 8)))));
+    grid.style.gridTemplateColumns = 'repeat(' + cols + ',minmax(0,1fr))';
+    var i, cell, py, tone;
+    for (i = 0; i < data.whole.length; i++) {
+      cell = dailyLine('daily-whole', data.whole[i].hz);
+      cell.setAttribute('data-syllable', data.whole[i].syl);
+      py = el('span', 'whole-py', data.whole[i].syl);
+      py.setAttribute('lang', 'zh-Latn-pinyin');
+      tone = el('span', 'whole-tone', data.whole[i].py + ' ' + data.whole[i].hz);
+      tone.setAttribute('lang', 'zh-Latn-pinyin');
+      cell.appendChild(py);
+      cell.appendChild(tone);
+      grid.appendChild(cell);
+    }
+    sec.appendChild(grid);
+    return sec;
+  }
+
+  function dailyWordSection(data) {
+    var sec = dailySec('三、音节词', 'word');
+    var grid = el('div', 'daily-word-grid');
+    var i, cell, py, hz;
+    for (i = 0; i < data.words.length; i++) {
+      cell = dailyLine('daily-word', data.words[i].w);
+      cell.setAttribute('data-word', data.words[i].w);
+      cell.setAttribute('data-py', data.words[i].py);
+      py = el('span', 'daily-word-py', data.words[i].py);
+      py.setAttribute('lang', 'zh-Latn-pinyin');
+      hz = el('span', 'daily-word-hz', data.words[i].w);
+      hz.setAttribute('lang', 'zh-Hans');
+      cell.appendChild(py);
+      cell.appendChild(hz);
+      grid.appendChild(cell);
+    }
+    sec.appendChild(grid);
+    return sec;
+  }
+
+  function dailyBlendSection(data) {
+    var sec = dailySec('四、拼一拼', 'blend');
+    var grid = el('div', 'daily-blend-grid');
+    var i, cell, ini, fin, syl, hz;
+    for (i = 0; i < data.blends.length; i++) {
+      cell = dailyLine('daily-blend', data.blends[i].hz || data.blends[i].syl);
+      cell.setAttribute('data-answer', data.blends[i].syl);
+      cell.setAttribute('data-initial', data.blends[i].ini);
+      ini = el('span', 'dc-ini', data.blends[i].ini);
+      ini.setAttribute('lang', 'zh-Latn-pinyin');
+      fin = el('span', 'dc-fin', data.blends[i].fin);
+      fin.setAttribute('lang', 'zh-Latn-pinyin');
+      syl = el('span', 'dc-syl', data.blends[i].syl);
+      syl.setAttribute('lang', 'zh-Latn-pinyin');
+      cell.appendChild(ini);
+      cell.appendChild(el('span', 'dc-op', ' — '));
+      cell.appendChild(fin);
+      cell.appendChild(el('span', 'dc-op', ' → '));
+      cell.appendChild(syl);
+      if (data.blends[i].hz) {
+        hz = el('span', 'dc-hz', data.blends[i].hz);
+        hz.setAttribute('lang', 'zh-Hans');
+        cell.appendChild(hz);
+      }
+      grid.appendChild(cell);
+    }
+    sec.appendChild(grid);
+    return sec;
+  }
+
+  function dailyHead(day) {
+    var head = el('div', 'daily-head');
+    var title = el('div', 'daily-head-title');
+    title.appendChild(el('span', 'daily-name', '拼音拼读练习'));
+    title.appendChild(document.createTextNode(' '));
+    title.appendChild(el('b', 'daily-day', '第 ' + day + ' 天 '));
+    head.appendChild(title);
+
+    var info = el('div', 'daily-head-info');
+    info.appendChild(el('span', '', '班级：'));
+    info.appendChild(el('span', 'daily-blank'));
+    info.appendChild(document.createTextNode(' '));
+    info.appendChild(el('span', '', '姓名：'));
+    info.appendChild(el('span', 'daily-blank'));
+    head.appendChild(info);
+    return head;
+  }
+
+  function dailySign() {
+    var sign = el('div', 'daily-sign');
+    sign.appendChild(el('span', '', '家长签名：'));
+    sign.appendChild(el('span', 'daily-sign-line'));
+    return sign;
+  }
+
+  /* ---- 朗读：speechSynthesis，一行一句排队读 ---- */
+  function hasSpeech() {
+    return typeof window !== 'undefined' && !!window.speechSynthesis &&
+      !!window.SpeechSynthesisUtterance;
+  }
+
+  function pickZhVoice() {
+    var voices = [], i;
+    try { voices = window.speechSynthesis.getVoices() || []; } catch (e) { voices = []; }
+    for (i = 0; i < voices.length; i++) {
+      if (/^zh/i.test(voices[i].lang || '') ||
+        /Chinese|Mandarin|中文|普通话/i.test(voices[i].name || '')) return voices[i];
+    }
+    return null;
+  }
+
+  function clearReading() {
+    var rows = $$('.daily-line.reading'), i;
+    for (i = 0; i < rows.length; i++) rows[i].classList.remove('reading');
+  }
+
+  function speakDaily(nodes, statusEl) {
+    clearReading();
+    if (!nodes.length) {
+      if (statusEl) statusEl.textContent = '这一节没有可读的内容。';
+      return;
+    }
+    if (!hasSpeech()) {
+      if (statusEl) statusEl.textContent = '这个浏览器不支持朗读，换 Edge / Chrome 或手机自带浏览器试试。';
+      return;
+    }
+    var synth = window.speechSynthesis;
+    try { synth.cancel(); } catch (e) { /* 某些浏览器 cancel 会抛错，不影响后面 */ }
+    var voice = pickZhVoice(), i, text, u;
+    if (statusEl) statusEl.textContent = '正在朗读…';
+    for (i = 0; i < nodes.length; i++) {
+      text = nodes[i].getAttribute('data-speak') || nodes[i].textContent || '';
+      if (!text) continue;
+      u = new window.SpeechSynthesisUtterance(text);
+      u.lang = 'zh-CN';
+      u.rate = 0.72;
+      u.pitch = 1.05;
+      if (voice) u.voice = voice;
+      (function (node, utt, last) {
+        utt.onstart = function () { node.classList.add('reading'); };
+        utt.onend = function () {
+          node.classList.remove('reading');
+          if (last && statusEl) statusEl.textContent = '读完啦。';
+        };
+        utt.onerror = function () {
+          node.classList.remove('reading');
+          if (statusEl) statusEl.textContent = '朗读中断了，再点一次试试。';
+        };
+      })(nodes[i], u, i === nodes.length - 1);
+      synth.speak(u);
+    }
+  }
+
+  function dailyReadBar() {
+    var bar = el('div', 'daily-readbar no-print');
+    var status = el('span', 'daily-read-status');
+    status.setAttribute('aria-live', 'polite');
+    var all = el('button', 'btn primary', '🔊 读一读');
+    all.type = 'button';
+    all.setAttribute('aria-label', '逐行朗读整页');
+    bar.appendChild(all);
+
+    var groups = [
+      ['tone', '一、四声'],
+      ['whole', '二、整体认读'],
+      ['word', '三、音节词'],
+      ['blend', '四、拼一拼']
+    ];
+    var i, btn;
+    for (i = 0; i < groups.length; i++) {
+      btn = el('button', 'btn', groups[i][1]);
+      btn.type = 'button';
+      btn.setAttribute('data-read', groups[i][0]);
+      btn.setAttribute('aria-label', '读一读：' + groups[i][1]);
+      bar.appendChild(btn);
+    }
+    bar.appendChild(status);
+
+    all.addEventListener('click', function () {
+      speakDaily($$('.daily-page .daily-line'), status);
+    });
+    $$('.daily-readbar [data-read]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var sec = $('.daily-page [data-sec="' + b.getAttribute('data-read') + '"]');
+        speakDaily(sec ? $$('.daily-line', sec) : [], status);
+      });
+    });
+    if (!hasSpeech()) {
+      status.textContent = '（这个浏览器没有中文朗读）';
+    }
+    return bar;
+  }
+
+  function renderDaily() {
+    var data = buildDaily(cfg.day);
+    if (!data.vowels.length && !data.whole.length) {
+      showEmpty('暂时出不了每日拼读', '拼音数据没有读出来，刷新页面再试。');
+      setInfo('共 0 页', '先刷新页面');
+      setNote('');
+      return;
+    }
+    preview.appendChild(dailyReadBar());
+
+    var page = newPage();
+    var box = el('div', 'daily-page');
+    box.appendChild(dailyHead(data.day));
+    box.appendChild(dailyToneSection(data));
+    box.appendChild(dailyWholeSection(data));
+    box.appendChild(dailyWordSection(data));
+    box.appendChild(dailyBlendSection(data));
+    box.appendChild(dailySign());
+    page.appendChild(box);
+
+    setInfo('第 ' + data.day + ' 天 · 1 页',
+      '四声 ' + data.vowels.length + ' 组 · 整体认读 ' + data.whole.length + ' 个 · ' +
+      '音节词 ' + data.words.length + ' 个 · 拼一拼 ' + data.blends.length + ' 个 · A4 纵向');
+    setNote('');
   }
 
   /* ================================================================== *
@@ -1671,6 +2334,8 @@
     else if (cfg.mode === 'blend') renderBlend();
     else if (cfg.mode === 'tone') renderTone();
     else if (cfg.mode === 'letter') renderLetters();
+    else if (cfg.mode === 'trace') renderTrace();
+    else if (cfg.mode === 'daily') renderDaily();
     else if (cfg.mode === 'fill') {
       if (cfg.view === 'print') renderFillPrint();
       else renderFillScreen();
@@ -1694,7 +2359,8 @@
    * ================================================================== */
   function setMode(mode) {
     if (mode !== 'card' && mode !== 'blend' && mode !== 'tone' &&
-      mode !== 'letter' && mode !== 'fill' && mode !== 'wordpy') return;
+      mode !== 'letter' && mode !== 'trace' && mode !== 'fill' &&
+      mode !== 'wordpy' && mode !== 'daily') return;
     if (cfg.mode === mode) return;
     cfg.mode = mode;
     onChange();
@@ -1716,10 +2382,18 @@
     onChange();
   }
 
+  function setDay(value) {
+    value = parseInt(value, 10);
+    if (!(value >= 1 && value <= DAILY_DAYS) || value === cfg.day) return;
+    cfg.day = value;
+    onChange();
+  }
+
   function setPick(group, list) {
     if (group === 'init') cfg.init = list.slice();
     else if (group === 'fin') cfg.fin = list.slice();
     else if (group === 'letter') cfg.letters = list.slice();
+    else if (group === 'trace') cfg.traceLetters = list.slice();
     onChange();
   }
 
@@ -1728,6 +2402,9 @@
     if (group === 'letter') {
       order = LETTERS;
       arr = cfg.letters;
+    } else if (group === 'trace') {
+      order = TRACE_ORDER;
+      arr = cfg.traceLetters;
     } else {
       order = group === 'init' ? INITIALS : FINALS;
       arr = group === 'init' ? cfg.init : cfg.fin;
@@ -1823,9 +2500,11 @@
     syncChips('#initChips', cfg.init);
     syncChips('#finChips', cfg.fin);
     syncChips('#letterChips', cfg.letters);
+    syncChips('#traceChips', cfg.traceLetters);
     document.getElementById('initCnt').textContent = '（' + cfg.init.length + '）';
     document.getElementById('finCnt').textContent = '（' + cfg.fin.length + '）';
     document.getElementById('letterCnt').textContent = '（' + cfg.letters.length + '）';
+    document.getElementById('traceCnt').textContent = '（' + cfg.traceLetters.length + '）';
 
     syncSeg('#letterOpts', 'data-case', cfg.letterCase);
     syncSeg('#letterOpts', 'data-trace', String(cfg.trace));
@@ -1834,12 +2513,18 @@
     syncSeg('#fillOpts', 'data-view', cfg.view);
     syncSeg('#wordOpts', 'data-view', cfg.view);
 
+    daySel.value = String(cfg.day);
+    dayPrev.disabled = cfg.day <= 1;
+    dayNext.disabled = cfg.day >= DAILY_DAYS;
+
     cardOpts.hidden = cfg.mode !== 'card';
     blendOpts.hidden = cfg.mode !== 'blend';
     toneOpts.hidden = cfg.mode !== 'tone';
     letterOpts.hidden = cfg.mode !== 'letter';
+    traceOpts.hidden = cfg.mode !== 'trace';
     fillOpts.hidden = cfg.mode !== 'fill';
     wordOpts.hidden = cfg.mode !== 'wordpy';
+    dailyOpts.hidden = cfg.mode !== 'daily';
 
     if (sylInput.value !== cfg.sylText) sylInput.value = cfg.sylText;
   }
@@ -1900,11 +2585,24 @@
     letterOpts = document.getElementById('letterOpts');
     fillOpts = document.getElementById('fillOpts');
     wordOpts = document.getElementById('wordOpts');
+    traceOpts = document.getElementById('traceOpts');
+    dailyOpts = document.getElementById('dailyOpts');
+    daySel = document.getElementById('daySel');
+    dayPrev = document.getElementById('dayPrev');
+    dayNext = document.getElementById('dayNext');
     sylInput = document.getElementById('syl');
 
     buildChips(document.getElementById('initChips'), INITIALS, 'init', '声母');
     buildChips(document.getElementById('finChips'), FINALS, 'fin', '韵母');
     buildChips(document.getElementById('letterChips'), LETTERS, 'letter', '字母');
+    buildChips(document.getElementById('traceChips'), TRACE_ORDER, 'trace', '描红字母');
+
+    for (var d = 1; d <= DAILY_DAYS; d++) {
+      var opt = document.createElement('option');
+      opt.value = String(d);
+      opt.textContent = '第 ' + d + ' 天';
+      daySel.appendChild(opt);
+    }
 
     $$('.modebar button[data-mode]').forEach(function (b) {
       b.addEventListener('click', function () { setMode(b.getAttribute('data-mode')); });
@@ -1953,6 +2651,18 @@
     document.getElementById('letterNone').addEventListener('click', function () {
       setPick('letter', []);
     });
+    document.getElementById('traceAll').addEventListener('click', function () {
+      setPick('trace', TRACE_ORDER);
+    });
+    document.getElementById('traceVowels').addEventListener('click', function () {
+      setPick('trace', ['a', 'o', 'e', 'i', 'u', 'ü']);
+    });
+    document.getElementById('traceNone').addEventListener('click', function () {
+      setPick('trace', []);
+    });
+    daySel.addEventListener('change', function () { setDay(daySel.value); });
+    dayPrev.addEventListener('click', function () { setDay(cfg.day - 1); });
+    dayNext.addEventListener('click', function () { setDay(cfg.day + 1); });
     document.getElementById('fillNew').addEventListener('click', function () {
       cfg.seed++;
       onChange();
@@ -2069,6 +2779,12 @@
         stripTones: stripTones, joinSyllable: joinSyllable,
         parseSyllables: parseSyllables, hzOf: hzOf, afterJQX: afterJQX,
         LETTERS: LETTERS, splitSyllable: splitSyllable, hasTone: hasTone,
+        TRACE_ORDER: TRACE_ORDER, TRACE_POS: TRACE_POS, TRACE_LABEL: TRACE_LABEL,
+        TRACE_TONE_FINAL: TRACE_TONE_FINAL, traceTones: traceTones,
+        buildDaily: buildDaily, dailyWordPool: dailyWordPool,
+        dailyWordsForDay: dailyWordsForDay, dailyBlendsForDay: dailyBlendsForDay,
+        DAILY_VOWEL_PLAN: DAILY_VOWEL_PLAN, DAILY_WHOLE_PLAN: DAILY_WHOLE_PLAN,
+        WHOLE_CARDS: WHOLE_CARDS,
         buildSylPool: buildSylPool, buildWordPool: buildWordPool,
         buildQuestions: buildQuestions, buildWordQuestions: buildWordQuestions,
         normalizeTyped: normalizeTyped, lettersOf: lettersOf, judgeAnswer: judgeAnswer,

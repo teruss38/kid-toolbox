@@ -155,8 +155,59 @@
   color:#f2adad;
 }
 
+/* ---------- 基础笔画模板：一笔一块，每页 8 块（4 行 × 2 列） ----------
+   一块 = 标题（01 横 + 例字：一 十）+ 一行 3 格（描红那一笔 + 2 个空田字格）。
+   块高 = --bhcell + 8mm（标题区），约 30mm；2 列 × 4 行，A4 共 4 页。
+   格子大小由 JS 按纸张反推（--bhcell），不跟「格子大小」滑块走。 */
+.bhsheet{display:flex;flex-direction:column}
+/* 页脚压到纸张底部：预览时 .sheet 有固定最小高度，flex 的 auto 边距生效 */
+.bhsheet .sheetfoot{margin-top:auto}
+.bihua-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  grid-auto-rows:var(--bhblock,30mm);
+  column-gap:6mm;
+  row-gap:8mm;
+  align-content:start;
+}
+.bblock{
+  height:var(--bhblock,30mm);
+  margin:0;
+  overflow:hidden;
+  break-inside:avoid;
+  page-break-inside:avoid;
+  -webkit-print-color-adjust:exact;
+  print-color-adjust:exact;
+}
+.bhhead{
+  display:flex;align-items:baseline;justify-content:space-between;gap:2mm;
+  border-bottom:1px solid #eee;padding-bottom:.8mm;margin-bottom:1.2mm;
+  line-height:1.15;
+}
+.bhleft{display:flex;align-items:baseline;gap:.8mm;min-width:0}
+.bhno{font-size:10pt;font-weight:700;color:#c62828;font-variant-numeric:tabular-nums}
+.bhname{font-size:12.5pt;font-weight:700;color:#1c1c1c;white-space:nowrap}
+.bhex{font-size:8pt;color:#777;white-space:nowrap;flex:0 0 auto}
+.bhex .bhpy{
+  font-family:'Andika','PingFang SC',sans-serif;
+  color:#c62828;font-size:7.5pt;margin-left:1.2mm;
+}
+.bhrow{display:flex;justify-content:center;align-items:center;gap:1.8mm}
+.bhcell{
+  position:relative;flex:0 0 auto;
+  width:var(--bhcell,22mm);height:var(--bhcell,22mm);
+}
+.bhcell svg.cell{display:block;width:100%;height:100%}
+/* 笔画数据没下载到：用楷体淡红字兜底描红（例字整体） */
+.bhcell .zchartrace{font-size:calc(var(--bhcell,22mm) * .78)}
+
 @media print{
   .zblock{break-inside:avoid;page-break-inside:avoid}
+  .bblock{break-inside:avoid;page-break-inside:avoid}
+  /* 打印时 .sheet 的 min-height 被清成 0，基础笔画页要自己撑到一页高，
+     页脚才会落在纸底；留 24mm 余量，避免多出一张空白页。
+     index.html 里的 .sheet 规则带 !important，这里也必须带。 */
+  .bhsheet{min-height:calc(var(--ph) - 24mm) !important}
   /* 每个 .sheet 都是 .sheet-wrap 的唯一子元素，原 .sheet:last-child 会命中所有页，
      导致 page-break-after 失效。这里把分页挂到 .sheet-wrap 上，确保一页一张纸。 */
   .sheet{break-after:auto !important;page-break-after:auto !important}

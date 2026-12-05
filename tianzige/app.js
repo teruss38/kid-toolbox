@@ -38,7 +38,27 @@
        → 笔顺描红 → 笔顺空白（笔画数格）→ 整字行（3 格描红，每格上方四线格 +
        淡红描红拼音；其余空白组合格补满）→ 最多 2 个组词；按块高自动分页（A4 约 2 字/页）。
        笔顺条 / 笔画标号默认关，勾上才出现。 */
-    zonghe: { layout: 'zonghe', autoPage: 1, label: '综合练习', perPage: 2, cell: 12, trace: 0, rows: 1, numbers: 0, pinyin: 1, strokes: 0, words: 1, autoCell: 0, strokeTrace: 0, compact: 0 }
+    zonghe: { layout: 'zonghe', autoPage: 1, label: '综合练习', perPage: 2, cell: 12, trace: 0, rows: 1, numbers: 0, pinyin: 1, strokes: 0, words: 1, autoCell: 0, strokeTrace: 0, compact: 0 },
+    /* 基础笔画：32 个笔画，每页 8 块（4 行 × 2 列），一块 = 序号 / 笔画名 / 例字
+       → 描红例字里的那一笔（淡红）→ 2 个空田字格。版式固定：格子大小、每行格数、
+       每页块数都不跟滑块走（按纸张反推格子大小），所以这里把 perPage 锁成 8。 */
+    bihua: { layout: 'bihua', autoPage: 0, label: '基础笔画', perPage: 8, trace: 0, rows: 1, numbers: 0, pinyin: 1, strokes: 0, words: 0, autoCell: 0, strokeTrace: 0 }
+  };
+
+  /* 基础笔画：TEXTBOOKS_ZH 书级 strokes = [{name:'横', example:'一 十'}]；
+     hanzi-writer-data 只有笔顺 path / medians、没有笔画名，所以用一张
+     「笔画名|例字首字 → 第几笔」对照表。索引按例字的规范笔顺逐条核对过
+     （例：火 = 点撇撇捺，捺在第 4 笔；虫 = 竖横折横竖提点，提在第 5 笔）；
+     四、船的例字本身不含「横折折 / 横折弯」，取最接近的一笔（横折 / 横折钩），
+     保证描红仍是单独一笔。表里没有的例字再按 LESSON 自带的笔画名找，最后退回第一笔。 */
+  var BIHUA_PICK = {
+    '横|一': 1, '竖|上': 1, '撇|手': 1, '点|火': 1, '捺|火': 4,
+    '提|虫': 5, '横折|口': 2, '横撇|了': 1, '横钩|你': 4, '竖折|牙': 2,
+    '竖弯|西': 5, '竖提|比': 2, '竖钩|可': 5, '撇折|去': 4, '撇点|女': 1,
+    '弯钩|手': 4, '斜钩|我': 5, '卧钩|心': 2, '横折折|四': 2, '横折弯|船': 3,
+    '横折提|话': 2, '横折钩|用': 2, '横斜钩|风': 2, '竖折折|鼎': 6, '竖折撇|专': 3,
+    '竖弯钩|七': 2, '横折折折|凸': 4, '横折折撇|及': 2, '横折弯钩|九': 2,
+    '横撇弯钩|那': 5, '竖折折钩|马': 2, '横折折折钩|奶': 4
   };
 
   var cfg = {
@@ -151,6 +171,43 @@
         return { s: null, m: [] };
       });
   }
+
+  /* ---------------- 基础笔画数据 ---------------- */
+  /* 32 个笔画放在教材书级 strokes 里，按书取第一条有 strokes 的；
+     数据缺失时返回空数组，页面给提示而不是报错。 */
+  function bihuaList() {
+    var books = window.TEXTBOOKS_ZH || [];
+    for (var i = 0; i < books.length; i++) {
+      if (books[i] && books[i].strokes && books[i].strokes.length) {
+        /* 数据里「点」排在「捺」前；字帖要求基础四笔横/竖/撇/捺在前，
+           这里只把这两条对调，其余 30 条保持数据原顺序。 */
+        var list = books[i].strokes.slice(), n = -1, d = -1;
+        list.forEach(function (it, j) {
+          if (it && it.name === '捺') n = j;
+          if (it && it.name === '点') d = j;
+        });
+        if (n > d && d >= 0 && n >= 0) { var t = list[d]; list[d] = list[n]; list[n] = t; }
+        return list;
+      }
+    }
+    return [];
+  }
+  function firstHanzi(s) {
+    var m = String(s || '').match(/[\u4e00-\u9fa5]/);
+    return m ? m[0] : '';
+  }
+  function bihuaChar(item) { return firstHanzi(item && item.example); }
+  function bihuaIdx(name, ch, data) {
+    var n = BIHUA_PICK[name + '|' + ch];
+    if (n && data && data.s && n <= data.s.length) return n - 1;
+    var names = (window.LESSON && window.LESSON[ch] && window.LESSON[ch].strokes) || null;
+    if (names) {
+      var i = names.indexOf(name);
+      if (i >= 0 && data && data.s && i < data.s.length) return i;
+    }
+    return 0;                                  /* 取不到就描第一笔，仍然是单独一笔 */
+  }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
 
   /* ---------------- 拼音表（267KB，按需加载） ---------------- */
   var pinyinLoading = null, pinyinTried = false;
@@ -367,13 +424,13 @@
     });
     return g;
   }
-  /* 单笔例字：只画第 idx 笔，红色 */
-  function glyphSingle(strokes, idx) {
+  /* 单笔：只画第 idx 笔；默认红色（笔顺分解），基础笔画的描红传淡红 */
+  function glyphSingle(strokes, idx, fill) {
     var g = svgTag('g');
     g.setAttribute('transform', 'translate(0,900) scale(1,-1)');
     var p = svgTag('path');
     p.setAttribute('d', strokes[idx]);
-    p.setAttribute('fill', '#c62828');
+    p.setAttribute('fill', fill || '#c62828');
     g.appendChild(p);
     return g;
   }
@@ -437,6 +494,7 @@
       else if (mode === 'tracestep') s.appendChild(glyphTrace(data.s, step));
       else if (mode === 'step') s.appendChild(glyphStep(data.s, step));
       else if (mode === 'single') s.appendChild(glyphSingle(data.s, step));
+      else if (mode === 'singletrace') s.appendChild(glyphSingle(data.s, step, '#f2adad'));
     }
     if (opts && opts.number) s.appendChild(numberBadge(opts.number));
     return s;
@@ -819,6 +877,127 @@
     });
   }
 
+  /* ---------------- 基础笔画块：一笔一块 ---------------- */
+  /* 块内：标题行（01 横 + 例字：一 十）→ 一行 3 格：
+     第 1 格描红（例字里对应的那一笔，淡红；取不到 path 时整字淡红兜底）+
+     2 个空白田字格。位置 / 大小由 CSS 的 --bhcell / --bhblock 控制，一块约 30mm 高。 */
+  function bhBlankCell() {
+    var c = el('div', 'bhcell');
+    c.appendChild(svgCell(null, 'blank', 0, { dash: true }));
+    return c;
+  }
+  function buildBihuaBlock(item, idx, data) {
+    var name = String((item && item.name) || '');
+    var ex = String((item && item.example) || '');
+    var ch = bihuaChar(item);
+    var b = el('section', 'block bblock');
+    b.setAttribute('data-bihua', name);
+    b.setAttribute('data-char', ch);
+    b.setAttribute('aria-label', pad2(idx + 1) + ' ' + name + '，例字 ' + ex);
+    if (data && data.s) b.setAttribute('data-stroke', String(bihuaIdx(name, ch, data) + 1));
+
+    var head = el('div', 'bhhead');
+    var left = el('div', 'bhleft');
+    left.appendChild(el('span', 'bhno', pad2(idx + 1)));
+    left.appendChild(document.createTextNode(' '));
+    left.appendChild(el('span', 'bhname', name));
+    head.appendChild(left);
+
+    var right = el('div', 'bhex');
+    right.appendChild(el('span', 'bhexlb', '例字：' + ex));
+    if (cfg.pinyin && bhCellMM() >= 20) {
+      var py = ex.replace(/[^\u4e00-\u9fa5]/g, '').split('').map(function (c) { return pyOf(c); })
+        .filter(function (x) { return !!x; }).join(' ');
+      if (py) right.appendChild(el('span', 'bhpy', '· ' + py));
+    }
+    head.appendChild(right);
+    b.appendChild(head);
+
+    var row = el('div', 'bhrow');
+    var tc = el('div', 'bhcell bhtrace');
+    if (data && data.s && data.s.length) {
+      tc.appendChild(svgCell(data, 'singletrace', bihuaIdx(name, ch, data)));
+    } else {
+      /* CDN 不可用：例字整体淡红描红 + 空格，仍然能描能写 */
+      tc.appendChild(svgCell(null, 'blank', 0));
+      tc.appendChild(el('span', 'zchartrace', ch || name));
+      tc.className += ' bhfallback';
+    }
+    row.appendChild(tc);
+    row.appendChild(bhBlankCell());
+    row.appendChild(bhBlankCell());
+    b.appendChild(row);
+    return b;
+  }
+  /* 基础笔画每页固定 8 块（4 行 × 2 列）；32 个笔画 = 4 页。 */
+  var BIHUA_PER_PAGE = 8;
+  function paintBihua(items, allData) {
+    applyVars();
+    var preview = $('#preview');
+    var blocks = items.map(function (it, i) {
+      return buildBihuaBlock(it, i, allData[bihuaChar(it)] || { s: null, m: [] });
+    });
+    var total = Math.max(1, Math.ceil(blocks.length / BIHUA_PER_PAGE));
+    preview.innerHTML = '';
+    for (var pi = 0; pi < total; pi++) {
+      var wrap = el('div', 'sheet-wrap');
+      var sheet = el('div', 'sheet bhsheet');
+      var t = el('div', 'sheettitle');
+      t.appendChild(el('h1', '', cfg.headText || '写字练习'));
+      t.appendChild(el('div', 'sub', '基础笔画 ' + items.length + ' 个 · '
+        + (cfg.grid === 'mi' ? '米字格' : '田字格') + ' · ' + cfg.paper
+        + (cfg.orient === 'landscape' ? ' 横向' : ' 纵向') + ' · 第 ' + (pi + 1) + ' / ' + total + ' 页'));
+      sheet.appendChild(t);
+
+      var grid = el('div', 'bihua-grid');
+      blocks.slice(pi * BIHUA_PER_PAGE, (pi + 1) * BIHUA_PER_PAGE).forEach(function (b) { grid.appendChild(b); });
+      sheet.appendChild(grid);
+      if (cfg.footText) sheet.appendChild(el('div', 'sheetfoot', cfg.footText));
+      wrap.appendChild(sheet);
+      preview.appendChild(wrap);
+    }
+    $('#count').textContent = '共 ' + total + ' 页 · 每页 ' + BIHUA_PER_PAGE + ' 个笔画（共 '
+      + blocks.length + ' 个笔画）';
+    fitPinyin(preview);
+    fit();
+  }
+  /* 基础笔画：只取教材书级 strokes，不用生字表；拼音只为标题里的例字服务。 */
+  function renderBihua() {
+    var items = bihuaList();
+    if (!items.length) {
+      $('#preview').innerHTML = '<p class="empty">没有找到基础笔画数据（data/textbook-zh.js 的 strokes）</p>';
+      $('#count').textContent = '';
+      return;
+    }
+    var chars = [], seen = {};
+    items.forEach(function (it) {
+      var c = bihuaChar(it);
+      if (c && !seen[c]) { seen[c] = 1; chars.push(c); }
+    });
+    if (cfg.pinyin && bhCellMM() >= 20 && needPinyin(chars)) {
+      $('#status').textContent = '正在准备拼音…';
+      loadPinyin().then(renderBihua);
+      return;
+    }
+    $('#status').textContent = '正在准备笔画…';
+    Promise.all(chars.map(loadChar)).then(function (list) {
+      var all = {};
+      chars.forEach(function (c, i) { all[c] = list[i]; });
+      paintBihua(items, all);
+      var fail = chars.filter(function (c) { return !all[c] || !all[c].s; });
+      if (!fail.length) {
+        retryLeft = 2;
+        $('#status').textContent = '已生成 ' + items.length + ' 个笔画';
+      } else if (retryLeft > 0) {
+        $('#status').textContent = '⚠ ' + fail.join('、') + ' 的笔画数据没下载到，正在自动换源重试…';
+        scheduleStrokeRetry();
+      } else {
+        $('#status').textContent = '⚠ ' + fail.join('、') + ' 的笔画数据没下载到（已重试），例字改用整字描红';
+      }
+      syncLabels();
+    });
+  }
+
   /* ---------------- 分页 + 渲染 ---------------- */
   function cellMM(p) {
     p = p || paperInfo();
@@ -871,6 +1050,18 @@
     var byH = (p.ch - 92) / 6;               /* 版心高 - 页眉/页脚/块间距 - 块固定高 */
     return Math.max(8, Math.min(40, Math.floor(Math.min(byW, byH) * 10) / 10));
   }
+  /* 基础笔画格子：2 列 × 4 行，格子由纸张反推；一块 = 格子 + 8mm 标题区，约 30mm。
+     宽度：每列 (版心宽 - 列间距 6mm) / 2，里面 3 格 + 2×2mm 间距；
+     高度：4 行 + 3×4mm 行距 + 标题/页脚预留，取两者较小的，再限 8~22mm。 */
+  function bhCellMM() {
+    var p = paperInfo();
+    var colW = (p.cw - 6) / 2;
+    var byW = (colW - 4) / 3;
+    var gridH = Math.max(60, p.ch - 46);
+    var byH = (gridH - 3 * 4) / 4 - 8;
+    var v = Math.min(22, byW, byH);
+    return Math.max(8, Math.floor(v * 2) / 2);
+  }
   function pySize() {
     var v = parseInt(cfg.pySize, 10);
     if (!(v >= 14 && v <= 26)) v = 18;
@@ -909,6 +1100,10 @@
     root.setProperty('--zcell', zCellMM().toFixed(2) + 'mm');
     root.setProperty('--zpyh', '6mm');
     root.setProperty('--zgap', zGapMM().toFixed(2) + 'mm');
+    /* 基础笔画：3 格一行、2 列 × 4 行；块高 = 格子 + 8mm 标题区 */
+    var bhc = bhCellMM();
+    root.setProperty('--bhcell', bhc.toFixed(2) + 'mm');
+    root.setProperty('--bhblock', (bhc + 8).toFixed(2) + 'mm');
     root.setProperty('--pw', p.w + 'mm');
     root.setProperty('--ph', p.h + 'mm');
     var st = $('#pagestyle') || (function () { var e = document.createElement('style'); e.id = 'pagestyle'; document.head.appendChild(e); return e; })();
@@ -922,38 +1117,54 @@
   function syncLabels() {
     var z = cfg.layout === 'zonghe';
     var zc = isZCompact();
+    var bh = cfg.layout === 'bihua';
     [['perPage', ''], ['perRow', ''], ['cell', 'mm'], ['gap', 'mm'], ['trace', ''], ['rows', ''], ['pySize', 'pt']].forEach(function (p) {
       var v = $('#' + p[0] + 'V'); if (v) v.textContent = cfg[p[0]] + p[1];
       var n = $('#' + p[0]);
       if (n && +n.value !== +cfg[p[0]]) n.value = cfg[p[0]];    // 自动调整后同步滑块位置
-      if (n && p[0] === 'perPage') setDis(n, !!cfg.autoPage);
-      if (n && p[0] === 'trace') setDis(n, !!cfg.strokeTrace || z);
-      if (n && p[0] === 'rows') setDis(n, z);
+      if (n && p[0] === 'perPage') setDis(n, !!cfg.autoPage || bh);
+      if (n && p[0] === 'trace') setDis(n, !!cfg.strokeTrace || z || bh);
+      if (n && p[0] === 'rows') setDis(n, z || bh);
     });
-    var tv = $('#traceV'); if (tv) tv.textContent = z ? '固定' : (cfg.strokeTrace ? '按笔顺' : cfg.trace);   /* 放在循环之后，别被覆盖 */
+    var tv = $('#traceV'); if (tv) tv.textContent = (z || bh) ? '固定' : (cfg.strokeTrace ? '按笔顺' : cfg.trace);   /* 放在循环之后，别被覆盖 */
     $$('.seg[data-grid]').forEach(function (x) { x.classList.toggle('on', x.dataset.grid === cfg.grid); });
     $$('.preset').forEach(function (x) { x.classList.toggle('on', x.dataset.preset === cfg.preset); });
     $$('input[type=checkbox]').forEach(function (n) { if (n.id in cfg) n.checked = !!cfg[n.id]; });
     var zcb = $('#zongheCompact'); if (zcb) zcb.checked = !!cfg.compact;
     var p = paperInfo();
     var maxRow = cfg.autoCell ? 16 : Math.max(1, Math.floor((p.cw + cfg.gap) / (cfg.cell + cfg.gap)));
-    $('#hintRow').textContent = z
-      ? ('综合练习：一字一块（' + (zc ? '紧凑：10mm 格 + 笔顺描红 + 整字 + 1 个组词' : '信息条 + 笔顺 + 笔顺描红 + 笔顺空白 + 整字 + 组词') + '），每行 ' + zCols(zCellMM()) + ' 格（按版心补满），每页 ' + (cfg.autoPage ? '约 ' : '') + cfg.perPage + ' 块' + (cfg.autoPage ? '（按块高自动分页）' : ''))
-      : (cfg.autoCell
-        ? '格子自动铺满：每格 ' + cellMM(p).toFixed(1) + 'mm（' + (cfg.perRow) + ' 格/行）'
-        : (maxRow < 16 ? (cfg.paper + (cfg.orient === 'landscape' ? ' 横向' : ' 纵向') + ' 每行最多 ' + maxRow + ' 格') : ''));
-    setDis($('#cell'), z ? zc : !!cfg.autoCell);
-    setDis($('#perRow'), z);
-    setDis($('#autoCell'), z);
-    setDis($('#strokeTrace'), z);
+    var bhN = bihuaList().length || 32;
+    $('#hintRow').textContent = bh
+      ? ('基础笔画：' + bhN + ' 个笔画，每页 ' + BIHUA_PER_PAGE + ' 块（4 行 × 2 列），共 '
+        + Math.ceil(bhN / BIHUA_PER_PAGE) + ' 页；格子 ' + bhCellMM().toFixed(1) + 'mm（按纸张固定）')
+      : z
+        ? ('综合练习：一字一块（' + (zc ? '紧凑：10mm 格 + 笔顺描红 + 整字 + 1 个组词' : '信息条 + 笔顺 + 笔顺描红 + 笔顺空白 + 整字 + 组词') + '），每行 ' + zCols(zCellMM()) + ' 格（按版心补满），每页 ' + (cfg.autoPage ? '约 ' : '') + cfg.perPage + ' 块' + (cfg.autoPage ? '（按块高自动分页）' : ''))
+        : (cfg.autoCell
+          ? '格子自动铺满：每格 ' + cellMM(p).toFixed(1) + 'mm（' + (cfg.perRow) + ' 格/行）'
+          : (maxRow < 16 ? (cfg.paper + (cfg.orient === 'landscape' ? ' 横向' : ' 纵向') + ' 每行最多 ' + maxRow + ' 格') : ''));
+    setDis($('#cell'), bh ? true : (z ? zc : !!cfg.autoCell));
+    setDis($('#perRow'), z || bh);
+    setDis($('#autoCell'), z || bh);
+    setDis($('#autoPage'), bh);
+    setDis($('#strokeTrace'), z || bh);
+    /* 基础笔画是固定版式：只留拼音、格型、纸张可用，其余显示开关对它没有意义 */
+    setDis($('#numbers'), bh);
+    setDis($('#strokes'), bh);
+    setDis($('#words'), bh);
+    setDis($('#idioms'), bh);
+    setDis($('#pySize'), bh);
     /* 「笔顺条」「笔画标号」在综合练习里同样可用，不再禁用 */
     var znote = $('#zongheNote'); if (znote) znote.hidden = !z;
     var zrow = $('#zongheCompactRow'); if (zrow) zrow.hidden = !z;
     var zcnote = $('#zongheCompactNote'); if (zcnote) zcnote.hidden = !(z && zc);
-    var th = $('#traceHint'); if (th) th.hidden = z;
+    var bnote = $('#bihuaNote'); if (bnote) bnote.hidden = !bh;
+    var th = $('#traceHint'); if (th) th.hidden = z || bh;
     var cv = $('#cellV');
     if (cv) {
-      if (z && zc) {
+      if (bh) {
+        cv.textContent = bhCellMM().toFixed(1) + 'mm（固定）';
+        var bn = $('#cell'); if (bn) bn.value = bhCellMM();
+      } else if (z && zc) {
         cv.textContent = zCellMM() + 'mm（紧凑）';
         var cn = $('#cell'); if (cn) cn.value = zCellMM();   /* 滑块位置也跟着显示 10mm */
       } else {
@@ -1082,6 +1293,7 @@
   }
 
   function render() {
+    if (cfg.layout === 'bihua') { renderBihua(); return; }
     var chars = [];
     cfg.chars.replace(/[^一-龥]/g, '').split('').forEach(function (c) { if (chars.indexOf(c) < 0) chars.push(c); });
     var p = paperInfo();
@@ -1152,8 +1364,10 @@
     cfg.layout = PRESETS[id].layout || '';
     if (rerender !== false) { onChange(); }
   }
-  /* 综合练习里改格子/字号/拼音等，模板仍是「综合练习」，别掉回「自定义」 */
-  function markCustom() { if (cfg.layout !== 'zonghe' && cfg.preset !== 'custom') cfg.preset = 'custom'; }
+  /* 综合练习 / 基础笔画里改格子/字号/拼音等，模板仍是原模板，别掉回「自定义」 */
+  function markCustom() {
+    if (cfg.layout !== 'zonghe' && cfg.layout !== 'bihua' && cfg.preset !== 'custom') cfg.preset = 'custom';
+  }
   function bind() {
     [['perPage', 'perPage'], ['perRow', 'perRow'], ['cell', 'cell'], ['gap', 'gap'], ['trace', 'trace'], ['rows', 'rows']]
       .forEach(function (kv) {

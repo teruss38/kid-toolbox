@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>控笔练习 · 直线 / 曲线 / 折线 / 图形 / 描点（可打印）</title>
+<meta name="description" content="免费控笔练习纸生成器：直线、曲线、折线、组合图形、描点连线，难度和线距可调，A4 / B5 纵向打印，练写长、写直、写匀。">
+<link rel="canonical" href="https://teruss38.github.io/kid-toolbox/kongbi/">
+<meta name="theme-color" content="#2f6df6">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="小朋友工具箱">
+<meta property="og:title" content="控笔练习 · 直线 / 曲线 / 折线 / 组合图形 / 描点连线">
+<meta property="og:description" content="免费控笔练习纸生成器：直线、曲线、折线、组合图形、描点连线，难度和线距可调，A4 / B5 纵向打印。">
+<meta property="og:url" content="https://teruss38.github.io/kid-toolbox/kongbi/">
+<meta property="og:image" content="https://teruss38.github.io/kid-toolbox/docs/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="style.css">
+<style id="pageRule"></style>
+</head>
+<body class="paper-a4">
+
+<div class="bar no-print">
+  <a class="btn" href="../index.html">← 看板</a>
+  <h1>控笔练习</h1>
+  <span class="sub">直线 · 曲线 · 折线 · 组合图形 · 描点连线</span>
+  <span class="spacer"></span>
+  <span id="status"></span>
+  <button class="btn primary" id="print" type="button">打印 / 存 PDF</button>
+</div>
+
+<div class="layout">
+  <aside class="panel no-print" aria-label="控笔练习设置">
+    <section class="grp">
+      <h2 id="hTypes">练习类型（可多选）</h2>
+      <div class="type-grid" role="group" aria-labelledby="hTypes">
+        <button class="type-btn" type="button" data-type="line" aria-pressed="true"><b>直线</b><small>横线 · 竖线 · 斜线</small></button>
+        <button class="type-btn" type="button" data-type="curve" aria-pressed="true"><b>曲线</b><small>波浪 · 弧线 · 圆圈</small></button>
+        <button class="type-btn" type="button" data-type="zigzag" aria-pressed="true"><b>折线</b><small>锯齿 · 方波</small></button>
+        <button class="type-btn" type="button" data-type="shape" aria-pressed="true"><b>组合图形</b><small>螺旋 · 回形 · 轮廓</small></button>
+        <button class="type-btn" type="button" data-type="dots" aria-pressed="true"><b>描点连线</b><small>圆点阵列 · 连点成线</small></button>
+      </div>
+      <p class="hint" id="typeNote">已选 5 种（全选）。每页每类至少一条。</p>
+      <p class="hint">勾几个就练几种，顺序固定为直线 → 曲线 → 折线 → 图形 → 描点；地址栏会记住当前选择。</p>
+    </section>
+
+    <section class="grp">
+      <h2 id="hLevel">难度</h2>
+      <div class="seg" role="group" aria-labelledby="hLevel">
+        <button class="level-btn" type="button" data-level="1" aria-pressed="false">简单</button>
+        <button class="level-btn" type="button" data-level="2" aria-pressed="true">普通</button>
+        <button class="level-btn" type="button" data-level="3" aria-pressed="false">难</button>
+      </div>
+      <p class="hint" id="levelNote">普通：线距约 6.2mm，线宽 0.4mm，每页 5 条。</p>
+      <p class="hint">难度改的是线距、线宽和每页条数：简单更疏更粗，难更密更细。</p>
+    </section>
+
+    <section class="grp">
+      <h2 id="hPaper">纸型</h2>
+      <div class="seg paper" role="group" aria-labelledby="hPaper">
+        <button class="paper-btn" type="button" data-paper="a4" aria-pressed="true">A4</button>
+        <button class="paper-btn" type="button" data-paper="b5" aria-pressed="false">B5</button>
+      </div>
+      <p class="hint" id="paperNote">A4（210×297mm），页边距 12mm；只做纵向。</p>
+    </section>
+
+    <section class="grp">
+      <h2>页数</h2>
+      <div class="panel-count"><span>当前版式</span><span id="panelInfo" role="status" aria-live="polite">共 1 页</span></div>
+      <p class="hint">每页 4–6 条练习，每条一种图案，宽度占满版心。屏幕上几页，打印就是几页。</p>
+    </section>
+  </aside>
+
+  <main class="stage" aria-label="练习纸预览">
+    <div class="stage-top no-print">
+      <span id="stageInfo">共 1 页 · A4 纵向</span>
+      <span>预览即打印效果</span>
+    </div>
+    <div class="preview" id="preview"></div>
+    <noscript><p class="hint no-print">这个工具需要浏览器运行一点点本地脚本，请打开 JavaScript 后刷新页面。</p></noscript>
+  </main>
+</div>
+
+<footer class="site-foot no-print">
+  <p><b>隐私：</b>控笔练习纸不登录、不上传、不收集任何数据，所有图案都在这台设备的浏览器里生成，断网也能用。</p>
+  <p>打印：纸张选 A4 / B5 后点右上角「打印 / 存 PDF」，缩放 100%、页边距用默认值即可。</p>
+</footer>
+
+<script src="app.js"></script>
+<script src="../assets/pwa.js"></script>
+</body>
+</html>

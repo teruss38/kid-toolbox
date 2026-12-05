@@ -30,9 +30,10 @@
 | 💾 我的数据 | [/mydata/](https://teruss38.github.io/kid-toolbox/mydata/) | 导出 / 导入 / 清空本机数据 |
 | 📕 错题本 | [/cuoti/](https://teruss38.github.io/kid-toolbox/cuoti/) | 口算错题 / 错字 / 生词汇总成专项练习 |
 | 🔊 家长听写模式 | [/dictation/](https://teruss38.github.io/kid-toolbox/dictation/) | 电脑报词，孩子在本子上写 |
-| 🔡 拼音卡 / 拼读 / 字母书写 / 音节填空 / 词语注音 | [/pinyin/](https://teruss38.github.io/kid-toolbox/pinyin/) | 声母韵母卡 + 拼读 + 四声练习 |
+| 🔡 拼音卡 / 拼读 / 字母书写 / 音节填空 / 词语注音 / 拼音描红 / 每日拼读 | [/pinyin/](https://teruss38.github.io/kid-toolbox/pinyin/) | 声母韵母卡 + 拼读 + 四声练习 |
 | 🔠 自然拼读 | [/phonics/](https://teruss38.github.io/kid-toolbox/phonics/) | 26 个字母音 + 22 个词族 + 10 题拼读练习 |
 | 📄 空白练习纸 | [/blank/](https://teruss38.github.io/kid-toolbox/blank/) | 四线三格 / 作文方格 / 田字格 / 竖式 |
+| ✏️ 控笔练习 | [/kongbi/](https://teruss38.github.io/kid-toolbox/kongbi/) | 直线 / 曲线 / 折线 / 组合图形 / 描点连线，练写长写直写匀 |
 | ✖️ 乘法口诀 / 竖式纸 | [/koujue/](https://teruss38.github.io/kid-toolbox/koujue/) | 口诀表 + 竖式加减题 |
 | 📚 一周练习包 | [/week/](https://teruss38.github.io/kid-toolbox/week/) | 一份词表生成周一到周五 5 页 |
 | 🧪 测试卷（语数英） | [/exam/](https://teruss38.github.io/kid-toolbox/exam/) | 按教材单元出单元 / 期中 / 期末卷 |

@@ -5,7 +5,7 @@
    - 静态资源（css/js/png/woff2）：缓存优先 + 后台更新 → 秒开
    - 只处理同源 GET
 */
-const VERSION = 'v3.38.0';
+const VERSION = 'v3.40.0';
 const CACHE = 'kt-' + VERSION;
 
 /* 首屏外壳：装 SW 时就抓下来 */
@@ -72,6 +72,9 @@ const PRECACHE = [
   'blank/index.html',
   'blank/app.js',
   'blank/style.css',
+  'kongbi/index.html',
+  'kongbi/app.js',
+  'kongbi/style.css',
   'koujue/index.html',
   'koujue/app.js',
   'koujue/style.css',

@@ -203,6 +203,82 @@ input[type=text]::placeholder{color:var(--muted)}
 .lgrid{display:block;overflow:visible}
 .ltrace text{fill:#eeb2b2}
 
+/* ---------------- 拼音描红 ---------------- */
+.trace-blocks{overflow:hidden}
+.trace-block{height:calc(261mm / 2);box-sizing:border-box;padding:1.5mm 0;
+             display:flex;flex-direction:column;min-height:0}
+.trace-block+.trace-block{border-top:.25mm dashed var(--p-line)}
+.trace-title{height:9mm;display:flex;align-items:baseline;gap:2mm;
+             font-family:var(--p-pinyin);font-size:15pt;color:var(--p-ink)}
+.trace-letter{font-weight:700;line-height:1}
+.trace-pos{font-family:var(--p-hanzi);font-size:10.5pt;color:var(--p-ink-3)}
+.trace-row{flex:1 1 0;display:flex;align-items:center;gap:2mm;min-height:0}
+.trace-cell{flex:0 0 var(--tcw,21.5mm);width:var(--tcw,21.5mm);line-height:0}
+.trace-svg{display:block;overflow:visible}
+.trace-model text{fill:#eeb2b2}
+
+/* ---------------- 每日拼读 ---------------- */
+.daily-readbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+               width:100%;max-width:900px;margin:0 0 12px}
+.daily-readbar .btn{min-height:38px;font-size:13px;padding:0 12px}
+.daily-readbar .btn.primary{font-weight:600}
+.daily-read-status{font-size:12.5px;color:var(--muted)}
+.daily-line.reading{background:#fff2bf;border-radius:1.5mm}
+.daily-page{height:100%;min-height:272mm;display:flex;flex-direction:column;
+            gap:2.5mm;color:var(--p-ink)}
+.daily-head{height:14mm;box-sizing:border-box;padding-bottom:1.6mm;
+            border-bottom:.3mm solid var(--p-line);
+            display:flex;align-items:flex-end;justify-content:space-between;gap:4mm}
+.daily-head-title{display:flex;align-items:baseline;gap:3mm;font-family:var(--p-hanzi);
+                  font-size:17pt;font-weight:700;color:var(--p-ink);white-space:nowrap}
+.daily-day{font-size:15pt;font-weight:700;color:var(--p-ink)}
+.daily-head-info{font-size:10pt;color:var(--p-ink-2);white-space:nowrap}
+.daily-blank{display:inline-block;width:27mm;height:1.15em;vertical-align:-.18em;
+             border-bottom:.3mm solid var(--p-rule);margin:0 3mm 0 1mm}
+.daily-sec{display:flex;flex-direction:column;min-height:0}
+.daily-sec-head{height:7mm;display:flex;align-items:center;justify-content:space-between}
+.daily-sec-title{margin:0;font-family:var(--p-hanzi);font-size:11.5pt;font-weight:700;
+                 color:var(--p-ink);letter-spacing:.5px}
+.daily-tone-grid{display:grid;grid-template-columns:1fr 1fr;gap:1mm 5mm}
+.daily-tone-row{height:16mm;display:flex;align-items:center;gap:2.4mm;padding:0 2mm;
+                border-bottom:.2mm dashed var(--p-line)}
+.daily-tone-lab{flex:0 0 8mm;font-family:var(--p-pinyin);font-size:18pt;font-weight:700;
+                color:var(--p-ink);line-height:1}
+.daily-tone-val{font-family:var(--p-pinyin);font-size:18pt;color:var(--p-ink);
+                letter-spacing:1mm}
+.daily-whole-grid{display:grid;gap:1mm 2mm}
+.daily-whole{height:18mm;box-sizing:border-box;border:.2mm solid var(--p-line);
+             border-radius:1.5mm;display:flex;flex-direction:column;
+             align-items:center;justify-content:center;gap:.4mm;overflow:hidden}
+.whole-py{font-family:var(--p-pinyin);font-size:14pt;line-height:1.1;color:var(--p-ink);
+          white-space:nowrap}
+.whole-tone{font-family:var(--p-pinyin);font-size:9pt;line-height:1.15;color:var(--p-ink-3);
+            white-space:nowrap}
+.daily-word-grid{display:grid;grid-template-columns:1fr 1fr;gap:1mm 5mm}
+.daily-word{height:14mm;display:flex;align-items:baseline;gap:3mm;padding:0 2mm;
+            border-bottom:.2mm dashed var(--p-line)}
+.daily-word-py{font-family:var(--p-pinyin);font-size:17pt;color:var(--p-ink);
+               white-space:nowrap}
+.daily-word-hz{font-family:var(--p-hanzi);font-size:10pt;color:var(--p-ink-2)}
+.daily-blend-grid{display:grid;grid-template-columns:1fr 1fr;gap:1mm 5mm}
+.daily-blend{height:14mm;display:flex;align-items:center;gap:.6mm;padding:0 2mm;
+             border-bottom:.2mm dashed var(--p-line);
+             font-family:var(--p-pinyin);font-size:14pt;color:var(--p-ink);white-space:nowrap}
+.dc-op{color:var(--p-muted)}
+.dc-syl{font-weight:700}
+.dc-hz{font-family:var(--p-hanzi);font-size:9pt;color:var(--p-ink-3);margin-left:auto}
+.daily-sign{margin-top:auto;padding-top:3mm;font-size:11pt;color:var(--p-ink-2);
+            font-family:var(--p-hanzi);display:flex;align-items:baseline;gap:2mm}
+.daily-sign-line{display:inline-block;width:60mm;border-bottom:.3mm solid var(--p-rule);
+                 height:1.2em;vertical-align:-.2em}
+
+/* 下拉框（每日拼读选第几天） */
+select{width:100%;min-height:40px;padding:0 10px;border:1px solid var(--line);
+       border-radius:9px;background:var(--card);color:var(--fg);font:inherit;font-size:14px;
+       outline:none}
+select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
 /* ---------------- 屏幕练习：音节填空 / 词语注音 ---------------- */
 #fillOpts .ctl{grid-template-columns:56px minmax(0,1fr)}
 #fillOpts .ctl .seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
@@ -368,13 +444,20 @@ input[type=text]::placeholder{color:var(--muted)}
   /* 纸上一律深色，避免深色模式或彩色字影响打印 */
   .sh-title,.kbig,.kex-hz,.beq-a,.beq-syl,.tlab,.tpy,.thz,
   .llab-u,.llab-l,.fprompt,.fclue,.ansmain,
-  .whz,.wanshz,.wanspy{color:#000 !important}
+  .whz,.wanshz,.wanspy,
+  .trace-title,.trace-letter,.daily-head-title,.daily-day,.daily-sec-title,
+  .daily-tone-lab,.daily-tone-val,.whole-py,.daily-word-py,.daily-blend,.dc-syl{color:#000 !important}
   .sh-meta,.kex-py,.beq-op,.beq-tone,.thlab,.thcol,
-  .fno,.fop,.ansno,.ansfull{color:#333 !important}
+  .fno,.fop,.ansno,.ansfull,
+  .trace-pos,.whole-tone,.daily-word-hz,.dc-op,.dc-hz,.daily-head-info,
+  .daily-sign,.daily-sign-line{color:#333 !important}
   .kgrid text{fill:#000 !important}
   .ltrace text{fill:#e8a9a9 !important}
+  .trace-model text{fill:#e8a9a9 !important}
   .lgrid line,.tzgrid line,.tzgrid rect{stroke:#333 !important}
   .tzgrid line{stroke-width:.25 !important}
+  .daily-whole{border-color:#ddd !important}
+  .daily-line.reading{background:transparent !important}
   .cut{border-color:#b9c2cc !important}
   .page,.page *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
