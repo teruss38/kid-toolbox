@@ -616,7 +616,7 @@ function gridSVG(width, nCells, cell, example, tint, fs, gridH){
   out.push('<svg class="ln" viewBox="0 0 ' + width.toFixed(3) + ' ' + h.toFixed(3) +
            '" preserveAspectRatio="none" style="width:' + width.toFixed(3) + 'mm;height:' + h.toFixed(3) + 'mm">');
   if (tint) out.push('<rect x="0" y="0" width="' + cell.toFixed(3) + '" height="' + h.toFixed(3) + '" fill="#fdfaf3"/>');
-  [[0,.32,'#93a5b7'],[space,.26,'#b6c4d2'],[2*space,.48,'#6f869e'],[3*space,.26,'#a7b7c7']]
+  [[0.18,.32,'#93a5b7'],[space,.26,'#b6c4d2'],[2*space,.48,'#6f869e'],[h-0.16,.26,'#a7b7c7']]
     .forEach(([y,w,c]) => out.push('<line x1="0" y1="' + y.toFixed(3) + '" x2="' + width.toFixed(3) + '" y2="' + y.toFixed(3) +
       '" stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="square"/>'));
   for (let k = 1; k < nCells; k++){
