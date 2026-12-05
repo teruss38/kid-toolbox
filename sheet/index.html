@@ -22,12 +22,13 @@
               font-weight:400; font-style:normal; font-display:block; }
   @font-face{ font-family:'Andika'; src:url('../assets/fonts/andika-bold.woff2') format('woff2');
               font-weight:700; font-style:normal; font-display:block; }
-  /* 四线格范字专用：字形还是 Andika，只把字体行盒收紧到实际墨迹（实测最高 0.79em、最低 0.24em）。
+  /* 四线格范字专用：字形还是 Andika，只把字体行盒收紧到实际墨迹
+     （canvas 实测 x=0.50em、d=0.78em、g=0.24em；JS 量完会把这里换成实测值）。
      Andika 的字体行盒是 1.22em / 0.39em（远大于字形），Chromium 的 SVG getBBox() 按行盒算，
-     不收紧的话字明明没出线、量出来也会顶到线外。 */
+     不收紧的话字明明没出线、量出来也会顶到线外。78% / 24% 是实测值，JS 再按 canvas 校准。 */
   @font-face{ font-family:'AndikaGrid'; src:url('../assets/fonts/andika-regular.woff2') format('woff2');
               font-weight:400; font-style:normal; font-display:block;
-              ascent-override:80%; descent-override:25%; line-gap-override:0%; }
+              ascent-override:78%; descent-override:24%; line-gap-override:0%; }
   :root{ --s:1; }
   body{ background:#eef0f4; }
 
@@ -265,8 +266,9 @@ ruby rt{ font-size:var(--py-rt,.68em); color:#c62828; line-height:1; letter-spac
   <p><b>正面抄写</b>：左边只留编号和音标，四线格横跨整行版心：<b>1 个范字 + 4 个空格</b>。整页字号统一，按本页最长单词反算（0.1mm 取整），空格宽度保证能完整写下最长词。<b>反面默写</b>：同样 4 个空格，音标在左侧，中文和重点音标提示在格子上面一行。</p>
   <p>格线只画在格与格之间，空格里面没有竖线；范字区左侧也不画竖线。格子上面一行小字是 CEFR 等级、词频、词性、中文、例句、拼读切分和记忆点，它和四线格紧贴成一组，组与组之间才留白；词不足一页时，空白行也按同样间距排。</p>
   <p><b>教材词表</b>：左侧可以按「教材 → 单元」选，点「填入本单元」就把这一课的词铺成一张纸（「追加」可以把两个单元拼一份）。目前内置<b>沪教版（深圳）一年级上册</b> 6 个单元 35 个词；<b>剑桥、新概念</b>这类没有公开词表的课程，把单词贴进词表后点「把当前词表存为单元」，就会出现在「我的词表」里（存在这台设备上）。</p>
-  <p>四线三格总高 7.8～13.6mm，跟着每页行数自动缩放（10 行 13.6mm，12 行约 10.8mm，14 行约 7.8mm），字号仍按「2 × 单格高」反算。字母 <code>a c e o m n</code> 的高度正好等于中间一格，
-  头顶贴第 2 条线、底坐第 3 条线（基线）；<code>g p y</code> 的下伸落在第 4 条线以上。</p>
+  <p>四线三格按 Andika 的实测字形比例画，<b>不是三等分</b>：上格 = 上伸部（约 0.28 × 字号）、中格 = x 高（0.50 × 字号）、下格 = 下伸部（约 0.24 × 字号）。
+  所以 <code>a c e o m n</code> 正好坐满中间一格、头顶贴第 2 条线、底坐第 3 条线（基线）；<code>d l h</code> 的头顶正好贴第 1 条线；<code>g p y</code> 的下伸底正好贴第 4 条线。
+  格高跟着本页字号走（10 行约 9.7～9.9mm，12 行约 8.1mm，14 行约 6.0mm）；字号仍按「2 × 单格高」封顶，再按本页最长单词收窄。</p>
 
   <h2>音标（IPA）</h2>
   <p>本站用<b>英式音标</b>。几个符号：</p>
@@ -353,25 +355,166 @@ const ROW_AVAIL = PAGE_H - HEAD_FOOT;    /* 246.5mm，10 行默认档的可用�
 const META_H = 6;                        /* 信息行高（mm） */
 const META_GAP = 1;                      /* 信息行距格子顶（mm），验收 ≤1.5 */
 const GROUP_H = META_H + META_GAP;       /* 一个词「信息 + 间隙」除格子外占的高度 */
-const GRID_MAX = 13.6, GRID_MIN = 7.8;   /* 四线格总高范围（mm）：14 行要留 3mm 组间距，格高下限 7.8 */
-const GAP_MIN = 3, GAP_MAX = 8;          /* 行与行之间的间距范围（mm） */
-/* 先按「至少留 3mm 组间距」反算格高，格高再受 7.8～13.6mm 约束。
-   10 行 → 13.6mm；12 行 → 约 10.8mm；14 行 → 约 7.8mm。 */
+const GRID_MAX = 13.6, GRID_MIN = 7.8;   /* 字号封顶用的「预算格高」范围（mm）：14 行要留 3mm 组间距 */
+const GAP_MIN = 3, GAP_MAX = 10;         /* 行与行之间的间距范围（mm） */
+/* 先按「至少留 3mm 组间距」反算预算格高，再受 7.8～13.6mm 约束。
+   注意：这只是字号的上限（2 × 单格高），真正画出来的格高由字体墨迹决定，
+   见下面的 gridBox()——上伸 0.78em + 下伸 0.24em = 1.02em，比三等分的 1.5em 矮。 */
 const calcGridH = () => {
   const per = (ROW_AVAIL - (ROWS - 1) * GAP_MIN) / ROWS;
   return Math.max(GRID_MIN, Math.min(GRID_MAX, per - GROUP_H));
 };
-/* 组间距 = (可用高 - 行数×组高) / (行数-1)，限制 3～8mm；超过 8mm 时封顶，
-   剩余留白留到页底。按上面的格高反算，10/12/14 行都落在 3～8mm 内。 */
-const calcRowGap = () => {
-  const gh = calcGridH();
+/* 字号 = 2 × 单格高（space）：x 高度（0.5em）正好占满中间一格；
+   上伸部/下伸部按字体实测比例自然落到线 1 / 线 4。公式保持不变。 */
+const calcFs = () => 2 * (calcGridH() / 3);
+
+/* ===== 四线位置：按 Andika 的真实字形比例，不再等距三格 =====
+   canvas 实测（100px 字号）：x 高 50、d 上伸 78、g 下伸 24，
+   即 xhR=0.50、ascR=0.78、descR=0.24。页面加载时量一次（见 measureGrid），
+   量不到就退回这组实测值。
+   以线 1 为 0、fs 为字号（mm），四条线从上到下是：
+     线1 = 0
+     线2 = (ascR - xhR) * fs   ← 上格 = 上伸部高度
+     线3 = ascR * fs           ← 基线，字母主体底部
+     线4 = (ascR + descR) * fs ← 下伸部底
+   这样 d/l 的顶贴线 1、a/s/n 坐满中格、g/y 的底贴线 4。 */
+const MET = { xh: 0.5, asc: 0.78, desc: 0.24 };
+/* SVG 上下各留一点边，免得最上/最下那条线被画布边缘裁掉一半。 */
+const EDGE = 0.35;
+
+/* Chromium 的 getBBox() 会把字形墨迹向外取整到整 px（最多约 0.26mm），
+   d 的墨迹正好顶在线 1 上，取整后 bbox 会比线 1 高出一点；f / b 的字形本来就比 d
+   高约 0.02em，在小字号下取整得更狠（能到 0.4～0.5mm）。所以线 1 按「本页范字里
+   bbox 上边界最高的那个」往上让出 inset，让 bbox 与墨迹各留一半公差：
+   bbox 最多高出线 1 约 0.18mm，d 的墨迹最多离线 1 约 0.3mm（都在验收公差内）。
+   验收线是 0.2mm，这里留 0.02mm 余量给取整抖动。 */
+const BBOX_TOL = 0.18;       /* bbox 上边界最多高出线 1 多少（mm） */
+const INSET_MAX = 0.34;      /* 线 1 让位上限（mm），保证 d 的墨迹离线 1 不超过 0.34 */
+let GRID_PROBE = null;
+const BBOX_OVER = {};
+/* 在同样的「1 单位 = 1mm」坐标系里量一个词的 bbox 上边界比 d 的墨迹上伸高多少。 */
+function bboxOverText(text, fs){
+  const key = fs.toFixed(2) + '|' + text;
+  if (BBOX_OVER[key] !== undefined) return BBOX_OVER[key];
+  let over = 0;
+  try {
+    const NS = 'http://www.w3.org/2000/svg';
+    if (!GRID_PROBE) {
+      GRID_PROBE = document.createElementNS(NS, 'svg');
+      GRID_PROBE.setAttribute('viewBox', '0 0 100 100');
+      GRID_PROBE.setAttribute('width', '100mm');
+      GRID_PROBE.setAttribute('height', '100mm');
+      GRID_PROBE.setAttribute('aria-hidden', 'true');
+      GRID_PROBE.style.cssText = 'position:absolute;left:-2000px;top:0;width:100mm;height:100mm;visibility:hidden';
+      document.body.appendChild(GRID_PROBE);
+    }
+    const t = document.createElementNS(NS, 'text');
+    t.setAttribute('x', '10');
+    t.setAttribute('y', '50');
+    t.setAttribute('font-family', 'AndikaGrid');
+    t.setAttribute('font-size', fs.toFixed(3));
+    t.textContent = text;
+    GRID_PROBE.appendChild(t);
+    const bb = t.getBBox();
+    over = (50 - bb.y) - MET.asc * fs;      /* bbox 上边界 - d 的墨迹上伸 */
+    t.remove();
+  } catch (e) { over = 0; }
+  if (!(over > -1) || over > 1.5) over = 0;
+  BBOX_OVER[key] = over;
+  return over;
+}
+/* 一页共用一个上边距：取本页范字里 bbox 最高的那个。目标：bbox 最多高出线 1 0.18mm。 */
+function pageInset(fs, words){
+  let over = 0;
+  for (let i = 0; i < words.length; i++) over = Math.max(over, bboxOverText(words[i], fs));
+  return Math.min(INSET_MAX, Math.max(0, over - BBOX_TOL));
+}
+/* 由字号反推这一行四线格的真实几何（单位 mm，y 都是 SVG 坐标）。 */
+function gridBox(fs, inset){
+  const h = (MET.asc + MET.desc) * fs;          /* 线 1（标称）→ 线 4 */
+  inset = inset || 0;
+  const inkTop = EDGE + inset;                  /* d 的墨迹上沿 */
+  return {
+    h: h,
+    inset: inset,
+    y1: EDGE,
+    y2: inkTop + (MET.asc - MET.xh) * fs,       /* 线 2：x 高顶 */
+    y3: inkTop + MET.asc * fs,                  /* 线 3：基线 */
+    y4: inkTop + h,                             /* 线 4：下伸底 */
+    boxH: h + 2 * EDGE + inset                  /* SVG 高度（含上下留边） */
+  };
+}
+/* 组间距 = (可用高 - 行数×行内容高) / (行数-1)，限制 3～10mm；超过 10mm 时封顶，
+   剩余留白留到页底。行内容高随字号变（格高按墨迹算，比原来矮），所以每页各自算。 */
+function rowGapOf(fs, inset){
+  const gh = gridBox(fs, inset).boxH;
   let gap = (ROW_AVAIL - ROWS * (gh + GROUP_H)) / Math.max(1, ROWS - 1);
   if (gap > GAP_MAX) gap = GAP_MAX;      /* 剩余留白留到页底 */
   if (gap < GAP_MIN) gap = GAP_MIN;      /* 兜底：格高已到下限时仍给 3mm（不应触发） */
   return gap;
-};
-/* 字号 = 2 × 单格高（space）：x 高度正好占满中间一格，上伸/下伸也都在四线内 */
-const calcFs = () => 2 * (calcGridH() / 3);
+}
+
+/* ===== 字体度量：页面里用 canvas 量一次，再据此定四条线的位置 =====
+   把 AndikaGrid 的行盒收紧到实测墨迹后：没有上伸/下伸的字（a/s/n）bbox 上边界
+   正好是线 1、下边界是线 4；d/g 这类字形本身有墨迹，bbox 由字形决定，另有
+   整 px 取整误差（见 pageInset 的让位）。 */
+function applyGridFace(){
+  let el = document.getElementById('gridFace');
+  if (!el) { el = document.createElement('style'); el.id = 'gridFace'; document.head.appendChild(el); }
+  el.textContent = "@font-face{font-family:'AndikaGrid';" +
+    "src:url('../assets/fonts/andika-regular.woff2') format('woff2');" +
+    "font-weight:400;font-style:normal;font-display:block;" +
+    "ascent-override:" + (MET.asc * 100).toFixed(2) + "%;" +
+    "descent-override:" + (MET.desc * 100).toFixed(2) + "%;line-gap-override:0%;}";
+}
+/* 量 'x'（x 高）、'd'（上伸）、'g'（下伸）三个字的墨迹高度，除以字号得到比例。
+   返回 true 表示比例和默认值不同、重写了 AndikaGrid 的行盒（字体要重新加载）。 */
+function measureGrid(){
+  try {
+    if (!document.fonts || !document.fonts.check || !document.fonts.check('100px Andika')) return false;
+    const ctx = document.createElement('canvas').getContext('2d');
+    if (!ctx || !ctx.measureText) return false;
+    const FS = 100;
+    ctx.font = FS + 'px Andika, sans-serif';
+    const xh = ctx.measureText('x').actualBoundingBoxAscent / FS;
+    const asc = ctx.measureText('d').actualBoundingBoxAscent / FS;
+    const desc = ctx.measureText('g').actualBoundingBoxDescent / FS;
+    /* 量到的要是回退字体（x 高明显不对），整组丢掉，继续用实测默认值 */
+    if (!(xh > 0.3 && xh < 0.7 && asc > xh + 0.05 && asc < 1.05 && desc > 0.05 && desc < 0.5)) return false;
+    const changed = Math.abs(xh - MET.xh) > 0.001 || Math.abs(asc - MET.asc) > 0.001 ||
+                    Math.abs(desc - MET.desc) > 0.001;
+    MET.xh = xh; MET.asc = asc; MET.desc = desc;
+    if (changed) applyGridFace();          /* 默认值就是实测值时不动 @font-face，免得字体重载抖动 */
+    window.__gridMetrics = { xhR: xh, ascR: asc, descR: desc, measured: true };
+    return changed;
+  } catch (e) { return false; }
+}
+/* 字体没就位就量，量到的是回退字体，所以先等 Andika 加载；失败也不阻塞出纸。 */
+function bootMetrics(){
+  const finish = () => {
+    if (!window.__gridMetrics) {
+      window.__gridMetrics = { xhR: MET.xh, ascR: MET.asc, descR: MET.desc, measured: false };
+    }
+    /* 首屏可能画在字体加载完成之前（探针量到的是回退字体），
+       字体就位后清掉缓存重画一次，四条线才按 Andika 的真实墨迹落位。 */
+    for (const k in BBOX_OVER) delete BBOX_OVER[k];
+    render();
+  };
+  const done = () => {
+    /* 重写了行盒就等新字体就位再画，否则探针会量到回退字体 */
+    if (measureGrid()) document.fonts.load('50px AndikaGrid').then(finish, finish);
+    else finish();
+  };
+  try {
+    if (document.fonts && document.fonts.load) {
+      document.fonts.load('100px Andika').then(function () {
+        return document.fonts.load('50px AndikaGrid');
+      }).then(function () {
+        if (document.fonts.ready) document.fonts.ready.then(done); else done();
+      }, done);
+    } else finish();                      /* 没有 FontFace API 就按实测默认值画 */
+  } catch (e) { finish(); }
+}
 const ROW_H = 13.1;
 const IPA_PT = 8.8, PH_PT = 8.4, HINT_PT = 8.4, ZH_PT = 11.2, HOOK_PT = 8, LV_PT = 7;
 const LV_W = 7, FR_W = 9.5, PTMM = 25.4 / 72;
@@ -600,33 +743,35 @@ function chooseLayout(items){
   /* 5 个格子之间留 4 道 1.2mm 的空隙，竖线画在空隙中间 */
   const cell = (gridW - BLANKS * GRID_GAP) / (BLANKS + 1);
   const fit = fitFs(gridW, maxEw);
+  /* 本页所有范字一起决定线 1 的让位（f/b 的 bbox 比 d 高，见 pageInset） */
+  const inset = pageInset(fit.fs, live.map(r => r.w));
   /* 默写面的提示行比较短，固定用 3 个同音词；放不下时截图/打印前会暴露，不静默裁掉 */
   const hints = buildHints(items, 3);
-  return { left: left, gridW: gridW, cell: cell, fsU: fit.fs, hints: hints, tooLong: fit.tooLong };
+  return { left: left, gridW: gridW, cell: cell, fsU: fit.fs, inset: inset, hints: hints, tooLong: fit.tooLong };
 }
 
-/* ===== SVG 四线三格（gridH = 格高，线条/基线/字号都从 space = gridH/3 推出来） ===== */
-/* nCells = 整行分成几个格子（抄写面 5：1 范字 + 4 空格；默写面 4 空格）。
+/* ===== SVG 四线三格 =====
+   fs = 整页统一字号（mm）；四条线的位置由 gridBox(fs, inset) 按字体实测比例算：
+   线 1 = 上伸顶、线 2 = x 高顶、线 3 = 基线、线 4 = 下伸底。
+   nCells = 整行分成几个格子（抄写面 5：1 范字 + 4 空格；默写面 4 空格）。
    竖线只画在格与格之间，居中在 GRID_GAP 空隙里；第一格左侧、最后一格右侧都不画线。 */
-function gridSVG(width, nCells, cell, example, tint, fs, gridH){
-  const h = gridH == null ? calcGridH() : gridH;
-  const space = h / 3;
-  const fsize = (fs || 2 * space);
+function gridSVG(width, nCells, cell, example, tint, fs, inset){
+  const g = gridBox(fs, inset);
   const out = [];
-  out.push('<svg class="ln" viewBox="0 0 ' + width.toFixed(3) + ' ' + h.toFixed(3) +
-           '" preserveAspectRatio="none" style="width:' + width.toFixed(3) + 'mm;height:' + h.toFixed(3) + 'mm">');
-  if (tint) out.push('<rect x="0" y="0" width="' + cell.toFixed(3) + '" height="' + h.toFixed(3) + '" fill="#fdfaf3"/>');
-  [[0.18,.32,'#93a5b7'],[space,.26,'#b6c4d2'],[2*space,.48,'#6f869e'],[h-0.16,.26,'#a7b7c7']]
+  out.push('<svg class="ln" viewBox="0 0 ' + width.toFixed(3) + ' ' + g.boxH.toFixed(3) +
+           '" preserveAspectRatio="none" style="width:' + width.toFixed(3) + 'mm;height:' + g.boxH.toFixed(3) + 'mm">');
+  if (tint) out.push('<rect x="0" y="0" width="' + cell.toFixed(3) + '" height="' + g.boxH.toFixed(3) + '" fill="#fdfaf3"/>');
+  [[g.y1,.32,'#93a5b7'],[g.y2,.26,'#b6c4d2'],[g.y3,.48,'#6f869e'],[g.y4,.26,'#a7b7c7']]
     .forEach(([y,w,c]) => out.push('<line x1="0" y1="' + y.toFixed(3) + '" x2="' + width.toFixed(3) + '" y2="' + y.toFixed(3) +
       '" stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="square"/>'));
   for (let k = 1; k < nCells; k++){
     const x = k * cell + (k - 0.5) * GRID_GAP;
     if (x > 0.01 && x < width - 0.01)
-      out.push('<line x1="' + x.toFixed(3) + '" y1="0" x2="' + x.toFixed(3) + '" y2="' + h.toFixed(3) +
+      out.push('<line x1="' + x.toFixed(3) + '" y1="0" x2="' + x.toFixed(3) + '" y2="' + g.boxH.toFixed(3) +
         '" stroke="#cfd9e3" stroke-width="0.25"/>');
   }
-  if (example) out.push('<text x="' + (cell / 2).toFixed(3) + '" y="' + (2 * space).toFixed(3) +
-    '" text-anchor="middle" font-family="AndikaGrid" font-size="' + fsize.toFixed(3) + '" fill="#1b1b1b">' +
+  if (example) out.push('<text x="' + (cell / 2).toFixed(3) + '" y="' + g.y3.toFixed(3) +
+    '" text-anchor="middle" font-family="AndikaGrid" font-size="' + fs.toFixed(3) + '" fill="#1b1b1b">' +
     escHtml(example) + '</text>');
   out.push('</svg>');
   return out.join('');
@@ -661,35 +806,36 @@ function rowStyle(L, gh){
          'grid-template-rows:auto ' + gh.toFixed(2) + 'mm;' +
          '--leftw:' + L.left.toFixed(2) + 'mm';
 }
-function pageStyle(){
-  return '--row-gap:' + calcRowGap().toFixed(2) + 'mm;--py-rt:' + PY_RT + 'em';
+function pageStyle(L){
+  return '--row-gap:' + rowGapOf(L.fsU, L.inset).toFixed(2) + 'mm;--py-rt:' + PY_RT + 'em';
 }
 function page1(rows, L){
-  const gh = calcGridH();
+  /* 整页统一字号 L.fsU；格高由字体墨迹反推（不再固定 13.6mm） */
+  const gh = gridBox(L.fsU, L.inset).boxH;
   const rs = rowStyle(L, gh);
   const body = rows.map(it => {
     if (it.blank) return '<div class="row" style="' + rs + '"><div class="rowmeta"></div>' +
       '<div class="lab"><span class="no">' + it.n + '</span></div>' +
-      '<div class="gridwrap">' + gridSVG(L.gridW, BLANKS + 1, L.cell, null, false, 0, gh) +
+      '<div class="gridwrap">' + gridSVG(L.gridW, BLANKS + 1, L.cell, null, false, L.fsU, L.inset) +
       '</div></div>';
     /* 整页统一字号 L.fsU：1 个范字 + 4 个空格，范字格和空格等宽 */
     return '<div class="row" style="' + rs + '"><div class="rowmeta">' + metaHTML(it) + '</div>' +
       '<div class="lab"><span class="no">' + it.n + '</span>' +
       '<span class="ipa">' + (it.ipa ? '/' + ipaHtml(it.ipa, it.snd) + '/' : '') + '</span></div>' +
-      '<div class="gridwrap">' + gridSVG(L.gridW, BLANKS + 1, L.cell, it.w, true, L.fsU, gh) + '</div></div>';
+      '<div class="gridwrap">' + gridSVG(L.gridW, BLANKS + 1, L.cell, it.w, true, L.fsU, L.inset) + '</div></div>';
   }).join('');
-  return '<div class="page' + (PY_ON ? '' : ' nopy') + '" style="' + pageStyle() + '">' + headHTML('抄写练习', '字母小写，顶线不过头，基线不飘<br>专有名词（China）首字母大写') +
+  return '<div class="page' + (PY_ON ? '' : ' nopy') + '" style="' + pageStyle(L) + '">' + headHTML('抄写练习', '字母小写，顶线不过头，基线不飘<br>专有名词（China）首字母大写') +
     body + '<div class="foot"><span>共 ' + rows.length + ' 行</span><span>四线三格</span></div></div>';
 }
 function page2(rows, L){
   /* 默写面：4 个空格横跨整行版心，音标仍在左侧，中文提示在格子上面一行 */
-  const gh = calcGridH();
+  const gh = gridBox(L.fsU, L.inset).boxH;
   const cell = (L.gridW - (BLANKS - 1) * GRID_GAP) / BLANKS;
   const rs = rowStyle(L, gh);
   const body = rows.map((it, i) => {
     if (it.blank) return '<div class="row" style="' + rs + '"><div class="rowmeta"></div>' +
       '<div class="lab"><span class="no">' + it.n + '</span></div>' +
-      '<div class="gridwrap">' + gridSVG(L.gridW, BLANKS, cell, null, false, 0, gh) +
+      '<div class="gridwrap">' + gridSVG(L.gridW, BLANKS, cell, null, false, L.fsU, L.inset) +
       '</div></div>';
     return '<div class="row" style="' + rs + '"><div class="rowmeta dmeta">' +
       (it.pos ? '<span class="pos">' + escHtml(it.pos) + '</span>' : '') +
@@ -697,9 +843,9 @@ function page2(rows, L){
       (L.hints[i] ? '<span class="dhint">' + hintHtml(L.hints[i]) + '</span>' : '') + '</div>' +
       '<div class="lab"><span class="no">' + it.n + '</span>' +
       '<span class="ipa">' + (it.ipa ? '/' + ipaHtml(it.ipa, it.snd) + '/' : '') + '</span></div>' +
-      '<div class="gridwrap">' + gridSVG(L.gridW, BLANKS, cell, null, false, 0, gh) + '</div></div>';
+      '<div class="gridwrap">' + gridSVG(L.gridW, BLANKS, cell, null, false, L.fsU, L.inset) + '</div></div>';
   }).join('');
-  return '<div class="page' + (PY_ON ? '' : ' nopy') + '" style="' + pageStyle() + '">' + headHTML('默写练习', '看中文写英文，写完再看下面的音标<br>写不出来的先空着，最后再对照课本补', rows.length) +
+  return '<div class="page' + (PY_ON ? '' : ' nopy') + '" style="' + pageStyle(L) + '">' + headHTML('默写练习', '看中文写英文，写完再看下面的音标<br>写不出来的先空着，最后再对照课本补', rows.length) +
     body + '<div class="foot"><span>共 ' + rows.length + ' 行</span><span>四线三格</span></div></div>';
 }
 
@@ -827,6 +973,10 @@ window.addEventListener('resize', fit);
 if (!readWordsURL()) {
   if (!tbUI.autoApply()) { wordsTA.value = DEMO; render(); }
 }
+
+/* 等 Andika 真正加载后量一次字形比例（x/d/g），再按实测值定四条线；
+   异步、不卡首屏，字体就位后统一重画一次（首屏可能用的是回退字体度量）。 */
+bootMetrics();
 </script>
 <script src="../assets/pwa.js"></script>
 </body>
