@@ -286,7 +286,7 @@ function buildHints(items, mw){
 /* ===== 排版 ===== */
 function chooseLayout(items){
   const live = items.filter(x => !x.blank);
-  const cellMin = Math.max(...live.map(r => ew(r.w) * FS), 18) + PAD_CELL;
+  const cellMin = 22;  /* 固定最小格宽，长词由 rowFs 单独缩字号，四线/基线不变 */
   const maxIpa = Math.max(10, ...live.map(r => tw('/' + (r.ipa || '') + '/', IPA_PT, true)));
   const maxPh  = Math.max(10, ...live.map(r => tw(r.ph || '', PH_PT, true)));
   const left = Math.max(22, maxIpa + 4.5, maxPh + 4.2 + 1.5);
@@ -297,7 +297,7 @@ function chooseLayout(items){
   const rightMin = Math.max(zhW + lvExtra, hookW + 2, 30);
 
   let fallback = null;
-  for (let nb = 3; nb >= 1; nb--){
+  for (let nb = 4; nb >= 1; nb--){
     for (let mw = 3; mw >= 1; mw--){
       const hints = buildHints(items, mw);
       const need = Math.max(0, ...hints.filter(Boolean).map(h => tw(plain(h), HINT_PT, true))) + 4.5;
@@ -330,9 +330,13 @@ function gridSVG(width, blanks, cell, example, exW, tint){
   xs.forEach(x => { if (x > 0.01 && x < width - 0.01)
     out.push('<line x1="' + x.toFixed(3) + '" y1="0" x2="' + x.toFixed(3) + '" y2="' + h +
       '" stroke="#cfd9e3" stroke-width="0.25"/>'); });
-  if (example) out.push('<text x="' + (ex / 2).toFixed(3) + '" y="' + (2 * SPACE) +
-    '" text-anchor="middle" font-family="Andika" font-size="' + FS.toFixed(3) + '" fill="#1b1b1b">' +
-    example + '</text>');
+  if (example) {
+    /* 4 个空格时格宽较窄：长词按格宽缩字号，基线与四线位置不变 */
+    const fsW = Math.min(FS, (ex - PAD_CELL) / Math.max(0.8, ew(example)));
+    out.push('<text x="' + (ex / 2).toFixed(3) + '" y="' + (2 * SPACE) +
+      '" text-anchor="middle" font-family="Andika" font-size="' + fsW.toFixed(3) + '" fill="#1b1b1b">' +
+      example + '</text>');
+  }
   out.push('</svg>');
   return out.join('');
 }
