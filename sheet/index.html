@@ -80,6 +80,25 @@
          justify-content:space-between; font-size:7.2pt; color:#98a4b0;
          border-top:.8px solid #e6ebf0; padding-top:1.4mm; }
 
+  /* ---------- 横向宽版（A4 landscape，内容宽 275mm ≈ 297-2×11） ---------- */
+  body.land .scaler{ width:calc(297mm * var(--s)); height:calc(210mm * var(--s)); }
+  .page.land{ width:297mm; height:210mm; padding:9mm 11mm 8mm; }
+  .page.land .foot{ left:11mm; right:11mm; }
+  .row.land{ height:14mm; }
+  .row.land .lno{ display:inline-block; font-family:'Andika','PingFang SC',sans-serif;
+                  font-size:7pt; font-weight:700; color:#9aa7b4; }
+  .row.land .lab,.row.land .dno{ text-align:center; }
+  .linfo{ min-width:0; border-left:.25mm solid #e6ecf2; padding-left:2mm; line-height:1.16; overflow:hidden; }
+  .linfo .l1{ white-space:nowrap; }
+  .linfo .lipa{ font-family:'Andika','PingFang SC',sans-serif; font-weight:700; font-size:8.8pt; color:#2b6cb0; }
+  .linfo .lph{ font-family:'Andika','PingFang SC',sans-serif; font-weight:700; font-size:8.4pt;
+               color:#b9691a; margin-left:2mm; }
+  .linfo .l2{ white-space:nowrap; }
+  .linfo .lzh{ font-size:11.2pt; color:#22272e; }
+  .fld{ display:inline-flex; align-items:center; gap:7px; font-size:13px; color:var(--muted); }
+  .fld select{ font:inherit; font-size:13.5px; min-height:36px; padding:0 8px; border-radius:9px;
+               border:1px solid var(--line); background:#fff; color:#22272e; }
+
   /* ---------- 说明 ---------- */
   .docs{ max-width:880px; margin:0 auto 60px; padding:0 20px; }
   .docs h2{ font-size:16px; margin:28px 0 10px; }
@@ -96,18 +115,26 @@
     .bar,.panel,.docs{ display:none !important; }
     .layout{ display:block; }
     .stage{ padding:0; display:block; }
-    .scaler{ transform:none !important; width:auto; height:auto; }
+    .scaler, body.land .scaler{ transform:none !important; width:auto; height:auto; }
     .page-slot{ margin:0; }
     .page{ box-shadow:none; page-break-after:always; break-after:page; }
     .page:last-child{ page-break-after:auto; break-after:auto; }
   }
 </style>
+<!-- 纸张方向靠改这一条 @page 实现（@page 无法用 class 选择）；放在主样式之后，打印时覆盖上面的 A4 -->
+<style id="pagesize">@page{ size:A4 portrait; margin:0; }</style>
 
 <div class="bar">
   <a class="btn" href="../index.html">← 工具箱</a>
   <h1>英文抄写默写纸</h1>
   <span class="sub">四线三格 · 正面抄写 / 反面默写</span>
   <span class="spacer"></span>
+  <label class="fld">纸张方向
+    <select id="orient">
+      <option value="port" selected>纵向（默认）</option>
+      <option value="land">横向宽版</option>
+    </select>
+  </label>
   <button class="btn primary" id="print">打印 / 存 PDF</button>
 </div>
 
@@ -121,7 +148,7 @@
     </div>
     <p class="hint">
       逗号、空格、换行都行。专有名词请保留大写（China）。<br>
-      满 20 行一页；不足补空白行；超过 20 个自动排成多套。
+      满 <span id="rowhint">20</span> 行一页；不足补空白行；超过一页自动排成多套。
     </p>
     <p class="hint">
       课本常见的词会自动带上<b>记忆点</b>和<b>分级</b>；其他单词先显示音标和中文。
@@ -132,7 +159,7 @@
 
 <div class="docs">
   <h2>这张纸怎么用</h2>
-  <p><b>正面抄写</b>：第一格是范字（浅色底），后面三格临写。<b>反面默写</b>：看中文写英文，写完再看右边的重点音标。</p>
+  <p><b>正面抄写</b>：第一格是范字（浅色底），后面四格临写。<b>反面默写</b>：看中文写英文，写完再看右边的重点音标。</p>
   <p>四线三格总高 9mm，和中国小学英语练习本一致。字母 <code>a c e o m n</code> 的高度正好等于中间一格，
   头顶贴第 2 条线、底坐第 3 条线（基线）；<code>g p y</code> 的下伸落在第 4 条线以上。</p>
 
@@ -185,6 +212,8 @@
 
   <h2>打印</h2>
   <p>A4、缩放 100%（不要「适合页面」）、长边双面。正面抄写、反面默写。</p>
+  <p><b>写长词时用「横向宽版」</b>：A4 横向，每格 45mm、字号固定 6mm 不再缩，
+  一页 12 行，20 个词自动排成两套。地址栏是 <code>?orient=land</code>，切回纵向就去掉。</p>
 </div>
 
 <script src="../data/en-zh.js"></script>
@@ -316,7 +345,7 @@ function chooseLayout(items){
 }
 
 /* ===== SVG 四线三格 ===== */
-function gridSVG(width, blanks, cell, example, exW, tint){
+function gridSVG(width, blanks, cell, example, exW, tint, noShrink){
   const h = SPACE * 3, ex = exW == null ? cell : exW;
   const out = [];
   out.push('<svg class="ln" viewBox="0 0 ' + width.toFixed(3) + ' ' + h.toFixed(3) +
@@ -331,8 +360,8 @@ function gridSVG(width, blanks, cell, example, exW, tint){
     out.push('<line x1="' + x.toFixed(3) + '" y1="0" x2="' + x.toFixed(3) + '" y2="' + h +
       '" stroke="#cfd9e3" stroke-width="0.25"/>'); });
   if (example) {
-    /* 4 个空格时格宽较窄：长词按格宽缩字号，基线与四线位置不变 */
-    const fsW = Math.min(FS, (ex - PAD_CELL) / Math.max(0.8, ew(example)));
+    /* 纵向：4 个空格时格宽较窄，长词按格宽缩字号；横向宽版格宽 ≥45mm，传 noShrink 固定 FS */
+    const fsW = noShrink ? FS : Math.min(FS, (ex - PAD_CELL) / Math.max(0.8, ew(example)));
     out.push('<text x="' + (ex / 2).toFixed(3) + '" y="' + (2 * SPACE) +
       '" text-anchor="middle" font-family="Andika" font-size="' + fsW.toFixed(3) + '" fill="#1b1b1b">' +
       example + '</text>');
@@ -381,6 +410,92 @@ function page2(rows, L){
     body + '<div class="foot"><span>共 ' + rows.length + ' 行</span><span>得分 ______ / ' + rows.length + '</span></div></div>';
 }
 
+/* ===== 横向宽版（A4 landscape，内容宽 275mm） ===== */
+const LAND = {
+  CONTENT: 275,                 /* 297 - 11 - 11，与纵向同样的左右页边距 */
+  NUM_W: 4,                     /* 行号栏 */
+  CELL: 45, NB: 4,              /* 1 范例 + 4 空格，5 格 = 225mm */
+  ROW_H: 14, INFO_W: 46,        /* 右侧信息列 */
+  PAGE_H: 210, PAD_T: 9, PAD_B: 8, HEAD_H: 13, FOOT_GAP: 6
+};
+LAND.GRID_W = (LAND.NB + 1) * LAND.CELL;
+/* 行数按高度自动算：可用高度 = 页高 - 上下边距 - 页眉 - 页脚预留；夹在 10~12 行 */
+LAND.ROWS = Math.min(12, Math.max(10,
+  Math.floor((LAND.PAGE_H - LAND.PAD_T - LAND.PAD_B - LAND.HEAD_H - LAND.FOOT_GAP) / LAND.ROW_H)));
+
+function chooseLayoutLand(items){
+  const live = items.filter(x => !x.blank);
+  const maxIpa = Math.max(10, ...live.map(r => tw('/' + (r.ipa || '') + '/', IPA_PT, true)));
+  const zhW = Math.max(20, Math.max(8, ...live.map(r => ew(r.zh || '') * ZH_PT * PTMM)) + 2);
+  const ipaW = Math.max(13, maxIpa + 2.5);
+  const hintW = Math.max(16, LAND.CONTENT - LAND.NUM_W - zhW - ipaW - LAND.NB * LAND.CELL);
+  let mw = 3, hints = buildHints(items, mw);
+  while (mw > 1 && Math.max(0, ...hints.filter(Boolean).map(h => tw(plain(h), HINT_PT, true))) + 2 > hintW){
+    mw--; hints = buildHints(items, mw);
+  }
+  return { cell: LAND.CELL, nb: LAND.NB, left: LAND.NUM_W, zhW, ipaW,
+           hints, hintW, rightW: LAND.INFO_W };
+}
+
+function page1Land(rows, L){
+  const gw = (L.nb + 1) * L.cell;
+  const cols = L.left.toFixed(2) + 'mm ' + gw.toFixed(2) + 'mm minmax(0,1fr)';
+  const body = rows.map(it => {
+    if (it.blank) return '<div class="row land" style="grid-template-columns:' + cols + '"><div class="lab"><span class="lno">' +
+      it.n + '</span></div><div class="gridwrap">' + gridSVG(gw, L.nb + 1, L.cell) +
+      '</div><div class="linfo"></div></div>';
+    const lv = it.cefr ? '<span class="lv">' + it.cefr + '</span>' : '';
+    const st = freqStars(it.w) ? '<span class="fr">' + freqStars(it.w) + '</span>' : '';
+    const hk = it.hook ? '<div class="hook">' + it.hook + '</div>' : '';
+    return '<div class="row land" style="grid-template-columns:' + cols + '"><div class="lab"><span class="lno">' +
+      it.n + '</span></div><div class="gridwrap">' + gridSVG(gw, L.nb, L.cell, it.w, L.cell, true, true) +
+      '</div><div class="linfo"><div class="l1"><span class="lipa">/' + (it.ipa || '') + '/</span>' +
+      '<span class="lph">' + (it.ph || '') + '</span></div>' +
+      '<div class="l2">' + lv + st + '<span class="lzh">' + (it.zh || '') + '</span></div>' + hk + '</div></div>';
+  }).join('');
+  return '<div class="page land">' + headHTML('抄写练习', '字母小写，顶线不过头，基线不飘<br>专有名词（China）首字母大写') +
+    body + '<div class="foot"><span>共 ' + rows.length + ' 行</span><span>小朋友工具箱 · 四线三格</span></div></div>';
+}
+
+function page2Land(rows, L){
+  const gw = L.nb * L.cell;
+  const cols = L.left.toFixed(2) + 'mm ' + L.zhW.toFixed(2) + 'mm ' + L.ipaW.toFixed(2) + 'mm ' +
+    gw.toFixed(2) + 'mm minmax(0,1fr)';
+  const body = rows.map((it, i) => {
+    if (it.blank) return '<div class="row land drow" style="grid-template-columns:' + cols + '"><span class="dno">' +
+      it.n + '</span><span class="dzh"></span><span class="dipa"></span><div class="gridwrap">' +
+      gridSVG(gw, L.nb, L.cell) + '</div><span class="dhint"></span></div>';
+    return '<div class="row land drow" style="grid-template-columns:' + cols + '"><span class="dno">' +
+      it.n + '</span><span class="dzh">' + (it.zh || '') + '</span><span class="dipa">/' + (it.ipa || '') +
+      '/</span><div class="gridwrap">' + gridSVG(gw, L.nb, L.cell) + '</div><span class="dhint">' +
+      L.hints[i] + '</span></div>';
+  }).join('');
+  return '<div class="page land">' + headHTML('默写练习', '看中文写英文，写完再看右边的重点音标<br>写不出来的先空着，最后再对照课本补') +
+    body + '<div class="foot"><span>共 ' + rows.length + ' 行</span><span>得分 ______ / ' + rows.length + '</span></div></div>';
+}
+
+/* ===== 纸张方向 ===== */
+function isLand(){ return document.body.classList.contains('land'); }
+function applyPageSize(){
+  var st = document.getElementById('pagesize');
+  if (st) st.textContent = isLand() ? '@page{ size:A4 landscape; margin:0; }' : '@page{ size:A4 portrait; margin:0; }';
+}
+function setOrient(mode, writeUrl){
+  var land = mode === 'land';
+  document.getElementById('orient').value = land ? 'land' : 'port';
+  if (land) document.body.classList.add('land'); else document.body.classList.remove('land');
+  applyPageSize();
+  var rh = document.getElementById('rowhint');
+  if (rh) rh.textContent = String(land ? LAND.ROWS : ROWS);
+  if (writeUrl){
+    try {
+      var href = location.href.split('#')[0].split('?')[0] + (land ? '?orient=land' : '');
+      history.replaceState(null, '', href);
+    } catch (e) { /* file:// 下浏览器可能拒绝改地址，页面功能不受影响 */ }
+  }
+  render();
+}
+
 /* ===== 主流程 ===== */
 function render(){
   const raw = document.getElementById('words').value;
@@ -388,25 +503,28 @@ function render(){
   const pages = document.getElementById('pages');
   if (!list.length){ pages.innerHTML = '<p style="color:#6b7580">左边输入单词，右边即时出页面。</p>'; return; }
 
+  const land = isLand();
+  const per = land ? LAND.ROWS : ROWS;
   const items = list.map(lookup);
   const chunks = [];
-  for (let i = 0; i < items.length; i += ROWS) chunks.push(items.slice(i, i + ROWS));
+  for (let i = 0; i < items.length; i += per) chunks.push(items.slice(i, i + per));
   if (!chunks.length) chunks.push([]);
 
   let html = '';
   chunks.forEach(chunk => {
     const rows = chunk.map((it, i) => Object.assign({}, it, { n: i + 1 }));
-    while (rows.length < ROWS) rows.push({ n: rows.length + 1, blank: true });
-    const L = chooseLayout(rows);
-    html += '<div class="page-slot"><div class="scaler">' + page1(rows, L) + '</div></div>' +
-            '<div class="page-slot"><div class="scaler">' + page2(rows, L) + '</div></div>';
+    while (rows.length < per) rows.push({ n: rows.length + 1, blank: true });
+    const L = land ? chooseLayoutLand(rows) : chooseLayout(rows);
+    html += '<div class="page-slot"><div class="scaler">' + (land ? page1Land(rows, L) : page1(rows, L)) + '</div></div>' +
+            '<div class="page-slot"><div class="scaler">' + (land ? page2Land(rows, L) : page2(rows, L)) + '</div></div>';
   });
   pages.innerHTML = html;
   fit();
 }
 function fit(){
   const stage = document.querySelector('.stage');
-  const pageW = 210 * 96 / 25.4;           // px
+  const pw = isLand() ? 297 : 210;
+  const pageW = pw * 96 / 25.4;            // px
   const avail = stage.clientWidth - 24;
   const s = Math.min(1, avail / pageW);
   document.documentElement.style.setProperty('--s', s.toFixed(3));
@@ -418,7 +536,8 @@ document.getElementById('words').addEventListener('input', () => { clearTimeout(
 document.getElementById('demo').onclick = () => { document.getElementById('words').value = DEMO; render(); };
 document.getElementById('clear').onclick = () => { document.getElementById('words').value = ''; render(); };
 document.getElementById('print').onclick = () => window.print();
+document.getElementById('orient').addEventListener('change', e => { setOrient(e.target.value, true); });
 window.addEventListener('resize', fit);
-render();
+setOrient(/[?&]orient=land(?:&|$)/.test(location.search) ? 'land' : 'port', false);
 </script>
 </html>
