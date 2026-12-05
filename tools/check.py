@@ -25,6 +25,7 @@ from urllib.parse import unquote, urlparse
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://teruss38.github.io/kid-toolbox"
+SITE_PATH = urlparse(SITE).path.rstrip("/")
 
 # Windows 控制台默认 GBK，遇到底就炸；强制 UTF-8 输出
 try:
@@ -183,7 +184,10 @@ def check_page(p):
     # og:image 应该真的存在（不然分享出去是空白卡）
     ogimg = re.search(r'property="og:image"[^>]*content="([^"]+)"', raw)
     if ogimg and ogimg.group(1).startswith(SITE):
-        local = ROOT / unquote(urlparse(ogimg.group(1)).path).lstrip("/")
+        ogp = urlparse(ogimg.group(1)).path
+        if SITE_PATH and ogp.startswith(SITE_PATH):
+            ogp = ogp[len(SITE_PATH):] or "/"
+        local = ROOT / unquote(ogp).lstrip("/")
         if not local.exists():
             err(rel, "og:image 指向的文件不存在：%s" % ogimg.group(1))
 
@@ -205,6 +209,8 @@ def check_page(p):
                     err(rel, "第 %d 行引用了外链资源（断网就废了）：%s" % (line, v))
             continue
         target = unquote(urlparse(v).path)
+        if SITE_PATH and (target == SITE_PATH or target.startswith(SITE_PATH + "/")):
+            target = target[len(SITE_PATH):] or "/"
         if target.startswith("/"):
             # 站根绝对路径（404.html 用这种，因为它在任意层级被请求）
             base = ROOT if target == "/" else (ROOT / target.lstrip("/")).resolve()

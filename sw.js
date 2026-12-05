@@ -5,7 +5,7 @@
    - 静态资源（css/js/png/woff2）：缓存优先 + 后台更新 → 秒开
    - 只处理同源 GET
 */
-const VERSION = 'v3.37.0';
+const VERSION = 'v3.38.0';
 const CACHE = 'kt-' + VERSION;
 
 /* 首屏外壳：装 SW 时就抓下来 */
@@ -29,6 +29,8 @@ const PRECACHE = [
   'data/textbook.js',
   'data/textbook-zh.js',
   'data/zh-detail.js',
+  'data/zh-radical.js',
+  'data/zh-plus-stroke.js',
   'data/textbook-math.js',
   'data/pinyin.js',
   'assets/textbook-ui.js',

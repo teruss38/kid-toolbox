@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>拼音卡 / 拼读练习 · 声母韵母与四声</title>
-<meta name="description" content="声母、韵母、整体认读音节卡一键打印；还能生成 b-a→ba 的拼读练习和带四声的拼读纸，A4 打印就能用。">
+<title>拼音卡 / 拼读 / 字母书写 / 音节填空 / 词语注音</title>
+<meta name="description" content="声母、韵母、整体认读音节卡一键打印；还有拼读、四声、字母书写纸、音节填空和给词语注音，A4 打印就能用。">
 <link rel="canonical" href="https://teruss38.github.io/kid-toolbox/pinyin/">
 <meta name="theme-color" content="#2f6df6">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="小朋友工具箱">
-<meta property="og:title" content="拼音卡 / 拼读练习 · 声母韵母与四声">
-<meta property="og:description" content="声母、韵母、整体认读音节卡一键打印；还能生成 b-a→ba 的拼读练习和带四声的拼读纸，A4 打印就能用。">
+<meta property="og:title" content="拼音卡 / 拼读 / 字母书写 / 音节填空 / 词语注音">
+<meta property="og:description" content="声母、韵母、整体认读音节卡一键打印；还有拼读、四声、字母书写纸、音节填空和给词语注音，A4 打印就能用。">
 <meta property="og:url" content="https://teruss38.github.io/kid-toolbox/pinyin/">
 <meta property="og:image" content="https://teruss38.github.io/kid-toolbox/docs/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -23,7 +23,7 @@
 <div class="bar no-print">
   <a class="btn" href="../index.html">← 看板</a>
   <h1>拼音卡 / 拼读练习</h1>
-  <span class="sub">声母韵母卡 · 拼读 · 四声</span>
+  <span class="sub">拼音卡 · 拼读 · 四声 · 字母书写 · 音节填空 · 词语注音</span>
   <span class="spacer"></span>
   <span id="status"></span>
   <button class="btn primary" id="print">打印 / 存 PDF</button>
@@ -34,8 +34,11 @@
     <button type="button" data-mode="card" class="on" aria-pressed="true">拼音卡</button>
     <button type="button" data-mode="blend" aria-pressed="false">拼读练习</button>
     <button type="button" data-mode="tone" aria-pressed="false">四声练习</button>
+    <button type="button" data-mode="letter" aria-pressed="false">字母书写</button>
+    <button type="button" data-mode="fill" aria-pressed="false">音节填空</button>
+    <button type="button" data-mode="wordpy" aria-pressed="false">词语注音</button>
   </div>
-  <span class="modebar-hint">拼音卡剪开就能用 · 拼读 / 四声练习纸打印就能写</span>
+  <span class="modebar-hint">拼音卡 / 拼读 / 四声 / 字母书写 / 音节填空 / 词语注音 · A4 打印就能用</span>
 </div>
 
 <div class="layout">
@@ -124,6 +127,78 @@
       <p class="hint">常用音节带一个例字，没收录的只留四线三格；挖空以后家长报、孩子写。</p>
     </div>
 
+    <div class="grp" id="letterOpts" hidden>
+      <h2>字母书写</h2>
+      <div class="ctl">
+        <span class="lbl" id="letterCaseLbl">写哪种</span>
+        <div class="seg" role="group" aria-labelledby="letterCaseLbl">
+          <button type="button" data-case="both" aria-pressed="true">大小写</button>
+          <button type="button" data-case="upper" aria-pressed="false">大写</button>
+          <button type="button" data-case="lower" aria-pressed="false">小写</button>
+        </div>
+      </div>
+
+      <h2>要练的字母 <span class="cnt" id="letterCnt"></span></h2>
+      <div class="chips" id="letterChips" role="group" aria-label="字母（可多选）"></div>
+      <div class="rowbtns">
+        <button class="btn" id="letterAll" type="button">全选</button>
+        <button class="btn" id="letterVowels" type="button">只选元音</button>
+        <button class="btn" id="letterNone" type="button">清空</button>
+      </div>
+
+      <div class="ctl">
+        <span class="lbl" id="traceLbl">描红格数</span>
+        <div class="seg" role="group" aria-labelledby="traceLbl">
+          <button type="button" data-trace="1" aria-pressed="false">1</button>
+          <button type="button" data-trace="2" aria-pressed="true">2</button>
+        </div>
+      </div>
+      <div class="ctl">
+        <span class="lbl" id="writeLbl">自写格数</span>
+        <div class="seg" role="group" aria-labelledby="writeLbl">
+          <button type="button" data-write="3" aria-pressed="false">3</button>
+          <button type="button" data-write="4" aria-pressed="true">4</button>
+          <button type="button" data-write="5" aria-pressed="false">5</button>
+        </div>
+      </div>
+      <p class="hint">每行一个字母，前面是淡红描红格，后面空四线格自己写。大写占上两格，小写占中格；g / y / p 的尾巴伸到第四格。</p>
+    </div>
+
+    <div class="grp" id="fillOpts" hidden>
+      <h2>音节填空</h2>
+      <div class="ctl">
+        <span class="lbl" id="fillKindLbl">题型</span>
+        <div class="seg" role="group" aria-labelledby="fillKindLbl">
+          <button type="button" data-kind="random" aria-pressed="true">随机</button>
+          <button type="button" data-kind="initial" aria-pressed="false">写声母</button>
+          <button type="button" data-kind="final" aria-pressed="false">写韵母</button>
+          <button type="button" data-kind="blend" aria-pressed="false">拼一拼</button>
+        </div>
+      </div>
+      <div class="ctl">
+        <span class="lbl" id="fillViewLbl">方式</span>
+        <div class="seg" role="group" aria-labelledby="fillViewLbl">
+          <button type="button" data-view="screen" aria-pressed="true">屏幕练习</button>
+          <button type="button" data-view="print" aria-pressed="false">打印题纸</button>
+        </div>
+      </div>
+      <button class="btn wide" id="fillNew" type="button">换一组</button>
+      <p class="hint">屏幕 10 题，输入后按回车或点「检查」；打印是一页 20 题 + 答案页。声调可以打数字，ke3 = kě。写韵母按音节里的写法：j / q / x / y 后面的 ü 写成 u（jü → ju）。</p>
+    </div>
+
+    <div class="grp" id="wordOpts" hidden>
+      <h2>词语注音</h2>
+      <div class="ctl">
+        <span class="lbl" id="wordViewLbl">方式</span>
+        <div class="seg" role="group" aria-labelledby="wordViewLbl">
+          <button type="button" data-view="screen" aria-pressed="true">屏幕练习</button>
+          <button type="button" data-view="print" aria-pressed="false">打印题纸</button>
+        </div>
+      </div>
+      <button class="btn wide" id="wordNew" type="button">换一组</button>
+      <p class="hint">词语来自一年级写字表。屏幕 10 个词，拼音要带声调；打印一页 10 个词 + 答案页，上面四线格写拼音、下面田字格写词。</p>
+    </div>
+
     <div class="grp">
       <h2>分享</h2>
       <button class="btn wide" id="copy" type="button">复制分享链接</button>
@@ -145,6 +220,9 @@
   <p>拼音卡 / 拼读练习 · 全部在本机浏览器里生成，不联网、不上传、不收集任何数据，打印出来就能用。</p>
 </footer>
 
+<script src="../data/pinyin.js"></script>
+<script src="../data/textbook-zh.js"></script>
+<script src="../assets/stats.js"></script>
 <script src="app.js"></script>
 <script src="../assets/pwa.js"></script>
 </body>

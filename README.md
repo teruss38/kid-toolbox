@@ -30,7 +30,7 @@
 | 💾 我的数据 | [/mydata/](https://teruss38.github.io/kid-toolbox/mydata/) | 导出 / 导入 / 清空本机数据 |
 | 📕 错题本 | [/cuoti/](https://teruss38.github.io/kid-toolbox/cuoti/) | 口算错题 / 错字 / 生词汇总成专项练习 |
 | 🔊 家长听写模式 | [/dictation/](https://teruss38.github.io/kid-toolbox/dictation/) | 电脑报词，孩子在本子上写 |
-| 🔡 拼音卡 / 拼读 | [/pinyin/](https://teruss38.github.io/kid-toolbox/pinyin/) | 声母韵母卡 + 拼读 + 四声练习 |
+| 🔡 拼音卡 / 拼读 / 字母书写 / 音节填空 / 词语注音 | [/pinyin/](https://teruss38.github.io/kid-toolbox/pinyin/) | 声母韵母卡 + 拼读 + 四声练习 |
 | 🔠 自然拼读 | [/phonics/](https://teruss38.github.io/kid-toolbox/phonics/) | 26 个字母音 + 22 个词族 + 10 题拼读练习 |
 | 📄 空白练习纸 | [/blank/](https://teruss38.github.io/kid-toolbox/blank/) | 四线三格 / 作文方格 / 田字格 / 竖式 |
 | ✖️ 乘法口诀 / 竖式纸 | [/koujue/](https://teruss38.github.io/kid-toolbox/koujue/) | 口诀表 + 竖式加减题 |
@@ -218,7 +218,7 @@
 | 学科 | 教材 | 五大题（标准档 36 题 / 100 分） |
 |---|---|---|
 | 英语 | 沪教版（深圳）一年级上册 | 看中文写英文 · 补全单词 · 字母排序 · **看图选单词** · **看图补句子**（有图标时）· 英汉配对 · 听写 |
-| 语文 | 统编版（2024）一年级上册 | 看拼音写汉字 · 选正确读音 · **看拼音写词语** · 拼音连线 · 听写 |
+| 语文 | 统编版（2024）一年级上册 | 看拼音写汉字 · 选正确读音 · 看拼音写词语 · **写偏旁** · **加一笔变新字** · 连线 |
 | 数学 | 北师大版（2024）一年级上册 | 口算 · 比大小 · 填一填 · **看图题（数一数 / 比多少 / 列式，内联 SVG 图标）** · 选一选 · 连加连减 |
 
 - **单元测试**：只考选中的单元；**期中**：前半册；**期末**：全册

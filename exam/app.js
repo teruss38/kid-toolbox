@@ -3,7 +3,7 @@
 
    三科共用一套「五大题 + 档位 + 排版」框架：
      英语  read / mask / sort / pair / dict          （原有题型，行为不改）
-     语文  zhread / zhsound / zhwordpy(优先) / zhword(回退) / zhlink / zhdict
+     语文  zhread / zhsound / zhwordpy(优先) / zhword(回退) / zhradical / zhplus / zhlink
      数学  calc / cmp / fill / pic / eq / choose / chain （按单元 kinds 决定哪些大题出现）
 
    node 里只导出出题和排版逻辑（不碰 DOM），方便跑逻辑测试。
@@ -74,14 +74,18 @@
   var SCENE_ICON_MM = 15;     /* 看图题图标边长（题行 16mm，图标 15mm 留 1mm 余量） */
   var SCENE_BLANK = '______'; /* 看图补句子的空 */
 
-  /* 语文：固定 5 个大题 */
+  /* 语文：固定 6 个大题（原来的「听写」由「写偏旁」「加一笔变新字」替代）。
+     写偏旁 / 加一笔的题量受数据量限制，buildZhPaper 里用 planPoints 重新配分。 */
   var ZH_SECTIONS = [
     { key: 'zhread', no: '一', title: '看拼音写汉字', cols: 2, rowH: 11, ansCols: 5 },
     { key: 'zhsound', no: '二', title: '选正确读音', cols: 1, rowH: 10.5, ansCols: 2 },
     { key: 'zhword', no: '三', title: '组词', cols: 2, rowH: 11.5, ansCols: 2 },
-    { key: 'zhlink', no: '四', title: '连线', cols: 1, rowH: 10.5, ansCols: 2 },
-    { key: 'zhdict', no: '五', title: '听写', cols: 2, rowH: 12, ansCols: 5 }
+    { key: 'zhradical', no: '四', title: '写偏旁', cols: 2, rowH: 12.5, ansCols: 3 },
+    { key: 'zhplus', no: '五', title: '加一笔变新字', cols: 1, rowH: 12.5, ansCols: 2 },
+    { key: 'zhlink', no: '六', title: '连线', cols: 1, rowH: 10.5, ansCols: 2 }
   ];
+  /* 题量提示用（第三大题实际可能回退成「组词」） */
+  var ZH_HINT_TITLES = ['看拼音写汉字', '选正确读音', '看拼音写词语', '写偏旁', '加一笔变新字', '连线'];
 
   /* 第三大题优先出「看拼音写词语」：本单元组词里够 6 个两字词就顶替「组词」，
      不够就回退原来的组词题，保证任何单元都有卷可出、总分仍是 100。
@@ -147,16 +151,22 @@
       rowH: [10, 10.5, 11, 10, 11],
       sceneCounts: [8, 6, 4, 4, 2], scenePts: [5, 4, 4, 3, 4],
       sceneRowH: [10, 10.5, 11, 16, 16],
+      zhCounts: [8, 5, 4, 4, 2, 2], zhPts: [5, 4, 4, 3, 3, 3],
+      zhDesc: '目标 25 题，单题分值高，适合第一次做整卷',
       desc: '26 题，单题分值高，适合第一次做整卷' },
     { id: 'standard', name: '标准', counts: [10, 8, 6, 6, 6], pts: [4, 3, 3, 2, 1],
       rowH: [10, 10.5, 11, 10, 11],
       sceneCounts: [10, 8, 6, 6, 3], scenePts: [4, 3, 3, 2, 2],
       sceneRowH: [10, 10.5, 11, 16, 16],
+      zhCounts: [10, 6, 6, 6, 3, 3], zhPts: [4, 3, 3, 2, 2, 2],
+      zhDesc: '目标 34 题，六种题型各就各位',
       desc: '36 题，五种题型各就各位' },
     { id: 'hard', name: '加强', counts: [12, 10, 8, 8, 8], pts: [4, 2, 2, 1, 1],
       rowH: [8.2, 8.5, 9, 8, 10],
       sceneCounts: [12, 10, 8, 6, 5], scenePts: [4, 2, 2, 1, 2],
       sceneRowH: [8.2, 8.5, 9, 16, 16],
+      zhCounts: [12, 8, 8, 8, 3, 3], zhPts: [4, 2, 2, 1, 2, 2],
+      zhDesc: '目标 42 题，题量更大，单题分值低',
       desc: '46 题，题量更大，单题分值低' }
   ];
   var LEVEL_MAP = {};
@@ -749,6 +759,27 @@
     return null;
   }
 
+  /* 偏旁表 / 加一笔题库：index.html 里用 <script> 引入；node 测试里直接挂 globalThis。
+     文件没加载或格式不对时一律当「没有数据」，对应大题自动跳过。 */
+  function zhRadicalTable() {
+    if (typeof window !== 'undefined' && window && window.ZH_RADICAL) return window.ZH_RADICAL;
+    if (typeof globalThis !== 'undefined' && globalThis && globalThis.ZH_RADICAL) return globalThis.ZH_RADICAL;
+    if (global && global.ZH_RADICAL) return global.ZH_RADICAL;
+    return null;
+  }
+
+  function zhPlusBank() {
+    var bank = null;
+    if (typeof window !== 'undefined' && window && window.ZH_PLUS_STROKE) bank = window.ZH_PLUS_STROKE;
+    else if (typeof globalThis !== 'undefined' && globalThis && globalThis.ZH_PLUS_STROKE) {
+      bank = globalThis.ZH_PLUS_STROKE;
+    } else if (global && global.ZH_PLUS_STROKE) bank = global.ZH_PLUS_STROKE;
+    if (!Array.isArray(bank)) return [];
+    return bank.filter(function (e) {
+      return !!(e && e.from && e.add && e.to && e.word);
+    });
+  }
+
   function zhUnitPyMap(picked) {
     var map = {};
     (picked || []).forEach(function (p) {
@@ -804,6 +835,79 @@
     return shuffled(bank, rnd).slice(0, count).map(function (it, i) {
       return { n: i + 1, w: it.w, py: it.py };
     });
+  }
+
+  /* 写偏旁候选：只保留偏旁表里有的字，带上 mark / name。 */
+  function zhRadicalCandidates(pool) {
+    var table = zhRadicalTable();
+    if (!table) return [];
+    var out = [], seen = {};
+    (pool || []).forEach(function (ch) {
+      if (!ch || !ch.c || seen[ch.c]) return;
+      var r = table[ch.c];
+      if (!r) return;
+      var mark = String(r.mark || '').trim();
+      var name = String(r.name || '').trim();
+      if (!mark || !name) return;
+      seen[ch.c] = 1;
+      out.push({ c: ch.c, py: ch.py || '', mark: mark, name: name });
+    });
+    return out;
+  }
+
+  /* 写偏旁抽字：优先没用过的字；题量已在 planPoints 里封顶，不会重复。 */
+  function drawRadicalChars(candidates, rnd, count, used) {
+    var pool = [], seen = {};
+    (candidates || []).forEach(function (r) {
+      if (!r || seen[r.c]) return;
+      seen[r.c] = 1;
+      if (!used || !used[r.c]) pool.push(r);
+    });
+    var picked = shuffled(pool, rnd).slice(0, count);
+    if (picked.length < count) {
+      var left = [];
+      (candidates || []).forEach(function (r) {
+        if (!r || picked.indexOf(r) >= 0) return;
+        left.push(r);
+      });
+      picked = picked.concat(shuffled(left, rnd).slice(0, count - picked.length));
+    }
+    picked.forEach(function (r) { if (used) used[r.c] = 1; });
+    return picked;
+  }
+
+  /* 加一笔抽题：本单元写字优先，再用题库里其它字补；
+     同一张卷不重复 from，也不重复 to。 */
+  function drawPlusItems(bank, pool, rnd, count) {
+    var inPool = [], rest = [], poolSet = {};
+    (pool || []).forEach(function (ch) { if (ch && ch.c) poolSet[ch.c] = 1; });
+    (bank || []).forEach(function (e) {
+      if (!e) return;
+      (poolSet[e.from] ? inPool : rest).push(e);
+    });
+
+    var picked = [], fromSeen = {}, toSeen = {};
+    function take(list) {
+      for (var i = 0; i < list.length && picked.length < count; i++) {
+        var e = list[i];
+        if (fromSeen[e.from] || toSeen[e.to]) continue;
+        fromSeen[e.from] = 1;
+        toSeen[e.to] = 1;
+        picked.push(e);
+      }
+    }
+    take(shuffled(inPool, rnd));
+    if (picked.length < count) take(shuffled(rest, rnd));
+    /* 题库极小时兜底：只保证 to 不重复 */
+    if (picked.length < count) {
+      var more = shuffled(bank, rnd);
+      for (var i = 0; i < more.length && picked.length < count; i++) {
+        if (toSeen[more[i].to]) continue;
+        toSeen[more[i].to] = 1;
+        picked.push(more[i]);
+      }
+    }
+    return picked.slice(0, count);
   }
 
   /* 抽字：和英语抽词同一套「先不重复、再循环」策略 */
@@ -982,51 +1086,102 @@
     var rnd = makeRnd(seed);
     var used = {};
 
-    var secs = ZH_SECTIONS.map(function (def, i) {
-      var count = level.counts[i];
-      var pts = level.pts[i];
+    var zhCounts = level.zhCounts || [10, 6, 6, 6, 3, 3];
+    var zhPts = level.zhPts || [4, 3, 3, 2, 2, 2];
+    var radCandidates = zhRadicalCandidates(pool);
+    var plusBank = zhPlusBank();
+
+    /* 新题型先按数据量封顶：
+         写偏旁 = min(档位题量, 本单元有偏旁数据的字数)；
+         加一笔 = min(档位题量, 题库条数)。
+       只封题数上限，单题分值仍交给 planPoints 调；一个字都没有就不出这一大题，
+       题号顺延。 */
+    var active = [];
+    ZH_SECTIONS.forEach(function (def, i) {
+      var baseCount = zhCounts[i] || 1;
+      var basePts = zhPts[i] || 1;
+      var a = { key: def.key, def: def, baseCount: baseCount, basePts: basePts };
+      if (def.key === 'zhradical') {
+        if (!radCandidates.length) return;
+        a.maxCount = Math.min(baseCount, radCandidates.length);
+      } else if (def.key === 'zhplus') {
+        if (!plusBank.length) return;
+        a.maxCount = Math.min(baseCount, plusBank.length);
+      }
+      active.push(a);
+    });
+
+    var plan = planPoints(active, level);
+    var secs = active.map(function (a, j) {
+      var p = plan[j];
+      var def = a.def;
       return {
-        key: def.key, no: def.no, title: def.title,
+        key: def.key, no: CN_NO.charAt(j), title: def.title,
         cols: def.cols, rowH: def.rowH, ansCols: def.ansCols,
-        count: count, pts: pts, total: count * pts,
+        count: p.count, pts: p.pts, total: p.total,
         items: [], right: null
       };
     });
 
+    function zhSec(key) {
+      for (var i = 0; i < secs.length; i++) {
+        if (secs[i].key === key) return secs[i];
+      }
+      return null;
+    }
+
     /* 一、看拼音写汉字 */
-    var readChars = drawChars(pool, rnd, secs[0].count, used);
-    secs[0].items = readChars.map(function (ch, i) {
+    var readSec = zhSec('zhread');
+    var readChars = drawChars(pool, rnd, readSec.count, used);
+    readSec.items = readChars.map(function (ch, i) {
       return { n: i + 1, c: ch.c, py: ch.py };
     });
 
     /* 二、选正确读音 */
-    var soundChars = drawChars(pool, rnd, secs[1].count, used);
-    secs[1].items = buildZhSoundItems(soundChars, pool, allPool, rnd);
+    var soundSec = zhSec('zhsound');
+    var soundChars = drawChars(pool, rnd, soundSec.count, used);
+    soundSec.items = buildZhSoundItems(soundChars, pool, allPool, rnd);
 
-    /* 三、看拼音写词语；本单元两字词不足 6 个就回退「组词」 */
-    var wordPyItems = buildZhWordPyItems(picked, rnd, secs[2].count);
+    /* 三、看拼音写词语；本单元两字词不足就回退「组词」 */
+    var wordSec = zhSec('zhword');
+    var wordPyItems = buildZhWordPyItems(picked, rnd, wordSec.count);
     if (wordPyItems) {
-      secs[2].key = ZH_WORD_KEY;
-      secs[2].title = ZH_WORD_TITLE;
-      secs[2].items = wordPyItems;
+      wordSec.key = ZH_WORD_KEY;
+      wordSec.title = ZH_WORD_TITLE;
+      wordSec.items = wordPyItems;
     } else {
-      var wordChars = drawChars(pool, rnd, secs[2].count, used);
-      secs[2].items = wordChars.map(function (ch, i) {
+      var wordChars = drawChars(pool, rnd, wordSec.count, used);
+      wordSec.items = wordChars.map(function (ch, i) {
         var words = ch.words.slice(0, 2);
         if (!words.length) words = [ch.c];
         return { n: i + 1, c: ch.c, words: words };
       });
     }
 
-    /* 四、连线 */
-    var linkChars = drawCharsUniquePy(pool, rnd, secs[3].count, used);
-    buildZhLink(secs[3], linkChars, rnd);
+    /* 四、写偏旁：题量已在 planPoints 里封顶，不会重复出同一个字 */
+    var radSec = zhSec('zhradical');
+    if (radSec) {
+      var radChars = drawRadicalChars(radCandidates, rnd, radSec.count, used);
+      radSec.items = radChars.map(function (r, i) {
+        return { n: i + 1, c: r.c, mark: r.mark, name: r.name };
+      });
+    }
 
-    /* 五、听写 */
-    var dictChars = drawChars(pool, rnd, secs[4].count, used);
-    secs[4].items = dictChars.map(function (ch, i) {
-      return { n: i + 1, c: ch.c, py: ch.py };
-    });
+    /* 五、加一笔变新字：本单元的字优先，不够用题库里其它字补 */
+    var plusSec = zhSec('zhplus');
+    if (plusSec) {
+      var plusItems = drawPlusItems(plusBank, pool, rnd, plusSec.count);
+      plusSec.items = plusItems.map(function (e, i) {
+        return { n: i + 1, from: e.from, add: e.add, to: e.to, word: e.word };
+      });
+    }
+
+    /* 六、连线 */
+    var linkSec = zhSec('zhlink');
+    if (linkSec) {
+      var linkChars = drawCharsUniquePy(pool, rnd, linkSec.count, used);
+      buildZhLink(linkSec, linkChars, rnd);
+    }
 
     var totalQ = 0, score = 0;
     secs.forEach(function (sec) { totalQ += sec.items.length; score += sec.total; });
@@ -1044,6 +1199,8 @@
         bookName: (book && book.name) || '教材',
         unitCount: picked.length,
         charCount: pool.length,
+        radicalCount: radCandidates.length,
+        plusCount: plusBank.length,
         rangeLabel: zhRangeLabel(picked, examType),
         rangeShort: zhRangeShort(picked, examType),
         score: score,
@@ -1192,6 +1349,14 @@
       var tp = targets[i] / b;
       var nlo = Math.max(2, b - 6);
       var nhi = Math.min(16, b + 6);
+      /* maxCount：语文新题型的数据上限（偏旁只收到 N 个字 / 加一笔只有 M 组）。
+         只封题数上限，单题分值仍可调；没有这个字段的科目行为完全不变。 */
+      var cap = active[freeIdx[i]].maxCount;
+      if (cap != null) {
+        if (cap < 1) { cands.push([]); continue; }
+        nhi = Math.min(nhi, cap);
+        nlo = Math.min(nlo, cap);
+      }
       var list = [];
       for (var nn = nlo; nn <= nhi; nn++) {
         for (var pp = 1; pp <= 10; pp++) {
@@ -2115,6 +2280,11 @@
         zhPool: zhPool,
         ZH_WORD_KEY: ZH_WORD_KEY,
         ZH_WORD_MIN: ZH_WORD_MIN,
+        zhRadicalTable: zhRadicalTable,
+        zhPlusBank: zhPlusBank,
+        zhRadicalCandidates: zhRadicalCandidates,
+        drawRadicalChars: drawRadicalChars,
+        drawPlusItems: drawPlusItems,
         zhWordBank: zhWordBank,
         buildZhWordPyItems: buildZhWordPyItems,
         drawChars: drawChars,
@@ -2472,6 +2642,7 @@ function el(tag, cls, txt) {
           ? '（单元测试只考这一单元的写字）'
           : '（' + (cfg.examType === 'mid' ? '期中' : '期末') + '范围，单元选择已锁定）');
       cover.textContent = '本次覆盖 ' + zpool.length + ' 个会写字、' + zp.length + ' 个写字单元' +
+        '（偏旁数据覆盖 ' + zhRadicalCandidates(zpool).length + ' 字）' +
         (totalUnits > writableCount ? '（已跳过 ' + (totalUnits - writableCount) + ' 个拼音单元）' : '') +
         bankNote + '。';
     } else {
@@ -2498,8 +2669,18 @@ function el(tag, cls, txt) {
       });
       lh = '本次题量：' + (segs.length ? segs.join('；') : '无') +
         '；总分 100。缺少的题型自动跳过，分值按比例分给其它大题。' + lv.desc + '。';
+    } else if (cfg.subject === 'zh') {
+      var zsegs = [];
+      var zc = lv.zhCounts || [];
+      var zp2 = lv.zhPts || [];
+      for (var zi = 0; zi < zc.length; zi++) {
+        zsegs.push((ZH_HINT_TITLES[zi] || '') + ' ' + zc[zi] + '×' + zp2[zi] + ' 分');
+      }
+      lh = '语文六大题（目标题量）：' + zsegs.join('；') + '；总分 100。' +
+        '偏旁 / 加一笔数据不足时自动减题，分差按比例分给其它大题。' +
+        (lv.zhDesc || lv.desc) + '。';
     } else {
-      if (cfg.subject === 'en' && sceneEnabled(pool)) {
+      if (sceneEnabled(pool)) {
         var sceneQ = 0;
         lv.sceneCounts.forEach(function (n) { sceneQ += n; });
         lh = '五大题题量 ' + lv.sceneCounts.join(' / ') +
@@ -2508,9 +2689,6 @@ function el(tag, cls, txt) {
       } else {
         lh = '五大题题量 ' + lv.counts.join(' / ') +
           '；单题分值 ' + lv.pts.join(' / ') + ' 分；总分 100。';
-        if (cfg.subject === 'zh' && !isBank) {
-          lh += '拼音单元没有写字，已跳过；字不够时循环使用。';
-        }
         lh += lv.desc + '。';
       }
     }
@@ -2699,6 +2877,16 @@ function el(tag, cls, txt) {
       row.appendChild(el('span', 'char', it.c));
       row.appendChild(el('span', 'blank', '（　　　　）'));
       row.appendChild(el('span', 'blank', '（　　　　）'));
+    } else if (sec.key === 'zhradical') {
+      row.appendChild(el('span', 'char', it.c));
+      row.appendChild(el('span', 'blank', '（　　　）'));
+    } else if (sec.key === 'zhplus') {
+      row.appendChild(el('span', 'char', it.from));
+      row.appendChild(el('span', 'eq', '+'));
+      row.appendChild(el('span', 'char', it.add));
+      row.appendChild(el('span', 'eq', '→'));
+      row.appendChild(el('span', 'blank', '（　　　）'));
+      row.appendChild(el('span', 'blank', '组词（　　　　）'));
     } else if (sec.key === 'zhdict') {
       row.appendChild(el('span', 'line'));
     } else if (sec.key === 'calc' || sec.key === 'chain') {
@@ -2777,6 +2965,13 @@ function el(tag, cls, txt) {
     }
     if (sec.key === 'sceneFill') {
       return '（看图补全句子；每题 ' + sec.pts + ' 分，共 ' + sec.total + ' 分）';
+    }
+    if (sec.key === 'zhradical') {
+      return '（写出下面汉字的偏旁；每题 ' + sec.pts + ' 分，共 ' + sec.total + ' 分）';
+    }
+    if (sec.key === 'zhplus') {
+      return '（加一笔变成新字，再组一个词；答案页给出一种；每题 ' + sec.pts +
+        ' 分，共 ' + sec.total + ' 分）';
     }
     if (sec.key === 'zhlink') {
       return '（把汉字和读音连起来；每题 ' + sec.pts + ' 分，共 ' + sec.total + ' 分）';
@@ -2865,6 +3060,8 @@ function el(tag, cls, txt) {
     if (sec.key === 'zhwordpy') return it.w;
     if (sec.key === 'zhsound') return it.c + ' ' + it.ansLetter + '. ' + it.py;
     if (sec.key === 'zhword') return it.c + '：' + it.words.join('、');
+    if (sec.key === 'zhradical') return it.name;
+    if (sec.key === 'zhplus') return it.to + '（' + it.word + '）';
     if (sec.key === 'zhlink') return it.c + ' — ' + it.letter + '. ' + it.py;
     if (sec.key === 'calc' || sec.key === 'chain') return String(it.ans);
     if (sec.key === 'cmp') return it.ans;
