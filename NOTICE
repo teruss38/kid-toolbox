@@ -1,3 +1,17 @@
+本项目来源与致谢
+================================
+
+本项目基于 kid-toolbox/kid-toolbox.github.io 修改：
+  https://github.com/kid-toolbox/kid-toolbox.github.io
+原作者：kid-toolbox（https://github.com/kid-toolbox）
+
+修改者：teruss38
+修改原因：孩子急着用，在原项目基础上补充了教材数据、按单元出题、错题重练、
+          自然拼读、学习周报、综合字帖、打印优化等功能。
+
+原项目与本项目均以 MIT 许可发布；原项目的版权声明保留在本仓库 LICENSE 中。
+感谢原作者把这些小工具开源出来。
+
 本项目的第三方数据来源与授权
 ================================
 

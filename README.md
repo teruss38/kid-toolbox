@@ -4,6 +4,16 @@
 
 **🌐 在线使用：<https://teruss38.github.io/kid-toolbox/>**
 
+## 来源与致谢
+
+本项目是在 **[kid-toolbox/kid-toolbox.github.io](https://github.com/kid-toolbox/kid-toolbox.github.io)** 的基础上修改而来，原作者是 [kid-toolbox](https://github.com/kid-toolbox)。
+
+感谢原作者把这些小工具开源出来。我因为孩子急着用，来不及从零做，就在原项目的基础上做了大量修改和补充（教材数据、按单元出题、错题重练、自然拼读、学习周报、综合字帖、打印优化等）。
+
+- 原项目与本项目都使用 MIT 协议（见 [LICENSE](LICENSE)）
+- 原项目的版权声明保留在 LICENSE 中
+- 如果原作者认为有不妥之处，请联系我，我会第一时间调整
+
 | 工具 | 在线使用 | 做什么 |
 |---|---|---|
 | ✍️ 田字格字帖打印 | [/tianzige/](https://teruss38.github.io/kid-toolbox/tianzige/) | 粘贴生字，生成带笔顺、描红的 A4 练习页 |
