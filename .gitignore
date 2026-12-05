@@ -13,3 +13,8 @@ _verify-pinyin/
 # 临时验证日志
 verify-log*.txt
 
+
+# Python 缓存
+__pycache__/
+*.pyc
+
