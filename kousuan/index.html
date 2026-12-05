@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>口算练习 · 10/20/100 以内加减、表内乘除（可打印）</title>
+<meta name="description" content="免费口算练习纸：10 以内、20 以内、100 以内进退位加减和表内乘除，题量可选，一键打印，附答案页和凑十法、凑百法讲解。">
+<link rel="canonical" href="https://teruss38.github.io/kid-toolbox/kousuan/">
+<meta name="theme-color" content="#2f6df6">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="小朋友工具箱">
+<meta property="og:title" content="口算练习 · 10/20/100 以内加减、表内乘除">
+<meta property="og:description" content="免费口算练习纸：10 以内、20 以内、100 以内进退位加减和表内乘除，题量可选，一键打印，附答案页和凑十法、凑百法讲解。">
+<meta property="og:url" content="https://teruss38.github.io/kid-toolbox/kousuan/">
+<meta property="og:image" content="https://teruss38.github.io/kid-toolbox/docs/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="style.css">
+<style id="paperPageStyle"></style>
+<style>
+  /* 主题：颜色全部走变量；深色只覆盖下面这几个，纸张（.sheet）永远白底黑字 */
+  :root{
+    --fit:1;
+    --num:"SF Mono",ui-monospace,"Cascadia Mono",Menlo,Consolas,"Courier New",monospace;
+  }
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0f1216; --card:#171c23; --fg:#e7ebf0; --muted:#97a2af;
+      --line:#28303a; --accent:#6b93ff; --accent-soft:#1c2739;
+    }
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;animation:none !important}
+  }
+</style>
+<body class="paper-a4">
+
+<div class="bar no-print">
+  <a class="btn" href="../index.html">← 看板</a>
+  <h1>口算练习</h1>
+  <span class="sub">选题型 → 打印，或直接在屏幕上做</span>
+  <span class="spacer"></span>
+  <span id="status"></span>
+  <button class="btn" id="regen">换一套</button>
+  <button class="btn primary" id="print">打印 / 存 PDF</button>
+</div>
+
+<div class="layout">
+  <aside class="panel no-print" aria-label="出题设置">
+    <div class="grp" id="wrongGrp" hidden>
+      <h2>错题重练</h2>
+      <p class="hint" id="wrongNote" aria-live="polite"></p>
+      <div class="rowbtn">
+        <a class="btn" href="../cuoti/">打开错题本</a>
+        <a class="btn" href="./">退出重练</a>
+      </div>
+    </div>
+
+    <div class="grp" id="tbGrp">
+      <h2>按教材单元</h2>
+      <div class="tbrow">
+        <select id="tbGrade" aria-label="选择年级"></select>
+        <select id="tbTerm" aria-label="选择学期"></select>
+      </div>
+      <div class="tbrow">
+        <select id="tbBook" aria-label="选择数学教材"></select>
+        <select id="tbUnit" aria-label="选择单元"></select>
+      </div>
+      <div class="rowbtn">
+        <button class="btn" id="tbFill" type="button">按单元出题</button>
+      </div>
+      <p class="hint" id="tbNote"></p>
+      <p class="hint" id="tbWarn" hidden></p>
+      <p class="hint" id="tbState" aria-live="polite"></p>
+    </div>
+
+    <div class="grp">
+      <h2 id="hTypes">题型（可多选）</h2>
+      <div class="checks" role="group" aria-labelledby="hTypes">
+        <label><input type="checkbox" data-type="add10"> <span id="typeAdd10Label">10 以内加减</span></label>
+        <label><input type="checkbox" data-type="add20"> 20 以内加法</label>
+        <label><input type="checkbox" data-type="sub20"> 20 以内减法</label>
+        <label><input type="checkbox" data-type="mix100"> 100 以内加减</label>
+        <label><input type="checkbox" data-type="muldiv"> 表内乘除</label>
+      </div>
+      <p class="hint">同一页尽量不出现相同的算式。加减都不越界（10 以内、20 以内、100 以内），减法不出负数，除法都除得尽，乘法只在一九到九九的口诀里。</p>
+    </div>
+
+    <div class="grp">
+      <h2>纸张与份数</h2>
+      <div class="fieldrow">
+        <label for="paper">纸张</label>
+        <select id="paper" aria-label="选择纸张">
+          <option value="a4" selected>A4（210×297）</option>
+          <option value="b5">B5（176×250）</option>
+        </select>
+      </div>
+      <div class="fieldrow">
+        <label for="sheetCopy">每页份数</label>
+        <select id="sheetCopy" aria-label="每页印几份">
+          <option value="1" selected>1 份</option>
+          <option value="2">2 份</option>
+        </select>
+      </div>
+      <p class="hint" id="copyHint">1 份：整页一张练习。</p>
+    </div>
+
+    <div class="grp" id="countGrp">
+      <h2 id="hCount">题量</h2>
+      <div class="radios" role="radiogroup" aria-labelledby="hCount">
+        <label><input type="radio" name="count" value="20"> 20 题</label>
+        <label><input type="radio" name="count" value="40"> 40 题</label>
+        <label><input type="radio" name="count" value="60"> 60 题</label>
+        <label><input type="radio" name="count" value="100"> 100 题</label>
+      </div>
+      <p class="hint" id="layoutHint"></p>
+    </div>
+
+    <div class="grp">
+      <h2>答案与分享</h2>
+      <label class="checkline"><input type="checkbox" id="withAnswers"> 附答案页（另起一页）</label>
+      <button class="btn wide" id="copy" type="button">复制分享链接</button>
+      <p class="hint">链接里带着题型、范围、题量和随机种子。发给别人，或者明天再打开，还是同一套题。</p>
+    </div>
+
+    <div class="grp">
+      <h2>打印</h2>
+      <p class="hint">点右上角「打印 / 存 PDF」，缩放 100%、边距默认。纸张 A4 / B5 在左侧选，屏幕上显示几页，打出来就是几页。</p>
+    </div>
+  </aside>
+
+  <main class="stage">
+    <div class="tabs no-print" role="group" aria-label="模式">
+      <button class="tab on" id="tabSheet" type="button" aria-pressed="true">打印稿</button>
+      <button class="tab" id="tabPractice" type="button" aria-pressed="false">屏幕练习</button>
+    </div>
+
+    <section id="paneSheet" class="pane" aria-label="打印稿预览">
+      <div class="stage-top no-print">
+        <span id="sheetInfo"></span>
+        <span id="paperNote">预览即打印效果 · A4 纵向</span>
+      </div>
+      <div id="sheets" class="sheets"></div>
+      <noscript><p class="hint">这个工具要靠浏览器算题，请先打开 JavaScript，再刷新页面。</p></noscript>
+    </section>
+
+    <section id="panePractice" class="pane" aria-label="屏幕练习" hidden>
+      <div class="prac">
+        <div class="prac-top">
+          <span class="pill">第 <b id="pIdx">1</b> / <b id="pTotal">40</b> 题</span>
+          <span class="pill">用时 <b id="pTime">00:00</b></span>
+          <span class="pill">正确率 <b id="pRate">—</b></span>
+        </div>
+
+        <div id="pMain">
+          <div class="prac-q" id="pExpr">—</div>
+          <div class="prac-answer">
+            <input id="pAns" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done"
+                   maxlength="3" aria-label="答案" placeholder="？">
+            <button class="btn primary" id="pGo" type="button">提交</button>
+          </div>
+          <p class="prac-fb" id="pFb" aria-live="polite"></p>
+        </div>
+
+        <div id="pReport" class="prac-report" hidden>
+          <h2>成绩单</h2>
+          <p class="score" id="pScore"></p>
+          <div class="wrongs" id="pWrong"></div>
+          <div class="prac-actions">
+            <button class="btn primary" id="pAgain" type="button">再来一组</button>
+            <button class="btn" id="pRetry" type="button" hidden>只练这次的错题</button>
+          </div>
+        </div>
+
+        <p class="hint">写好答案按回车提交。答错不要紧，下一题接着来；计时从第一题开始。</p>
+      </div>
+    </section>
+
+    <section class="teach no-print" aria-labelledby="hTeach">
+      <h2 id="hTeach">巧算讲解</h2>
+      <p class="teach-lead">口算快，多半不在「算得多」，而在「会不会拆」。下面两招是一二年级的底子：先让孩子照着写两遍，再放手让他心里走一遍。</p>
+
+      <div class="teach-grid">
+        <article class="teach-card">
+          <h3>凑十法 · 20 以内进位加法</h3>
+          <div class="steps">
+            <div class="step"><span class="se">9 + 5</span><span class="st">题目：9 加 5</span></div>
+            <div class="step"><span class="se">= 9 + 1 + 4</span><span class="st">5 拆成 1 和 4：先拿 1 去补 9</span></div>
+            <div class="step"><span class="se">= 10 + 4</span><span class="st">9 + 1 正好凑成 10</span></div>
+            <div class="step"><span class="se">= 14</span><span class="st">10 加 4 得 14</span></div>
+          </div>
+          <p class="teach-note">口诀：见 9 想 1，见 8 想 2，见 7 想 3……把小数拆出一个「补数」，先凑成 10，剩下的一加就出来了。熟练以后不用写成四行，心里走一遍就够。</p>
+        </article>
+
+        <article class="teach-card">
+          <h3>凑百法 · 100 以内进位加法</h3>
+          <div class="steps">
+            <div class="step"><span class="se">98 + 7</span><span class="st">题目：98 加 7</span></div>
+            <div class="step"><span class="se">= 98 + 2 + 5</span><span class="st">7 拆成 2 和 5：先拿 2 去补 98</span></div>
+            <div class="step"><span class="se">= 100 + 5</span><span class="st">98 + 2 正好凑成 100</span></div>
+            <div class="step"><span class="se">= 105</span><span class="st">100 加 5 得 105</span></div>
+          </div>
+          <p class="teach-note">和凑十法是一个道理，只是「整十」换成了「整百」。孩子把这一招认熟了，凑十、凑百、凑整千都是同一件事。</p>
+        </article>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer class="site-foot no-print">
+  <p>口算练习 · 本站不收集任何数据，题目全在你的浏览器里生成，不联网也能用。</p>
+</footer>
+
+<script src="../data/textbook-math.js"></script>
+<script src="../assets/mistakes.js"></script>
+<script src="../assets/stats.js"></script>
+<script src="app.js"></script>
+<script src="../assets/pwa.js"></script>
+</body>
+</html>

@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>舒尔特方格 · 专注力训练</title>
+<meta name="description" content="在线舒尔特方格：3×3 到 6×6、正序倒序、点数字计时、自动记录最好成绩，可打印成 A4 练习纸。">
+<link rel="canonical" href="https://teruss38.github.io/kid-toolbox/schulte/">
+<meta name="theme-color" content="#2f6df6">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="小朋友工具箱">
+<meta property="og:title" content="舒尔特方格 · 专注力训练">
+<meta property="og:description" content="在线舒尔特方格：3×3 到 6×6、正序倒序、点数字计时、自动记录最好成绩，可打印成 A4 练习纸。">
+<meta property="og:url" content="https://teruss38.github.io/kid-toolbox/schulte/">
+<meta property="og:image" content="https://teruss38.github.io/kid-toolbox/docs/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  :root{
+    --s:1;
+    --ok-bg:#e6f6ec; --ok-fg:#177a44;
+    --bad:#c8352b; --bad-soft:#fbeae8;
+    --on-accent:#fff;
+    --paper:#fff; --ink:#111; --ink-2:#333; --ink-3:#444; --ink-4:#777;
+    --paper-line:#d5d5d5; --paper-line-2:#bbb; --paper-line-3:#e2e2e2; --paper-line-4:#9aa3ad;
+    --paper-muted:#777; --picked-bg:#eef1f4; --picked-fg:#a8afb8;
+    --overlay:rgba(12,16,22,.5);
+    --c1:#b8342c; --c2:#1c56c4; --c3:#177046; --c4:#96540a; --c5:#6a3cae; --c6:#0b7376;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12161b; --card:#1a2027; --fg:#e8ecf1; --muted:#98a4b2; --line:#2b343e;
+      --accent:#6b95ff; --accent-soft:#1e2d4b;
+      --ok-bg:#12351f; --ok-fg:#74d9a4;
+      --bad:#ff9a90; --bad-soft:#3a1d1b;
+      --on-accent:#0b1220;
+      --overlay:rgba(0,0,0,.62);
+      --c1:#ff9b90; --c2:#8fb8ff; --c3:#7fdbaa; --c4:#efc06f; --c5:#c3a8ff; --c6:#6fd6d8;
+    }
+  }
+  body{background:var(--bg)}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  /* ---------- 顶栏 ---------- */
+  .bar{position:sticky;top:0;z-index:30;background:var(--card);border-bottom:1px solid var(--line);
+       display:flex;align-items:center;gap:12px;padding:10px 16px;flex-wrap:wrap}
+  .bar h1{font-size:16.5px;margin:0}
+  .bar .sub{color:var(--muted);font-size:12.5px}
+  .bar .spacer{flex:1}
+  #status{font-size:12.5px;color:var(--muted)}
+  .btn{font:inherit;font-size:14px;min-height:40px;padding:0 14px;border-radius:9px;border:1px solid var(--line);
+       background:var(--card);color:var(--fg);cursor:pointer;display:inline-flex;align-items:center;
+       justify-content:center;text-decoration:none;line-height:1.3;transition:.15s}
+  .btn:hover{border-color:var(--accent)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+  .btn.primary:hover{filter:brightness(1.06)}
+
+  /* ---------- 左侧面板 ---------- */
+  .layout{display:flex;align-items:flex-start}
+  .panel{width:330px;flex:0 0 330px;background:var(--card);border-right:1px solid var(--line);
+         padding:14px 16px 40px;position:sticky;top:61px;max-height:calc(100vh - 61px);overflow:auto}
+  .panel h2{font-size:12.5px;color:var(--muted);letter-spacing:1px;margin:0 0 8px;font-weight:600}
+  #recMode{letter-spacing:0;font-weight:400}
+  .grp{margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+  .grp:last-child{border:0;padding-bottom:0;margin-bottom:0}
+  .hint{font-size:12px;color:var(--muted);margin:6px 0 0;line-height:1.6}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+  .seg button{border:0;background:var(--card);color:var(--fg);font:inherit;font-size:13.5px;
+              min-height:40px;padding:0 12px;cursor:pointer;transition:.15s}
+  .seg button+button{border-left:1px solid var(--line)}
+  .seg button.on{background:var(--accent);color:var(--on-accent);font-weight:600}
+  .row2{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0}
+  .row2 label{font-size:13.5px}
+  select{font:inherit;font-size:13.5px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;
+         background:var(--card);color:var(--fg);min-height:40px}
+  .chk{display:flex;align-items:center;gap:8px;font-size:13.5px;margin:8px 0;cursor:pointer;min-height:40px}
+  .chk input{width:18px;height:18px;margin:0;accent-color:var(--accent)}
+  .best{font-size:13px;margin:0 0 2px;font-weight:600}
+  .empty{font-size:12.5px;color:var(--muted);margin:6px 0 10px}
+  .rec{width:100%;border-collapse:collapse;font-size:12.5px;margin:8px 0 10px}
+  .rec th,.rec td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;font-weight:400}
+  .rec th{color:var(--muted);font-size:11.5px}
+  .rec .num{text-align:right;font-variant-numeric:tabular-nums}
+  #clearRec{margin-top:2px}
+
+  /* ---------- 右侧舞台 ---------- */
+  .stage{flex:1 1 auto;min-width:0;padding:18px 12px 60px;display:flex;flex-direction:column;align-items:center}
+  .stage-top{width:100%;max-width:210mm;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
+             color:var(--muted);font-size:12.5px;margin-bottom:10px}
+  .playcard{width:100%;max-width:560px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+            box-shadow:var(--shadow);padding:14px 14px 16px;margin:0 auto 22px}
+  .playhead{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:6px}
+  .playhead .spacer{flex:1}
+  .stat{font-size:12.5px;color:var(--muted);display:flex;align-items:baseline;gap:4px}
+  .stat b{font-size:20px;color:var(--fg);font-variant-numeric:tabular-nums;font-weight:700}
+  .stat .u{font-size:12px}
+  .nextbar{display:flex;align-items:center;justify-content:center;gap:8px;margin:2px 0 10px;
+           font-size:13px;color:var(--muted)}
+  .nextbar b{font-size:24px;color:var(--accent);font-variant-numeric:tabular-nums;font-weight:700}
+  .playhint{font-size:12px;color:var(--muted);margin:10px 0 0;text-align:center}
+  .progline{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:12.5px;color:var(--muted)}
+  .progbar{flex:1 1 auto;height:6px;background:var(--line);border-radius:999px;overflow:hidden}
+  .progbar i{display:block;height:100%;width:0;background:var(--accent);border-radius:999px;transition:width .15s}
+
+  /* ---------- 格子 ---------- */
+  .sg{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:6px}
+  .tile{border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg);
+        font-family:inherit;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;
+        display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;aspect-ratio:1;
+        transition:background .12s,border-color .12s,color .12s;
+        -webkit-tap-highlight-color:transparent;user-select:none}
+  .tile.c1{color:var(--c1)} .tile.c2{color:var(--c2)} .tile.c3{color:var(--c3)}
+  .tile.c4{color:var(--c4)} .tile.c5{color:var(--c5)} .tile.c6{color:var(--c6)}
+  .playgrid{--w:min(calc(100vw - 64px),440px);width:var(--w);margin:0 auto;gap:6px}
+  .playgrid .tile{font-size:calc(var(--w)/var(--n,5)*.36)}
+  .playgrid .tile:hover{border-color:var(--accent)}
+  .playgrid .tile:active{transform:scale(.97)}
+  .playgrid .tile.done{background:var(--ok-bg);border-color:var(--ok-bg);color:var(--ok-fg);
+                       text-decoration:line-through;cursor:default}
+  .tile.bad{border-color:var(--bad);background:var(--bad-soft);animation:shake .3s}
+  @keyframes shake{
+    0%,100%{transform:translateX(0)}
+    20%{transform:translateX(-4px)}
+    40%{transform:translateX(4px)}
+    60%{transform:translateX(-3px)}
+    80%{transform:translateX(3px)}
+  }
+
+  /* ---------- A4 打印预览 ---------- */
+  #sheets{width:100%}
+  .page-slot{margin:0 0 16px;width:100%;display:flex;justify-content:center}
+  .scaler{transform:scale(var(--s));transform-origin:top left;
+          width:calc(210mm * var(--s));height:calc(297mm * var(--s))}
+  .page{width:210mm;height:297mm;padding:12mm;background:var(--paper);color:var(--ink);
+        display:flex;flex-direction:column;overflow:hidden;
+        box-shadow:0 1px 3px rgba(16,24,40,.1),0 10px 30px -14px rgba(16,24,40,.25)}
+  .page-body{flex:1 1 auto;min-height:0}
+  .page-foot{flex:0 0 auto;margin-top:3mm;padding-top:2mm;border-top:1px solid var(--paper-line);
+             display:flex;justify-content:space-between;gap:4mm;font-size:7.5pt;color:var(--paper-muted)}
+  .puzzles{display:grid;gap:6mm;justify-items:center;align-items:start}
+  .puzzles.c1,.puzzles.c2{grid-template-columns:1fr}
+  .puzzles.c4{grid-template-columns:1fr 1fr}
+  .slot{width:100%;display:flex;flex-direction:column;align-items:center;break-inside:avoid}
+  .slot.s1{--gw:170mm}
+  .slot.s2{--gw:116mm}
+  .slot.s4{--gw:84mm}
+  .slot-head{width:var(--gw);max-width:100%;display:flex;align-items:baseline;justify-content:space-between;
+             gap:4mm;font-size:8.6pt;color:var(--ink-2);margin-bottom:2mm;white-space:nowrap}
+  .slot-head .q{font-size:8pt;color:var(--ink-4)}
+  .fields{display:flex;gap:3.2mm}
+  .fields span{display:inline-flex;align-items:flex-end;gap:1.2mm}
+  .fields i{display:inline-block;width:14mm;height:3.2mm;border-bottom:.8px solid var(--paper-line-4)}
+  .slot.s4 .slot-head{font-size:7.4pt;gap:3mm}
+  .slot.s4 .slot-head .q{font-size:7pt}
+  .slot.s4 .fields{gap:2mm}
+  .slot.s4 .fields i{width:9mm}
+  .sgsprint{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:1.2mm;
+            width:var(--gw,120mm);max-width:100%;padding:1.2mm;border:1px solid var(--ink-3);background:var(--paper)}
+  .sgsprint .tile{background:var(--paper);color:var(--ink);border:1px solid var(--paper-line);border-radius:0;
+                  font-size:calc(var(--gw,120mm)/var(--n,5)*.34);font-weight:600;cursor:default;
+                  text-decoration:none;transition:none;padding:0}
+  .page .tile.picked{background:var(--picked-bg);color:var(--picked-fg);text-decoration:line-through}
+  .ans-title{font-size:13pt;margin:0 0 1mm;font-weight:700}
+  .ans-sub{font-size:8pt;color:var(--ink-4);margin:0 0 3mm}
+  .ans-grid{display:grid;gap:5mm;justify-content:center;justify-items:center;margin-top:2mm}
+  .ans-cell{display:flex;flex-direction:column;align-items:center;gap:1.2mm}
+  .ans-no{font-size:7.5pt;color:var(--ink-4)}
+  .ans.sgsprint{border-color:var(--paper-line-2);padding:.8mm;gap:.8mm}
+  .ans .tile{font-size:calc(var(--gw,42mm)/var(--n,5)*.30);font-weight:500;color:var(--ink-3);border-color:var(--paper-line-3)}
+
+  /* ---------- 结果卡 ---------- */
+  .modal{position:fixed;top:0;left:0;right:0;bottom:0;z-index:80;display:flex;align-items:center;
+         justify-content:center;padding:18px;background:var(--overlay)}
+  .modal[hidden]{display:none}
+  .modal-card{width:100%;max-width:340px;background:var(--card);color:var(--fg);border:1px solid var(--line);
+              border-radius:16px;box-shadow:0 20px 50px -12px rgba(16,24,40,.45);padding:20px;text-align:center}
+  .modal-card h2{margin:0 0 4px;font-size:18px}
+  .restime{margin:2px 0;color:var(--muted);font-size:13px}
+  .restime b{font-size:40px;line-height:1.1;color:var(--accent);font-variant-numeric:tabular-nums}
+  .resmeta{margin:0 0 10px;font-size:13px;color:var(--muted)}
+  .resbadge{margin:0 0 14px;padding:6px 10px;border-radius:9px;font-size:13px;
+            color:var(--ok-fg);background:var(--ok-bg)}
+  .rowbtn{display:flex;gap:8px}
+  .rowbtn .btn{flex:1 1 auto;min-height:42px;padding:0 10px;font-size:13.5px}
+
+  footer.site{padding-bottom:36px}
+  footer.site a{color:var(--accent)}
+  .noscript{max-width:880px;margin:16px auto;padding:0 20px;color:var(--accent)}
+
+  /* ---------- 打印 ---------- */
+  @media print{
+    @page{ size:A4 portrait; margin:12mm; }
+    /* 打印时把 body 默认的 8px 外边距清掉：不清的话内容会差 2~3mm 顶出一张空白页 */
+    html,body{margin:0 !important;padding:0 !important;background:#fff !important;color:#111 !important}
+    .bar,.panel,.playcard,.stage-top,.no-print,footer.site,.modal{display:none !important}
+    .layout{display:block}
+    .stage{padding:0 !important;display:block}
+    .page-slot{display:block;margin:0 !important}
+    .scaler{transform:none !important;width:auto !important;height:auto !important}
+    .puzzles{gap:4mm}                       /* 原来 6mm，满 2 格时会顶到分页线 */
+    .slot-head{margin-bottom:1.6mm}
+    .page{display:block !important;width:100% !important;height:auto !important;min-height:0 !important;max-height:none !important;
+          padding:0 !important;background:#fff !important;color:#111 !important;
+          box-shadow:none !important;overflow:visible !important;
+          break-inside:avoid;page-break-after:always;break-after:page}
+    .page-slot:last-child .page{page-break-after:auto;break-after:auto}
+    .page .tile,.page .tile.picked{background:#fff !important;color:#111 !important;
+                                   text-decoration:none !important;border-color:#c8c8c8 !important}
+    .page .slot-head,.page .slot-head .q,.page .ans-no,.page .ans-sub,
+    .page .ans-title,.page .ans .tile{color:#111 !important}
+    .page .page-foot{color:#666 !important;border-top-color:#ddd !important}
+  }
+
+  /* ---------- 窄屏 ---------- */
+  @media (max-width:880px){
+    /* 手机上先给方格（玩的），设置和打印预览往后排 —— 否则要滑半天才看到格子 */
+    .layout{display:flex; flex-direction:column}
+    .stage{display:contents}
+    .stage-top{order:1; padding:10px 10px 0}
+    .playcard{order:2; margin:10px}
+    .panel{order:3; width:auto;flex:none;position:static;max-height:none;border-right:0;
+           border-top:1px solid var(--line); padding-bottom:20px}
+    #sheets{order:4; padding:10px}
+  }
+  @media (max-width:420px){
+    .bar{padding:8px 10px;gap:8px}
+    .bar h1{font-size:15px}
+    .playcard{padding:12px 12px 14px}
+    .playgrid{--w:min(calc(100vw - 56px),440px)}
+    .panel{padding-left:12px;padding-right:12px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none !important;transition:none !important}
+    .playgrid .tile:active{transform:none}
+  }
+</style>
+<body>
+
+<div class="bar no-print">
+  <a class="btn" href="../index.html">← 看板</a>
+  <h1>舒尔特方格</h1>
+  <span class="sub">找 1 → N，计时挑战</span>
+  <span class="spacer"></span>
+  <span id="status"></span>
+  <button class="btn" id="again">换一题</button>
+  <button class="btn primary" id="print">打印 / 存 PDF</button>
+</div>
+
+<noscript><p class="noscript">这个工具需要开启 JavaScript 才能计时和生成方格。</p></noscript>
+
+<div class="layout">
+  <aside class="panel no-print" aria-label="设置">
+    <div class="grp">
+      <h2>格数</h2>
+      <div class="seg" role="group" aria-label="格数">
+        <button type="button" class="seg-btn" id="n3" aria-pressed="false">3×3</button>
+        <button type="button" class="seg-btn" id="n4" aria-pressed="false">4×4</button>
+        <button type="button" class="seg-btn" id="n5" aria-pressed="true">5×5</button>
+        <button type="button" class="seg-btn" id="n6" aria-pressed="false">6×6</button>
+      </div>
+      <p class="hint">4×4 入门，5×5 标准，6×6 挑战。</p>
+    </div>
+
+    <div class="grp">
+      <h2>顺序</h2>
+      <div class="seg" role="group" aria-label="顺序">
+        <button type="button" class="seg-btn" id="oAsc" aria-pressed="true">正序 1→N</button>
+        <button type="button" class="seg-btn" id="oDesc" aria-pressed="false">倒序 N→1</button>
+      </div>
+      <label class="chk"><input type="checkbox" id="color"> 颜色干扰（数字随机配色）</label>
+      <p class="hint">颜色只是干扰项，还是按数字顺序点。</p>
+    </div>
+
+    <div class="grp">
+      <h2>打印</h2>
+      <div class="row2">
+        <label for="count">每张 A4 放</label>
+        <select id="count">
+          <option value="1">1 个方格</option>
+          <option value="2" selected>2 个方格</option>
+          <option value="4">4 个方格</option>
+        </select>
+      </div>
+      <div class="row2">
+        <label for="pages">打印页数</label>
+        <select id="pages">
+          <option value="1" selected>1 页</option>
+          <option value="2">2 页</option>
+          <option value="3">3 页</option>
+          <option value="4">4 页</option>
+        </select>
+      </div>
+      <label class="chk"><input type="checkbox" id="answer"> 附答案页（另起一页）</label>
+      <p class="hint">每格上方留了「姓名 / 日期 / 用时 / 错误」，打印时不带颜色。</p>
+    </div>
+
+    <div class="grp">
+      <h2>成绩 <span id="recMode"></span></h2>
+      <p class="best" id="best">—</p>
+      <table class="rec" id="runs" hidden>
+        <thead><tr><th>时间</th><th class="num">用时</th><th class="num">错误数</th></tr></thead>
+        <tbody id="runsBody"></tbody>
+      </table>
+      <p class="empty" id="noRec">还没有记录，点一次格子就有了。</p>
+      <button type="button" class="btn" id="clearRec">清空记录</button>
+      <p class="hint">按「格数 + 顺序」分开存，最近 10 次；只存在这台设备的浏览器里。清空会删掉全部记录。</p>
+    </div>
+
+    <div class="grp">
+      <h2>怎么用</h2>
+      <p class="hint">4×4 入门、5×5 标准、6×6 挑战。每天 1~2 次，每次 30 秒内；别用屏幕太久，能打印就打印。</p>
+      <p class="hint">点对变绿划掉，点错抖一下、记一次错误，不扣分。第一次点格子开始计时。</p>
+    </div>
+  </aside>
+
+  <main class="stage" id="stage">
+    <div class="stage-top no-print">
+      <span id="mode"></span>
+      <span id="pagesMeta"></span>
+    </div>
+
+    <section class="playcard no-print" aria-label="舒尔特方格练习">
+      <div class="playhead">
+        <div class="stat"><span>用时</span><b id="time">0.0</b><span class="u">秒</span></div>
+        <div class="stat"><span>错误</span><b id="errs">0</b></div>
+        <span class="spacer"></span>
+        <button type="button" class="btn" id="restart">重新开始</button>
+      </div>
+      <div class="nextbar"><span>下一个</span><b id="next">1</b></div>
+      <div class="sg playgrid" id="play" role="group" style="--n:5"></div>
+      <div class="progline">
+        <div class="progbar"><i id="progFill"></i></div>
+        <span id="progTxt" role="status">点 1 开始计时</span>
+      </div>
+      <p class="playhint">点完整个方格就出成绩；换一题会重新洗牌。</p>
+    </section>
+
+    <section id="sheets" aria-label="打印预览"></section>
+  </main>
+</div>
+
+<footer class="site no-print"><div class="wrap">
+  <p>本站不收集任何数据：方格在本地随机生成，成绩只存在你自己的浏览器（localStorage）里，不会上传。</p>
+  <p>小朋友工具箱 · 舒尔特方格 · <a href="../index.html">返回看板</a></p>
+</div></footer>
+
+<div class="modal no-print" id="modal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="resTitle" aria-describedby="resMeta">
+    <h2 id="resTitle">完成</h2>
+    <p class="restime"><b id="resTime">0.0</b> 秒</p>
+    <p class="resmeta" id="resMeta"></p>
+    <p class="resbadge" id="resBadge" hidden></p>
+    <div class="rowbtn">
+      <button type="button" class="btn primary" id="resRetry">再来一次</button>
+      <button type="button" class="btn" id="resNew">换一题</button>
+      <button type="button" class="btn" id="resClose" aria-label="关闭结果卡">关闭</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script src="../assets/pwa.js"></script>
+</body>
+</html>

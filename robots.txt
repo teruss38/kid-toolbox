@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://teruss38.github.io/kid-toolbox/sitemap.xml

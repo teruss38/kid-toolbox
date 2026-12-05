@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>笔顺描红 · 跟着笔顺写一遍</title>
+<meta name="description" content="在屏幕上跟着笔顺描红：逐笔动画演示、点着写、写偏了会提示；自带 16 个一年级生字，可打印笔顺分解纸。">
+<link rel="canonical" href="https://teruss38.github.io/kid-toolbox/bishun/">
+<meta name="theme-color" content="#2f6df6">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="小朋友工具箱">
+<meta property="og:title" content="笔顺描红 · 跟着笔顺写一遍">
+<meta property="og:description" content="在屏幕上跟着笔顺描红：逐笔动画演示、点着写、写偏了会提示；自带 16 个一年级生字，可打印笔顺分解纸。">
+<meta property="og:url" content="https://teruss38.github.io/kid-toolbox/bishun/">
+<meta property="og:image" content="https://teruss38.github.io/kid-toolbox/docs/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="bar no-print">
+  <a class="btn" href="../index.html" aria-label="返回看板">← 看板</a>
+  <h1>笔顺描红</h1>
+  <span class="sub">跟着笔顺，一笔一笔写</span>
+  <span class="spacer"></span>
+  <span id="status"></span>
+  <button class="btn" id="demoBtn" type="button" aria-label="演示当前字的笔顺">演示一遍</button>
+  <button class="btn" id="print" type="button" aria-label="打印笔顺纸">打印笔顺纸</button>
+</div>
+
+<main class="app-shell">
+
+  <section class="picker no-print" aria-labelledby="pickTitle">
+    <div class="picker-row">
+      <div class="picker-copy">
+        <h2 id="pickTitle">选一个字</h2>
+        <p class="hint">内置 16 个一年级生字，点一下就换；也可以自己输入任意一个汉字。</p>
+      </div>
+      <div class="char-input-box">
+        <label for="charInput">输入一个汉字</label>
+        <div class="input-line">
+          <input id="charInput" type="text" inputmode="text" autocomplete="off" spellcheck="false"
+                 placeholder="例如：水" aria-describedby="charHint">
+          <span class="input-tip">输入即加载</span>
+        </div>
+      </div>
+    </div>
+    <p class="hint" id="charHint">本地没有的字会自动联网取笔顺（一个下载源连不上会自动换下一个）；取到后缓存在这台设备上，下次断网也能用。</p>
+    <div class="chips" id="chips" role="group" aria-label="16 个内置生字"></div>
+    <p class="notice" id="loadError" role="alert" hidden></p>
+  </section>
+
+  <div class="layout">
+    <aside class="panel no-print" aria-label="描红设置">
+      <div class="grp">
+        <h2>教材字表</h2>
+        <div class="tbrow">
+          <select id="tbBook" aria-label="选择语文教材"></select>
+          <select id="tbUnit" aria-label="选择单元"></select>
+        </div>
+        <div class="tbrow">
+          <button class="btn" id="tbFill" type="button">填入本单元</button>
+        </div>
+        <p class="hint" id="tbNote"></p>
+        <div class="chips" id="tbChars" role="group" aria-label="本单元的字"></div>
+        <p class="hint">点上面的字就能换；一次练一个字，「填入本单元」从第一个字开始。</p>
+      </div>
+
+      <div class="grp">
+        <h2>显示</h2>
+        <label class="check"><input type="checkbox" id="showNumbers" checked> 笔画编号</label>
+        <label class="check"><input type="checkbox" id="showGuide" checked> 当前笔引导</label>
+        <div class="size-control">
+          <div class="size-head">
+            <label for="sizeRange">字体大小</label>
+            <output id="sizeVal" for="sizeRange">600 px</output>
+          </div>
+          <input type="range" id="sizeRange" min="300" max="760" step="20" value="600"
+                 aria-describedby="sizeHint">
+        </div>
+        <p class="hint" id="sizeHint">字会跟着田字格一起缩放；手机自动占满屏宽。</p>
+      </div>
+
+      <div class="grp">
+        <h2>打印范围</h2>
+        <div class="seg" role="radiogroup" aria-label="打印范围">
+          <label class="seg-opt"><input type="radio" name="printScope" id="scopeOne" value="one" checked><span>打印当前字</span></label>
+          <label class="seg-opt"><input type="radio" name="printScope" id="scopeAll" value="all"><span>打印内置 16 字</span></label>
+        </div>
+        <p class="hint" id="printCount">打印预览：正在准备…</p>
+        <p class="hint">A4 纵向，一页一个字；姓名和日期留白，打印后手写。</p>
+      </div>
+
+      <div class="grp">
+        <h2>怎么玩</h2>
+        <ol class="how">
+          <li>先点「演示一遍」看笔顺；开启减少动态时会改成一笔一笔手动看。</li>
+          <li>在格子里沿着浅灰的笔画写，写完一笔再松手。</li>
+          <li>写偏了会提示，重写这一笔就好；写对会自动进入下一笔。</li>
+        </ol>
+      </div>
+    </aside>
+
+    <section class="stage" aria-labelledby="stageTitle">
+      <div class="stage-head">
+        <div class="now">
+          <span class="now-label">正在写</span>
+          <span class="now-char" id="currentChar">一</span>
+          <span class="now-meta" id="charMeta">1 画</span>
+        </div>
+        <div class="stats" aria-label="描红进度">
+          <span>第 <b id="strokeNo">1</b> / <b id="strokeTotal">1</b> 笔</span>
+          <span>用时 <b id="elapsed">0 秒</b></span>
+          <span>写错 <b id="errorCount">0</b> 次</span>
+        </div>
+      </div>
+
+      <h2 class="sr-only" id="stageTitle">描红练习区</h2>
+      <div class="board-outer">
+        <div class="board" id="board" role="group"
+             aria-label="田字格描红区，用手指或鼠标沿着当前笔画写"></div>
+      </div>
+
+      <div class="done-panel" id="donePanel" hidden>
+        <h2>写完啦！</h2>
+        <p class="done-line">用时 <b id="doneTime">0 秒</b> · 写错 <b id="doneErrors">0</b> 次</p>
+        <div class="done-actions">
+          <button class="btn primary" id="nextBtn" type="button" aria-label="写下一个字">下一个字</button>
+          <button class="btn" id="againBtn" type="button" aria-label="重新写这个字">再写一遍</button>
+        </div>
+      </div>
+
+      <p class="feedback" id="feedback" role="status" aria-live="polite">正在准备笔顺…</p>
+
+      <div class="trace-actions">
+        <button class="btn" id="lookBtn" type="button" aria-label="闪烁显示当前这一笔的位置">看这一笔的位置</button>
+        <button class="btn" id="resetBtn" type="button" aria-label="重写当前这个字">重写这个字</button>
+      </div>
+      <p class="hint center" id="traceHint">沿着浅灰的笔画写，写完一笔松手，系统会告诉你对不对。</p>
+    </section>
+  </div>
+
+  <noscript><p class="notice">这个工具需要 JavaScript。请在浏览器里打开 JavaScript 后刷新页面。</p></noscript>
+</main>
+
+<section class="print-preview" aria-labelledby="printTitle">
+  <div class="preview-head no-print">
+    <div>
+      <h2 id="printTitle">打印预览 · 笔顺分解纸</h2>
+      <p class="hint" id="previewInfo">预览即打印页数 · A4 纵向</p>
+    </div>
+    <p class="preview-count" id="previewCount">正在准备…</p>
+  </div>
+  <div class="papers" id="papers" tabindex="0" aria-label="A4 打印页预览"></div>
+</section>
+
+<footer class="site-foot no-print">
+  <p>笔顺描红 · 隐私说明：不注册、不上传、不收集数据。你写的笔迹和用时只留在当前浏览器里，刷新就散；笔画数据只缓存在本机 localStorage。</p>
+  <p>笔画数据来自开源项目 <b>hanzi-writer-data</b> / Make Me a Hanzi（Arphic Public License）。</p>
+</footer>
+
+<script src="../assets/mistakes.js"></script>
+<script src="../data/textbook-zh.js"></script>
+<script src="../assets/textbook-ui.js"></script>
+<script src="app.js"></script>
+<script>
+  /* 教材字表：选单元 → 把本单元的字列成 chip，「填入本单元」从第一个字开始练。
+     笔顺一次只能写一个字，所以这里没有「追加」。 */
+  (function () {
+    function start() {
+      if (!window.TextbookUI || !window.BISHUN_TOOL) return;
+      var ui = TextbookUI.mount({
+        source: 'zh',
+        policy: 'always',          /* 笔顺页没有自己的字表记忆，链接里有 book/unit 就照做 */
+        getWords: function () { return window.BISHUN_TOOL.getChar(); },
+        setWords: function (text) { window.BISHUN_TOOL.setChars(text, true); }
+      });
+      function syncUnit() {
+        var list = ui.currentWords ? ui.currentWords() : [];
+        window.BISHUN_TOOL.setChars(list.join(' '), false);
+      }
+      var bookSel = document.getElementById('tbBook');
+      var unitSel = document.getElementById('tbUnit');
+      if (bookSel) bookSel.addEventListener('change', syncUnit);
+      if (unitSel) unitSel.addEventListener('change', syncUnit);
+      syncUnit();
+      ui.autoApply();
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+    else start();
+  })();
+</script>
+<script src="../assets/pwa.js"></script>
+</body>
+</html>

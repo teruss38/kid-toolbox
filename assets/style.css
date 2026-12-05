@@ -48,3 +48,13 @@ footer.site{border-top:1px solid var(--line);padding:20px 0 44px;color:var(--mut
 footer.site p{margin:4px 0}
 .sec-title{font-size:13px;color:var(--muted);letter-spacing:1px;margin:26px 0 0}
 @media (max-width:520px){ header.site h1{font-size:22px} .grid{grid-template-columns:1fr} }
+
+/* a11y: reduced motion */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{
+    animation-duration:.001ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.001ms !important;
+    scroll-behavior:auto !important;
+  }
+}

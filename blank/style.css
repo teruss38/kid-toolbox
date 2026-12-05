@@ -1,0 +1,347 @@
+/* 空白练习纸 · 只有这一页使用的样式
+   屏幕上的颜色全部走变量；深色模式只暗外壳。
+   A4 纸 .sheet 永远白底黑字，并用独立的一套 --paper-* 颜色。 */
+
+:root{
+  --fit:1;
+  --solid:#2f6df6;
+  --solid-fg:#fff;
+}
+
+/* ---------------- 顶栏 ---------------- */
+.bar{
+  position:sticky;top:0;z-index:30;background:var(--card);
+  border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;
+  padding:10px 16px;flex-wrap:wrap;
+}
+.bar h1{font-size:16.5px;margin:0;white-space:nowrap}
+.bar .sub{color:var(--muted);font-size:12.5px;white-space:nowrap}
+.bar .spacer{flex:1 1 0}
+#status{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.btn{
+  font:inherit;font-size:14px;min-height:40px;padding:0 14px;border-radius:9px;
+  border:1px solid var(--line);background:var(--card);color:var(--fg);
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  text-decoration:none;cursor:pointer;line-height:1.2;
+  transition:background .15s,border-color .15s,color .15s;
+}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--solid);border-color:var(--solid);color:var(--solid-fg);font-weight:600}
+.btn.primary:hover{filter:brightness(1.05)}
+
+/* ---------------- 左面板 ---------------- */
+.layout{display:flex;align-items:flex-start;min-height:calc(100vh - 61px)}
+.panel{
+  width:330px;flex:0 0 330px;background:var(--card);border-right:1px solid var(--line);
+  padding:14px 16px 34px;position:sticky;top:61px;max-height:calc(100vh - 61px);
+  overflow:auto;overscroll-behavior:contain;
+}
+.grp{margin:0 0 14px;padding:0 0 14px;border-bottom:1px solid var(--line)}
+.grp:last-child{margin-bottom:0;padding-bottom:0;border-bottom:0}
+.grp h2,.grp legend{
+  font-size:12.5px;color:var(--muted);letter-spacing:1px;margin:0 0 9px;
+  font-weight:600;line-height:1.4;
+}
+.opts[hidden]{display:none !important}
+
+.block-label{display:block;font-size:13px;color:var(--fg);margin:0 0 6px}
+.text-in{
+  width:100%;min-height:40px;border:1px solid var(--line);border-radius:8px;
+  padding:0 10px;font:inherit;font-size:13.5px;background:var(--bg);color:var(--fg);
+}
+.text-in:focus,.field-row select:focus{
+  border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);outline:none;
+}
+
+.field-row{
+  display:grid;grid-template-columns:minmax(0,1fr) 132px;align-items:center;
+  gap:10px;min-height:44px;
+}
+.field-row label{font-size:13.5px;color:var(--fg);line-height:1.45}
+.field-row select{
+  width:132px;min-height:40px;border:1px solid var(--line);border-radius:8px;
+  padding:0 8px;font:inherit;font-size:13.5px;background:var(--bg);color:var(--fg);
+}
+
+.checkline{
+  display:flex;align-items:flex-start;gap:8px;min-height:40px;
+  padding:7px 0;font-size:13.5px;line-height:1.45;color:var(--fg);cursor:pointer;
+}
+.checkline input{
+  flex:0 0 auto;width:18px;height:18px;margin:1px 0 0;
+  accent-color:var(--solid);
+}
+
+.hint{font-size:12px;color:var(--muted);margin:8px 0 0;line-height:1.65}
+.hint b{color:var(--fg)}
+
+/* 类型分段按钮 */
+.seg{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card);
+}
+.type-btn{
+  font:inherit;font-size:13px;min-height:44px;min-width:0;padding:0 4px;
+  border:0;border-right:1px solid var(--line);background:var(--card);color:var(--fg);
+  cursor:pointer;line-height:1.25;white-space:nowrap;
+  transition:background .15s,color .15s;
+}
+.type-btn:last-child{border-right:0}
+.type-btn:hover{background:var(--accent-soft)}
+.type-btn[aria-pressed="true"]{background:var(--solid);color:var(--solid-fg);font-weight:600}
+.type-btn[aria-pressed="true"]:hover{background:var(--solid)}
+
+.panel-count{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  min-height:44px;padding:10px 12px;border:1px solid var(--line);
+  border-radius:10px;background:var(--accent-soft);font-size:14px;color:var(--fg);
+}
+#panelInfo{font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* ---------------- 预览区 ---------------- */
+.stage{
+  flex:1 1 auto;min-width:0;padding:18px 16px 46px;
+  display:flex;flex-direction:column;align-items:center;
+}
+.stage-top{
+  width:100%;max-width:210mm;display:flex;align-items:center;justify-content:space-between;
+  gap:10px;flex-wrap:wrap;color:var(--muted);font-size:12.5px;margin-bottom:12px;
+}
+.preview{width:100%;display:flex;flex-direction:column;align-items:center}
+.page-wrap{
+  width:calc(210mm * var(--fit));height:calc(297mm * var(--fit));
+  flex:0 0 auto;margin:0 auto 18px;overflow:hidden;
+}
+
+/* ---------------- A4 纸 ----------------
+   内容盒 = 210-12*2 = 186mm 宽，297-12*2 = 273mm 高。
+   页眉 15mm + 下间距 3mm；页脚 5mm + 上间距 3mm；
+   正文区固定 273-18-8 = 247mm。 */
+.sheet{
+  --paper-bg:#fff;
+  --paper-fg:#1b2026;
+  --paper-muted:#596572;
+  --paper-faint:#9aa6b3;
+  --paper-line:#d8e0e8;
+  --paper-ink:#4f5c69;
+  --rule-top:#8ea4bc;
+  --rule-mid:#cbd6e2;
+  --rule-base:#6f869e;
+  --grid-line:#aab8c6;
+  --grid-deep:#6f869e;
+  --tian:#c98f8b;
+  --tian-soft:#e4bfbc;
+
+  width:210mm;height:297mm;padding:12mm;box-sizing:border-box;
+  display:flex;flex-direction:column;overflow:hidden;
+  background:var(--paper-bg);color:var(--paper-fg);
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,"Segoe UI",sans-serif;
+  line-height:1.35;transform:scale(var(--fit));transform-origin:top left;
+  box-shadow:0 1px 3px rgba(16,24,40,.1),0 10px 30px -14px rgba(16,24,40,.25);
+  -webkit-print-color-adjust:exact;print-color-adjust:exact;
+}
+
+/* 页眉 */
+.page-head{
+  flex:0 0 15mm;height:15mm;box-sizing:border-box;margin:0 0 3mm;
+  padding:0 0 2mm;border-bottom:.3mm solid var(--paper-line);
+  display:flex;align-items:flex-end;justify-content:space-between;gap:5mm;
+}
+.ph-main{flex:1 1 auto;min-width:0}
+.ph-title{
+  font-size:15pt;font-weight:700;line-height:1.15;letter-spacing:.2mm;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.ph-sub{
+  margin-top:.9mm;font-size:7.5pt;line-height:1.3;color:var(--paper-muted);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.ph-side{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:.6mm;max-width:66%}
+.ph-meta{
+  display:flex;align-items:flex-end;gap:4mm;font-size:10.5pt;color:var(--paper-muted);
+  white-space:nowrap;font-variant-numeric:tabular-nums;
+}
+.ph-meta span{display:inline-flex;align-items:flex-end;gap:1.5mm}
+.ph-meta i{display:inline-block;width:18mm;height:3.2mm;border-bottom:.25mm solid var(--rule-top)}
+.ph-meta span:nth-child(1) i{width:30mm}
+.ph-meta span:nth-child(2) i{width:24mm}
+.ph-meta span:nth-child(3) i{width:18mm}
+.ph-info{font-size:8pt;line-height:1.3;color:var(--paper-muted);white-space:nowrap}
+
+/* 正文：固定高度，内容在内部居中；不参与页脚位置计算 */
+.page-body{
+  flex:1 1 auto;min-height:0;width:100%;overflow:hidden;
+  display:flex;align-items:flex-start;justify-content:center;
+}
+
+/* 页脚 */
+.page-foot{
+  flex:0 0 5mm;height:5mm;box-sizing:border-box;margin:3mm 0 0;padding-top:1mm;
+  border-top:.25mm solid var(--paper-line);display:flex;align-items:flex-end;
+  justify-content:space-between;gap:4mm;font-size:7.4pt;line-height:1.2;
+  color:var(--paper-muted);font-variant-numeric:tabular-nums;
+}
+
+/* ---------------- 四线三格 ---------------- */
+.ln-wrap{width:100%;line-height:0}
+.ln-row{display:flex;align-items:center;gap:2mm;height:16mm}
+.ln-side{
+  flex:0 0 12mm;height:9mm;box-sizing:border-box;padding:.5mm 0 0 .5mm;
+  border-right:.22mm solid var(--rule-mid);color:var(--paper-faint);
+  font-size:7pt;line-height:1;text-align:left;
+}
+.ln-main{flex:1 1 auto;min-width:0;line-height:0}
+.ln-svg{display:block;width:100%;height:9mm;overflow:visible}
+.ln-rail{stroke:var(--rule-top);stroke-width:.32;stroke-linecap:square}
+.ln-mid{stroke:var(--rule-mid);stroke-width:.2;stroke-linecap:square}
+.ln-base{stroke:var(--rule-base);stroke-width:.26;stroke-linecap:square}
+.ln-sample{
+  fill:var(--paper-faint);font-family:Arial,Helvetica,sans-serif;font-weight:400;
+}
+
+/* ---------------- 作文方格 ---------------- */
+.grid-wrap{line-height:0}
+.cgrid{display:grid;background:var(--paper-bg)}
+.csq{
+  display:block;min-width:0;min-height:0;box-sizing:border-box;
+  border-right:.22mm solid var(--grid-line);
+  border-bottom:.22mm solid var(--grid-line);
+  background:var(--paper-bg);
+}
+.csq.row-first{border-top:.25mm solid var(--grid-deep)}
+.csq.col-first{border-left:.25mm solid var(--grid-deep)}
+.csq.col-last{border-right-color:var(--grid-deep);border-right-width:.25mm}
+.csq.row-last{border-bottom-color:var(--grid-deep);border-bottom-width:.25mm}
+.csq.deep{border-bottom:.45mm solid var(--grid-deep)}
+
+/* ---------------- 田字格 / 米字格 ---------------- */
+.tz-wrap{width:100%;line-height:0}
+.tz-svg{display:block;overflow:visible}
+.tz-border{fill:none;stroke:var(--tian);stroke-width:.3;stroke-linejoin:miter}
+.tz-grid{stroke:var(--tian);stroke-width:.22;stroke-linecap:square}
+.tz-cross{
+  stroke:var(--tian-soft);stroke-width:.18;stroke-dasharray:1 .8;
+  stroke-linecap:round;fill:none;
+}
+
+/* ---------------- 竖式 ---------------- */
+.v-grid{
+  width:100%;height:244mm;flex:0 0 auto;
+  display:grid;grid-template-rows:repeat(4,minmax(0,1fr));gap:4mm;
+}
+.v-card{
+  position:relative;min-width:0;min-height:0;overflow:hidden;
+  display:flex;flex-direction:column;box-sizing:border-box;
+  padding:5mm 3.5mm 3mm;border:.22mm solid var(--grid-line);border-radius:1.8mm;
+  background:var(--paper-bg);
+}
+.v-no{
+  position:absolute;left:3mm;top:2.2mm;line-height:1;
+  font-size:8pt;color:var(--paper-faint);font-variant-numeric:tabular-nums;
+}
+.v-form{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+.v-top{flex:1 1 54%;min-height:0}
+.v-rule{
+  flex:0 0 6mm;height:6mm;display:flex;align-items:center;gap:2mm;
+}
+.v-line{flex:1 1 auto;min-width:0;border-top:.35mm solid var(--paper-ink);height:0}
+.v-op{
+  flex:0 0 6mm;text-align:center;font-size:15pt;font-weight:600;line-height:1;
+  color:var(--paper-ink);font-family:Arial,Helvetica,sans-serif;
+}
+.v-ans{flex:1 1 46%;min-height:0}
+
+/* ---------------- 页脚说明 ---------------- */
+.site-foot{
+  margin-top:24px;padding:18px 20px 44px;border-top:1px solid var(--line);
+  color:var(--muted);font-size:12.5px;text-align:center;line-height:1.7;
+}
+.site-foot p{margin:4px 0}
+.site-foot b{color:var(--fg)}
+
+/* ---------------- 焦点环 ---------------- */
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,
+.text-in:focus-visible,.field-row select:focus-visible{
+  outline:3px solid var(--accent);outline-offset:2px;
+}
+.type-btn:focus-visible{outline-offset:-3px;position:relative;z-index:1}
+
+/* ---------------- 窄屏 ---------------- */
+@media (max-width:900px){
+  .layout{display:block;min-height:0}
+  .panel{
+    width:auto;flex:none;position:static;max-height:none;
+    border-right:0;border-bottom:1px solid var(--line);
+  }
+  .stage{padding:16px 10px 36px}
+  .stage-top{max-width:100%}
+  .bar .sub{display:none}
+}
+@media (max-width:520px){
+  .bar{gap:8px;padding:8px 10px}
+  .bar h1{font-size:15px}
+  .bar .btn{flex:0 0 auto;min-height:40px;padding:0 10px;font-size:13px}
+  #status{display:none}
+  .panel{padding:12px 12px 24px}
+  .stage{padding:12px 10px 30px}
+  .type-btn{font-size:12.5px;min-height:42px;padding:0 2px}
+  .field-row{grid-template-columns:minmax(0,1fr) 112px;gap:8px}
+  .field-row select{width:112px;font-size:13px;padding:0 6px}
+  .site-foot{padding:16px 16px 36px}
+}
+
+/* ---------------- 深色模式：只暗外壳 ---------------- */
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0f1216; --card:#171c23; --fg:#e7ebf0; --muted:#98a3b0;
+    --line:#28313b; --accent:#8ab4ff; --accent-soft:#1c2a42;
+    --solid:#2f6df6; --solid-fg:#fff;
+  }
+  body{background:var(--bg);color:var(--fg)}
+  .bar,.panel{background:var(--card)}
+  .btn,.type-btn,.seg{background:var(--card);color:var(--fg)}
+  .btn:hover{border-color:var(--muted)}
+  .type-btn:hover{background:var(--accent-soft)}
+  .type-btn[aria-pressed="true"],.btn.primary{background:var(--solid);color:var(--solid-fg)}
+  .text-in,.field-row select{background:var(--bg);color:var(--fg)}
+  .panel-count{background:var(--accent-soft)}
+  .site-foot{background:var(--bg)}
+  /* 纸永远是白纸黑字，不跟随暗色：这些颜色写在 .sheet 自己的变量里 */
+}
+
+/* ---------------- 减少动态效果 ---------------- */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{
+    animation-duration:.001ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.001ms !important;
+    scroll-behavior:auto !important;
+  }
+}
+
+/* ---------------- 打印：A4 纵向，预览页 = 打印页 ---------------- */
+@page{size:A4 portrait;margin:12mm}
+
+@media print{
+  html,body{background:#fff !important;color:#000 !important;margin:0 !important;padding:0 !important}
+  .bar,.panel,.stage-top,.site-foot,.no-print,noscript{display:none !important}
+  .layout{display:block !important;min-height:0 !important}
+  .stage{
+    display:block !important;width:auto !important;min-width:0 !important;
+    padding:0 !important;margin:0 !important;
+  }
+  .preview{display:block !important;width:auto !important}
+  .page-wrap{
+    width:auto !important;height:auto !important;margin:0 !important;
+    overflow:visible !important;break-after:page;page-break-after:always;
+  }
+  .page-wrap:last-child{break-after:auto;page-break-after:auto}
+  .sheet{
+    width:186mm !important;height:273mm !important;padding:0 !important;margin:0 !important;
+    transform:none !important;box-shadow:none !important;overflow:hidden !important;
+    background:#fff !important;color:#000 !important;
+    break-inside:avoid;page-break-inside:avoid;
+    --paper-fg:#000; --paper-muted:#333; --paper-ink:#000;
+  }
+}

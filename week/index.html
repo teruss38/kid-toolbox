@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一周练习包 · 英语 / 语文 / 数学 5 天练习</title>
+<meta name="description" content="选一份英语词表、一组生字或一个计算范围，一次生成周一到周五 5 页练习：英语抄写/默写/听写/补全/自测，语文描红/临写/看拼音写/听写/自测，数学口算/竖式/自测，A4 打印一周不用再排。">
+<link rel="canonical" href="https://teruss38.github.io/kid-toolbox/week/">
+<meta name="theme-color" content="#2f6df6">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="小朋友工具箱">
+<meta property="og:title" content="一周练习包 · 英语 / 语文 / 数学 5 天练习">
+<meta property="og:description" content="一份词表、一组生字或一个计算范围，生成周一到周五 5 页 A4 练习：抄写、默写、听写、补全、自测。">
+<meta property="og:url" content="https://teruss38.github.io/kid-toolbox/week/">
+<meta property="og:image" content="https://teruss38.github.io/kid-toolbox/docs/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  @font-face{ font-family:'Andika'; src:url('../assets/fonts/andika-regular.woff2') format('woff2');
+              font-weight:400; font-style:normal; font-display:swap; }
+  :root{ --s:1; --cellw:30mm; --num:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace; }
+  [hidden]{ display:none !important; }
+  body{ background:#eef0f4; }
+  .bar{ position:sticky; top:0; z-index:20; background:#fff; border-bottom:1px solid var(--line);
+        display:flex; align-items:center; gap:12px; padding:10px 16px; flex-wrap:wrap; }
+  .bar h1{ font-size:16.5px; margin:0; }
+  .bar .sub{ color:var(--muted); font-size:12.5px; }
+  .bar .spacer{ flex:1; }
+  .btn{ font:inherit; font-size:14px; min-height:38px; padding:0 14px; border-radius:9px;
+        border:1px solid var(--line); background:#fff; cursor:pointer; transition:.15s; }
+  .btn:hover{ border-color:#cfd6de; }
+  .btn.primary{ background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+  .seg{ display:inline-flex; border:1px solid var(--line); border-radius:9px; overflow:hidden; background:#fff; }
+  .seg button{ border:0; background:#fff; font:inherit; font-size:13.5px; padding:7px 14px;
+               cursor:pointer; color:#39424c; min-height:38px; white-space:nowrap; }
+  .seg button + button{ border-left:1px solid var(--line); }
+  .seg button.on{ background:var(--accent); color:#fff; font-weight:600; }
+  .seg button:focus-visible{ outline:3px solid var(--accent); outline-offset:-3px; }
+  .panel .seg{ width:100%; margin:2px 0 4px; }
+  .panel .seg button{ flex:1 1 0; }
+  .seg.wrap{ display:grid; grid-template-columns:1fr 1fr; gap:6px; width:100%;
+             border:0; border-radius:0; background:transparent; overflow:visible; }
+  .seg.wrap button{ border:1px solid var(--line); border-radius:8px; background:#fff;
+                    min-height:36px; padding:6px 8px; font-size:13px; }
+  .seg.wrap button + button{ border-left:1px solid var(--line); }
+  .seg.wrap button.on{ background:var(--accent); border-color:var(--accent); color:#fff; }
+  .layout{ display:flex; align-items:flex-start; }
+  .panel{ width:322px; flex:0 0 322px; background:#fff; border-right:1px solid var(--line);
+          padding:14px 16px 40px; position:sticky; top:59px; max-height:calc(100vh - 59px); overflow:auto; }
+  .panel h2{ font-size:12.5px; color:var(--muted); letter-spacing:1px; margin:18px 0 8px; }
+  .panel h2:first-child{ margin-top:0; }
+  .tbrow{ display:flex; flex-direction:column; gap:8px; }
+  .tbrow select{ width:100%; font:inherit; font-size:13px; border:1px solid var(--line);
+                 border-radius:8px; padding:7px 8px; background:var(--bg); color:var(--fg); }
+  .rowbtn{ display:flex; gap:8px; margin-top:8px; flex-wrap:wrap; }
+  .rowbtn .btn{ flex:1 1 0; font-size:13px; min-height:34px; padding:0 8px; }
+  textarea{ width:100%; min-height:120px; border:1px solid var(--line); border-radius:9px; padding:10px;
+            font:inherit; font-size:14px; line-height:1.7; resize:vertical; outline:none; }
+  textarea:focus{ border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft); }
+  .ctl{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin:10px 0; }
+  .ctl label{ font-size:13.5px; color:var(--fg); }
+  .ctl select,.ctl input[type=text]{ font:inherit; font-size:13.5px; border:1px solid var(--line);
+            border-radius:8px; padding:6px 8px; background:var(--bg); color:var(--fg); }
+  .ctl input[type=text]{ flex:1 1 auto; min-width:0; }
+  .seedbox{ display:flex; align-items:center; gap:8px; }
+  .seedbox b{ font-family:var(--num); font-size:13px; color:var(--fg); font-weight:600; }
+  .seedbox .btn{ min-height:30px; font-size:12px; padding:0 10px; }
+  .hint{ font-size:12px; color:var(--muted); margin-top:8px; line-height:1.6; }
+  .stage{ flex:1 1 auto; min-width:0; padding:18px 12px 60px; display:flex; flex-direction:column; align-items:center; }
+  .stage-top{ width:100%; max-width:210mm; display:flex; justify-content:space-between; align-items:center;
+              color:var(--muted); font-size:12.5px; margin-bottom:10px; gap:10px; flex-wrap:wrap; }
+  .sheet-wrap{ width:calc(210mm * var(--s)); margin:0 auto 16px; overflow:hidden; }
+  .page{
+    width:210mm; min-height:297mm; background:#fff; padding:12mm 11mm 10mm;
+    transform:scale(var(--s)); transform-origin:top left;
+    box-shadow:0 1px 3px rgba(16,24,40,.1),0 10px 30px -14px rgba(16,24,40,.25);
+  }
+  .ph{ display:flex; align-items:flex-end; justify-content:space-between; gap:6mm;
+       border-bottom:1.4px solid #222; padding-bottom:2.2mm; }
+  .ph h2{ margin:0; font-size:16pt; letter-spacing:.5pt; }
+  .ph .meta{ display:flex; gap:5mm; font-size:9pt; color:#333; white-space:nowrap; }
+  .ph .meta i{ display:inline-block; width:22mm; height:4mm; border-bottom:.9px solid #777; margin-left:1.5mm; }
+  .rows{ margin-top:5mm; }
+  .row{ display:flex; align-items:center; gap:3mm; height:11mm; }
+  .row .no{ width:7mm; flex:0 0 auto; text-align:right; font-size:9pt; color:#666; font-variant-numeric:tabular-nums; }
+  .row .lab{ flex:1 1 auto; min-width:0; font-family:Andika,'Times New Roman',serif; font-size:14pt; }
+  .row .lab.zh{ font-family:"PingFang SC","Microsoft YaHei",sans-serif; font-size:12pt; }
+  .row .lab.mask{ letter-spacing:.5pt; }
+  .row .grids{ flex:0 0 auto; }
+  .row .grids svg{ display:block; }
+  .row:nth-child(even){ background:#fbfcfd; }
+  .pfoot{ display:flex; justify-content:space-between; gap:4mm; margin-top:4mm; padding-top:2mm;
+          border-top:1px solid #e6ebf0; font-size:8pt; color:#888; }
+  .pfoot .score{ font-weight:600; color:#333; }
+
+  /* ---------- 语文：田字格 5 页 ---------- */
+  .zh-page .ph,.math-page .ph{ height:7mm; padding:0 0 1mm; gap:4mm; box-sizing:border-box; }
+  .zh-page .ph h2,.math-page .ph h2{ font-size:13pt; line-height:1.05; letter-spacing:.3pt;
+           white-space:nowrap; flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; }
+  .zh-page .ph .meta,.math-page .ph .meta{ font-size:8pt; gap:4mm; flex:0 0 auto; }
+  .zh-page .ph .meta i,.math-page .ph .meta i{ width:18mm; height:3mm; }
+  .zh-rows{ margin-top:1.2mm; }
+  .zh-unit{ margin-bottom:1mm; }
+  .zh-pyline{ line-height:0; margin-bottom:.6mm; }
+  .zh-row{ height:22mm; gap:2mm; background:transparent !important; }
+  .zh-row .no{ width:7mm; font-size:9pt; }
+  .zh-lab{ flex:0 0 34mm; width:34mm; font-family:"Times New Roman",Georgia,serif;
+           font-size:15.5pt; font-weight:700; color:#c62828; text-align:left; line-height:1.1;
+           white-space:nowrap; overflow:hidden; }
+  .zh-grids{ display:flex; gap:2mm; flex:0 0 auto; }
+  .zh-grids .cell{ display:block; flex:0 0 auto; }
+  .zh-page .pfoot,.math-page .pfoot{ margin-top:0; padding-top:1mm; height:5mm;
+           box-sizing:border-box; font-size:7pt; line-height:1.2; }
+  .zh-page .pfoot .score,.math-page .pfoot .score{ font-size:8pt; }
+
+  /* ---------- 数学：口算 / 竖式 ---------- */
+  .mrows{ margin-top:0; }
+  .mrow{ display:flex; align-items:center; height:var(--mrowh,24mm); }
+  .mq{ flex:1 1 0; min-width:0; display:flex; align-items:center; padding:0 .5mm; }
+  .mq .qn{ flex:0 0 6mm; text-align:right; font-family:var(--num); font-size:7pt;
+           color:#666; margin-right:1mm; font-variant-numeric:tabular-nums; }
+  .mq .qe{ flex:0 0 auto; font-family:var(--num); font-size:12.5pt;
+           font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .mq .qb{ flex:1 1 auto; min-width:6mm; max-width:40mm; height:1.15em; margin-left:1mm;
+           border-bottom:1.2px solid #6f869e; }
+  .vrows{ margin-top:0; }
+  .vrow2{ display:flex; align-items:center; height:var(--vrowh,40mm); }
+  .vq{ flex:1 1 0; display:flex; justify-content:center; position:relative; min-width:0; }
+  .vno{ position:absolute; left:2mm; top:1mm; font-family:var(--num); font-size:7pt;
+        color:#666; line-height:1; }
+  .vcalc{ width:40mm; font-family:var(--num); font-size:var(--vfs,18pt); line-height:1.1;
+          font-variant-numeric:tabular-nums; }
+  .vline{ display:flex; align-items:baseline; justify-content:flex-end; height:1.15em; }
+  .vop{ flex:0 0 1.3em; width:1.3em; text-align:center; }
+  .vnum{ flex:0 0 auto; min-width:3em; text-align:right; }
+  .vrule{ border-top:1.4px solid #111; margin-top:1mm; }
+  .vans{ height:var(--vans,8mm); }
+
+  @page{ size:A4 portrait; margin:11mm; }
+  @media print{
+    html, body{ margin:0 !important; padding:0 !important; background:#fff; }
+    .bar,.panel,.stage-top,.no-print{ display:none !important; }
+    .layout{ display:block; }
+    .stage{ padding:0; display:block; }
+    #preview{ display:block !important; }
+    .sheet-wrap{ width:auto !important; margin:0 !important; overflow:visible !important; }
+    .page{ transform:none !important; box-shadow:none !important; width:auto !important;
+           min-height:0 !important; padding:0 !important; break-inside:avoid;
+           page-break-after:auto; break-after:auto; }
+    .sheet-wrap:not(:last-child) .page{ page-break-after:always; break-after:page; }
+    .row:nth-child(even){ background:#fff; }
+    .tz{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0e1217; --card:#171d24; --fg:#e7ecf2; --muted:#9aa7b4; --line:#2b3440;
+           --accent:#8ab4ff; --accent-soft:#1c2a42; }
+    body{ background:var(--bg); }
+    .bar,.panel{ background:var(--card); }
+    .btn{ background:var(--card); color:var(--fg); }
+    .btn.primary{ background:#2f6df6; border-color:#2f6df6; color:#fff; }
+    .seg{ background:var(--card); }
+    .seg button{ background:var(--card); color:var(--fg); }
+    .seg button.on{ background:#2f6df6; color:#fff; }
+    .seg.wrap button{ background:var(--card); color:var(--fg); }
+    .seg.wrap button.on{ background:#2f6df6; border-color:#2f6df6; color:#fff; }
+    textarea,.ctl select,.ctl input[type=text],.tbrow select{ background:var(--bg); color:var(--fg); }
+    .page{ background:#fff; color:#111; }
+  }
+  @media (max-width:880px){
+    .layout{ display:block; }
+    .panel{ width:auto; flex:none; position:static; max-height:none; border-right:0;
+            border-bottom:1px solid var(--line); padding-bottom:20px; }
+    .stage{ padding:12px 10px 40px; }
+  }
+  @media (max-width:520px){
+    .bar{ padding:8px 10px; gap:8px; }
+    .bar h1{ font-size:15px; }
+    .bar .sub{ display:none; }
+    .bar .seg button{ padding:7px 9px; font-size:12.5px; }
+  }
+  @media (prefers-reduced-motion: reduce){ *{ transition:none !important; animation:none !important; } }
+</style>
+</head>
+<body>
+
+<div class="bar no-print">
+  <a class="btn" href="../index.html">← 看板</a>
+  <h1>一周练习包</h1>
+  <div class="seg" id="modeSeg" role="group" aria-label="学科">
+    <button type="button" data-mode="en" class="on" aria-pressed="true">英语</button>
+    <button type="button" data-mode="zh" aria-pressed="false">语文</button>
+    <button type="button" data-mode="math" aria-pressed="false">数学</button>
+  </div>
+  <span class="sub" id="barSub">一份词表 → 周一到周五 5 页</span>
+  <span class="spacer"></span>
+  <span id="status" role="status"></span>
+  <button class="btn primary" id="print">打印 / 存 PDF</button>
+</div>
+
+<div class="layout">
+  <aside class="panel no-print">
+    <section id="panelEn">
+      <h2>教材词表</h2>
+      <div class="tbrow">
+        <select id="tbBook" aria-label="选择教材"></select>
+        <select id="tbUnit" aria-label="选择单元"></select>
+      </div>
+      <div class="rowbtn">
+        <button class="btn" id="tbFill">填入本单元</button>
+        <button class="btn" id="tbAdd">追加</button>
+      </div>
+      <div class="rowbtn">
+        <button class="btn" id="tbSave">把当前词表存为单元</button>
+        <button class="btn" id="tbDel" hidden>删除这个单元</button>
+      </div>
+      <div class="hint" id="tbNote"></div>
+
+      <h2>词表</h2>
+      <textarea id="words" spellcheck="false" aria-label="词表" placeholder="一行一个词，最多 20 个"></textarea>
+      <div class="rowbtn">
+        <button class="btn" id="demo">填入示例</button>
+        <button class="btn" id="clear">清空</button>
+      </div>
+      <div class="hint">自动去重、只留字母；超过 20 个只取前 20 个。</div>
+
+      <h2>每词写几遍</h2>
+      <div class="seg" id="enReps" role="group" aria-label="每词写几遍">
+        <button type="button" data-reps="2" aria-pressed="false">2</button>
+        <button type="button" data-reps="3" class="on" aria-pressed="true">3</button>
+        <button type="button" data-reps="4" aria-pressed="false">4</button>
+        <button type="button" data-reps="5" aria-pressed="false">5</button>
+        <button type="button" data-reps="6" aria-pressed="false">6</button>
+      </div>
+      <div class="hint">五页都按这个遍数留格：抄写、默写、听写、补全、自测。</div>
+    </section>
+
+    <section id="panelZh" hidden>
+      <h2>字词表</h2>
+      <textarea id="zhWords" spellcheck="false" aria-label="字词表" placeholder="一行一个字或词，最多 10 个"></textarea>
+      <div class="rowbtn">
+        <button class="btn" id="zhDemo">填入示例</button>
+        <button class="btn" id="zhClear">清空</button>
+      </div>
+      <div class="hint" id="zhHint">一行一个字或词，自动去重；最多 8 个，每行上面有拼音书写线（开头有浅灰范写）。</div>
+
+      <h2>每字写几遍</h2>
+      <div class="seg" id="zhReps" role="group" aria-label="每字写几遍">
+        <button type="button" data-reps="2" aria-pressed="false">2</button>
+        <button type="button" data-reps="3" aria-pressed="false">3</button>
+        <button type="button" data-reps="4" class="on" aria-pressed="true">4</button>
+        <button type="button" data-reps="5" aria-pressed="false">5</button>
+        <button type="button" data-reps="6" aria-pressed="false">6</button>
+        <button type="button" data-reps="7" aria-pressed="false">7</button>
+        <button type="button" data-reps="8" aria-pressed="false">8</button>
+      </div>
+      <div class="hint">描红/临写是「1 个范字 + N 个空格」；看拼音写、听写、自测是「1 + N」格。</div>
+    </section>
+
+    <section id="panelMath" hidden>
+      <h2>范围</h2>
+      <div class="seg wrap" id="mathRange" role="group" aria-label="计算范围">
+        <button type="button" data-range="10" aria-pressed="false">10 以内</button>
+        <button type="button" data-range="20" class="on" aria-pressed="true">20 以内</button>
+        <button type="button" data-range="100" aria-pressed="false">100 以内</button>
+        <button type="button" data-range="muldiv" aria-pressed="false">乘除</button>
+        <button type="button" data-range="mix" aria-pressed="false">混合</button>
+      </div>
+
+      <h2>每页题量</h2>
+      <div class="seg" id="mathCount" role="group" aria-label="每页题量">
+        <button type="button" data-count="20" class="on" aria-pressed="true">20 题</button>
+        <button type="button" data-count="40" aria-pressed="false">40 题</button>
+      </div>
+
+      <h2>随机种子</h2>
+      <div class="ctl"><label>当前 seed</label>
+        <span class="seedbox"><b id="mathSeed">—</b><button class="btn" id="mathRegen" type="button">换一批</button></span>
+      </div>
+      <div class="hint">同一个 seed 题目一样，链接可以直接分享；点「换一批」会换一套题。</div>
+      <div class="hint" id="mathHint"></div>
+    </section>
+
+    <h2>设置</h2>
+    <div class="ctl" id="rowsCtl"><label for="rows">每页最多几行</label>
+      <select id="rows"><option value="15">15 行</option><option value="20" selected>20 行</option></select>
+    </div>
+    <div class="ctl"><label for="title">周次标题</label>
+      <input type="text" id="title" value="第 1 周" maxlength="16">
+    </div>
+    <div class="ctl"><label for="head">显示姓名 / 日期栏</label>
+      <input type="checkbox" id="head" checked>
+    </div>
+    <div class="hint" id="modeHint">5 页对应周一到周五：抄写 → 默写 → 听写 → 补全 → 自测。词表只存在本机。</div>
+  </aside>
+
+  <main class="stage">
+    <div class="stage-top">
+      <span id="count"></span>
+      <span>预览即打印效果 · A4 纵向</span>
+    </div>
+    <div id="preview" style="width:100%;display:flex;flex-direction:column;align-items:center"></div>
+  </main>
+</div>
+
+<script src="../data/textbook.js"></script>
+<script src="../data/en-zh.js"></script>
+<script src="../assets/textbook-ui.js"></script>
+<script src="app.js"></script>
+<script src="../assets/pwa.js"></script>
+</body>
+</html>

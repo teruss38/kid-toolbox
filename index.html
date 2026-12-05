@@ -1,113 +1,343 @@
 <!doctype html>
 <html lang="zh-CN">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>小朋友工具箱</title>
+<title>小朋友工具箱 · 免费打印小工具（字帖 / 单词卡 / 口算 / 专注力）</title>
+<meta name="description" content="给家长和小朋友的免费小工具：田字格字帖、英语单词卡、背单词闯关、英文抄写默写纸、舒尔特方格、口算练习、专注力打卡表。纯网页、免登录、不收集任何数据，能打印的都能存成 PDF。">
+<link rel="canonical" href="https://teruss38.github.io/kid-toolbox/">
+<meta name="theme-color" content="#2f6df6">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="小朋友工具箱">
+<meta property="og:title" content="小朋友工具箱 · 免费打印小工具">
+<meta property="og:description" content="字帖、单词卡、口算练习、专注力打卡表——给家长和小朋友的免费小工具，纯网页、免登录、不收集数据。">
+<meta property="og:url" content="https://teruss38.github.io/kid-toolbox/">
+<meta property="og:image" content="https://teruss38.github.io/kid-toolbox/docs/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="小朋友工具箱 · 免费打印小工具">
+<meta name="twitter:description" content="字帖、单词卡、口算练习、专注力打卡表，纯网页、免登录、不收集数据。">
+<meta name="twitter:image" content="https://teruss38.github.io/kid-toolbox/docs/og.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "小朋友工具箱",
+  "url": "https://teruss38.github.io/kid-toolbox/",
+  "description": "给家长和小朋友的免费小工具：字帖、单词卡、口算、专注力打卡，纯网页、免登录、不收集数据。",
+  "inLanguage": "zh-CN",
+  "isFamilyFriendly": true
+}
+</script>
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/board.css">
+</head>
 <body>
 
+<a class="skip" href="#live">跳到工具列表</a>
+
 <header class="site"><div class="wrap">
-  <h1>小朋友工具箱</h1>
-  <p>给家长和小朋友的免费小工具 · 纯网页、免登录、不收集任何数据</p>
+  <img class="logo" src="assets/favicon.svg" alt="" width="38" height="38">
+  <div class="txt">
+    <h1>小朋友工具箱</h1>
+    <p>给家长和小朋友的免费小工具 · 纯网页、免登录、不收集任何数据</p>
+  </div>
 </div></header>
 
 <div class="wrap">
-  <div class="toolbar">
-    <input type="search" id="q" placeholder="搜工具，例如：字帖、拼音、专注力">
-    <button class="chip on" data-tag="全部">全部</button>
-    <button class="chip" data-tag="英语">英语</button>
-    <button class="chip" data-tag="数学">数学</button>
-    <button class="chip" data-tag="语文">语文</button>
-    <button class="chip" data-tag="专注力">专注力</button>
-  </div>
+  <form class="toolbar" role="search" onsubmit="return false">
+    <label class="sr-only" for="q">搜索工具</label>
+    <input type="search" id="q" placeholder="搜工具，例如：字帖、拼音、专注力" autocomplete="off" enterkeyhint="search">
+    <button type="button" class="chip on" data-tag="全部" aria-pressed="true">全部</button>
+    <button type="button" class="chip" data-tag="语文" aria-pressed="false">语文</button>
+    <button type="button" class="chip" data-tag="英语" aria-pressed="false">英语</button>
+    <button type="button" class="chip" data-tag="数学" aria-pressed="false">数学</button>
+    <button type="button" class="chip" data-tag="专注力" aria-pressed="false">专注力</button>
+    <button type="button" class="chip" data-tag="打印" aria-pressed="false">打印</button>
+    <button type="button" class="btn-install" id="install" hidden>安装到主屏</button>
+  </form>
 
-  <p class="sec-title" id="secTitle">可用工具</p>
+  <p class="result-line" id="resultLine" aria-live="polite"></p>
+
+  <section class="today" id="today" aria-labelledby="todayTitle">
+    <div class="today-head">
+      <h2 id="todayTitle">今天做什么</h2>
+      <span class="today-streak" id="todayStreak"></span>
+    </div>
+    <ul class="today-list" id="todayList"></ul>
+  </section>
+
+  <p class="sec-title" id="liveTitle">可用工具</p>
   <div class="grid" id="live"></div>
 
-  <p class="sec-title">规划中</p>
+  <p class="sec-title" id="planTitle">规划中</p>
   <div class="grid" id="plan"></div>
+
+  <p class="empty" id="emptyAll" hidden>没有找到匹配的工具。换个词试试，或者直接看看<a href="#live">全部可用工具</a>。</p>
 </div>
 
 <footer class="site"><div class="wrap">
-  <p>汉字笔画数据来自开源项目 <b>Make Me a Hanzi</b> / <b>hanzi-writer-data</b>（Arphic Public License）；拼音数据来自 <b>pinyin-data</b>（MIT）。</p>
-  <p>所有工具都在你的浏览器里运行：不上传、不注册、不保存任何内容。家长可以把生成的练习页打印或存成 PDF 发给别人。</p>
+  <p>汉字笔画数据来自开源项目 <b>Make Me a Hanzi</b> / <b>hanzi-writer-data</b>（Arphic Public License）；拼音数据来自 <b>pinyin-data</b>（MIT）；英汉释义与音标来自 <b>ECDICT</b>（MIT）。</p>
+  <p>所有工具都在你的浏览器里运行：不上传、不注册、不保存任何内容。生成的练习页可以打印或存成 PDF 发给别人。</p>
   <p id="repoLine"></p>
 </div></footer>
 
 <script>
-/* ===== 站点配置：改这里就换名字 ===== */
+/* ===== 站点配置：改这里就换名字 / 换仓库 ===== */
 const SITE = {
   name: '小朋友工具箱',
-  repo: ''          // 填上你的仓库地址就会在页脚显示，例如 'https://github.com/xxx/xxx.github.io'
+  repo: 'https://github.com/teruss38/kid-toolbox'
 };
 
-/* ===== 工具清单：新增一个工具 = 加一条 + 建一个同名目录 ===== */
+/* ===== 工具清单：新增一个工具 = 加一条 + 建一个同名目录 =====
+   path   —— 入口页面（相对于本站根目录）
+   kw     —— 额外的搜索词（用户可能这么搜，但标题里没有）
+   tags   —— 分类，和上面的筛选按钮对应
+*/
 const TOOLS = [
   { id:'tianzige', name:'田字格字帖打印', emoji:'✍️', status:'live', path:'tianzige/index.html',
-    grade:'一年级', tags:['语文','打印'],
+    grade:'一年级', tags:['语文','打印'], kw:'字帖 田字格 米字格 笔顺 描红 拼音 生字 写字 练字 书法',
     desc:'粘贴生字，一键生成带笔顺、描红、占格提示的 A4 练习页。可调格子大小、每页字数、是否出笔顺。' },
 
   { id:'words', name:'英语单词卡', emoji:'🔤', status:'live', path:'words/index.html',
-    grade:'一年级', tags:['英语'],
+    grade:'一年级', tags:['英语','打印'], kw:'单词 闪卡 卡片 默写 听写 音标 词表',
     desc:'粘贴课本词表，生成单词卡 / 默写纸 / 听写表。带音标、拆音节、例句，点一下就能朗读。' },
 
   { id:'learn', name:'背单词闯关', emoji:'🎮', status:'live', path:'words/learn/index.html',
-    grade:'一年级', tags:['英语'],
+    grade:'一年级', tags:['英语'], kw:'背单词 闯关 游戏 练习 复习',
     desc:'听词选意思 → 拼单词 → 排音节 → 看意思写，一关一个词。答对有星星和撒花，答错不扣分。' },
 
   { id:'sheet', name:'英文抄写默写打印', emoji:'📝', status:'live', path:'sheet/index.html',
-    grade:'一年级', tags:['英语','打印'],
+    grade:'一年级', tags:['英语','打印'], kw:'抄写 默写 四线三格 音标 拼读 练习纸',
     desc:'输入这周的单词，生成 A4 双面练习纸：正面抄写加记词，反面默写。带英式音标、自然拼读切分、难度分级、词频星级和记忆点。' },
 
-  { id:'shuerte', name:'舒尔特方格', emoji:'⏱️', status:'planned', grade:'5 岁以上', tags:['专注力'],
-    desc:'5×5 数字找 1→25，每天计时记录，练视觉专注力。可打印。' },
-  { id:'daka', name:'专注力打卡表', emoji:'📅', status:'planned', grade:'一年级', tags:['专注力'],
-    desc:'坐姿/站姿 4 周阶梯打卡，贴冰箱打钩 + 星星奖励。' },
-  { id:'shizi', name:'识字卡 / 听写卡', emoji:'🃏', status:'planned', grade:'一年级', tags:['语文'],
-    desc:'按课文批量出识字卡；家长报词、孩子写，一页搞定。' },
-  { id:'bishun', name:'笔顺描红（互动）', emoji:'👆', status:'planned', grade:'一年级', tags:['语文','写字'],
-    desc:'在屏幕上跟着描，笔顺和位置写错会即时提示（基于 hanzi-writer）。' },
-  { id:'kousuan', name:'口算练习', emoji:'➕', status:'planned', grade:'一年级', tags:['数学'],
-    desc:'20 以内加减法，可设置题量、难度、是否打印。' },
-  { id:'kebiao', name:'课程表 / 作息表', emoji:'🗓️', status:'planned', grade:'通用', tags:['作息'],
-    desc:'自己填课程表、作息表，打印贴墙。' }
+  { id:'schulte', name:'舒尔特方格', emoji:'⏱️', status:'live', path:'schulte/index.html',
+    grade:'5 岁以上', tags:['专注力','打印'], kw:'舒尔特 专注力 注意力 视觉 计时',
+    desc:'3×3 到 6×6，按顺序点数字并计时，自动记录最好成绩；可以打印成 A4 练习纸。' },
+
+  { id:'kousuan', name:'口算练习', emoji:'➕', status:'live', path:'kousuan/index.html',
+    grade:'一年级', tags:['数学','打印'], kw:'口算 算术 加减法 乘除 计算 数学 练习纸',
+    desc:'10/20 以内加减、100 以内进退位、表内乘除，选题量就能打印；也能在屏幕上做，即时判对错。' },
+
+  { id:'make10', name:'凑十法演示', emoji:'🔟', status:'live', path:'make10/index.html',
+    grade:'一年级', tags:['数学'], kw:'凑十 凑十法 进位加法 20以内 加法 拆数 演示 一年级',
+    desc:'看着圆点搬一搬家，三步看懂 20 以内进位加法：8 + 5 先拆成 8 + 2 + 3，凑满十再加。' },
+
+  { id:'daka', name:'专注力打卡表', emoji:'📅', status:'live', path:'daka/index.html',
+    grade:'一年级', tags:['专注力','打印'], kw:'打卡 习惯 表格 奖励 星星 坐姿 站姿',
+    desc:'坐姿 / 站姿 / 练字 / 阅读，4 周 × 7 天一页。点格子打卡，自动算完成率和连续天数，打印贴冰箱。' },
+
+  { id:'shizi', name:'识字卡 / 听写卡', emoji:'🃏', status:'live', path:'shizi/index.html',
+    grade:'一年级', tags:['语文','打印'], kw:'识字 听写 字卡 生字 默写 拼音 组词',
+    desc:'粘贴课文生字，生成识字卡（田字格 + 拼音 + 组词）和听写卡，A4 打印剪开就能用。' },
+
+  { id:'bishun', name:'笔顺描红（互动）', emoji:'👆', status:'live', path:'bishun/index.html',
+    grade:'一年级', tags:['语文'], kw:'笔顺 描红 互动 手指 写字 笔画',
+    desc:'在屏幕上跟着笔顺一笔一笔描：逐笔演示、写偏了会提示，写完给用时和错误次数；也能打印笔顺分解纸。' },
+
+  { id:'kebiao', name:'课程表 / 作息表', emoji:'🗓️', status:'live', path:'kebiao/index.html',
+    grade:'通用', tags:['打印'], kw:'课程表 作息 时间表 课表 计划',
+    desc:'自己填课程表和作息表，横版 / 竖版 A4 打印贴墙，内容存在本机。' },
+
+  { id:'mydata', name:'我的数据（备份 / 恢复）', emoji:'💾', status:'live', path:'mydata/index.html',
+    grade:'家长', tags:[], kw:'备份 导出 导入 数据 恢复 清空 换设备',
+    desc:'把词表、生词本、打卡、课程表、成绩导出成一个 JSON 备份，换设备或清缓存后导入恢复；全程不联网。' },
+
+  { id:'cuoti', name:'错题本', emoji:'📕', status:'live', path:'cuoti/index.html',
+    grade:'家长', tags:[], kw:'错题 错题本 复习 口算错题 生词 错字',
+    desc:'口算答错的题、笔顺写错的字、英语生词自动汇总；一键打印口算错题纸，也能带着错字/错词跳到字帖和默写纸。' },
+
+  { id:'dictation', name:'家长听写模式', emoji:'🔊', status:'live', path:'dictation/index.html',
+    grade:'一年级', tags:['英语','语文'], kw:'听写 报词 英语 语文 单词 默写 家长 朗读',
+    desc:'把词表交给电脑念：英语英式发音、语文普通话，间隔和重复次数可调，孩子在本子上写，家长不用报词。' },
+
+  { id:'pinyin', name:'拼音卡 / 拼读', emoji:'🔡', status:'live', path:'pinyin/index.html',
+    grade:'一年级', tags:['语文','打印'], kw:'拼音 声母 韵母 拼读 四声 拼音卡',
+    desc:'声母、韵母、整体认读音节卡一键打印；还能生成 b-a→ba 的拼读练习和带四声的拼读纸。' },
+
+  { id:'phonics', name:'自然拼读', emoji:'🔠', status:'live', path:'phonics/index.html',
+    grade:'一年级', tags:['英语','打印'], kw:'自然拼读 phonics 字母音 词族 CVC 拼读 见词能读 发音',
+    desc:'26 个字母音、22 个常见 CVC 词族，点一下就能听发音；10 题一轮的听音选词 / 看词选中文，帮孩子做到见词能读。' },
+
+  { id:'blank', name:'空白练习纸', emoji:'📄', status:'live', path:'blank/index.html',
+    grade:'通用', tags:['打印'], kw:'空白 四线三格 作文纸 方格 田字格 竖式 稿纸',
+    desc:'英语四线三格、作文方格、田字格、竖式纸，行列可调，A4 打印直接用。' },
+
+  { id:'koujue', name:'乘法口诀 / 竖式纸', emoji:'✖️', status:'live', path:'koujue/index.html',
+    grade:'一年级', tags:['数学','打印'], kw:'乘法 口诀 九九 竖式 加减法 练习纸',
+    desc:'九九乘法口诀表（可挖空练习）和竖式计算纸，20/100 以内加减，附答案页。' },
+
+  { id:'week', name:'一周练习包', emoji:'📚', status:'live', path:'week/index.html',
+    grade:'一年级', tags:['英语','语文','数学','打印'], kw:'一周 练习包 单词 抄写 默写 听写 生字 拼音 口算 竖式',
+    desc:'一份词表或一组生字，一次生成周一到周五 5 页：英语抄写默写、语文描红听写、数学 10/20/100 以内口算与竖式，A4 打印一周不用再排。' },
+
+  { id:'exam', name:'测试卷（语数英）', emoji:'🧪', status:'live', path:'exam/index.html',
+    grade:'一年级', tags:['英语','语文','数学','打印'], kw:'测试 单元测试 期中 期末 试卷 英语 语文 数学 考试',
+    desc:'按教材单元自动出卷：英语 / 语文 / 数学，单元 · 期中 · 期末，题型覆盖写词、补全、写汉字、口算、比大小、看图题，附答案页。' },
+
+  { id:'bank', name:'我的题库', emoji:'🗃️', status:'live', path:'bank/index.html',
+    grade:'家长', tags:[], kw:'题库 导入 导出 自定义 词表 生字 单元',
+    desc:'把家长自己整理的词表 / 生字 / 数学单元做成 JSON 题库导入，测试卷里就能直接选「我的题库」出卷；可导出分享。' },
+
+  { id:'report', name:'学习周报', emoji:'📊', status:'live', path:'report/index.html',
+    grade:'家长', tags:[], kw:'周报 学习报告 成绩 正确率 错题 连续 打印 家长',
+    desc:'把口算、自然拼读、听写、单词的练习成绩按周汇总：正确率、连续练习天数、错题 Top 10，A4 一页打印。' }
 ];
 
 const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
 let curTag = '全部';
 
-function match(t){
-  const kw = $('#q').value.trim().toLowerCase();
-  const okTag = curTag === '全部' || (t.tags||[]).includes(curTag);
-  const okKw = !kw || (t.name + t.desc + (t.tags||[]).join('')).toLowerCase().includes(kw);
-  return okTag && okKw;
+/* 搜索：空格分开的每个词都要命中（名字 / 描述 / 标签 / 年级 / 别名） */
+function haystack(t){
+  return [t.name, t.desc, t.grade, (t.tags||[]).join(' '), t.kw || ''].join(' ').toLowerCase();
 }
+function match(t, kw){
+  const okTag = curTag === '全部' || (t.tags||[]).includes(curTag);
+  if (!okTag) return false;
+  if (!kw) return true;
+  const hay = haystack(t);
+  return kw.split(/\s+/).filter(Boolean).every(w => hay.indexOf(w) >= 0);
+}
+
 function card(t){
-  const body = `<div class="top"><span class="emoji">${t.emoji}</span><h3>${t.name}</h3>
+  const body = `<div class="top"><span class="emoji" aria-hidden="true">${t.emoji}</span>
+      <h3>${t.name}</h3>
       <span class="badge ${t.status==='live'?'live':'plan'}">${t.status==='live'?'可用':'规划中'}</span></div>
     <p>${t.desc}</p>
     <div class="tags">${(t.tags||[]).map(x=>`<span class="tag">${x}</span>`).join('')}
-      <span class="tag">${t.grade}</span></div>`;
+      <span class="tag">${t.grade}</span></div>
+    ${t.status==='live' ? '<span class="go">打开 →</span>' : ''}`;
   return t.status === 'live'
-    ? `<a class="card" href="${t.path}">${body}</a>`
+    ? `<a class="card" href="${t.path}" aria-label="${t.name}：${t.desc}">${body}</a>`
     : `<div class="card planned">${body}</div>`;
 }
+
 function render(){
-  const live = TOOLS.filter(t=>t.status==='live' && match(t));
-  const plan = TOOLS.filter(t=>t.status!=='live' && match(t));
-  $('#live').innerHTML = live.length ? live.map(card).join('') : '<p style="color:#6b7580">没有匹配的工具</p>';
+  const kw = $('#q').value.trim().toLowerCase();
+  const live = TOOLS.filter(t => t.status === 'live' && match(t, kw));
+  const plan = TOOLS.filter(t => t.status !== 'live' && match(t, kw));
+
+  $('#live').innerHTML = live.map(card).join('');
   $('#plan').innerHTML = plan.map(card).join('');
-  $('#live').previousElementSibling.style.display = live.length ? '' : 'none';
+  $('#liveTitle').hidden = !live.length;
+  $('#planTitle').hidden = !plan.length;
+  $('#emptyAll').hidden = !!(live.length || plan.length);
+
+  const total = live.length + plan.length;
+  $('#resultLine').textContent = kw || curTag !== '全部'
+    ? `筛选出 ${total} 个工具（可用 ${live.length} 个）`
+    : '';
 }
-$('#q').addEventListener('input', render);
-document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{
-  document.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));
-  c.classList.add('on'); curTag = c.dataset.tag; if (SITE.repo) document.getElementById('repoLine').innerHTML =
-  `<a href="${SITE.repo}">开源仓库</a> · 想要新工具可以提 issue`;
-render();
+
+/* 标签筛选 */
+$$('.chip').forEach(c => c.addEventListener('click', () => {
+  curTag = c.dataset.tag;
+  $$('.chip').forEach(x => {
+    const on = x === c;
+    x.classList.toggle('on', on);
+    x.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  render();
 }));
-if (SITE.name) { document.title = SITE.name; document.querySelector('h1').textContent = SITE.name; }
+
+/* 搜索：/ 聚焦，Esc 清空 */
+$('#q').addEventListener('input', render);
+$('#q').addEventListener('keydown', e => {
+  if (e.key === 'Escape') { e.target.value = ''; render(); }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === '/' && document.activeElement !== $('#q') && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) {
+    e.preventDefault(); $('#q').focus(); $('#q').select();
+  }
+});
+
+/* 页脚仓库链接：以前这段写在标签点击里，导致永远不显示 */
+if (SITE.repo) {
+  $('#repoLine').innerHTML = `<a href="${SITE.repo}" rel="noopener">开源仓库</a> · 想要新工具可以提 issue · 本站可以装到手机主屏，断网也能用`;
+} else {
+  $('#repoLine').textContent = '本站可以装到手机主屏，断网也能用';
+}
+
+/* 站名以 <h1> 为准；这里只在配置里改了名字时同步标题 */
+if (SITE.name && document.querySelector('h1').textContent.trim() !== SITE.name) {
+  document.title = SITE.name;
+}
+
+/* 装到主屏（支持时才出现按钮） */
+let installEvent = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  installEvent = e;
+  $('#install').hidden = false;
+});
+$('#install').addEventListener('click', async () => {
+  if (!installEvent) return;
+  installEvent.prompt();
+  await installEvent.userChoice;
+  installEvent = null;
+  $('#install').hidden = true;
+});
+
+/* ===== 今天做什么（只存本机，连续天数按「全部完成」算） ===== */
+const TODAY_KEY = 'kt.today.v1';
+const TODAY_TASKS = [
+  { id: 'tianzige', emoji: '✍️', label: '字帖 1 页', href: 'tianzige/' },
+  { id: 'kousuan', emoji: '➕', label: '口算 20 题', href: 'kousuan/?count=20' },
+  { id: 'words', emoji: '🔤', label: '单词 10 个', href: 'words/' },
+  { id: 'dictation', emoji: '🔊', label: '听写 1 次', href: 'dictation/' }
+];
+function dayKey(offset) {
+  const d = new Date(Date.now() - (offset || 0) * 864e5);
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+let todayState;
+try { todayState = JSON.parse(localStorage.getItem(TODAY_KEY) || 'null'); } catch (e) { todayState = null; }
+if (!todayState || typeof todayState !== 'object') todayState = { date: '', done: {}, streak: 0, lastAll: '' };
+if (todayState.date !== dayKey(0)) { todayState.date = dayKey(0); todayState.done = {}; }
+function saveToday() { try { localStorage.setItem(TODAY_KEY, JSON.stringify(todayState)); } catch (e) { } }
+function todayDone() { return TODAY_TASKS.filter(t => todayState.done[t.id]).length; }
+function renderToday() {
+  const ul = $('#todayList');
+  ul.innerHTML = '';
+  TODAY_TASKS.forEach(t => {
+    const li = document.createElement('li');
+    li.className = 'today-item' + (todayState.done[t.id] ? ' done' : '');
+    const em = document.createElement('span');
+    em.className = 'emoji'; em.setAttribute('aria-hidden', 'true'); em.textContent = t.emoji;
+    const a = document.createElement('a');
+    a.href = t.href; a.textContent = t.label;
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'today-btn';
+    b.textContent = todayState.done[t.id] ? '已完成' : '打钩';
+    b.setAttribute('aria-pressed', todayState.done[t.id] ? 'true' : 'false');
+    b.addEventListener('click', () => {
+      todayState.done[t.id] = todayState.done[t.id] ? 0 : 1;
+      if (todayDone() === TODAY_TASKS.length && todayState.lastAll !== todayState.date) {
+        todayState.streak = (todayState.lastAll === dayKey(1)) ? (todayState.streak || 0) + 1 : 1;
+        todayState.lastAll = todayState.date;
+      }
+      saveToday();
+      renderToday();
+    });
+    li.appendChild(em); li.appendChild(a); li.appendChild(b);
+    ul.appendChild(li);
+  });
+  const n = todayDone();
+  $('#todayStreak').textContent = n + ' / ' + TODAY_TASKS.length + ' 完成'
+    + (todayState.streak > 0 ? ' · 连续 ' + todayState.streak + ' 天全部完成' : '');
+}
+
+/* 离线 / Service Worker：统一在 assets/pwa.js 里处理（所有页面都引同一份） */
+
+renderToday();
 render();
 </script>
+<script src="assets/pwa.js"></script>
 </body>
 </html>

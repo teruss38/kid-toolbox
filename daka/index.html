@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>专注力打卡表 · 4 周好习惯打卡（可打印）</title>
+<meta name="description" content="免费的习惯打卡表：坐姿、站姿、练字、阅读，4 周 × 7 天一页，点格子打卡、自动算完成率和连续天数，A4 打印贴冰箱。">
+<link rel="canonical" href="https://teruss38.github.io/kid-toolbox/daka/">
+<meta name="theme-color" content="#2f6df6">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="小朋友工具箱">
+<meta property="og:title" content="专注力打卡表 · 4 周好习惯打卡（可打印）">
+<meta property="og:description" content="免费的习惯打卡表：坐姿、站姿、练字、阅读，4 周 × 7 天一页，点格子打卡、自动算完成率和连续天数，A4 打印贴冰箱。">
+<meta property="og:url" content="https://teruss38.github.io/kid-toolbox/daka/">
+<meta property="og:image" content="https://teruss38.github.io/kid-toolbox/docs/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  :root{
+    color-scheme:light;
+    --bg:#eef1f5; --card:#fff; --fg:#1c2024; --muted:#6b7580; --line:#e2e6eb;
+    --accent:#2f6df6; --accent-soft:#eaf1ff; --on-accent:#fff;
+    --hover:#cfd6de;
+    --shadow:0 1px 3px rgba(16,24,40,.07),0 10px 30px -16px rgba(16,24,40,.24);
+    --radius:10px;
+    /* 纸面颜色单独一套：屏幕深色模式下纸也保持白底黑字 */
+    --paper:#fff; --paper-ink:#15191e; --paper-muted:#5c6672; --paper-line:#b8c2cd;
+    --paper-head:#f4f6f8; --paper-hover:#f7f9fb; --paper-strong:#2b323a;
+    --mark-ok:#1d6b3a; --mark-star:#8a5200;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--fg); line-height:1.6;
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,"Segoe UI",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,p,ul{margin:0}
+  a{color:inherit;text-decoration:none}
+
+  /* ---------- 顶栏 / 按钮 ---------- */
+  .bar{
+    position:sticky; top:0; z-index:30; background:var(--card); border-bottom:1px solid var(--line);
+    display:flex; align-items:center; gap:12px; padding:10px 16px; flex-wrap:wrap;
+  }
+  .bar h1{font-size:16.5px; margin:0}
+  .bar .sub{color:var(--muted); font-size:12.5px}
+  .bar .spacer{flex:1}
+  #status{font-size:12.5px; color:var(--muted)}
+  .btn{
+    font:inherit; font-size:14px; min-height:40px; padding:0 14px; border-radius:9px;
+    border:1px solid var(--line); background:var(--card); color:var(--fg); cursor:pointer;
+    display:inline-flex; align-items:center; justify-content:center;
+    transition:border-color .15s, background .15s, filter .15s;
+  }
+  .btn:hover{border-color:var(--hover)}
+  .btn.primary{background:var(--accent); border-color:var(--accent); color:var(--on-accent); font-weight:600}
+  .btn.primary:hover{filter:brightness(1.05)}
+  button:focus-visible, input:focus-visible, a:focus-visible{
+    outline:3px solid var(--accent); outline-offset:2px;
+  }
+
+  /* ---------- 左侧面板 ---------- */
+  .layout{display:flex; align-items:flex-start}
+  .panel{
+    width:324px; flex:0 0 324px; background:var(--card); border-right:1px solid var(--line);
+    padding:16px 16px 32px; position:sticky; top:63px; max-height:calc(100vh - 63px); overflow:auto;
+  }
+  .panel h2{font-size:12.5px; color:var(--muted); letter-spacing:1px; margin:0 0 9px; font-weight:600}
+  .grp{margin-bottom:16px; padding-bottom:14px; border-bottom:1px solid var(--line)}
+  .grp:last-child{border-bottom:0; padding-bottom:0; margin-bottom:0}
+  .hint{font-size:12px; color:var(--muted); line-height:1.6; margin-top:8px}
+  .items{display:flex; flex-direction:column; gap:2px}
+  .item{display:grid; grid-template-columns:minmax(86px,auto) 1fr; align-items:center; gap:8px; min-height:44px}
+  .pick{display:flex; align-items:center; gap:7px; font-size:13.5px; cursor:pointer; min-height:40px}
+  .pick input{width:18px; height:18px; margin:0; accent-color:var(--accent)}
+  .pick .nm{white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:8.5em}
+  .rename, .date{
+    width:100%; min-height:40px; border:1px solid var(--line); border-radius:8px;
+    background:var(--card); color:var(--fg); font:inherit; font-size:13.5px; padding:0 9px; outline:none;
+  }
+  .date{font-size:14px}
+  .rename:focus, .date:focus{border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft)}
+  .radio{
+    display:flex; align-items:flex-start; gap:8px; min-height:40px; padding:7px 0;
+    font-size:13.5px; line-height:1.45; cursor:pointer;
+  }
+  .radio input{flex:0 0 auto; width:17px; height:17px; margin:3px 0 0; accent-color:var(--accent)}
+  .tips{margin:0; padding-left:18px; font-size:12.5px; color:var(--muted); line-height:1.75}
+  .tips li+li{margin-top:4px}
+  .tips b{color:var(--fg); font-weight:600}
+
+  /* ---------- 预览区 ---------- */
+  .stage{flex:1 1 auto; min-width:0; padding:18px 16px 44px; display:flex; flex-direction:column; align-items:center}
+  .stage-top{width:100%; max-width:210mm; margin-bottom:14px}
+  .summary{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    padding:12px 14px; box-shadow:var(--shadow);
+  }
+  .sum-main{font-size:13.5px; line-height:1.65}
+  .sum-main b{font-size:15px; font-variant-numeric:tabular-nums}
+  .sum-bar{height:6px; border-radius:999px; background:var(--accent-soft); margin:9px 0 10px; overflow:hidden}
+  .sum-bar>span{display:block; height:100%; width:0; background:var(--accent); border-radius:999px; transition:width .2s}
+  .sum-items{display:flex; flex-wrap:wrap; gap:6px}
+  .sum-chip{
+    font-size:12px; color:var(--muted); background:var(--bg); border:1px solid var(--line);
+    border-radius:999px; padding:3px 9px; white-space:nowrap;
+  }
+  .sum-chip b{color:var(--fg); font-weight:600}
+  .stage-meta{
+    display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;
+    color:var(--muted); font-size:12px; margin-top:8px;
+  }
+  #preview{width:100%; max-width:210mm; display:flex; flex-direction:column; align-items:center}
+  .empty{color:var(--muted); font-size:14px; padding:40px 0}
+
+  /* ---------- A4 纸（屏幕预览） ---------- */
+  .page{
+    width:100%; max-width:210mm; height:297mm; margin:0 0 18px;
+    background:var(--paper); color:var(--paper-ink); border:1px solid var(--paper-line); border-radius:4px;
+    padding:12mm 12mm 10mm; box-shadow:var(--shadow);
+    display:flex; flex-direction:column;
+  }
+  .page-head{
+    display:flex; align-items:flex-end; justify-content:space-between; gap:6mm;
+    border-bottom:1.2px solid var(--paper-strong); padding-bottom:2.4mm;
+  }
+  .p-title{font-size:16pt; font-weight:700; line-height:1.25; margin:0; word-break:break-all}
+  .p-sub{font-size:8.6pt; color:var(--paper-muted); margin-top:1mm}
+  .pstat{font-size:9pt; color:var(--paper-ink); text-align:right; line-height:1.55}
+  /* 表格撑满纸张剩余高度：打印出来格子才够大，孩子好贴贴纸 / 打钩 */
+  .tablewrap{overflow-x:auto; margin-top:5mm; -webkit-overflow-scrolling:touch; flex:0 0 auto}
+  table.daka{width:100%; min-width:330px; height:auto; border-collapse:collapse; table-layout:fixed}
+  .daka th, .daka td{border:1px solid var(--paper-line); padding:0; text-align:center}
+  .daka thead th{height:9mm; background:var(--paper-head); color:var(--paper-ink); font-size:9pt; font-weight:600}
+  .daka thead th.wk{width:15mm; font-size:8pt; color:var(--paper-muted); font-weight:500}
+  .daka th.wkrow{
+    width:15mm; background:var(--paper-head); color:var(--paper-ink);
+    font-size:9pt; font-weight:600; padding:1.5mm 1mm; vertical-align:middle;
+  }
+  .wkname{display:block; font-size:9pt}
+  .wkrange{display:block; font-size:7pt; color:var(--paper-muted); font-weight:400; margin-top:.6mm; white-space:nowrap; font-variant-numeric:tabular-nums}
+  .daka td{height:18mm}
+  .cell{
+    width:100%; height:100%; min-height:44px; padding:1mm 0; border:0; border-radius:0;
+    background:transparent; color:var(--paper-ink); font:inherit; cursor:pointer;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
+    transition:background .12s;
+  }
+  .cell .d{font-size:7.6pt; color:var(--paper-muted); line-height:1; font-variant-numeric:tabular-nums}
+  .cell .mk{
+    min-height:1.2em; font-size:16pt; font-weight:800; line-height:1.1;
+    font-family:"PingFang SC","Microsoft YaHei","Segoe UI Symbol",sans-serif;
+  }
+  .cell.s1 .mk{color:var(--mark-ok)}
+  .cell.s2 .mk{color:var(--mark-star)}
+  .cell:hover{background:var(--paper-hover)}
+  .cell:focus-visible{outline:3px solid var(--accent); outline-offset:-3px; position:relative; z-index:2}
+  /* 手写区：把表格下面那块空白用起来 */
+  .notes{flex:1 1 auto; display:flex; flex-direction:column; gap:2mm; margin-top:6mm; min-height:22mm}
+  .notes .nt{font-size:8pt; color:var(--paper-muted); margin:0}
+  .notes .nlines{flex:1 1 auto; display:flex; flex-direction:column; justify-content:space-between}
+  .notes .nlines i{display:block; height:0; border-bottom:1px solid var(--paper-line)}
+  .legend{
+    display:flex; flex-wrap:wrap; gap:1.5mm 5mm; margin-top:4mm;
+    font-size:8.2pt; color:var(--paper-muted);
+  }
+  .legend b{color:var(--paper-ink); font-weight:700}
+  .legend .ok{color:var(--mark-ok); font-weight:800; font-size:10pt}
+  .legend .st{color:var(--mark-star); font-weight:800; font-size:10pt}
+  .goal{
+    display:flex; align-items:flex-end; flex-wrap:wrap; gap:2mm 3mm;
+    margin-top:auto; padding-top:8mm; font-size:10pt; color:var(--paper-ink);
+  }
+  .goal .glabel{white-space:nowrap}
+  .goal .blank{flex:1 1 32mm; min-width:24mm; height:5mm; border-bottom:1px solid var(--paper-strong)}
+  .page-foot{
+    display:flex; justify-content:space-between; gap:4mm;
+    margin-top:4mm; padding-top:1.5mm; border-top:.8px solid var(--paper-line);
+    font-size:7pt; color:var(--paper-muted);
+  }
+  footer.site{
+    max-width:1040px; margin:0 auto; padding:18px 20px 44px;
+    border-top:1px solid var(--line); color:var(--muted); font-size:12.5px;
+  }
+  footer.site p{margin:4px 0}
+  .noscript{margin:12px 16px; padding:10px 12px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--fg); font-size:13px}
+  .sr-only{
+    position:absolute; width:1px; height:1px; padding:0; margin:-1px;
+    overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0;
+  }
+
+  /* ---------- 窄屏：整页改成流式，表格可横向滚动 ---------- */
+  @media (max-width:980px){
+    .layout{display:block}
+    .panel{
+      width:auto; flex:none; position:static; max-height:none;
+      border-right:0; border-bottom:1px solid var(--line); padding-bottom:20px;
+    }
+    .stage{padding:14px 12px 32px}
+    .stage-top{max-width:none}
+    #preview{max-width:none}
+    .page{min-height:0; height:auto; padding:14px; border-radius:8px; margin-bottom:14px}
+    .rename, .date{font-size:16px}
+    .page-head{align-items:flex-start; flex-wrap:wrap; gap:8px}
+    .pstat{width:100%; text-align:left}
+    .tablewrap{margin-top:12px}
+    table.daka{min-width:330px}
+    .daka thead th.wk, .daka th.wkrow{width:52px}
+    .wkrange{white-space:normal}
+    .daka td{height:12mm}
+    .cell{min-height:46px}
+    .goal{margin-top:14px; padding-top:10px}
+  }
+  @media (max-width:420px){
+    .bar{padding:8px 10px; gap:8px}
+    .bar h1{font-size:15.5px}
+    .panel{padding:14px 12px 18px}
+    .stage{padding:12px 10px 26px}
+    .page{padding:10px}
+    .p-title{font-size:15pt}
+    .goal{gap:2mm}
+  }
+
+  /* ---------- 深色模式：只换界面，纸张始终白底黑字 ---------- */
+  @media (prefers-color-scheme: dark){
+    :root{
+      color-scheme:dark;
+      --bg:#12161b; --card:#1b2026; --fg:#e7ecf2; --muted:#9aa6b2; --line:#2c343d;
+      --accent:#6b96ff; --accent-soft:#1d2a46; --on-accent:#0d1220;
+      --hover:#3a4552;
+      --shadow:0 1px 3px rgba(0,0,0,.5),0 12px 30px -16px rgba(0,0,0,.8);
+    }
+    .sum-chip{background:var(--bg)}
+    .page{box-shadow:var(--shadow)}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *, *::before, *::after{transition:none !important; animation:none !important}
+  }
+
+  /* ---------- 打印：A4 竖向，12mm 边距，一个项目一页 ---------- */
+  @page{size:A4 portrait; margin:12mm}
+  @media print{
+    :root{
+      color-scheme:light;
+      --bg:#fff; --card:#fff; --fg:#000; --muted:#000; --line:#000;
+      --accent:#000; --accent-soft:#fff; --on-accent:#fff;
+      --paper:#fff; --paper-ink:#000; --paper-muted:#000; --paper-line:#000;
+      --paper-head:#fff; --paper-hover:#fff; --paper-strong:#000;
+      --mark-ok:#000; --mark-star:#000; --shadow:none;
+    }
+    html, body{background:var(--bg); color:var(--fg)}
+    .bar, .panel, .stage-top, footer.site, .no-print{display:none !important}
+    .layout{display:block}
+    .stage{display:block; padding:0; margin:0; min-width:0}
+    #preview{display:block; width:auto; max-width:none}
+    .page{
+      width:auto; max-width:none; height:270mm; margin:0; padding:0;
+      border:0; border-radius:0; box-shadow:none;
+      break-after:page; page-break-after:always; break-inside:avoid;
+      display:flex; flex-direction:column;
+    }
+    .page:last-child{break-after:auto; page-break-after:auto}
+    .page-head{align-items:flex-end; flex-wrap:nowrap; gap:6mm}
+    .pstat{width:auto; text-align:right}
+    .p-title{font-size:15pt}
+    .tablewrap{overflow:visible; margin-top:4mm}
+    table.daka{min-width:0; width:100%}
+    .daka thead th.wk, .daka th.wkrow{width:17mm}
+    .wkrange{white-space:normal; font-size:6.6pt; letter-spacing:-.1mm}
+    .daka td{height:30mm}
+    .cell{min-height:0; height:100%; background:transparent}
+    .cell:hover{background:transparent}
+    .cell:focus-visible{outline:0}
+    .goal{margin-top:auto}
+  }
+</style>
+<body>
+
+<noscript><p class="noscript">这个打卡表需要开启 JavaScript 才能点格子、算完成率和打印。数据只存在你自己的浏览器里。</p></noscript>
+
+<div class="bar no-print">
+  <a class="btn" href="../index.html">← 看板</a>
+  <h1>专注力打卡表</h1>
+  <span class="sub">4 周 · 7 天 · 贴冰箱</span>
+  <span class="spacer"></span>
+  <span id="status"></span>
+  <button class="btn" id="reset">清空本周</button>
+  <button class="btn primary" id="print">打印 / 存 PDF</button>
+</div>
+
+<div class="layout">
+  <aside class="panel no-print">
+    <section class="grp">
+      <h2>项目</h2>
+      <div class="items" id="items"></div>
+      <p class="hint">勾选要打卡的项目，每个项目单独一页；名字最多 8 个字。</p>
+    </section>
+
+    <section class="grp">
+      <h2>起始日期</h2>
+      <label class="sr-only" for="startDate">起始日期</label>
+      <input class="date" type="date" id="startDate">
+      <p class="hint">默认本周一。表是 4 周 × 7 天；起始日不是周一时，表头会从那天起顺延。</p>
+    </section>
+
+    <section class="grp">
+      <h2>打印内容</h2>
+      <label class="radio"><input type="radio" name="printMode" id="printFilled" value="filled" checked><span>当前已填状态（带完成率和星星）</span></label>
+      <label class="radio"><input type="radio" name="printMode" id="printBlank" value="blank"><span>空白表（记录还在，只是不印出来）</span></label>
+      <p class="hint">建议一次只贴一个项目的一张表，4 周用完再换；别把 6 个项目一次全打出来。打印时纸张选 A4、缩放 100%，黑白也能看清。</p>
+    </section>
+
+    <section class="grp">
+      <h2>怎么用（给家长）</h2>
+      <ul class="tips">
+        <li>一天打一个 <b>✓</b>；坚持一周，周日给一颗 <b>★</b>。✓ 和 ★ 都算完成。</li>
+        <li>不要一次打印好几张（一个月 × 6 个项目），孩子会失去兴趣；一次只贴一个项目，4 周用完再换。</li>
+        <li>断了不要紧，从今天重新开始；连续天数看表里最长的一串。</li>
+      </ul>
+    </section>
+
+    <section class="grp">
+      <h2>分享</h2>
+      <button class="btn" id="copy">复制分享链接</button>
+      <p class="hint">链接里只有开始日期和项目，没有打卡记录。</p>
+    </section>
+  </aside>
+
+  <main class="stage">
+    <div class="stage-top no-print">
+      <div class="summary" id="summary">
+        <div class="sum-main" id="sumMain"></div>
+        <div class="sum-bar" aria-hidden="true"><span id="sumBar"></span></div>
+        <div class="sum-items" id="sumItems"></div>
+      </div>
+      <div class="stage-meta">
+        <span id="pageCount"></span>
+        <span id="stageNote"></span>
+      </div>
+    </div>
+    <div id="preview"></div>
+  </main>
+</div>
+
+<footer class="site no-print">
+  <p>打卡记录只存在这台设备的浏览器里（localStorage），不上传、不需要登录；换设备或清缓存就看不到了。</p>
+  <p>给家长：一次贴一张表，一天一个 ✓，一周一颗 ★；不要一次打印好几张（一个月 × 6 个项目），孩子会失去兴趣。</p>
+</footer>
+
+<script src="app.js"></script>
+<script src="../assets/pwa.js"></script>
+</body>
+</html>

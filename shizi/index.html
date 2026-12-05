@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>识字卡 / 听写卡 · 按课文生字一键打印</title>
+<meta name="description" content="粘贴课文生字，一键生成识字卡和听写卡：大字田字格、拼音、组词，A4 打印出来剪开就能用。">
+<link rel="canonical" href="https://teruss38.github.io/kid-toolbox/shizi/">
+<meta name="theme-color" content="#2f6df6">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="小朋友工具箱">
+<meta property="og:title" content="识字卡 / 听写卡 · 按课文生字一键打印">
+<meta property="og:description" content="粘贴课文生字，一键生成识字卡和听写卡：大字田字格、拼音、组词，A4 打印出来剪开就能用。">
+<meta property="og:url" content="https://teruss38.github.io/kid-toolbox/shizi/">
+<meta property="og:image" content="https://teruss38.github.io/kid-toolbox/docs/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  /* 纸张尺寸：预览里是带 12mm 页边的 A4；打印时 @page 也留 12mm，内容区 186×273mm。
+     实际排版只用 272mm 高，给打印机留 1mm 余量，避免一个像素的溢出多出一张白页。 */
+  :root{
+    --fit:1;
+    --p-ink:#161b21; --p-line:#dfe5eb; --p-rule:#9aa7b4;
+    --p-pinyin:"Times New Roman","Liberation Serif","Songti SC",serif;
+    --p-hanzi:"KaiTi","STKaiti","Kaiti SC","Songti SC","SimSun",serif;
+  }
+  html{-webkit-text-size-adjust:100%}
+  body{background:var(--bg)}
+  .sr-only{position:absolute !important;width:1px;height:1px;padding:0;margin:-1px;
+           overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+  /* ---------------- 顶栏 ---------------- */
+  .bar{position:sticky;top:0;z-index:30;background:var(--card);border-bottom:1px solid var(--line);
+       display:flex;align-items:center;gap:12px;padding:10px 16px;flex-wrap:wrap}
+  .bar h1{font-size:16.5px;margin:0}
+  .bar .sub{color:var(--muted);font-size:12.5px}
+  .bar .spacer{flex:1}
+  #status{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .btn{font:inherit;font-size:14px;min-height:40px;padding:0 14px;border-radius:9px;
+       border:1px solid var(--line);background:var(--card);color:var(--fg);
+       display:inline-flex;align-items:center;justify-content:center;gap:6px;
+       text-decoration:none;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+  .btn:hover{border-color:var(--muted)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .btn.primary:hover{filter:brightness(1.06)}
+
+  /* ---------------- 模式切换 ---------------- */
+  .modebar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 16px;
+           background:var(--card);border-bottom:1px solid var(--line)}
+  .modebar-hint{font-size:12.5px;color:var(--muted)}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--card)}
+  .seg button{border:0;background:transparent;color:var(--fg);font:inherit;font-size:13.5px;
+              min-height:38px;padding:0 14px;cursor:pointer;display:inline-flex;
+              align-items:center;justify-content:center;transition:background .15s,color .15s}
+  .seg button+button{border-left:1px solid var(--line)}
+  .seg button:hover:not(.on){background:var(--accent-soft)}
+  .seg button.on{background:var(--accent);color:#fff;font-weight:600}
+
+  /* ---------------- 左侧面板 + 右侧预览 ---------------- */
+  .layout{display:flex;align-items:flex-start}
+  .panel{width:322px;flex:0 0 322px;background:var(--card);border-right:1px solid var(--line);
+         padding:14px 16px 40px;position:sticky;top:59px;max-height:calc(100vh - 59px);overflow:auto}
+  .panel h2{font-size:12.5px;color:var(--muted);letter-spacing:1px;margin:0 0 8px;font-weight:600}
+  .panel .grp{margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+  .panel .grp:last-child{border:0;padding-bottom:0}
+  .panel .grp[hidden]{display:none}
+  textarea{width:100%;min-height:92px;border:1px solid var(--line);border-radius:9px;padding:10px;
+           background:var(--card);color:var(--fg);font:inherit;font-size:15px;line-height:1.8;
+           resize:vertical;outline:none}
+  textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  textarea::placeholder{color:var(--muted);opacity:.9}
+  .rowbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .rowbtns .btn{flex:1 1 auto;font-size:13.5px;padding:0 10px}
+  .tbrow{display:flex;flex-direction:column;gap:8px;margin-bottom:8px}
+  .tbrow select{width:100%;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:8px;
+                padding:7px 8px;background:var(--card);color:var(--fg)}
+  #tbNote{color:var(--muted);margin:8px 0 0}
+  .hint{font-size:12px;color:var(--muted);margin:8px 0 0;line-height:1.6}
+  .ctl{display:grid;grid-template-columns:74px minmax(0,1fr);align-items:center;gap:10px;margin:7px 0}
+  .ctl .lbl{font-size:13px;color:var(--fg)}
+  .ctl .seg{justify-self:start}
+  .checks{display:flex;flex-direction:column;gap:2px;margin-top:5px}
+  .checks label{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--fg);
+                min-height:36px;cursor:pointer}
+  .checks input{width:18px;height:18px;flex:0 0 auto;accent-color:var(--accent);margin:0}
+
+  .stage{flex:1 1 auto;min-width:0;padding:16px 12px 56px;
+         display:flex;flex-direction:column;align-items:center}
+  .stage-top{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;
+             color:var(--muted);font-size:12.5px;margin-bottom:10px;flex-wrap:wrap}
+  #count{font-variant-numeric:tabular-nums}
+  #preview{width:100%;display:flex;flex-direction:column;align-items:center}
+  .empty{width:100%;max-width:520px;margin:18px auto;padding:30px 20px;border:1px dashed var(--line);
+         border-radius:var(--radius);background:var(--card);color:var(--muted);
+         text-align:center;font-size:14px;line-height:1.8}
+  .empty b{color:var(--fg);font-size:15px}
+
+  /* ---------------- A4 纸 ---------------- */
+  .page-slot{width:calc(210mm * var(--fit));height:calc(297mm * var(--fit));
+             margin:0 0 18px;overflow:hidden;flex:0 0 auto}
+  .page{width:210mm;height:297mm;padding:12mm;box-sizing:border-box;background:#fff;color:var(--p-ink);
+        line-height:1.35;transform:scale(var(--fit));transform-origin:top left;overflow:hidden;
+        box-shadow:0 1px 3px rgba(16,24,40,.1),0 10px 30px -14px rgba(16,24,40,.25)}
+  .sheet-head{display:flex;align-items:center;justify-content:space-between;gap:4mm;
+              height:8mm;padding-bottom:1.4mm;margin:0 0 3mm;box-sizing:border-box;
+              border-bottom:.3mm solid var(--p-line);font-size:8pt;color:#8a949f}
+  .sh-title{font-weight:700;color:#333;letter-spacing:.4px}
+  .sh-meta{font-variant-numeric:tabular-nums}
+
+  /* ---------------- 识字卡 ---------------- */
+  .cards{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+         grid-auto-rows:var(--cardh)}
+  .kcard{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
+         padding:2.5mm 3mm;min-width:0;min-height:0;overflow:hidden}
+  .cpinyin{height:6.8mm;line-height:6.8mm;margin-bottom:1.4mm;font-family:var(--p-pinyin);
+           font-size:16pt;color:#c62828;text-align:center;white-space:nowrap;letter-spacing:.2px}
+  .cgrid{position:relative;width:var(--ccell);height:var(--ccell);flex:0 0 auto}
+  .cgrid svg{display:block;width:100%;height:100%}
+  .cchar{position:absolute;left:0;top:0;width:100%;height:100%;display:flex;align-items:center;
+         justify-content:center;font-family:var(--p-hanzi);font-size:var(--cfont);
+         line-height:1;color:#111;font-weight:400;text-align:center}
+  .cwords{height:10.6mm;margin-top:1mm;display:flex;align-items:flex-end;justify-content:center;
+          gap:.7mm;max-width:100%;overflow:hidden;color:#333}
+  .wword{display:inline-flex;align-items:flex-end;gap:.35mm}
+  .wchar{display:inline-flex;flex-direction:column;align-items:center}
+  .wp{font-style:normal;font-family:var(--p-pinyin);font-size:7.5pt;line-height:1;height:3.4mm;
+      color:#777;white-space:nowrap}
+  .wh{font-weight:400;font-family:var(--p-hanzi);font-size:10pt;line-height:1.15;color:#111}
+  .wp.on,.wh.on{color:#c62828}
+  .wsep{color:#aaa;font-size:9pt;line-height:1.1;padding:0 .2mm}
+  .cstrip{display:flex;align-items:center;justify-content:center;gap:.8mm;margin-top:1.1mm;
+          max-width:100%;overflow:hidden}
+  .cstrip svg{display:block;flex:0 0 auto;border:.15mm solid #e8dddd;border-radius:.6mm;
+              background:#fff}
+  .cstroke{position:absolute;top:2mm;right:2.6mm;font-size:7pt;color:#8a949f;
+           font-variant-numeric:tabular-nums}
+  .cut{position:absolute;z-index:2;pointer-events:none;border-color:#cfd7df;border-style:dashed}
+  .cut-v{top:0;bottom:0;left:50%;border-left-width:.28mm}
+  .cut-h{left:0;right:0;border-top-width:.28mm}
+
+  /* ---------------- 听写卡 ---------------- */
+  .dhead{display:flex;align-items:flex-end;justify-content:space-between;gap:5mm;
+         height:12mm;padding-bottom:1.6mm;margin:0 0 3mm;box-sizing:border-box;
+         border-bottom:.3mm solid var(--p-line);white-space:nowrap}
+  .dhead.no-fields{height:8mm;align-items:center}
+  .dtitle{font-size:14pt;font-weight:700;line-height:1.1;color:#111}
+  .dpage{font-size:8pt;font-weight:400;color:#8a949f;margin-left:2.5mm;
+         font-variant-numeric:tabular-nums}
+  .dfields{display:flex;align-items:flex-end;gap:5mm;font-size:8.6pt;color:#444}
+  .dfields span{display:inline-flex;align-items:flex-end;gap:1.5mm}
+  .dfields i{display:inline-block;width:27mm;height:3.6mm;border-bottom:.28mm solid var(--p-rule)}
+  .dfields .score i{width:14mm}
+  .drows{overflow:hidden}
+  .drow{display:flex;align-items:center;height:var(--rowh);min-width:0}
+  .dno{flex:0 0 7mm;padding-right:2mm;text-align:right;font-size:8pt;color:#9aa7b4;
+       font-variant-numeric:tabular-nums}
+  .dpy{flex:0 0 38mm;font-family:var(--p-pinyin);font-size:16pt;color:#161b21;
+       line-height:1.2;white-space:nowrap;overflow:hidden}
+  .dcells{display:flex;align-items:center;gap:2.6mm;min-width:0}
+  .dcell{width:var(--dcell);height:var(--dcell);flex:0 0 auto}
+  .dcell svg{display:block;width:100%;height:100%}
+
+  /* ---------------- 页脚 ---------------- */
+  .site-foot{max-width:1040px;margin:0 auto;padding:18px 20px 44px;border-top:1px solid var(--line);
+             color:var(--muted);font-size:12.5px;text-align:center}
+  .site-foot p{margin:0}
+
+  /* 键盘焦点环（鼠标点击不显示） */
+  a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{
+    outline:3px solid var(--accent);outline-offset:2px}
+
+  /* 窄屏：面板折到预览上方，顶栏按钮不横向溢出 */
+  @media (max-width:900px){
+    .layout{display:block}
+    .panel{width:auto;flex:none;position:static;max-height:none;border-right:0;
+           border-bottom:1px solid var(--line)}
+    .stage{padding:14px 10px 44px}
+  }
+  @media (max-width:560px){
+    .bar{padding:8px 10px;gap:8px}
+    .bar h1{font-size:15px}
+    .bar .sub{display:none}
+    .bar .spacer{display:none}
+    .bar #status{order:9;flex:1 1 100%;font-size:12px}
+    .bar .btn{flex:0 0 auto;padding:0 10px;font-size:13px;white-space:nowrap}
+    .modebar{padding:8px 10px}
+    .modebar-hint{display:none}
+    .seg button{min-height:40px;padding:0 11px;font-size:13px}
+    .panel{padding:12px 12px 26px}
+    .stage-top{font-size:12px}
+    .checks label{min-height:40px}
+  }
+
+  /* 深色模式：只改外壳；纸 .page 及卡面永远白底黑字 */
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0e1217; --card:#171d24; --fg:#e7ecf2; --muted:#9aa7b4; --line:#2b3440;
+      --accent:#8ab4ff; --accent-soft:#1c2a42; --red:#f2776f; --green:#54c98a; --amber:#e0a458;
+    }
+    body{background:var(--bg)}
+    .bar,.modebar,.panel{background:var(--card)}
+    .btn{background:var(--card);color:var(--fg)}
+    .btn:hover{border-color:#3a4654}
+    .btn.primary{background:#2f6df6;border-color:#2f6df6;color:#fff}
+    .btn.primary:hover{filter:brightness(1.08)}
+    .seg{background:var(--card)}
+    .seg button{color:var(--fg)}
+    .seg button:hover:not(.on){background:var(--accent-soft)}
+    .seg button.on{background:#2f6df6;color:#fff}
+    textarea{background:var(--bg);color:var(--fg)}
+    textarea::placeholder{color:#8b98a6}
+    .empty{background:var(--card)}
+    /* 纸张永远是白纸黑字（这是要打印的） */
+    .page{background:#fff;color:var(--p-ink)}
+  }
+
+  /* 打印：A4 纵向，页边 12mm。预览里几页，打出来就几页。 */
+  @page{size:A4 portrait;margin:12mm}
+
+  @media print{
+    html,body{background:#fff !important;color:#000 !important}
+    :root{--bg:#fff;--card:#fff;--fg:#000;--muted:#444;--line:#ddd;--accent:#1a4fb4}
+    .bar,.modebar,.panel,.stage-top,.site-foot,.no-print,.empty{display:none !important}
+    .layout{display:block}
+    .stage{padding:0;display:block;width:auto}
+    #preview{display:block;width:auto}
+    .page-slot{width:auto !important;height:auto !important;margin:0 !important;
+               overflow:visible !important;break-after:page;page-break-after:always}
+    .page-slot:last-child{break-after:auto;page-break-after:auto}
+    .page{transform:none !important;width:auto !important;height:auto !important;
+          min-height:0 !important;padding:0 !important;margin:0 !important;
+          box-shadow:none !important;overflow:visible !important;
+          background:#fff !important;color:#000 !important;
+          break-inside:avoid;page-break-inside:avoid}
+    /* 纸上文字一律深色，避免深色模式或彩色字影响打印 */
+    .sh-title,.dtitle,.cchar{color:#000 !important}
+    .cpinyin,.cwords,.dpy{color:#222 !important}
+    .sh-meta,.dpage,.dno,.cstroke{color:#444 !important}
+    .page,.page *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+
+  /* 降低动态效果偏好 */
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{transition:none !important;animation:none !important;scroll-behavior:auto !important}
+  }
+</style>
+</head>
+<body>
+
+<div class="bar no-print">
+  <a class="btn" href="../index.html">← 看板</a>
+  <h1>识字卡 / 听写卡</h1>
+  <span class="sub">粘贴生字 → 识字卡 / 听写卡</span>
+  <span class="spacer"></span>
+  <span id="status"></span>
+  <button class="btn" id="copy">复制分享链接</button>
+  <button class="btn primary" id="print">打印 / 存 PDF</button>
+</div>
+
+<div class="modebar no-print">
+  <div class="seg" role="group" aria-label="输出类型">
+    <button type="button" data-mode="card" class="on" aria-pressed="true">识字卡</button>
+    <button type="button" data-mode="dict" aria-pressed="false">听写卡</button>
+  </div>
+  <span class="modebar-hint">识字卡剪开就能用 · 听写卡家长报字、孩子写</span>
+</div>
+
+<div class="layout">
+  <aside class="panel no-print">
+    <div class="grp">
+      <h2>教材生字</h2>
+      <div class="tbrow">
+        <select id="tbBook" aria-label="选择语文教材"></select>
+        <select id="tbUnit" aria-label="选择单元"></select>
+      </div>
+      <div class="rowbtns">
+        <button class="btn" id="tbFill" type="button">填入本单元</button>
+        <button class="btn" id="tbAdd" type="button">追加</button>
+      </div>
+      <p class="hint" id="tbNote"></p>
+    </div>
+
+    <div class="grp">
+      <h2>生字</h2>
+      <label class="sr-only" for="chars">生字（只保留汉字，自动去重）</label>
+      <textarea id="chars" rows="4" spellcheck="false" autocomplete="off"
+                aria-describedby="charsHint" placeholder="粘贴课文生字，例如：日月水火…"></textarea>
+      <div class="rowbtns">
+        <button class="btn" id="demo" type="button">填入课文示例</button>
+        <button class="btn" id="clear" type="button">清空</button>
+      </div>
+      <p class="hint" id="charsHint">汉字以外的字符自动忽略，重复的只留一个。拼音优先用本课 16 字的数据，其他字按需读取本机拼音表。</p>
+    </div>
+
+    <div class="grp" id="cardOpts">
+      <h2>识字卡</h2>
+      <div class="ctl">
+        <span class="lbl" id="perLbl">每页张数</span>
+        <div class="seg" role="group" aria-labelledby="perLbl">
+          <button type="button" data-per="6" aria-pressed="false">6</button>
+          <button type="button" data-per="8" aria-pressed="true">8</button>
+          <button type="button" data-per="12" aria-pressed="false">12</button>
+        </div>
+      </div>
+      <div class="ctl">
+        <span class="lbl" id="gridLbl">格型</span>
+        <div class="seg" role="group" aria-labelledby="gridLbl">
+          <button type="button" data-grid="tian" aria-pressed="true">田字格</button>
+          <button type="button" data-grid="mi" aria-pressed="false">米字格</button>
+        </div>
+      </div>
+      <div class="checks">
+        <label><input type="checkbox" id="py" checked> 显示拼音</label>
+        <label><input type="checkbox" id="words" checked> 显示组词</label>
+        <label><input type="checkbox" id="strokes"> 显示笔画数</label>
+        <label><input type="checkbox" id="strip" checked> 显示笔顺条</label>
+      </div>
+      <p class="hint">组词和笔画数来自本课 16 字；笔顺条用的是同一套笔画数据，其他字会自动联网取（自动换源，不用手动刷新；取到后存本机）。卡片之间是虚线剪裁线。</p>
+    </div>
+
+    <div class="grp" id="dictOpts" hidden>
+      <h2>听写卡</h2>
+      <div class="ctl">
+        <span class="lbl" id="rowsLbl">每页行数</span>
+        <div class="seg" role="group" aria-labelledby="rowsLbl">
+          <button type="button" data-rows="10" aria-pressed="false">10</button>
+          <button type="button" data-rows="15" aria-pressed="true">15</button>
+          <button type="button" data-rows="20" aria-pressed="false">20</button>
+        </div>
+      </div>
+      <div class="ctl">
+        <span class="lbl" id="cellsLbl">每字几格</span>
+        <div class="seg" role="group" aria-labelledby="cellsLbl">
+          <button type="button" data-cells="2" aria-pressed="true">2</button>
+          <button type="button" data-cells="3" aria-pressed="false">3</button>
+          <button type="button" data-cells="4" aria-pressed="false">4</button>
+          <button type="button" data-cells="5" aria-pressed="false">5</button>
+          <button type="button" data-cells="6" aria-pressed="false">6</button>
+          <button type="button" data-cells="8" aria-pressed="false">8</button>
+          <button type="button" data-cells="10" aria-pressed="false">10</button>
+          <button type="button" data-cells="12" aria-pressed="false">12</button>
+        </div>
+      </div>
+      <div class="checks">
+        <label><input type="checkbox" id="dpy" checked> 拼音提示</label>
+        <label><input type="checkbox" id="dhead" checked> 姓名 / 日期 / 得分</label>
+      </div>
+      <p class="hint">一行一个生字，家长报字、孩子写；不足的行自动补空行。</p>
+    </div>
+  </aside>
+
+  <main class="stage">
+    <div class="stage-top no-print">
+      <span id="count"></span>
+      <span>预览即打印效果 · A4 纵向</span>
+    </div>
+    <div id="preview"></div>
+    <noscript><p class="hint no-print">这个工具要靠浏览器脚本生成卡片，请打开 JavaScript 后刷新页面。</p></noscript>
+  </main>
+</div>
+
+<footer class="site-foot no-print">
+  <p>识字卡 / 听写卡 · 生字只在本机浏览器里处理，不会上传到任何服务器，打印出来就能用。</p>
+</footer>
+
+<script src="../data/lesson.js"></script>
+<script src="../data/hanzi.js"></script>
+<script src="../data/textbook-zh.js"></script>
+<script src="../assets/textbook-ui.js"></script>
+<script src="app.js"></script>
+<script>
+  /* 教材生字：选单元 → 把本单元的字填进生字表（共用 assets/textbook-ui.js） */
+  (function () {
+    if (!window.TextbookUI) return;
+    var charsEl = document.getElementById('chars');
+    function fireInput(el) {
+      var ev;
+      try { ev = new Event('input', { bubbles: true }); }
+      catch (e) { ev = document.createEvent('Event'); ev.initEvent('input', true, true); }
+      el.dispatchEvent(ev);
+    }
+    var tbZhUI = TextbookUI.mount({
+      source: 'zh',
+      policy: 'always',            /* 识字卡没有自己的生字记忆，分享链接里有 book/unit 就照做 */
+      getWords: function () { return charsEl.value; },
+      setWords: function (text) {
+        charsEl.value = text;
+        fireInput(charsEl);          /* 触发 app.js 的 input 监听，立刻重绘 */
+      }
+    });
+    tbZhUI.autoApply();
+  })();
+</script>
+<script src="../assets/pwa.js"></script>
+</body>
+</html>

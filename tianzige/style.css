@@ -1,0 +1,165 @@
+/* 拼音统一用 SIL Andika（识字字体：a / g 都是单层，适合孩子临写）。
+   AndikaGrid 是同一个字体文件，只收紧字体行盒到实际墨迹：
+   Andika 原行盒 ascent 1.22em / descent 0.39em，远大于字形；
+   Chromium 的 SVG text.getBBox() 按行盒算，不收紧的话字没出线也会量到线外。 */
+@font-face{
+  font-family:'Andika';
+  src:url('../assets/fonts/andika-regular.woff2') format('woff2');
+  font-weight:400;font-style:normal;font-display:block;
+}
+@font-face{
+  font-family:'AndikaGrid';
+  src:url('../assets/fonts/andika-regular.woff2') format('woff2');
+  font-weight:400;font-style:normal;font-display:block;
+  ascent-override:80%;descent-override:25%;line-gap-override:0%;
+}
+
+/* 田字格字帖 · 综合练习模板（v6 版式）
+   一字一块，从上到下：
+   ⓪ 标题行：序号 + 字 + 拼音
+   ⓪b 信息条：部首/画数 + 组词 + 成语 + 释义（10pt 浅灰，有就显示）
+   ⓪c 笔顺条：勾选「笔顺条」才显示，每笔一个小图 + 笔画名
+   ① 笔顺分解行：完整红字 + 冒号 + 逐笔累加（红），无格框、后面留白
+   ② 笔顺描红行：笔画数格淡红逐笔累加，最后一格整字，每格带田字格、后面留白
+   ③ 笔顺空白行：笔画数格空白田字格（孩子照着写每一笔）
+   ④ 整字行：前 3 格描红（每格上方四线格 + 淡红描红拼音），其余「空四线 + 空田字格」组合格补满 n 格
+   ⑤ 组词行：最多 2 个词，每词一行（红拼音 + 描红 + 空白组合格），补满 n 格
+   n 由版心宽度算（4–12 格），只在 .zblock 下生效，不影响其它三个模板。
+   紧凑模式（.zcompact）：格宽 10mm、没有 ③ 笔顺空白行、⑤ 只留 1 个组词、
+   块间距 2mm，目标一页 3 块。 */
+
+.zblock{
+  /* 块宽由 JS 按 n 格整字行算好（inline width）并在纸上居中；块内各行左对齐，
+     笔顺行比整字行窄时右侧留白，不补空格。 */
+  width:max-content;
+  max-width:100%;
+  margin:0 auto 4mm;
+  break-inside:avoid;
+  page-break-inside:avoid;
+  -webkit-print-color-adjust:exact;
+  print-color-adjust:exact;
+}
+/* 紧凑模式（每页 3 字）：块间距（行距）4mm → 2mm；
+   格子/行高由 JS 的 --zcell=10mm 决定，笔顺空白行和第二个组词行不渲染。 */
+.zblock.zcompact{margin-bottom:2mm}
+
+/* 标题行：序号 + 字 + 拼音 */
+.zhead{
+  display:flex;align-items:baseline;gap:2mm;
+  margin:0 0 .6mm;line-height:1.15;
+}
+.zidx{font-size:12pt;font-weight:700;color:#c62828}
+.zchar{font-size:15pt;font-weight:700;color:#1c1c1c;letter-spacing:.5mm}
+.zheadpy{
+  font-family:'Andika','PingFang SC',sans-serif;
+  font-size:12pt;color:#c62828;line-height:1;
+}
+/* 信息条：10pt 浅灰小字，放不下就自动折行，不遮住内容 */
+.zinfo{
+  font-size:10pt;color:#8a8f98;line-height:1.3;
+  margin:0 0 1mm;white-space:normal;
+}
+.zinfo .zsep{margin:0 1.2mm;color:#c9ccd1}
+
+/* ⓪c 笔顺条（可选）：和「每字一行」顶部那条一致，放在标题/信息条右侧 */
+.zheadwrap{
+  display:flex;align-items:flex-start;justify-content:space-between;
+  gap:3mm;margin:0 0 1mm;
+}
+.zheadcol{flex:1 1 auto;min-width:0}
+.zheadwrap .zhead{margin-bottom:.6mm}
+.zheadwrap .zinfo{margin-bottom:0}
+.zstrip{
+  display:flex;flex-wrap:wrap;
+  gap:1.6mm;align-items:flex-start;
+  flex:0 0 auto;max-width:45%;margin:0;
+}
+/* 去掉 inline SVG 的行盒余量，笔顺条不虚高 */
+.zstrip .sitem svg{display:block}
+
+/* 行：块内左对齐；行距 1mm；间距用 --zgap，和 n 的计算同源 */
+.zrow{
+  display:flex;
+  justify-content:flex-start;
+  align-items:flex-start;
+  gap:var(--zgap,1.2mm);
+  margin-top:1mm;
+}
+
+/* ---------- 四线格：只出现在组词行的组合格里 ---------- */
+.zpygrid{display:block;width:100%;height:100%;overflow:visible}
+.zpytext{
+  font-family:'AndikaGrid','Andika','PingFang SC',sans-serif;
+  fill:#c62828;pointer-events:none;
+}
+/* 整字行前 3 格：描红拼音用淡红，和描红字 #f2adad 同色（不是实红） */
+.zpytext-trace{fill:#f2adad}
+
+/* ---------- 田字格 ---------- */
+.zcell{position:relative;flex:0 0 auto;width:var(--zcell,12mm);height:var(--zcell,12mm)}
+.zblock .zcell svg.cell{display:block;width:100%;height:100%}
+
+/* ---------- 格子线：统一黑色 ----------
+   外框 / 横竖中线（米字格再加对角线）都是 #111 实线，只有空白格的外框保留虚线。
+   vector-effect:non-scaling-stroke 让 stroke-width 按 CSS 像素算，而不是 1024 的
+   viewBox 用户单位——否则 12mm 格时 22 用户单位只有 0.26mm，笔顺行缩格或格子调小
+   时会细到 0.15mm 以下。这里固定 0.34mm（外框）/ 0.28mm（中线），都 ≥ 0.25mm，
+   A4 打印清晰。虚线节距也写在 host 空间（px），和线宽一起不随格子缩放。 */
+.zgrid rect,.zgrid line{stroke:#111;vector-effect:non-scaling-stroke}
+.zgrid rect{stroke-width:.34mm}
+.zgrid line{stroke-width:.28mm}
+.zgrid rect.zdash{stroke-dasharray:1.7px 1.2px}
+
+/* 四线格：四条线黑色（JS 内联同色，这里兜底，避免主题/打印时被改色） */
+.zpygrid line{stroke:#111}
+
+
+/* ---------- ①② 笔顺分解行（无格框）/ 笔顺描红行（带田字格）：只有红笔画 ---------- */
+.zstrokerow,.zstroketracerow{gap:var(--zgap,1.2mm);align-items:center}
+/* 冒号：女：ㄑ 女 女 */
+.zcolon{
+  flex:0 0 auto;
+  width:calc(var(--zcell,12mm) * .55);
+  text-align:center;align-self:center;
+  font-family:"KaiTi","STKaiti",-apple-system,sans-serif;
+  font-size:calc(var(--zcell,12mm) * .52);
+  line-height:1;
+  color:#c62828;font-weight:600;
+}
+/* 笔画标号：笔顺行每格右上角的小数字 */
+.znumbadge{font-family:-apple-system,sans-serif;font-weight:600}
+
+/* ---------- ③ 笔顺空白行：笔画数格空白田字格 ---------- */
+.zstrokeblankrow{gap:var(--zgap,1.2mm)}
+
+/* ---------- ④ 整字行：前 3 格描红（带四线格 + 淡红拼音）+ 组合格 ---------- */
+.zwholerow{gap:var(--zgap,1.2mm);align-items:flex-end}
+
+/* ---------- ⑤ 组词行：四线格 + 田字格 ---------- */
+.zwordrow{gap:var(--zgap,1.2mm)}
+.zunit{display:flex;flex-direction:column;flex:0 0 auto;width:var(--zcell,12mm)}
+.zunit .zcell{width:100%}
+.zpybar{
+  position:relative;box-sizing:border-box;width:100%;height:var(--zpyh,6mm);
+  background:#fff;margin-bottom:.4mm;
+}
+
+/* 拼音开关关闭：整字行 / 组词行里的四线格一起隐藏，田字格与描红照常保留 */
+.zblock.nopy .zpybar{display:none}
+
+/* 笔画数据没下载到：用字体淡红字兜底描红 */
+.zchartrace{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  font-family:"KaiTi","STKaiti",-apple-system,sans-serif;
+  font-size:calc(var(--zcell,12mm) * .72);line-height:1;
+  color:#f2adad;
+}
+
+@media print{
+  .zblock{break-inside:avoid;page-break-inside:avoid}
+  /* 每个 .sheet 都是 .sheet-wrap 的唯一子元素，原 .sheet:last-child 会命中所有页，
+     导致 page-break-after 失效。这里把分页挂到 .sheet-wrap 上，确保一页一张纸。 */
+  .sheet{break-after:auto !important;page-break-after:auto !important}
+  .sheet-wrap{break-after:page;page-break-after:always}
+  .sheet-wrap:last-child{break-after:auto;page-break-after:auto}
+}

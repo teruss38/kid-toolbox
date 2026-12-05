@@ -1,0 +1,285 @@
+/* 拼音卡 / 拼读练习 · 页面样式
+   外壳颜色全部走 CSS 变量（深色模式只暗外壳）；纸面用单独的 --p-* 变量，
+   无论系统是深色还是浅色，.page 永远白底黑字——因为它是拿来打印的。
+   mm 尺寸和 app.js 里的版面常量一一对应，改一处要同步改另一处。 */
+
+@font-face{
+  font-family:'Andika';
+  src:url('../assets/fonts/andika-regular.woff2') format('woff2');
+  font-weight:400;
+  font-style:normal;
+  font-display:swap;
+}
+
+:root{
+  --fit:1;                                  /* 预览缩放：app.js 的 fit() 按舞台宽度算 */
+  --p-ink:#161b21;                          /* 纸上的字 */
+  --p-ink-2:#3d4653;                        /* 纸上的次一级字（拼音、例字） */
+  --p-ink-3:#55606c;                        /* 纸上的说明字 */
+  --p-line:#dfe5eb;                         /* 纸上的细线 */
+  --p-muted:#8a949f;                        /* 纸上的浅字 */
+  --p-rule:#6f869e;                         /* 四线三格的基线 */
+  --p-cut:#cfd7df;                          /* 卡片剪裁线 */
+  --p-pinyin:'Andika',"Times New Roman","Liberation Serif","Songti SC",serif;
+  --p-hanzi:"KaiTi","STKaiti","Kaiti SC","Songti SC","SimSun",serif;
+}
+
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg)}
+
+/* 键盘焦点环（鼠标点击不显示） */
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:3px solid var(--accent);
+  outline-offset:2px;
+}
+
+/* ---------------- 顶栏 ---------------- */
+.bar{position:sticky;top:0;z-index:30;background:var(--card);border-bottom:1px solid var(--line);
+     display:flex;align-items:center;gap:12px;padding:10px 16px;flex-wrap:wrap}
+.bar h1{font-size:16.5px;margin:0}
+.bar .sub{color:var(--muted);font-size:12.5px}
+.bar .spacer{flex:1}
+#status{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+.btn{font:inherit;font-size:14px;min-height:40px;padding:0 14px;border-radius:9px;
+     border:1px solid var(--line);background:var(--card);color:var(--fg);
+     display:inline-flex;align-items:center;justify-content:center;gap:6px;
+     text-decoration:none;cursor:pointer;
+     transition:background .15s,border-color .15s,color .15s}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn.wide{width:100%;margin-top:2px}
+
+/* ---------------- 模式切换 ---------------- */
+.modebar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 16px;
+         background:var(--card);border-bottom:1px solid var(--line)}
+.modebar-hint{font-size:12.5px;color:var(--muted)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;
+     background:var(--card)}
+.seg button{border:0;background:transparent;color:var(--fg);font:inherit;font-size:13.5px;
+            min-height:40px;padding:0 14px;cursor:pointer;display:inline-flex;
+            align-items:center;justify-content:center;transition:background .15s,color .15s}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button:hover:not(.on){background:var(--accent-soft)}
+.seg button.on{background:var(--accent);color:#fff;font-weight:600}
+
+/* ---------------- 左侧面板 + 右侧预览 ---------------- */
+.layout{display:flex;align-items:flex-start}
+.panel{width:322px;flex:0 0 322px;background:var(--card);border-right:1px solid var(--line);
+       padding:14px 16px 40px;position:sticky;top:61px;max-height:calc(100vh - 61px);
+       overflow:auto}
+.panel h2{font-size:12.5px;color:var(--muted);letter-spacing:1px;margin:0 0 8px;font-weight:600}
+.panel h2 .cnt{font-weight:400;letter-spacing:0}
+.panel .grp{margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.panel .grp:last-child{border:0;padding-bottom:0}
+
+.stat{margin:0 0 4px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;
+      background:var(--bg);font-size:13.5px;color:var(--fg);font-variant-numeric:tabular-nums}
+.note{margin:0 0 10px;font-size:12px;line-height:1.6;color:var(--amber)}
+.note:empty{display:none}
+
+.ctl{display:grid;grid-template-columns:78px minmax(0,1fr);align-items:center;gap:10px;
+     margin:10px 0}
+.ctl .lbl{font-size:13px;color:var(--fg)}
+.ctl .seg{justify-self:start}
+
+.checks{display:flex;flex-direction:column;gap:2px;margin-top:4px}
+.checks label{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--fg);
+              min-height:40px;cursor:pointer}
+.checks input{width:18px;height:18px;flex:0 0 auto;accent-color:var(--accent);margin:0}
+
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 2px}
+.chip{font:inherit;font-size:13.5px;min-height:40px;min-width:40px;padding:0 10px;border-radius:9px;
+      border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer;
+      display:inline-flex;align-items:center;justify-content:center;
+      transition:background .15s,border-color .15s,color .15s}
+.chip:hover{border-color:var(--muted)}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+
+.rowbtns{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 4px}
+.rowbtns .btn{flex:0 0 auto;min-height:40px;font-size:13px;padding:0 11px}
+
+.field{display:block;font-size:13px;color:var(--fg);margin:2px 0 6px}
+input[type=text]{width:100%;min-height:40px;padding:0 11px;border:1px solid var(--line);
+                 border-radius:9px;background:var(--card);color:var(--fg);font:inherit;
+                 font-size:15px;outline:none}
+input[type=text]:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+input[type=text]::placeholder{color:var(--muted)}
+
+.hint{font-size:12px;color:var(--muted);margin:8px 0 0;line-height:1.65}
+
+/* ---------------- 舞台 ---------------- */
+.stage{flex:1 1 auto;min-width:0;padding:14px 12px 56px;
+       display:flex;flex-direction:column;align-items:center}
+.stage-top{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;
+           color:var(--muted);font-size:12.5px;margin-bottom:10px;flex-wrap:wrap}
+#count{font-variant-numeric:tabular-nums}
+#preview{width:100%;display:flex;flex-direction:column;align-items:center}
+
+.empty{width:100%;max-width:520px;margin:18px auto;padding:28px 20px;border:1px dashed var(--line);
+       border-radius:var(--radius);background:var(--card);color:var(--muted);
+       text-align:center;font-size:14px;line-height:1.8}
+.empty b{display:block;color:var(--fg);font-size:15px;margin-bottom:6px}
+.empty p{margin:0}
+
+/* ---------------- A4 纸：预览缩放，打印原尺寸 ---------------- */
+.page-slot{width:calc(210mm * var(--fit));height:calc(297mm * var(--fit));
+           margin:0 0 18px;overflow:hidden;flex:0 0 auto}
+.page{width:210mm;height:297mm;padding:12mm;box-sizing:border-box;background:#fff;color:var(--p-ink);
+      line-height:1.35;transform:scale(var(--fit));transform-origin:top left;overflow:hidden;
+      box-shadow:0 1px 3px rgba(16,24,40,.1),0 10px 30px -14px rgba(16,24,40,.25)}
+
+.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:4mm;
+            height:8mm;padding-bottom:1.4mm;margin:0 0 3mm;box-sizing:border-box;
+            border-bottom:.3mm solid var(--p-line);font-size:8pt;color:var(--p-muted)}
+.sh-title{font-weight:700;color:var(--p-ink);letter-spacing:.4px}
+.sh-meta{font-variant-numeric:tabular-nums}
+
+/* ---------------- 拼音卡 ---------------- */
+.cards{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+       grid-auto-rows:var(--cardh)}
+.kcard{position:relative;display:flex;flex-direction:column;align-items:center;
+       justify-content:center;padding:3mm 4mm;min-width:0;min-height:0;overflow:hidden}
+.kbig{font-family:var(--p-pinyin);font-size:var(--kfont);line-height:1;color:var(--p-ink);padding-bottom:.17em;
+      font-weight:400;white-space:nowrap}
+.kgrid{display:block;overflow:visible;flex:0 0 auto}
+.kex{display:flex;align-items:baseline;gap:2mm;height:5.5mm;line-height:5.5mm;margin-top:1.5mm;
+     max-width:100%;white-space:nowrap;overflow:hidden}
+.kex-hz{font-family:var(--p-hanzi);font-size:11.5pt;color:var(--p-ink)}
+.kex-py{font-family:var(--p-pinyin);font-size:11pt;color:#c62828}
+
+/* 卡片之间的虚线剪裁线 */
+.cut{position:absolute;z-index:2;pointer-events:none;border-color:var(--p-cut);border-style:dashed}
+.cut-v{top:0;bottom:0;left:50%;border-left-width:.28mm}
+.cut-h{left:0;right:0;border-top-width:.28mm}
+
+/* ---------------- 拼读练习 ---------------- */
+.brows{overflow:hidden}
+.brow{display:flex;align-items:center;width:100%}
+.beq{flex:0 0 66mm;width:66mm;box-sizing:border-box;padding-right:2mm;min-width:0}
+.beq-main{font-family:var(--p-pinyin);font-size:var(--bfs,11pt);line-height:1.3;
+          white-space:nowrap;color:var(--p-ink)}
+.beq-a{color:var(--p-ink)}
+.beq-op{color:var(--p-muted)}
+.beq-syl{color:var(--p-ink);font-weight:700}
+.beq-tones{display:flex;gap:2.6mm;margin-top:.6mm;white-space:nowrap;
+           font-family:var(--p-pinyin);font-size:calc(var(--bfs,11pt) * .96);
+           line-height:1.3;color:var(--p-ink-2)}
+.bcells{display:flex;gap:3mm;flex:1 1 auto;min-width:0}
+.bcell{flex:0 0 var(--bcw);width:var(--bcw)}
+.ln{display:block;overflow:visible}
+.bblank{display:inline-block;width:18mm;height:1.05em;vertical-align:-.18em;
+        border-bottom:.35mm solid var(--p-rule)}
+
+/* ---------------- 四声练习 ---------------- */
+.thead{display:flex;align-items:flex-end;height:7mm;box-sizing:border-box}
+.thlab{flex:0 0 22mm;width:22mm;font-size:8pt;color:var(--p-muted);padding-bottom:1mm}
+.thcols{display:flex;gap:3mm;flex:1 1 auto;min-width:0}
+.thcol{flex:0 0 var(--tcw);width:var(--tcw);text-align:center;font-size:9pt;color:var(--p-ink-3);
+       padding-bottom:1mm}
+.trows{overflow:hidden}
+.trow{display:flex;align-items:center;width:100%}
+.tlab{flex:0 0 22mm;width:22mm;box-sizing:border-box;padding-right:2mm;
+      font-family:var(--p-pinyin);font-size:var(--tfs,12pt);color:var(--p-ink);
+      white-space:nowrap;overflow:hidden}
+.tblocks{display:flex;gap:3mm;flex:1 1 auto;min-width:0}
+.tblock{flex:0 0 var(--tcw);width:var(--tcw);display:flex;flex-direction:column;
+        align-items:center;min-width:0}
+.tpy{height:6mm;line-height:6mm;font-family:var(--p-pinyin);font-size:var(--tfs,12pt);
+     color:var(--p-ink);white-space:nowrap}
+.tgrid{line-height:0}
+.thz{height:6mm;line-height:6mm;font-family:var(--p-hanzi);font-size:11.5pt;color:var(--p-ink-2)}
+
+/* ---------------- 页脚 ---------------- */
+.site-foot{max-width:1040px;margin:0 auto;padding:18px 20px 44px;border-top:1px solid var(--line);
+           color:var(--muted);font-size:12.5px;text-align:center}
+.site-foot p{margin:0}
+
+/* ---------------- 窄屏（360px 也放得下） ---------------- */
+@media (max-width:900px){
+  .layout{display:block}
+  .panel{width:auto;flex:none;position:static;max-height:none;border-right:0;
+         border-bottom:1px solid var(--line)}
+  .stage{padding:14px 10px 44px}
+}
+@media (max-width:560px){
+  .bar{padding:8px 10px;gap:8px}
+  .bar h1{font-size:15px}
+  .bar .sub{display:none}
+  .bar .spacer{display:none}
+  .bar #status{order:9;flex:1 1 100%;font-size:12px}
+  .bar .btn{flex:0 0 auto;padding:0 10px;font-size:13px;white-space:nowrap}
+  .modebar{padding:8px 10px}
+  .modebar-hint{display:none}
+  .seg button{min-height:40px;padding:0 11px;font-size:13px}
+  .panel{padding:12px 12px 26px}
+  .chips{gap:5px}
+  .chip{min-height:40px;min-width:40px;padding:0 9px}
+  .ctl{grid-template-columns:74px minmax(0,1fr)}
+  .stage-top{font-size:12px}
+}
+
+/* ---------------- 深色模式：只改外壳，纸 .page 永远白底黑字 ---------------- */
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0e1217; --card:#171d24; --fg:#e7ecf2; --muted:#9aa7b4; --line:#2b3440;
+    --accent:#8ab4ff; --accent-soft:#1c2a42; --red:#f2776f; --green:#54c98a; --amber:#e0a458;
+  }
+  body{background:var(--bg)}
+  .bar,.modebar,.panel{background:var(--card)}
+  .btn{background:var(--card);color:var(--fg)}
+  .btn:hover{border-color:#3a4654}
+  .btn.primary{background:#2f6df6;border-color:#2f6df6;color:#fff}
+  .seg{background:var(--card)}
+  .seg button{color:var(--fg)}
+  .seg button:hover:not(.on){background:var(--accent-soft)}
+  .seg button.on{background:#2f6df6;color:#fff}
+  .chip{background:var(--card);color:var(--fg)}
+  .chip:hover{border-color:#3a4654}
+  .chip.on{background:#2f6df6;border-color:#2f6df6;color:#fff}
+  input[type=text]{background:var(--bg);color:var(--fg)}
+  input[type=text]::placeholder{color:#8b98a6}
+  .empty{background:var(--card)}
+  /* 纸不打折：永远是白纸黑字（这是要打印的） */
+  .page{background:#fff;color:var(--p-ink)}
+}
+
+/* ---------------- 打印：A4 纵向，页边 12mm；预览几页，打出来就几页 ---------------- */
+@page{size:A4 portrait;margin:12mm}
+
+@media print{
+  html,body{background:#fff !important;color:#000 !important}
+  :root{
+    --bg:#fff;--card:#fff;--fg:#000;--muted:#444;--line:#ddd;--accent:#1a4fb4;
+    --p-ink:#000;--p-ink-2:#1a1a1a;--p-ink-3:#333;--p-muted:#444;
+    --p-line:#ddd;--p-rule:#333;--p-cut:#b9c2cc;
+  }
+  .bar,.modebar,.panel,.stage-top,.site-foot,.no-print,.empty{display:none !important}
+  .layout{display:block}
+  .stage{padding:0;display:block;width:auto}
+  #preview{display:block;width:auto}
+  .page-slot{width:auto !important;height:auto !important;margin:0 !important;
+             overflow:visible !important;break-after:page;page-break-after:always}
+  .page-slot:last-child{break-after:auto;page-break-after:auto}
+  .page{transform:none !important;width:auto !important;height:auto !important;
+        min-height:0 !important;padding:0 !important;margin:0 !important;
+        box-shadow:none !important;overflow:visible !important;
+        background:#fff !important;color:#000 !important;
+        break-inside:avoid;page-break-inside:avoid}
+  /* 纸上一律深色，避免深色模式或彩色字影响打印 */
+  .sh-title,.kbig,.kex-hz,.beq-a,.beq-syl,.tlab,.tpy,.thz{color:#000 !important}
+  .sh-meta,.kex-py,.beq-op,.beq-tone,.thlab,.thcol{color:#333 !important}
+  .kgrid text{fill:#000 !important}
+  .cut{border-color:#b9c2cc !important}
+  .page,.page *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
+/* 降低动态效果偏好 */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{
+    transition:none !important;
+    animation:none !important;
+    scroll-behavior:auto !important;
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "小朋友工具箱",
+  "short_name": "小朋友工具箱",
+  "description": "给家长和小朋友的免费小工具：田字格字帖、英语单词卡、背单词闯关、口算练习、专注力打卡。纯网页、免登录、不收集数据。",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f6f7f9",
+  "theme_color": "#2f6df6",
+  "categories": ["education", "productivity", "kids"],
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

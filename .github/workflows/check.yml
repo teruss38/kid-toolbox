@@ -1,0 +1,38 @@
+name: 自检
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 站点自检（链接 / 元信息 / 打印样式 / 清单）
+        run: python tools/check.py
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: JS 语法检查
+        run: |
+          set -e
+          for f in $(git ls-files '*.js'); do
+            echo "node --check $f"
+            node --check "$f"
+          done
+
+      - name: 逻辑测试（口算 / 笔顺 / 打卡 / 分享）
+        run: node tools/test/run.js
+
+      - name: manifest 是合法 JSON
+        run: python -c "import json;json.load(open('manifest.webmanifest',encoding='utf-8'));print('ok')"

@@ -1,0 +1,179 @@
+/* 乘法口诀表 · 竖式计算纸
+   颜色只走 CSS 变量：深色模式只暗外壳，纸张（.sheet）永远白底黑字；
+   打印时同样白底黑字，页边 12mm，A4 纵向。 */
+
+:root{
+  --fit:1;
+  --num:"SF Mono",ui-monospace,"Cascadia Mono",Menlo,Consolas,"Courier New",monospace;
+  --on-accent:#fff;
+}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0f1216; --card:#171c23; --fg:#e7ebf0; --muted:#97a2af;
+    --line:#28303a; --accent:#6b93ff; --accent-soft:#1c2739;
+    --on-accent:#0b1220; --shadow:none;
+  }
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{
+    transition:none !important; animation:none !important;
+    animation-duration:.001ms !important; scroll-behavior:auto !important;
+  }
+}
+
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+
+/* ---------------- 顶栏 ---------------- */
+.bar{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);
+     display:flex;align-items:center;gap:10px;padding:9px 16px;flex-wrap:wrap}
+.bar h1{font-size:16.5px;margin:0;white-space:nowrap}
+.bar .sub{color:var(--muted);font-size:12.5px;white-space:nowrap}
+.bar .spacer{flex:1}
+#status{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+.btn{font:inherit;font-size:14px;min-height:40px;padding:0 14px;border-radius:9px;
+     border:1px solid var(--line);background:var(--card);color:var(--fg);
+     display:inline-flex;align-items:center;justify-content:center;gap:6px;
+     text-decoration:none;cursor:pointer;
+     transition:background .15s,border-color .15s,color .15s}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn.wide{width:100%;margin-top:10px}
+
+/* ---------------- 侧栏 ---------------- */
+.layout{display:flex;align-items:flex-start}
+.panel{width:330px;flex:0 0 330px;background:var(--card);border-right:1px solid var(--line);
+       padding:14px 16px 40px;position:sticky;top:59px;max-height:calc(100vh - 59px);overflow:auto}
+.panel h2{font-size:12.5px;color:var(--muted);letter-spacing:1px;margin:0 0 8px;font-weight:600}
+.panel h2.mt{margin-top:12px}
+.panel .grp{margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.panel .grp:last-child{border:0;padding-bottom:0}
+.panel .grp[hidden]{display:none}
+
+.seg{display:flex;width:100%;border:1px solid var(--line);border-radius:10px;
+     overflow:hidden;background:var(--card)}
+.seg .segbtn{flex:1 1 0;min-width:0;min-height:40px;border:0;background:transparent;color:var(--fg);
+             font:inherit;font-size:13px;padding:0 6px;cursor:pointer;white-space:nowrap;
+             transition:background .15s,color .15s}
+.seg .segbtn+.segbtn{border-left:1px solid var(--line)}
+.seg .segbtn:hover:not(.on){background:var(--accent-soft)}
+.seg .segbtn.on{background:var(--accent);color:var(--on-accent);font-weight:600}
+
+.checkline{display:flex;align-items:center;gap:8px;font-size:13.5px;min-height:40px;
+           cursor:pointer;margin-top:6px}
+.checkline input{width:18px;height:18px;flex:0 0 auto;accent-color:var(--accent);margin:0}
+
+.hint{font-size:12px;color:var(--muted);margin:8px 0 0;line-height:1.65}
+
+/* ---------------- 舞台 ---------------- */
+.stage{flex:1 1 auto;min-width:0;padding:16px 12px 60px;
+       display:flex;flex-direction:column;align-items:center}
+.stage-top{width:100%;max-width:calc(210mm + 24px);display:flex;justify-content:space-between;
+           align-items:center;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:12.5px;
+           margin-bottom:10px}
+.sheets{width:100%;display:flex;flex-direction:column;align-items:center}
+
+/* ---------------- A4 纸：预览缩放，打印原尺寸 ---------------- */
+.sheet-wrap{width:calc(210mm * var(--fit));height:calc(297mm * var(--fit));
+            margin:0 auto 18px;overflow:hidden}
+.sheet{--p-bg:#fff; --p-fg:#111; --p-muted:#5f6a75; --p-line:#c9d0d8; --p-rule:#111;
+       width:210mm;min-height:297mm;padding:12mm;background:var(--p-bg);color:var(--p-fg);
+       line-height:1.35;transform:scale(var(--fit));transform-origin:top left;
+       box-shadow:0 1px 3px rgba(16,24,40,.1),0 10px 30px -14px rgba(16,24,40,.25);
+       font-variant-numeric:tabular-nums}
+
+/* 页眉：标题 + 姓名 / 日期 / 用时 / 得分 */
+.ph{display:flex;align-items:flex-end;justify-content:space-between;gap:4mm;
+    height:11mm;border-bottom:1.2px solid var(--p-line);padding-bottom:2mm;margin-bottom:3mm}
+.ph-title{font-size:15pt;font-weight:700;line-height:1.2;letter-spacing:.3mm;white-space:nowrap}
+.ph-meta{display:flex;gap:4.5mm;font-size:8.5pt;color:var(--p-muted);white-space:nowrap}
+.ph-meta span{display:inline-flex;align-items:flex-end;gap:1.5mm}
+.ph-meta i{display:inline-block;width:14mm;height:3.2mm;border-bottom:.9px solid var(--p-line)}
+
+/* 页脚：内容 / 页码 */
+.pfoot{display:flex;justify-content:space-between;gap:4mm;margin-top:3mm;padding-top:1.5mm;
+       border-top:.8px solid var(--p-line);font-size:8pt;color:var(--p-muted)}
+.pfoot span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------------- 乘法口诀表 ---------------- */
+.tg{width:100%}
+.trow{display:flex}
+.tcell{flex:0 0 11.1111%;width:11.1111%;height:var(--ch,24.8mm);
+       display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5mm;
+       border-right:1px solid var(--p-line);border-bottom:1px solid var(--p-line);
+       text-align:center;line-height:1.15;overflow:hidden}
+.trow .tcell:first-child{border-left:1px solid var(--p-line)}
+.trow:first-child .tcell{border-top:1px solid var(--p-line)}
+.tf{font-family:var(--num);font-size:var(--tfs,13.5pt);color:var(--p-fg);white-space:nowrap}
+.tm{font-size:var(--mfs,8.5pt);color:var(--p-muted);white-space:nowrap;letter-spacing:.2px}
+
+/* ---------------- 竖式计算 ---------------- */
+.vgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+       column-gap:10mm;row-gap:4mm;width:100%}
+.vq{position:relative;height:var(--vh,27.5mm);display:flex;align-items:center;justify-content:center}
+.vbox{position:relative;width:60mm;height:100%;border:1px solid var(--p-line);border-radius:1.5mm;
+      display:flex;align-items:center;justify-content:center}
+.vno{position:absolute;top:1.4mm;left:2mm;font-family:var(--num);font-size:8pt;
+     color:var(--p-muted);line-height:1}
+.vcalc{width:36mm;font-family:var(--num);font-size:var(--vfs,20pt)}
+.vrow{display:flex;align-items:baseline;justify-content:flex-end;height:1.15em;line-height:1.15}
+.vop{flex:0 0 1.2em;width:1.2em;text-align:center}
+.vnum{flex:0 0 auto;min-width:2.2em;text-align:right}
+.vrule{border-top:1.5px solid var(--p-rule);margin-top:1mm}
+.vans{height:var(--vans,7mm)}
+
+/* ---------------- 答案页 ---------------- */
+.anslist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+         column-gap:12mm;row-gap:0;align-content:start}
+.aitem{display:flex;align-items:baseline;gap:3mm;height:9mm;
+       font-family:var(--num);font-size:11pt;color:var(--p-fg)}
+.ano{flex:0 0 9mm;text-align:right;color:var(--p-muted);font-size:9pt}
+.aeq{white-space:nowrap}
+
+/* ---------------- 页脚 ---------------- */
+.site-foot{margin-top:40px;padding:18px 20px 44px;border-top:1px solid var(--line);
+           color:var(--muted);font-size:12.5px;text-align:center}
+.site-foot p{margin:0}
+
+/* ---------------- 窄屏（360px 也放得下） ---------------- */
+@media (max-width:900px){
+  .layout{display:block}
+  .panel{width:auto;flex:none;position:static;max-height:none;
+         border-right:0;border-bottom:1px solid var(--line)}
+  .stage{padding:12px 10px 48px}
+  .bar{padding:8px 12px;gap:8px}
+  .bar .sub{display:none}
+  .bar h1{font-size:15px}
+}
+@media (max-width:460px){
+  .bar .btn{padding:0 10px;font-size:13px;white-space:nowrap}
+  .bar #status{display:none}            /* 下面面板里还有「共 N 页」 */
+  .bar h1{font-size:15px}
+  .panel{padding-left:12px;padding-right:12px}
+  .seg .segbtn{font-size:12.5px;padding:0 4px}
+  .stage-top{gap:4px}
+}
+
+/* ---------------- 打印：A4 纵向，页边 12mm，白底黑字 ---------------- */
+@page{ size:A4 portrait; margin:12mm; }
+
+@media print{
+  html,body{margin:0 !important;padding:0 !important;background:#fff !important;color:#000 !important}
+  .bar,.panel,.stage-top,.site-foot,.no-print,noscript{display:none !important}
+  .layout{display:block}
+  .stage{padding:0 !important;display:block}
+  .sheets{display:block}
+  .sheet-wrap{width:auto !important;height:auto !important;margin:0 !important;
+              overflow:visible !important;break-after:page;page-break-after:always}
+  .sheet-wrap:last-child{break-after:auto;page-break-after:auto}
+  .sheet{transform:none !important;width:auto !important;min-height:0 !important;
+         padding:0 !important;margin:0 !important;box-shadow:none !important;
+         background:#fff !important;color:#000 !important;break-inside:avoid;
+         --p-bg:#fff; --p-fg:#000; --p-muted:#333; --p-line:#c8c8c8; --p-rule:#000}
+  .tf,.vnum,.vop{color:#000 !important}
+  .ph-meta,.pfoot,.tm,.vno,.ano{color:#333 !important}
+}

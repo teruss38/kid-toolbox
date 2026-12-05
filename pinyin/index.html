@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>拼音卡 / 拼读练习 · 声母韵母与四声</title>
+<meta name="description" content="声母、韵母、整体认读音节卡一键打印；还能生成 b-a→ba 的拼读练习和带四声的拼读纸，A4 打印就能用。">
+<link rel="canonical" href="https://teruss38.github.io/kid-toolbox/pinyin/">
+<meta name="theme-color" content="#2f6df6">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="小朋友工具箱">
+<meta property="og:title" content="拼音卡 / 拼读练习 · 声母韵母与四声">
+<meta property="og:description" content="声母、韵母、整体认读音节卡一键打印；还能生成 b-a→ba 的拼读练习和带四声的拼读纸，A4 打印就能用。">
+<meta property="og:url" content="https://teruss38.github.io/kid-toolbox/pinyin/">
+<meta property="og:image" content="https://teruss38.github.io/kid-toolbox/docs/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="bar no-print">
+  <a class="btn" href="../index.html">← 看板</a>
+  <h1>拼音卡 / 拼读练习</h1>
+  <span class="sub">声母韵母卡 · 拼读 · 四声</span>
+  <span class="spacer"></span>
+  <span id="status"></span>
+  <button class="btn primary" id="print">打印 / 存 PDF</button>
+</div>
+
+<div class="modebar no-print">
+  <div class="seg" role="group" aria-label="练习模式">
+    <button type="button" data-mode="card" class="on" aria-pressed="true">拼音卡</button>
+    <button type="button" data-mode="blend" aria-pressed="false">拼读练习</button>
+    <button type="button" data-mode="tone" aria-pressed="false">四声练习</button>
+  </div>
+  <span class="modebar-hint">拼音卡剪开就能用 · 拼读 / 四声练习纸打印就能写</span>
+</div>
+
+<div class="layout">
+  <aside class="panel no-print" aria-label="设置">
+    <p class="stat" id="stat">…</p>
+    <p class="note" id="note"></p>
+
+    <div class="grp" id="cardOpts">
+      <h2>分类（可多选）</h2>
+      <div class="checks" role="group" aria-label="拼音卡的分类">
+        <label><input type="checkbox" id="catSheng" checked> 声母（23 个）</label>
+        <label><input type="checkbox" id="catYun" checked> 韵母（24 个）</label>
+        <label><input type="checkbox" id="catZheng" checked> 整体认读音节（16 个）</label>
+      </div>
+      <div class="ctl">
+        <span class="lbl" id="perCardLbl">每页张数</span>
+        <div class="seg" role="group" aria-labelledby="perCardLbl">
+          <button type="button" data-per="4" aria-pressed="false">4</button>
+          <button type="button" data-per="6" aria-pressed="false">6</button>
+          <button type="button" data-per="8" aria-pressed="true">8</button>
+        </div>
+      </div>
+      <div class="checks">
+        <label><input type="checkbox" id="showEx" checked> 显示例词</label>
+        <label><input type="checkbox" id="showGrid"> 四线三格背景</label>
+      </div>
+      <p class="hint">卡片之间是虚线剪裁线，剪开就是一张一张的卡。打开「四线三格」，大字正好落在格子上，跟写字本一样。</p>
+    </div>
+
+    <div class="grp" id="blendOpts" hidden>
+      <h2>声母 <span class="cnt" id="initCnt"></span></h2>
+      <div class="chips" id="initChips" role="group" aria-label="声母（可多选）"></div>
+      <div class="rowbtns">
+        <button class="btn" id="initAll" type="button">全选</button>
+        <button class="btn" id="initCommon" type="button">常用</button>
+        <button class="btn" id="initNone" type="button">清空</button>
+      </div>
+
+      <h2>韵母 <span class="cnt" id="finCnt"></span></h2>
+      <div class="chips" id="finChips" role="group" aria-label="韵母（可多选）"></div>
+      <div class="rowbtns">
+        <button class="btn" id="finAll" type="button">全选</button>
+        <button class="btn" id="finSingle" type="button">单韵母</button>
+        <button class="btn" id="finCompound" type="button">复韵母</button>
+        <button class="btn" id="finNasal" type="button">鼻韵母</button>
+        <button class="btn" id="finNone" type="button">清空</button>
+      </div>
+
+      <div class="ctl">
+        <span class="lbl" id="perBlendLbl">每页行数</span>
+        <div class="seg" role="group" aria-labelledby="perBlendLbl">
+          <button type="button" data-per="10" aria-pressed="false">10</button>
+          <button type="button" data-per="15" aria-pressed="true">15</button>
+          <button type="button" data-per="20" aria-pressed="false">20</button>
+        </div>
+      </div>
+      <div class="checks">
+        <label><input type="checkbox" id="toneOn"> 带声调（bā bá bǎ bà）</label>
+        <label><input type="checkbox" id="blendBlank"> 不显示答案（挖空）</label>
+      </div>
+      <p class="hint">每行右边四个四线三格，把音节写四遍。标调规则：有 a 标 a；没 a 找 o e；iu、ui 标后面那个；i 上标调去点。</p>
+      <p class="hint">拼不成音节的组合会自动跳过（比如 b + ü、j + u）；整体认读音节（zhi chi shi ri zi ci si yi wu yu ye yue yuan yin yun ying）不拆开拼。</p>
+    </div>
+
+    <div class="grp" id="toneOpts" hidden>
+      <h2>四声练习</h2>
+      <label class="field" for="syl">要练的音节</label>
+      <input type="text" id="syl" value="ba ma yi wu yu" autocomplete="off" spellcheck="false" aria-describedby="sylHint">
+      <div class="rowbtns">
+        <button class="btn" id="sylDemo" type="button">填入常用</button>
+        <button class="btn" id="sylClear" type="button">清空</button>
+      </div>
+      <p class="hint" id="sylHint">空格或逗号分开；只认常用音节（ba、zhuang、yue…）。每行一个音节，四个四线三格依次写一声到四声。</p>
+      <div class="ctl">
+        <span class="lbl" id="perToneLbl">每页音节</span>
+        <div class="seg" role="group" aria-labelledby="perToneLbl">
+          <button type="button" data-per="4" aria-pressed="false">4</button>
+          <button type="button" data-per="6" aria-pressed="true">6</button>
+          <button type="button" data-per="8" aria-pressed="false">8</button>
+        </div>
+      </div>
+      <div class="checks">
+        <label><input type="checkbox" id="hzOn" checked> 显示例字</label>
+        <label><input type="checkbox" id="toneBlank"> 不显示答案（挖空）</label>
+      </div>
+      <p class="hint">常用音节带一个例字，没收录的只留四线三格；挖空以后家长报、孩子写。</p>
+    </div>
+
+    <div class="grp">
+      <h2>分享</h2>
+      <button class="btn wide" id="copy" type="button">复制分享链接</button>
+      <p class="hint">地址栏记着当前的模式和勾选，复制这条链接发给别人，打开还是同一份。</p>
+    </div>
+  </aside>
+
+  <main class="stage">
+    <div class="stage-top no-print">
+      <span id="count"></span>
+      <span>预览即打印效果 · A4 纵向</span>
+    </div>
+    <div id="preview"></div>
+    <noscript><p class="hint no-print">这个工具靠浏览器脚本出纸，请打开 JavaScript 后刷新页面。</p></noscript>
+  </main>
+</div>
+
+<footer class="site-foot no-print">
+  <p>拼音卡 / 拼读练习 · 全部在本机浏览器里生成，不联网、不上传、不收集任何数据，打印出来就能用。</p>
+</footer>
+
+<script src="app.js"></script>
+<script src="../assets/pwa.js"></script>
+</body>
+</html>

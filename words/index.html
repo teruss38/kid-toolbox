@@ -1,8 +1,21 @@
 <!doctype html>
 <html lang="zh-CN">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>英语单词卡 · 背 + 默写</title>
+<title>英语单词卡 · 音标 / 拆音节 / 朗读（可打印）</title>
+<meta name="description" content="粘贴课本词表，生成英语单词卡、默写纸、听写表：英式音标、拆音节、中文释义、例句，点一下就能朗读；还有练习模式和生词本，打印裁剪就能用。">
+<link rel="canonical" href="https://teruss38.github.io/kid-toolbox/words/">
+<meta name="theme-color" content="#2f6df6">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="小朋友工具箱">
+<meta property="og:title" content="英语单词卡 · 音标 / 拆音节 / 朗读">
+<meta property="og:description" content="粘贴词表生成单词卡、默写纸、听写表，带音标和例句，可打印。">
+<meta property="og:url" content="https://teruss38.github.io/kid-toolbox/words/">
+<meta property="og:image" content="https://teruss38.github.io/kid-toolbox/docs/og.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../assets/style.css">
 <style>
   :root{ --fit:1; }
@@ -144,11 +157,74 @@
     .bar,.panel,.stage-top,.no-print{display:none !important}
     .layout{display:block}.stage{padding:0;display:block}
     .sheet-wrap{width:auto !important;margin:0 !important;overflow:visible !important}
-    .sheet{transform:none !important;box-shadow:none !important;padding:0 !important;width:auto !important;min-height:0 !important;page-break-after:always}
-    .sheet:last-child{page-break-after:auto}
+    .sheet{transform:none !important;box-shadow:none !important;padding:0 !important;width:auto !important;min-height:0 !important;break-after:page;page-break-after:always}
+    /* 注意：每张 .sheet 都单独包在 .sheet-wrap 里，所以不能用 .sheet:last-child（会命中全部） */
+    .sheet-wrap:last-child .sheet{break-after:auto;page-break-after:auto}
+  }
+
+  /* 教材词表 */
+  .tbrow{ display:flex; flex-direction:column; gap:8px; margin-bottom:8px; }
+  .tbrow select{ width:100%; font:inherit; font-size:13px; border:1px solid var(--line);
+                 border-radius:8px; padding:7px 8px; background:var(--bg); color:var(--fg); }
+  #tbNote{ color:var(--muted); }
+
+  /* 键盘焦点环（鼠标点击不显示） */
+  a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{
+    outline:3px solid var(--accent);outline-offset:2px
+  }
+
+  /* 窄屏：顶栏按钮不换行错位，标题降一档 */
+  @media (max-width:520px){
+    .bar{gap:8px;padding:8px 10px}
+    .bar h1{font-size:15px}
+    .bar .sub{display:none}
+    .bar .btn{flex:0 0 auto;min-height:34px;padding:0 10px;font-size:13px;white-space:nowrap}
+    #status{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  }
+
+  /* ---------- 深色模式：只改「外壳」，纸张 .sheet 保持白底黑字 ---------- */
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0e1217; --card:#171d24; --fg:#e7ecf2; --muted:#9aa7b4; --line:#2b3440;
+      --accent:#8ab4ff; --accent-soft:#1c2a42; --red:#f2776f; --green:#54c98a; --amber:#e0a458;
+    }
+    body{background:var(--bg)}
+    .bar,.panel{background:var(--card)}
+    .btn{background:var(--card);color:var(--fg)}
+    .btn:hover{border-color:#3a4654}
+    .btn.primary{background:#2f6df6;border-color:#2f6df6;color:#fff}
+    .btn.ok{border-color:#54c98a;color:#54c98a}
+    .seg button{background:var(--card);color:var(--fg)}
+    .seg button.on{background:#2f6df6;color:#fff}
+    .ctl>label,.checks label{color:var(--fg)}
+    .ctlx{color:var(--muted)}
+    textarea,select{background:var(--bg);color:var(--fg)}
+    textarea::placeholder{color:#8b98a6}
+    /* 纸张永远是白纸黑字（这是要打印的） */
+    .sheet{background:#fff;color:#1c2024}
+    /* 练习模式（只在屏幕上）也跟着暗下来 */
+    .quiz{background:var(--card)}
+    .qprog,.qhint{color:var(--muted)}
+    .qans{border-top-color:var(--line);color:var(--fg)}
+    .qans .qen{color:var(--fg)}
+    .qans .qcn{color:var(--muted)}
+    .qans .qipa{color:#8ab4ff}
+    .qsyl{color:var(--amber)}
+    .qmask{border-top-color:var(--line);color:var(--muted)}
+    .qdone .qstat{color:var(--muted)}
+    .backdrop{background:rgba(0,0,0,.62)}
+    .empty{color:var(--muted)}
+  }
+
+  /* 打印兜底：深色模式下打印仍是白底黑字；不改动上面既有的 @media print 规则 */
+  @media print{
+    html,body{background:#fff !important;color:#000 !important}
+    :root{--bg:#fff;--card:#fff;--fg:#000;--muted:#444;--line:#ddd;--accent:#1a4fb4}
+    .sheet{background:#fff !important;color:#000 !important}
   }
 
 </style>
+</head>
 <body>
 
 <div class="bar no-print">
@@ -156,7 +232,7 @@
   <h1>英语单词卡</h1>
   <span class="sub">粘贴词表 → 卡片 / 默写纸 / 听写表</span>
   <span class="spacer"></span>
-  <span id="status"></span>
+  <span id="status" role="status"></span>
   <button class="btn only-mobile" id="togglePanel">⚙ 设置</button>
   <button class="btn hide-mobile" id="copy">复制分享链接</button>
   <button class="btn primary" id="print">导出 PDF</button>
@@ -166,8 +242,25 @@
 <div class="layout">
   <aside class="panel no-print">
     <div class="grp">
+      <h2>教材词表</h2>
+      <div class="tbrow">
+        <select id="tbBook" aria-label="选择教材"></select>
+        <select id="tbUnit" aria-label="选择单元"></select>
+      </div>
+      <div class="rowbtn">
+        <button class="btn" id="tbFill">填入本单元</button>
+        <button class="btn" id="tbAdd">追加</button>
+      </div>
+      <div class="rowbtn">
+        <button class="btn" id="tbSave">把当前词表存为单元</button>
+        <button class="btn" id="tbDel" hidden>删除这个单元</button>
+      </div>
+      <div class="hint" id="tbNote"></div>
+    </div>
+
+    <div class="grp">
       <h2>词表</h2>
-      <textarea id="words" spellcheck="false" placeholder="一行一个词，例如：&#10;family&#10;mother&#10;daughter"></textarea>
+      <textarea id="words" spellcheck="false" aria-label="词表" placeholder="一行一个词，例如：&#10;family&#10;mother&#10;daughter"></textarea>
       <div class="rowbtn">
         <button class="btn" id="demo">填入示例词表</button>
         <button class="btn" id="shuffleNow">打乱顺序</button>
@@ -188,7 +281,7 @@
 
     <div class="grp only-quiz">
       <h2>练习设置</h2>
-      <div class="ctl"><label>出题</label>
+      <div class="ctl"><label for="qdir">出题</label>
         <select id="qdir" style="font:inherit;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:6px 8px">
           <option value="en2zh">看英文 → 想中文</option>
           <option value="zh2en">看中文 → 想英文</option>
@@ -210,32 +303,10 @@
 
     <div class="grp only-card">
       <h2>卡片版式</h2>
-      <div class="ctl"><label>每页列数</label><input type="range" id="cols" min="2" max="4" step="1"><span class="val" id="colsV"></span></div>
-      <div class="ctl"><label>每页行数</label><input type="range" id="rows" min="2" max="4" step="1"><span class="val" id="rowsV"></span></div>
+      <div class="ctl"><label for="cols">每页列数</label><input type="range" id="cols" min="2" max="4" step="1"><span class="val" id="colsV"></span></div>
+      <div class="ctl"><label for="rows">每页行数</label><input type="range" id="rows" min="2" max="4" step="1"><span class="val" id="rowsV"></span></div>
       <div class="hint">默认 2 列 × 3 行 = 每页 6 张卡（卡片大、字也大）。要省纸再用 3 列。行数超了会自动收，不会把内容挤到边框外。</div>
-      <div class="hint" id="rowNote" style="color:#c77700"></div>
-    </div>
-
-    <div class="grp only-quiz">
-      <h2>练习设置</h2>
-      <div class="ctl"><label>出题</label>
-        <select id="qdir" style="font:inherit;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:6px 8px">
-          <option value="en2zh">看英文 → 想中文</option>
-          <option value="zh2en">看中文 → 想英文</option>
-        </select><span class="val"></span>
-      </div>
-      <div class="hint">一个一个过，家长点「✅ 认识 / ❌ 不会」。<b>答错的词自动进生词本</b>，练完可以一键只练生词、或直接把生词做成默写纸打印。</div>
-    </div>
-
-    <div class="grp">
-      <h2>生词本</h2>
-      <div class="hint" id="wrongCount" style="margin:0 0 8px"></div>
-      <div class="rowbtn">
-        <button class="btn" id="wrongPractice">只练生词</button>
-        <button class="btn" id="wrongCopy">复制</button>
-        <button class="btn" id="wrongClear">清空</button>
-      </div>
-      <div class="hint">生词本存在<b>你自己的浏览器里</b>，不上传、不联网；换设备/清缓存会丢，重要的词记得用「复制」存一份。</div>
+      <div class="hint" id="rowNote" style="color:var(--amber)"></div>
     </div>
 
     <div class="grp only-card">
@@ -262,8 +333,8 @@
 
     <div class="grp">
       <h2>页眉 / 页脚</h2>
-      <input type="text" id="headText" placeholder="页眉标题" style="width:100%;border:1px solid var(--line);border-radius:8px;padding:7px 9px;font:inherit;font-size:13.5px;margin-bottom:6px">
-      <input type="text" id="footText" placeholder="页脚文字（留空则不显示）" style="width:100%;border:1px solid var(--line);border-radius:8px;padding:7px 9px;font:inherit;font-size:13.5px">
+      <input type="text" id="headText" aria-label="页眉标题" placeholder="页眉标题" style="width:100%;border:1px solid var(--line);border-radius:8px;padding:7px 9px;font:inherit;font-size:13.5px;margin-bottom:6px">
+      <input type="text" id="footText" aria-label="页脚文字" placeholder="页脚文字（留空则不显示）" style="width:100%;border:1px solid var(--line);border-radius:8px;padding:7px 9px;font:inherit;font-size:13.5px">
     </div>
 
     <div class="grp">
@@ -281,6 +352,19 @@
 
 <script src="../data/en-zh.js"></script>
 <script src="../data/words-unit1.js"></script>
+<script src="../data/textbook.js"></script>
+<script src="../assets/textbook-ui.js"></script>
+<script src="../assets/syllable.js"></script>
+<script src="../assets/share.js"></script>
 <script src="app.js"></script>
+<script>
+  /* 教材词表：选单元 → 填进上面那个词表（共用 assets/textbook-ui.js） */
+  var tbWordsUI = TextbookUI.mount({
+    getWords: function () { return WORDS_TOOL.get(); },
+    setWords: function (t) { WORDS_TOOL.set(t); }
+  });
+  tbWordsUI.autoApply();
+</script>
+<script src="../assets/pwa.js"></script>
 </body>
 </html>

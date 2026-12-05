@@ -1,22 +1,38 @@
 <!doctype html>
 <html lang="zh-CN">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>背单词闯关</title>
+<title>背单词闯关 · 听音选意 / 拼单词 / 写单词</title>
+<meta name="description" content="把课本单词表变成闯关游戏：听音选意思、拼单词、排音节、看意思写，一关一个词。答对有星星，答错自动进生词本，还能做成默写纸打印。">
+<link rel="canonical" href="https://teruss38.github.io/kid-toolbox/words/learn/">
+<meta name="theme-color" content="#2f6df6">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="小朋友工具箱">
+<meta property="og:title" content="背单词闯关 · 听音选意 / 拼单词 / 写单词">
+<meta property="og:description" content="把单词表变成闯关游戏，答对有星星，答错自动进生词本。">
+<meta property="og:url" content="https://teruss38.github.io/kid-toolbox/words/learn/">
+<meta property="og:image" content="https://teruss38.github.io/kid-toolbox/docs/og.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="style.css">
+</head>
 <body>
 
-<div class="top">
-  <button class="back" id="btnBack" title="返回">←</button>
-  <span class="title">背单词闯关</span>
+<div class="bar">
+  <a class="btn" href="../../index.html">← 看板</a>
+  <h1>背单词闯关</h1>
+  <span class="sub">听音选意 → 拼单词 → 写单词</span>
   <span class="spacer"></span>
   <div class="prog" id="progwrap">
     <div class="track"><div class="fill" id="fill"></div></div>
     <span class="num" id="pnum">0 / 0</span>
   </div>
-  <div class="stars" id="stars"></div>
+  <div class="stars" id="stars" aria-hidden="true"></div>
   <span class="num" id="starNum" title="一共拿到的星星">0</span>
-  <button class="back" id="btnSetup" title="换词表">⚙</button>
+  <button class="back" id="btnBack" title="退出这一轮" aria-label="退出这一轮">↩</button>
+  <button class="back" id="btnSetup" title="换词表" aria-label="换词表">⚙</button>
 </div>
 
 <div class="stage" id="stage"></div>
@@ -26,12 +42,25 @@
 <!-- 设置 -->
 <div class="stage" id="setup" hidden>
   <div class="q" style="min-height:0;align-items:stretch;text-align:left">
+    <div class="ask" style="text-align:center">教材词表</div>
+    <div class="tbrow">
+      <select id="tbBook" aria-label="选择教材"></select>
+      <select id="tbUnit" aria-label="选择单元"></select>
+    </div>
+    <div class="btnrow">
+      <button class="btn" id="tbFill">填入本单元</button>
+      <button class="btn" id="tbAdd">追加</button>
+    </div>
+    <div id="tbNote" style="color:var(--muted);font-size:13px;text-align:left;line-height:1.6"></div>
+  </div>
+
+  <div class="q" style="min-height:0;align-items:stretch;text-align:left">
     <div class="ask" style="text-align:center">词表</div>
-    <textarea id="words" spellcheck="false" placeholder="一行一个词，例如：&#10;family&#10;mother&#10;daughter"></textarea>
+    <textarea id="words" spellcheck="false" aria-label="词表" placeholder="一行一个词，例如：&#10;family&#10;mother&#10;daughter"></textarea>
     <div class="stat" id="wcount" style="color:var(--muted);font-size:13px"></div>
     <div class="btnrow">
       <button class="btn" id="btnShuffle">打乱顺序</button>
-      <select id="num" class="btn" style="text-align:center">
+      <select id="num" class="btn" aria-label="一轮练多少个词" style="text-align:center">
         <option value="5">一轮 5 个词</option>
         <option value="10" selected>一轮 10 个词</option>
         <option value="15">一轮 15 个词</option>
@@ -43,7 +72,7 @@
 
   <div class="q" style="min-height:0;text-align:left;align-items:stretch">
     <div class="ask" style="text-align:center">每一轮怎么过</div>
-    <div style="display:flex;flex-direction:column;gap:9px;font-size:15px;color:#39424c">
+    <div style="display:flex;flex-direction:column;gap:9px;font-size:15px;color:var(--fg)">
       <div>🔊 <b>听词选意思</b> — 放音，选出对应的中文</div>
       <div>🔤 <b>拼单词</b> — 把打乱的字母点成正确顺序</div>
       <div>🧩 <b>排音节</b> — 听音节排顺序（<i>词没有音节数据就自动跳过</i>）</div>
@@ -61,10 +90,23 @@
 
 <div class="fb" id="fb"></div>
 <div class="confetti" id="confetti"></div>
-<button class="back sr" id="btnHome">返回看板</button>
+<!-- 保留给 app.js 绑定的 #btnHome（顶栏已有可见的「← 看板」链接，这里不再重复朗读） -->
+<button class="back sr" id="btnHome" aria-hidden="true" tabindex="-1">← 看板</button>
 
 <script src="../../data/en-zh.js"></script>
 <script src="../../data/words-unit1.js"></script>
+<script src="../../data/textbook.js"></script>
+<script src="../../assets/textbook-ui.js"></script>
+<script src="../../assets/syllable.js"></script>
 <script src="app.js"></script>
+<script>
+  /* 教材词表：选单元 → 填进词表，再点「开始闯关」 */
+  var tbLearnUI = TextbookUI.mount({
+    getWords: function () { return LEARN_TOOL.get(); },
+    setWords: function (t) { LEARN_TOOL.set(t); }
+  });
+  tbLearnUI.autoApply();
+</script>
+<script src="../../assets/pwa.js"></script>
 </body>
 </html>

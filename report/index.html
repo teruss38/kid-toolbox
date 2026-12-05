@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>学习周报 · 一周练习成绩（可打印）</title>
+<meta name="description" content="把口算、自然拼读、听写、单词的练习成绩汇总成一张学习周报：本周 / 上周切换、正确率、连续练习天数和错题 Top 10，A4 一页打印。">
+<link rel="canonical" href="https://teruss38.github.io/kid-toolbox/report/">
+<meta name="theme-color" content="#2f6df6">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="学习周报 · 一周练习成绩">
+<meta property="og:description" content="练习成绩自动汇总成一周报告：正确率、练习天数、错题 Top 10，A4 一页打印。">
+<meta property="og:url" content="https://teruss38.github.io/kid-toolbox/report/">
+<meta property="og:image" content="https://teruss38.github.io/kid-toolbox/docs/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="bar no-print">
+  <a class="btn" href="../index.html">← 看板</a>
+  <h1>学习周报</h1>
+  <span class="sub">练习成绩 · 一周一张</span>
+  <span class="spacer"></span>
+  <span id="status" role="status" aria-live="polite"></span>
+  <div class="seg" role="group" aria-label="选择周次">
+    <button type="button" id="weekCur" class="on" aria-pressed="true">本周</button>
+    <button type="button" id="weekPrev" aria-pressed="false">上周</button>
+  </div>
+  <button class="btn primary" id="print" type="button">打印本周报告</button>
+</div>
+
+<main class="wrap report-page">
+  <header class="report-head">
+    <div>
+      <p class="kicker">学习周报</p>
+      <h2 id="weekTitle">本周</h2>
+      <p class="range" id="rangeLabel"></p>
+    </div>
+    <p class="privacy">数据只存在这台设备的浏览器里 · 不联网、不上传</p>
+  </header>
+
+  <section class="empty-state no-print-link" id="emptyState" hidden aria-live="polite">
+    <p class="empty-title" id="emptyTitle">本周还没有练习记录</p>
+    <p class="empty-text" id="emptyText">先去练一组口算或自然拼读，回来这里就能看到这一周的进步。</p>
+    <div class="rowbtns no-print">
+      <a class="btn primary" href="../kousuan/">去做口算</a>
+      <a class="btn" href="../phonics/">自然拼读</a>
+    </div>
+  </section>
+
+  <section id="reportBody">
+    <div class="cards">
+      <div class="stat-card">
+        <span class="stat-key">练习次数</span>
+        <b class="stat-val" id="statSessions">0</b>
+      </div>
+      <div class="stat-card">
+        <span class="stat-key">总题数</span>
+        <b class="stat-val" id="statQuestions">0</b>
+      </div>
+      <div class="stat-card">
+        <span class="stat-key">正确率</span>
+        <b class="stat-val" id="statRate">—</b>
+      </div>
+      <div class="stat-card">
+        <span class="stat-key">连续练习天数</span>
+        <b class="stat-val" id="statStreak">0</b>
+      </div>
+    </div>
+
+    <section class="block" aria-labelledby="toolTitle">
+      <h2 class="block-title" id="toolTitle">分工具</h2>
+      <div class="tablewrap">
+        <table class="tool-table">
+          <caption class="sr-only">本周各工具练习题数、正确率和练习天数</caption>
+          <thead>
+            <tr>
+              <th scope="col">工具</th>
+              <th scope="col">题数</th>
+              <th scope="col">正确率</th>
+              <th scope="col">练习天数</th>
+            </tr>
+          </thead>
+          <tbody id="toolRows"></tbody>
+        </table>
+      </div>
+      <p class="muted" id="toolEmpty" hidden>这一周还没有分工具记录。</p>
+    </section>
+
+    <section class="block" aria-labelledby="wrongTitle">
+      <h2 class="block-title" id="wrongTitle">错题 Top 10</h2>
+      <ol class="wrong-list" id="wrongList"></ol>
+      <p class="muted" id="wrongEmpty" hidden>这一周没有错题，继续保持。</p>
+    </section>
+
+    <section class="block" aria-labelledby="adviceTitle">
+      <h2 class="block-title" id="adviceTitle">本周建议</h2>
+      <div class="advice" id="advice"></div>
+    </section>
+  </section>
+
+  <footer class="print-foot"><span id="printFootDate"></span></footer>
+</main>
+
+<footer class="site-foot no-print">
+  <p>学习周报 · 只读本机练习记录，不联网、不上传；打印前可以切到「上周」对比。</p>
+</footer>
+
+<noscript><p class="noscript">这个页面要靠浏览器读本机成绩，请先打开 JavaScript，再刷新页面。</p></noscript>
+
+<script src="../assets/stats.js"></script>
+<script src="app.js"></script>
+<script src="../assets/pwa.js"></script>
+</body>
+</html>

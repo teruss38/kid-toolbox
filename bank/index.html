@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>我的题库 · 导入 / 导出 / 删除（只在本机）</title>
+<meta name="description" content="把家长自己整理或 AI 生成的 JSON 题库导入小朋友工具箱，在测试卷里选「我的题库」出题；支持导出、删除和下载示例格式，全程不联网。">
+<link rel="canonical" href="https://teruss38.github.io/kid-toolbox/bank/">
+<meta name="theme-color" content="#2f6df6">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="小朋友工具箱">
+<meta property="og:title" content="我的题库 · 导入 / 导出 / 删除">
+<meta property="og:description" content="导入自定义 JSON 题库，在测试卷里选「我的题库」出题；题库只存在本机浏览器，不联网、不上传。">
+<meta property="og:url" content="https://teruss38.github.io/kid-toolbox/bank/">
+<meta property="og:image" content="https://teruss38.github.io/kid-toolbox/docs/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="bar no-print">
+  <a class="btn" href="../index.html">← 看板</a>
+  <h1>我的题库</h1>
+  <span class="sub">只存本机 · 不联网</span>
+  <span class="spacer"></span>
+  <span id="status" role="status" aria-live="polite" aria-atomic="true" tabindex="-1"></span>
+  <button class="btn primary" id="importBtn" type="button">导入题库</button>
+  <button class="btn" id="exportAll" type="button" disabled>导出全部</button>
+</div>
+
+<main class="wrap">
+  <section class="intro" aria-labelledby="introTitle">
+    <h2 id="introTitle">把自己的词表变成测试卷</h2>
+    <p>导入一个 JSON 题库，就能在「测试卷」的教材下拉最后看到「我的题库」。英语词表、语文生字、数学单元都能放进来；题库只保存在这台设备的浏览器里，不会上传到任何服务器。</p>
+  </section>
+
+  <section class="bank-card" aria-labelledby="bankTitle">
+    <div class="section-head">
+      <div>
+        <h2 id="bankTitle">已导入的题库</h2>
+        <p class="section-sub" id="bankTotal">正在读取…</p>
+      </div>
+      <p class="section-note">导入会追加新题库，不会覆盖旧的；名称重复时自动加「（2）」。删除不能撤销，建议先导出。</p>
+    </div>
+
+    <div class="table-wrap" id="tableWrap" hidden>
+      <table class="bank-table">
+        <caption class="sr-only">本机全部自定义题库</caption>
+        <thead>
+          <tr>
+            <th scope="col">名称</th>
+            <th scope="col">学科</th>
+            <th scope="col">条目数</th>
+            <th scope="col">来源</th>
+            <th scope="col">导入时间</th>
+            <th scope="col" class="actions-head">操作</th>
+          </tr>
+        </thead>
+        <tbody id="bankRows"></tbody>
+      </table>
+    </div>
+
+    <div class="empty" id="emptyState" hidden>
+      <p class="empty-title">还没有自定义题库</p>
+      <p>点右上角「导入题库」选一个 JSON 文件，或者先下载下面的示例，照着改几个词。</p>
+    </div>
+
+    <noscript><p class="no-script">这个页面需要 JavaScript 才能读取本机题库、导入和导出。题库不会发送到任何地方。</p></noscript>
+  </section>
+
+  <section class="howto" aria-labelledby="fmtTitle">
+    <div class="section-head">
+      <div>
+        <h2 id="fmtTitle">题库格式（v1）</h2>
+        <p class="section-sub">一个 JSON 文件就是一个题库包；最外层必须是对象。</p>
+      </div>
+      <button class="btn" id="sampleBtn" type="button">下载示例题库</button>
+    </div>
+
+    <div class="fmt-body">
+      <pre class="code"><code>{
+  "format": "kid-toolbox-bank",
+  "version": 1,
+  "name": "我的 Unit 2 补充词",
+  "subject": "en",
+  "grade": "一年级",
+  "source": "manual",
+  "kind": "words",
+  "units": [
+    { "name": "Unit 2 补充", "words": [{ "w": "dog", "zh": "狗", "ipa": "dɒɡ" }] }
+  ]
+}</code></pre>
+
+      <dl class="fmt-list">
+        <dt><code>format</code></dt>
+        <dd>固定写 <code>kid-toolbox-bank</code>，不能改。</dd>
+        <dt><code>version</code></dt>
+        <dd>固定写数字 <code>1</code>。</dd>
+        <dt><code>name</code></dt>
+        <dd>题库名称，必填，会显示在列表和「我的题库 · 名称」里。</dd>
+        <dt><code>subject</code></dt>
+        <dd><code>en</code>（英语）/ <code>zh</code>（语文）/ <code>math</code>（数学）。</dd>
+        <dt><code>grade</code></dt>
+        <dd>年级，可选，例如 <code>一年级</code>。</dd>
+        <dt><code>source</code></dt>
+        <dd><code>manual</code>（人工整理）/ <code>ai</code>（AI 生成，家长要审核）/ <code>import</code>（外部导入）。</dd>
+        <dt><code>kind</code></dt>
+        <dd>v1 只支持 <code>words</code>：英语词表、语文生字、数学单元都放在这个模式下。</dd>
+        <dt><code>units</code></dt>
+        <dd>单元数组，至少一个；每个单元都要有 <code>name</code>。</dd>
+      </dl>
+
+      <h3>units 里按学科写</h3>
+      <ul class="fmt-rules">
+        <li><b>英语 en</b>：<code>words: [{ w, zh?, ipa? }]</code>，<code>w</code> 必填。英文卷按中文出题，所以建议写 <code>zh</code>；没有 <code>zh</code> 的词出卷时会被跳过。</li>
+        <li><b>语文 zh</b>：<code>chars: [{ c, py?, words? }]</code>，<code>c</code> 必填且必须是单个汉字；<code>py</code> 建议写，没写时出卷会查内置拼音表，仍查不到就跳过该字。</li>
+        <li><b>数学 math</b>：<code>kinds: ['add5', ...]</code>，至少一种。可选值：<code>count</code>、<code>compare</code>、<code>order</code>、<code>add5</code>、<code>sub5</code>、<code>classify</code>、<code>add10</code>、<code>sub10</code>、<code>shapes</code>、<code>mixed</code>。</li>
+      </ul>
+
+      <h3>校验规则</h3>
+      <ul class="fmt-rules">
+        <li>导入时整包检查：<code>format</code>、<code>version</code>、<code>name</code>、<code>subject</code>、<code>source</code>、<code>kind</code>、<code>units</code> 缺一不可。</li>
+        <li>英语每个单元至少要有一个词，每个词必须有 <code>w</code>；语文每个单元至少一个字，<code>c</code> 必须是单个汉字；数学每个单元至少一种合法 <code>kinds</code>。</li>
+        <li>任何一处不合格，整包拒绝，不会写入半截数据；错误会提示「第几个单元 / 第几条 / 哪个字段」。</li>
+        <li>导出全部会生成一个 <code>kid-toolbox-bank-bundle</code> 包（<code>packs</code> 数组），这个页面也能直接再导入。</li>
+      </ul>
+
+      <p class="hint">完整字段和错误示例见 <a href="../docs/question-bank.md">docs/question-bank.md</a>。题库只写在本机 localStorage 的 <code>kt.bank.v1</code> 里。</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap"><p>题库只在这台设备的浏览器里；导入的 JSON 和导出的文件也只在你自己的手里，不会上传到任何服务器。</p></div>
+</footer>
+
+<input type="file" id="fileInput" accept=".json,application/json" aria-label="选择题库 JSON 文件" hidden>
+
+<script src="app.js"></script>
+</body>
+</html>

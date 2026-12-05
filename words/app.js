@@ -18,9 +18,34 @@
   var BOOLK = ['ipa', 'pos', 'syl', 'zh', 'en', 'cn', 'hintZh', 'hintIpa', 'hintBlank', 'shuffle'];
   var NUMK = ['cols', 'rows'];
 
+  /* 分享链接压缩：assets/share.js 提供 window.Share。
+     脚本没加载、或者编解码出错时，一律退回原来的明文 words=，不能把页面弄崩。 */
+  function shareCodec() {
+    var s = window.Share;
+    return (s && typeof s.encode === 'function' && typeof s.decode === 'function') ? s : null;
+  }
+  function shareEncode(text) {
+    var s = shareCodec();
+    if (!s) return null;
+    try {
+      var out = s.encode(text);
+      return typeof out === 'string' ? out : null;
+    } catch (e) { return null; }
+  }
+  function shareDecode(str) {
+    var s = shareCodec();
+    if (!s) return '';
+    try {
+      var out = s.decode(str);
+      return typeof out === 'string' ? out : '';
+    } catch (e) { return ''; }
+  }
+
   function readURL() {
     var q = new URLSearchParams(location.search);
+    /* 旧链接优先：?words= 是明文，直接读；新链接只有 ?w= 压缩串，解码后使用。 */
     if (q.has('words')) cfg.words = q.get('words');
+    else if (q.has('w')) cfg.words = shareDecode(q.get('w'));
     if (q.has('mode')) cfg.mode = q.get('mode');
     if (q.has('qdir')) cfg.qdir = q.get('qdir');
     NUMK.forEach(function (k) { if (q.has(k)) { var v = parseInt(q.get(k), 10); if (!isNaN(v)) cfg[k] = v; } });
@@ -30,7 +55,11 @@
   }
   function writeURL() {
     var q = new URLSearchParams();
-    q.set('words', cfg.words); q.set('mode', cfg.mode); q.set('qdir', cfg.qdir);
+    var packed = shareEncode(cfg.words);
+    /* 空词表用 w= 也没问题；非空却压出空串说明编码出问题了，退回明文保住内容 */
+    if (packed !== null && (packed !== '' || cfg.words === '')) q.set('w', packed);
+    else q.set('words', cfg.words);            // 降级：share.js 没加载/编码出错时才写明文
+    q.set('mode', cfg.mode); q.set('qdir', cfg.qdir);
     NUMK.concat(BOOLK).forEach(function (k) { q.set(k, cfg[k]); });
     q.set('head', cfg.headText); q.set('foot', cfg.footText);
     history.replaceState(null, '', location.pathname + '?' + q.toString());
@@ -38,29 +67,47 @@
 
   /* ---------- 查词：内置示例词表 → 离线词典 → 联网补音标 ---------- */
   var netCache = {};
+  function sylOf(w) {
+    try { return (window.SYL_SYL && window.SYL_SYL.split(w)) || ''; } catch (e) { return ''; }
+  }
   function lookup(w) {
     var k = w.toLowerCase();
+    /* 教材词条优先：词典把 mum 释义成「菊花」，教材单元里的词要用课本释义 */
+    var tb = (window.TextbookUI && window.TextbookUI.info) ? window.TextbookUI.info(k) : null;
+    if (tb) {
+      var te = (window.ENZH && window.ENZH[k]) || null;
+      return Promise.resolve({
+        w: w, ipa: tb.ipa || (te ? te[0] : ''), pos: tb.pos || (te && te[1]) || '',
+        syl: tb.syl || sylOf(w), zh: tb.zh || (te ? te[2] : ''),
+        en: tb.en || '', cn: tb.cn || '', src: 'textbook'
+      });
+    }
     if (window.UNIT1 && window.UNIT1[k]) {
       var u = window.UNIT1[k];
-      return Promise.resolve({ w: w, ipa: u.ipa, pos: u.pos || '', syl: u.syl, zh: u.zh, en: u.en, cn: u.cn, src: 'unit' });
+      return Promise.resolve({ w: w, ipa: u.ipa, pos: u.pos || '', syl: u.syl || sylOf(w), zh: u.zh, en: u.en, cn: u.cn, src: 'unit' });
     }
     var e = window.ENZH && window.ENZH[k];
-    if (e) return Promise.resolve({ w: w, ipa: e[0], pos: e[1] || '', syl: '', zh: e[2] || '', en: '', cn: '', src: 'dict' });
+    if (e) return Promise.resolve({ w: w, ipa: e[0], pos: e[1] || '', syl: sylOf(w), zh: e[2] || '', en: '', cn: '', src: 'dict' });
     if (netCache[k]) return Promise.resolve(netCache[k]);
     return fetch('https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(k))
       .then(function (r) { if (!r.ok) throw 0; return r.json(); })
       .then(function (d) {
         var p = (d[0].phonetics || []).filter(function (x) { return x.text; })[0];
-        var o = { w: w, ipa: (p && p.text) || '', pos: '', syl: '', zh: '', en: '', cn: '', src: 'net' };
+        var o = { w: w, ipa: (p && p.text) || '', pos: '', syl: sylOf(w), zh: '', en: '', cn: '', src: 'net' };
         netCache[k] = o; return o;
       })
-      .catch(function () { var o = { w: w, ipa: '', pos: '', syl: '', zh: '', en: '', cn: '', src: 'none' }; netCache[k] = o; return o; });
+      .catch(function () { var o = { w: w, ipa: '', pos: '', syl: sylOf(w), zh: '', en: '', cn: '', src: 'none' }; netCache[k] = o; return o; });
   }
   function parseWords() {
     var out = [];
     cfg.words.split(/[\n,，、;；\t]+/).forEach(function (x) {
       x = x.trim().replace(/[^A-Za-z' \-]/g, '').trim();
       if (!x) return;
+      /* pencil case 这种教材词组别拆开 */
+      if (x.split(/\s+/).length === 2 && window.TextbookUI && window.TextbookUI.isPhrase(x)) {
+        if (out.indexOf(x) < 0) out.push(x);
+        return;
+      }
       x.split(/\s+/).forEach(function (w) {
         if (w && out.indexOf(w) < 0) out.push(w);
       });
@@ -200,12 +247,47 @@
 
   /* ---------- 四线三格 + 单词（英文书写参考线）---------- */
   var NS = 'http://www.w3.org/2000/svg';
+
+  /* 逐字宽表：与 sheet/index.html 的 ADV / ADV_B 同源（Times New Roman 实测 em 宽）。
+     四线格的 viewBox 宽固定 100，只按「字符数 × 0.5em」估宽会把 W/m 估窄、把词撑出格，
+     所以这里按每个字母的实际宽度累加，再反算能放下的最大字号。 */
+  var ADV = {a:.5615,b:.5640,c:.4980,d:.5811,e:.5347,f:.3662,g:.5493,h:.5737,i:.2759,j:.2905,
+    k:.5054,l:.2759,m:.8228,n:.5786,o:.5566,p:.5713,q:.5518,r:.4346,s:.4712,t:.4077,u:.5786,
+    v:.5225,w:.7568,x:.5298,y:.5176,z:.5078,"ˈ":.2148,"ˌ":.2148,"ː":.2173,"ə":.5264,"ʊ":.5908,
+    "ɪ":.4102,"ŋ":.5786,"ɡ":.5493,"æ":.8521,"ɜ":.4590,"ɒ":.5713,"ð":.5664,"θ":.5664,"ʃ":.3540,
+    "ʒ":.5005,"ʌ":.5225,"ɑ":.5615,"ɛ":.4736,"/":.4883," ":.2686,".":.3125,"·":.3315,"|":.3369,
+    "~":.5444,"-":.4199,"+":.6,"→":1.0,
+    A:.6812,B:.6274,C:.6616,D:.7007,E:.5664,F:.5615,G:.6934,H:.7202,I:.4761,J:.4712,K:.6396,
+    L:.5273,M:.8765,N:.7324,O:.7129,P:.5835,Q:.7202,R:.6372,S:.5737,T:.6177,U:.7031,V:.6665,
+    W:1.0156,X:.6470,Y:.6445,Z:.6006};
+  var ADV_B = {a:.6133,b:.5933,c:.4990,d:.6177,e:.5420,f:.3906,g:.5786,h:.6030,i:.3125,j:.3271,
+    k:.5557,l:.3125,m:.8594,n:.6079,o:.5664,p:.6030,q:.5908,r:.4858,s:.5054,t:.4321,u:.6079,
+    v:.5391,w:.7666,x:.5786,y:.5371,z:.5176,"ˈ":.2295,"ˌ":.2295,"ː":.2271,"ə":.5298,"ʊ":.6045,
+    "ɪ":.4590,"ŋ":.6079,"ɡ":.5493,"æ":.8682,"ɜ":.4688,"ɒ":.6133,"ð":.5679,"θ":.5762,"ʃ":.3857,
+    "ʒ":.5322,"ʌ":.5391,"ɑ":.6133,"ɛ":.4785,"/":.5273," ":.2686,".":.3467,"·":.3662,"|":.3369,
+    "~":.5444,"-":.4370,"+":.62,"→":1.05,
+    A:.7251,B:.6763,C:.6763,D:.7251,E:.5918,F:.5859,G:.7188,H:.7397,I:.5103,J:.5029,K:.6982,
+    L:.5518,M:.9058,N:.7544,O:.7324,P:.6226,Q:.7544,R:.6738,S:.6069,T:.6177,U:.7275,V:.7153,
+    W:1.0425,X:.6665,Y:.6660,Z:.6104};
+  function isCJK(c) { return /[⺀-鿿豈-﫿＀-￯]/.test(c); }
+  function ew(s, bold) {
+    var t = bold ? ADV_B : ADV, v = 0;
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charAt(i);
+      v += isCJK(c) ? 1.02 : (t[c] !== undefined ? t[c] : 0.55);
+    }
+    return v;
+  }
+
   function writingBlock(word, fs) {
     /* 关键：线距由字号反推 —— 中间一格的净空 = 字体 x-height（Times ≈ 0.447 em），
        这样 a/c/e/m/n/o… 的头顶正好贴第 2 条线，底坐在第 3 条线（基线）上。 */
     var XR = 0.460;   // Times New Roman 实测 x-height/em（用 canvas 量的）
     fs = fs || 21;
-    var W = 100, sp = fs * XR, top = sp * 0.75, H = top + 3 * sp + sp * 0.35;
+    var W = 100;
+    /* 宽度兜底：按实际字宽反算字号，两侧各留 6 单位，任何词都不出 viewBox */
+    if (word) fs = Math.min(fs, (W - 12) / Math.max(0.6, ew(word)));
+    var sp = fs * XR, top = sp * 0.75, H = top + 3 * sp + sp * 0.35;
     var s = document.createElementNS(NS, 'svg');
     s.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
     s.setAttribute('class', 'wlines');
@@ -241,7 +323,7 @@
   /* ---------- 三种输出 ---------- */
   function cardItem(it, fs) {
     var c = el('div', 'wcard');
-    c.appendChild(writingBlock(it.w, fs));             // ① 单词 + 四线三格（全篇统一字号）
+    c.appendChild(writingBlock(it.w, fs));             // ① 单词 + 四线三格（字号上限 24，长词自动缩）
     var ipaRow = el('div', 'wiparow');                 // ② 音标（喇叭就放它右边）
     if (cfg.ipa && it.ipa) ipaRow.appendChild(el('span', 'wipa', '/' + it.ipa.replace(/^\/|\/$/g, '') + '/'));
     ipaRow.appendChild(spkBtn(it.w));
@@ -309,9 +391,8 @@
         sheet.appendChild(t); pages.push(sheet);
       };
       if (cfg.mode === 'card') {
-        /* 统一字号：按最长单词算，全篇一致 */
-        var maxLen = Math.max.apply(null, items.map(function (x) { return x.w.length; }));
-        var fsUni = Math.min(24, (100 - 12) / (maxLen * 0.5));
+        /* 字号上限 24；writingBlock 会按单词实际字形宽度再缩，长词/宽字母不会出格 */
+        var fsUni = 24;
 
         /* 用自动高度先量一遍，拿到卡片真实内容高度（不再靠猜） */
         var probe = el('div', 'wgrid probe');
@@ -404,7 +485,9 @@
     $('#footText').value = cfg.footText;
     $('#footText').addEventListener('input', function () { cfg.footText = this.value; onChange(); });
     $('#demo').addEventListener('click', function () { cfg.words = DEMO; $('#words').value = DEMO; onChange(); });
-    $('#shuffleNow').addEventListener('click', function () { var w = parseWords(); cfg.shuffle = 0; $('#shuffle').checked = false;
+    $('#shuffleNow').addEventListener('click', function () { var w = parseWords(); cfg.shuffle = 0;
+      /* 以前这里还有一句 $('#shuffle').checked = false;——页面根本没有 #shuffle，
+         点「打乱顺序」会先抛 TypeError，后面的洗牌代码永远跑不到。 */
       for (var i = w.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = w[i]; w[i] = w[j]; w[j] = t; }
       cfg.words = w.join('\n'); $('#words').value = cfg.words; onChange(); });
     var qd = $('#qdir');
@@ -447,4 +530,10 @@
   if (!cfg.words) { try { cfg.words = localStorage.getItem('words_last') || ''; } catch (e) { } }
   if (!cfg.words) cfg.words = DEMO;
   bind(); syncLabels(); render();
+
+  /* 给「教材词表」控件用：读 / 写词表（写会走 onChange，自动重排、存本机、同步地址） */
+  window.WORDS_TOOL = {
+    get: function () { return $('#words').value; },
+    set: function (text) { $('#words').value = text; cfg.words = text; onChange(); }
+  };
 })();

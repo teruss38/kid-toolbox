@@ -22,18 +22,27 @@ body{
 }
 button{font:inherit;color:inherit}
 
-/* ---------- 顶栏 ---------- */
-.top{
-  display:flex;align-items:center;gap:12px;padding:10px 14px;
-  background:#fff;border-bottom:1px solid var(--line);
+/* ---------- 顶栏（与站内其他工具同一套 .bar 结构） ---------- */
+.bar{
+  display:flex;align-items:center;gap:12px;padding:10px 14px;flex-wrap:wrap;
+  background:var(--card);border-bottom:1px solid var(--line);
   position:sticky;top:0;z-index:30;
 }
-.top .back{
+.bar h1{font-size:16.5px;margin:0;font-weight:600;letter-spacing:.5px;flex:0 0 auto}
+.bar .sub{color:var(--muted);font-size:12.5px}
+.bar .spacer{flex:1}
+.bar .num{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;flex:0 0 auto}
+/* 顶栏里的 .btn 用「普通按钮」尺寸，不继承下面 64px 的大按钮 */
+.bar .btn{
+  flex:0 0 auto;min-height:38px;padding:0 12px;border-radius:9px;
+  border:1px solid var(--line);background:var(--card);color:var(--fg);
+  font-size:14px;font-weight:400;
+}
+.bar .btn:hover{border-color:#cfd6de}
+.bar .back{
   border:0;background:#f1f3f6;border-radius:12px;
   min-width:44px;height:44px;font-size:18px;cursor:pointer;flex:0 0 auto;
 }
-.top .title{font-size:15px;font-weight:600;flex:0 0 auto}
-.top .spacer{flex:1}
 
 /* 进度条：孩子一眼看出「还剩多少」 */
 .prog{display:flex;align-items:center;gap:10px;flex:1 1 auto;max-width:360px}
@@ -200,6 +209,22 @@ button{font:inherit;color:inherit}
 .btn.wide{width:100%;max-width:460px}
 .btn:disabled{opacity:.45;cursor:default}
 
+/* 设置页的词表输入框（之前漏了，深色下会是白底黑字） */
+#words{
+  width:100%; min-height:112px; resize:vertical;
+  font:inherit; font-size:16px; line-height:1.7;
+  color:var(--fg); background:var(--card);
+  border:1px solid var(--line); border-radius:12px; padding:10px 12px;
+}
+#words::placeholder{ color:var(--muted); opacity:.8 }
+
+/* 教材词表（共用 assets/textbook-ui.js） */
+.tbrow{ display:flex; flex-direction:column; gap:8px; margin-bottom:10px; }
+.tbrow select{
+  width:100%; font:inherit; font-size:15px; color:var(--fg); background:var(--bg);
+  border:1px solid var(--line); border-radius:12px; padding:10px 12px;
+}
+
 /* ---------- 结算页 ---------- */
 .done{display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;padding:14px 0}
 .done .trophy{font-size:76px;line-height:1;animation:pop .6s cubic-bezier(.34,1.5,.64,1)}
@@ -235,4 +260,74 @@ button{font:inherit;color:inherit}
   .chunk{font-size:24px;padding:0 13px}
   .slot{font-size:23px}
   :root{--touch:58px}
+}
+
+/* ---------- 键盘焦点环 ---------- */
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{
+  outline:3px solid var(--accent);outline-offset:2px;
+}
+
+/* ---------- 窄屏顶栏：按钮不换行错位，标题降一档 ---------- */
+@media (max-width:880px){
+  .bar .sub{display:none}      /* 和平板/手机先让出横向空间，标题不动 */
+}
+@media (max-width:520px){
+  .bar{gap:8px;padding:8px 10px;flex-wrap:wrap}
+  .bar h1{font-size:15px}
+  .bar .sub{display:none}
+  .bar .btn{min-height:36px;padding:0 10px;font-size:13px;white-space:nowrap}
+  .bar .back{min-width:40px;height:40px;font-size:16px;border-radius:10px}
+  /* 第一行：← 看板 · 标题 · ⚙/↩ ；第二行：进度 + 星星 */
+  .prog{order:3;flex:1 1 120px;max-width:none;min-width:0}
+  .bar .stars{order:3}
+  .bar #starNum{order:3}
+}
+
+/* ---------- 深色模式：只改外壳 ---------- */
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0e1217; --card:#171d24; --fg:#e7ecf2; --muted:#9aa7b4; --line:#2b3440;
+    --accent:#8ab4ff; --accent-soft:#1c2a42;
+    --ok:#54c98a; --ok-soft:#123024;
+    --bad:#ff8a80; --bad-soft:#3a1e1e;
+    --gold:#f2b64c; --gold-soft:#33280f;
+  }
+  body{background:var(--bg)}
+  .bar{background:var(--card)}
+  .bar .btn{background:var(--card);border-color:var(--line);color:var(--fg)}
+  .bar .btn:hover{border-color:#3a4654}
+  .bar .back{background:#212933;color:var(--fg)}
+  .prog .track{background:#222b35}
+  .steps i{background:#37414d}
+  .steps i.past{background:#3f5f96}
+  .opt{background:var(--card);border-color:var(--line)}
+  .slots{background:#121820;border-color:#2f3a47}
+  .slots.filled{background:var(--card);border-color:#3f5f96}
+  .slot{background:#1c2a42;border-color:#2f4a78;color:#a9c6ff}
+  .chunk{background:var(--card);border-color:#2f3a47}
+  .chunk.syl{background:#33280f;border-color:#5a4520;color:#f2b64c}
+  .tcell{background:var(--card);border-color:#2f3a47;box-shadow:inset 0 -3px 0 #121820;color:var(--fg)}
+  .tcell.cur{box-shadow:0 0 0 4px var(--accent-soft),inset 0 -3px 0 #121820}
+  .btn{background:#212933;color:var(--fg)}
+  .btn.primary{background:linear-gradient(160deg,#3f7bf5,#2f6df6);color:#fff}
+  .ipa{color:#8ab4ff}
+  .fb.bad{color:#f2b64c}
+  .done .wc{background:var(--card);border-color:var(--line)}
+  .done .wc.miss{background:#33280f;border-color:#5a4520}
+}
+
+/* ---------- 打印兜底（本页为屏幕专用，仅保证白底黑字） ---------- */
+@media print{
+  html,body{background:#fff !important;color:#000 !important}
+  .bar{background:#fff !important}
+}
+
+/* a11y: reduced motion */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{
+    animation-duration:.001ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.001ms !important;
+    scroll-behavior:auto !important;
+  }
 }

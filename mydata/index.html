@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>我的数据 · 导出 / 导入 / 清空（只在本机）</title>
+<meta name="description" content="把小朋友工具箱里存的词表、生词本、打卡、课程表、成绩导出成一个 JSON 备份，换设备或清缓存后导入恢复；全程不联网。">
+<link rel="canonical" href="https://teruss38.github.io/kid-toolbox/mydata/">
+<meta name="theme-color" content="#2f6df6">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="小朋友工具箱">
+<meta property="og:title" content="我的数据 · 导出 / 导入 / 清空">
+<meta property="og:description" content="把小朋友工具箱里存的词表、生词本、打卡、课程表、成绩导出成一个 JSON 备份，换设备或清缓存后导入恢复；全程不联网。">
+<meta property="og:url" content="https://teruss38.github.io/kid-toolbox/mydata/">
+<meta property="og:image" content="https://teruss38.github.io/kid-toolbox/docs/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="bar no-print">
+  <a class="btn" href="../index.html">← 看板</a>
+  <h1>我的数据</h1>
+  <span class="sub">导出 / 导入 / 清空 · 全程不联网</span>
+  <span class="spacer"></span>
+  <span id="status" role="status" aria-live="polite" aria-atomic="true"></span>
+  <button class="btn primary" id="export" type="button">导出备份</button>
+  <button class="btn" id="import" type="button">导入备份</button>
+  <button class="btn danger" id="clearAll" type="button">清空全部</button>
+</div>
+
+<main class="wrap">
+  <p class="last-bar no-print">上次导出时间：<span id="lastExport">还没有导出过</span><button class="link-btn" id="clearLastExport" type="button" aria-label="清除上次导出时间记录" disabled>清除记录</button></p>
+
+  <section class="intro" aria-labelledby="introTitle">
+    <h2 id="introTitle">所有工具的数据，一个页面看全</h2>
+    <p>词表、生词本、打卡、课程表、成绩和笔画缓存都只存在这台设备的浏览器里。导出的备份是一个普通 JSON 文件；换设备或清缓存后，选中它就能恢复。这份清单覆盖当前站内会写入本机的主要数据。</p>
+  </section>
+
+  <section class="data-card" aria-labelledby="dataTitle">
+    <div class="section-head">
+      <div>
+        <h2 id="dataTitle">本机数据</h2>
+        <p class="section-sub" id="dataTotal">正在读取…</p>
+      </div>
+      <p class="section-note">导入会覆盖同名数据，不会删除备份里没有的项；「清除」不能撤销。</p>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <caption class="sr-only">本机全部工具数据清单</caption>
+        <thead>
+          <tr>
+            <th scope="col">名称</th>
+            <th scope="col">键名</th>
+            <th scope="col">大小（KB）</th>
+            <th scope="col">内容摘要</th>
+            <th scope="col" class="actions-head">操作</th>
+          </tr>
+        </thead>
+        <tbody id="dataRows"></tbody>
+      </table>
+    </div>
+
+    <noscript><p class="no-script">这个页面需要 JavaScript 才能读取 localStorage、导出和导入备份。数据不会被发送到任何地方。</p></noscript>
+  </section>
+
+  <section class="howto" aria-labelledby="howTitle">
+    <h2 id="howTitle">备份怎么用</h2>
+    <div class="how-grid">
+      <article>
+        <span class="step-no" aria-hidden="true">1</span>
+        <h3>先导出一份</h3>
+        <p>点「导出备份」，浏览器会下载一个 <code>kid-toolbox-backup-日期-时间.json</code>。存到网盘，或者发给自己。</p>
+      </article>
+      <article>
+        <span class="step-no" aria-hidden="true">2</span>
+        <h3>要换设备时导入</h3>
+        <p>在新设备上打开这一页，点「导入备份」选中那个 JSON。只认本站的备份，键不认识的数据会跳过。</p>
+      </article>
+      <article>
+        <span class="step-no" aria-hidden="true">3</span>
+        <h3>清缓存前也导一次</h3>
+        <p>清空全部、单项清除都会立即删掉本机数据。删之前先导出，是最稳的保险。</p>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap"><p>这些数据只在这台设备的浏览器里；导出的备份文件也只在你自己的手里，不会上传到任何服务器。</p></div>
+</footer>
+
+<input type="file" id="fileInput" accept=".json,application/json" aria-label="选择备份文件" hidden>
+
+<div class="view-overlay" id="viewOverlay" hidden>
+  <div class="view-box" role="dialog" aria-modal="true" aria-labelledby="viewTitle" aria-describedby="viewDesc">
+    <div class="view-head">
+      <h2 id="viewTitle">查看数据</h2>
+      <button class="btn btn-sm" id="viewClose" type="button">关闭</button>
+    </div>
+    <p class="view-key" id="viewKey"></p>
+    <p class="view-desc" id="viewDesc">只读预览，最多显示前 2000 个字符。</p>
+    <pre id="viewContent" tabindex="0" aria-label="数据内容，只读"></pre>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script src="../assets/pwa.js"></script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>自然拼读 · 字母音 / 词族 / 拼读练习 / 本单元拼读</title>
+<meta name="description" content="26 个字母音、22 个常见 CVC 词族、10 题一轮的拼读练习，还能按年级 / 学期 / 教材 / 单元挑出本单元的可拼读词来练：听音选词、看词选中文，点一下就能听发音。">
+<link rel="canonical" href="https://teruss38.github.io/kid-toolbox/phonics/">
+<meta name="theme-color" content="#2f6df6">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="小朋友工具箱">
+<meta property="og:title" content="自然拼读 · 字母音 / 词族 / 拼读练习 / 本单元拼读">
+<meta property="og:description" content="26 个字母音、22 个常见 CVC 词族、10 题一轮的拼读练习，还能按课本单元挑词练，点一下就能听发音。">
+<meta property="og:url" content="https://teruss38.github.io/kid-toolbox/phonics/">
+<meta property="og:image" content="https://teruss38.github.io/kid-toolbox/docs/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="bar no-print">
+  <a class="btn" href="../index.html">← 看板</a>
+  <h1>自然拼读</h1>
+  <span class="sub">字母音 · 词族 · 拼读练习 · 本单元拼读</span>
+  <span class="spacer"></span>
+  <span id="status" role="status" aria-live="polite"></span>
+</div>
+
+<div class="modebar no-print">
+  <div class="seg" role="group" aria-label="练习模式">
+    <button type="button" data-mode="letters" class="on" aria-pressed="true">字母音</button>
+    <button type="button" data-mode="families" aria-pressed="false">词族</button>
+    <button type="button" data-mode="practice" aria-pressed="false">拼读练习</button>
+    <button type="button" data-mode="unit" aria-pressed="false">本单元拼读</button>
+  </div>
+  <span class="modebar-hint">先认字母音，再拼词族，最后做题、练课本词</span>
+</div>
+
+<div class="readbar no-print">
+  <span class="readbar-label">读一读</span>
+  <button class="btn" id="readAll" type="button" data-tts>▶ 读一遍</button>
+  <button class="btn" id="readStop" type="button" data-tts>■ 停</button>
+  <span class="tts-note" id="ttsNote" role="status"></span>
+</div>
+
+<main class="main">
+
+  <section id="modeLetters" class="mode" aria-labelledby="lettersTitle">
+    <div class="toolrow">
+      <div class="seg" id="letterOrder" role="group" aria-label="字母顺序">
+        <button type="button" data-order="az" class="on" aria-pressed="true">字母顺序</button>
+        <button type="button" data-order="shuffle" aria-pressed="false">打乱</button>
+      </div>
+      <span class="counter" id="letterCount">26 个字母</span>
+    </div>
+    <h2 class="section-title" id="lettersTitle">字母音 <span>点卡片听字母和例词</span></h2>
+    <div class="letter-grid" id="letterGrid"></div>
+  </section>
+
+  <section id="modeFamilies" class="mode" hidden aria-labelledby="familyTitle">
+    <h2 class="section-title" id="familyTitle">词族</h2>
+    <div class="family-chips" id="familyChips" role="group" aria-label="选一个词族"></div>
+
+    <div class="blend-box">
+      <p class="blend-hint">先读声母，再读韵脚，连起来读。点拼读条也能听。</p>
+      <div class="blend-bar" id="blendBar"></div>
+    </div>
+
+    <div class="word-list" id="familyWords"></div>
+
+    <div class="rowbtns">
+      <button class="btn primary" id="readFamily" type="button" data-tts>连读整族</button>
+      <button class="btn" id="printFamilies" type="button">打印词族表</button>
+    </div>
+    <p class="hint">「打印词族表」是一页 A4：22 个词族和中文释义，贴在书桌前随时读。</p>
+  </section>
+
+  <section id="modePractice" class="mode" hidden aria-labelledby="practiceTitle">
+    <h2 class="section-title" id="practiceTitle">拼读练习 <span>10 题一轮</span></h2>
+
+    <div class="intro-box" id="practiceIntro">
+      <p id="practiceIntroText">10 题一轮，听音选词和看词选中文混着出。答完给分数，错词会自动记下来。</p>
+      <button class="btn primary" id="startPractice" type="button">开始 10 题</button>
+    </div>
+
+    <div id="practiceGame" hidden>
+      <div class="practice-meta">
+        <span id="pProgress">第 1 / 10 题</span>
+        <span id="pScore">答对 0</span>
+      </div>
+      <div class="question-card">
+        <p class="q-prompt" id="qPrompt"></p>
+        <button class="btn" id="qSpeak" type="button" data-tts hidden>🔊 再听一遍</button>
+        <div class="q-word" id="qWord" hidden></div>
+        <div class="options" id="qOptions" role="group" aria-label="选项"></div>
+        <p class="q-feedback" id="qFeedback" role="status" aria-live="polite"></p>
+        <button class="btn primary" id="nextQ" type="button" hidden>下一题 →</button>
+      </div>
+    </div>
+
+    <div class="result-box" id="practiceResult" hidden>
+      <h3 id="resultTitle"></h3>
+      <p class="result-stars" id="resultStars"></p>
+      <div id="resultWrong"></div>
+      <p class="result-note" id="resultNote"></p>
+      <div class="rowbtns center">
+        <button class="btn primary" id="restartPractice" type="button">再来一轮</button>
+        <button class="btn" id="startAllPractice" type="button">练全部词</button>
+        <button class="btn" id="sightSpell" type="button" hidden>练拼读</button>
+        <button class="btn" id="sightBack" type="button" hidden>返回</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="modeUnit" class="mode" hidden aria-labelledby="unitTitle">
+    <h2 class="section-title" id="unitTitle">本单元拼读 <span>按课本单元挑可拼读的词</span></h2>
+
+    <div class="unit-filters">
+      <label class="ph-field"><span>年级</span><select id="phGrade" aria-label="选择年级"></select></label>
+      <label class="ph-field"><span>学期</span><select id="phTerm" aria-label="选择学期"></select></label>
+      <label class="ph-field"><span>教材</span><select id="phBook" aria-label="选择教材"></select></label>
+      <label class="ph-field"><span>单元</span><select id="phUnit" aria-label="选择单元"></select></label>
+      <button class="btn primary" id="phRefresh" type="button">刷新词表</button>
+    </div>
+
+    <p class="unit-note" id="phNote" role="status" aria-live="polite"></p>
+    <div class="unit-stats" id="phStats"></div>
+
+    <div class="unit-words" id="phWords"></div>
+
+    <div class="rowbtns">
+      <button class="btn primary" id="phStart" type="button" disabled>练本单元的词</button>
+      <button class="btn" id="phSight" type="button" disabled aria-describedby="phSightHint">练整词认读（0）</button>
+    </div>
+    <p class="sight-hint" id="phSightHint" role="status" aria-live="polite"></p>
+    <p class="hint">「练本单元的词」只从 CVC、双字母音、魔法 e 的词里出 10 题，题型和「拼读练习」一样；标灰的整词认读词不拆拼读，点「练整词认读」做看词选中文 / 听音选词。</p>
+  </section>
+
+</main>
+
+<footer class="site-foot no-print">
+  <p>自然拼读 · 全部在本机浏览器里运行，不联网、不上传；发音用浏览器自带的语音合成（en-US），没有语音也能看音标和词表。</p>
+</footer>
+
+<div class="print-sheet" id="printSheet" aria-hidden="true"></div>
+
+<script src="../data/phonics.js"></script>
+<script src="../data/textbook.js"></script>
+<script src="../assets/mistakes.js"></script>
+<script src="../assets/stats.js"></script>
+<script src="app.js"></script>
+<script src="../assets/pwa.js"></script>
+</body>
+</html>

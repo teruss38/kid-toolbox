@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>错题本 · 口算错题 / 写错的字 / 拼读错词 / 英语生词</title>
+<meta name="description" content="把口算错题、笔顺写错的字、自然拼读错词和英语生词自动汇总，一键生成口算错题纸和专项练习，错题清零就翻篇。">
+<link rel="canonical" href="https://teruss38.github.io/kid-toolbox/cuoti/">
+<meta name="theme-color" content="#2f6df6">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="小朋友工具箱">
+<meta property="og:title" content="错题本 · 口算错题 / 写错的字 / 拼读错词 / 英语生词">
+<meta property="og:description" content="把口算错题、笔顺写错的字、自然拼读错词和英语生词自动汇总，一键生成口算错题纸和专项练习，错题清零就翻篇。">
+<meta property="og:url" content="https://teruss38.github.io/kid-toolbox/cuoti/">
+<meta property="og:image" content="https://teruss38.github.io/kid-toolbox/docs/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<noscript><p class="noscript">错题本需要开启 JavaScript 才能读本机的错题、生成练习纸。</p></noscript>
+
+<div class="bar no-print">
+  <a class="btn" href="../index.html">← 看板</a>
+  <h1>错题本</h1>
+  <span class="sub">错了不怕，攒起来一次练掉</span>
+  <span class="spacer"></span>
+  <span id="status"></span>
+  <button class="btn primary" id="print">打印口算错题</button>
+</div>
+
+<div class="layout">
+  <aside class="panel no-print" aria-label="错题汇总">
+    <section class="grp" aria-labelledby="hKou">
+      <h2 id="hKou">口算错题 <span class="cnt" id="kouCount">0 道</span></h2>
+      <p class="empty" id="kouEmpty">口算还没错过题，厉害。</p>
+      <div id="kouBody" hidden>
+        <ul class="q-list" id="kouList" aria-label="口算错题列表"></ul>
+        <p class="more" id="kouMore" hidden></p>
+      </div>
+      <div class="action-row">
+        <a class="btn" id="goRetry" href="../kousuan/?wrong=1">生成口算重练卷</a>
+        <button class="btn" type="button" id="clearKou">清空口算错题</button>
+      </div>
+      <p class="hint" id="kouRetryHint">重练卷会把错题原样排在最前面，再补足题量；打印版式和口算练习一样。</p>
+      <p class="hint">口算练习里答错的题会自动出现在这里；清空前会再问一次。</p>
+    </section>
+
+    <section class="grp" aria-labelledby="hHan">
+      <h2 id="hHan">写错的字 <span class="cnt" id="hanCount">0 个</span></h2>
+      <p class="empty" id="hanEmpty">还没写错过字，厉害。</p>
+      <ul class="zi-list" id="hanList" aria-label="写错的字" hidden></ul>
+      <div class="action-row">
+        <a class="btn" id="goTianzige" href="../tianzige/">生成字帖</a>
+        <button class="btn" type="button" id="clearHan">清空写错的字</button>
+      </div>
+      <p class="hint" id="hanHint">在写字练习里写错的字会自动攒到这里，攒够了再生成字帖。</p>
+    </section>
+
+    <section class="grp" aria-labelledby="hPhonics">
+      <h2 id="hPhonics">拼读错词 <span class="cnt" id="phonicsCount">0 个</span></h2>
+      <p class="empty" id="phonicsEmpty">自然拼读里答错的单词会攒到这里。</p>
+      <ul class="word-list" id="phonicsList" aria-label="拼读错词" hidden></ul>
+      <div class="action-row">
+        <a class="btn" id="goPhonicsSheet" href="../sheet/">生成抄写纸</a>
+        <a class="btn" id="goPhonicsWords" href="../words/">生成单词卡</a>
+        <button class="btn" type="button" id="clearPhonics">清空拼读错词</button>
+      </div>
+      <p class="hint" id="phonicsHint">答错的单词会自动攒到这里，同一个词错得越多排得越前。</p>
+    </section>
+
+    <section class="grp" aria-labelledby="hWord">
+      <h2 id="hWord">英语生词 <span class="cnt" id="wordCount">0 个</span></h2>
+      <p class="empty" id="wordEmpty">生词本还是空的，去单词卡里背几个吧。</p>
+      <ul class="word-list" id="wordList" aria-label="英语生词" hidden></ul>
+      <div class="action-row">
+        <a class="btn" id="goSheet" href="../sheet/">生成默写纸</a>
+        <a class="btn" id="goWords" href="../words/">去单词卡里练</a>
+      </div>
+      <p class="hint">生词本只读：这里只汇总，不会清掉单词卡里的记录。</p>
+    </section>
+  </aside>
+
+  <main class="stage">
+    <div class="stage-top no-print">
+      <span id="previewInfo">还没有口算错题</span>
+      <span>预览即打印效果 · A4 纵向</span>
+    </div>
+    <div id="preview" role="region" aria-label="口算错题纸预览"></div>
+  </main>
+</div>
+
+<footer class="site no-print">
+  <p>口算错题、写错的字和拼读错词只存在这台设备的浏览器里（localStorage），英语生词本也是本机读取；不上传、不用登录，换设备或清缓存就看不到了。</p>
+  <p>给家长：错题攒到一小叠就打印一张，做完在旁边写日期；错题清零了，这一页就可以翻过去。</p>
+</footer>
+
+<script src="../assets/mistakes.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

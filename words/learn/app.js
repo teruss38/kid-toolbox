@@ -115,23 +115,38 @@
   }
 
   /* ---------- 词条 ---------- */
+  function sylOf(w) {
+    try { return (window.SYL_SYL && window.SYL_SYL.split(w)) || ''; } catch (e) { return ''; }
+  }
   function lookup(w) {
     var k = norm(w);
+    /* 教材词条优先（词典里的 mum=菊花、ruler=统治者，不能给孩子看） */
+    var tb = (window.TextbookUI && window.TextbookUI.info) ? window.TextbookUI.info(k) : null;
+    if (tb) {
+      return { w: w, ipa: tb.ipa || '', pos: tb.pos || '', syl: tb.syl || sylOf(w),
+               zh: tb.zh || '', en: tb.en || '', cn: tb.cn || '' };
+    }
     if (window.UNIT1 && window.UNIT1[k]) {
       var u = window.UNIT1[k];
-      return { w: w, ipa: u.ipa || '', pos: u.pos || '', syl: u.syl || '',
+      return { w: w, ipa: u.ipa || '', pos: u.pos || '', syl: u.syl || sylOf(w),
                zh: u.zh || '', en: u.en || '', cn: u.cn || '' };
     }
     var e = window.ENZH && window.ENZH[k];
     if (e) return { w: w, ipa: (e[0] || '').replace(/\./g, ' ').trim(), pos: e[1] || '',
-                    syl: '', zh: e[2] || '', en: '', cn: '' };
-    return { w: w, ipa: '', pos: '', syl: '', zh: '', en: '', cn: '' };
+                    syl: sylOf(w), zh: e[2] || '', en: '', cn: '' };
+    return { w: w, ipa: '', pos: '', syl: sylOf(w), zh: '', en: '', cn: '' };
   }
   function parseWords(txt) {
     var out = [], seen = {};
     String(txt || '').split(/[\n,，、;；\t]+/).forEach(function (x) {
       x = x.trim().replace(/[^A-Za-z' -]/g, '').trim();
       if (!x) return;
+      /* pencil case 这种教材词组别拆开 */
+      if (x.split(/\s+/).length === 2 && window.TextbookUI && window.TextbookUI.isPhrase(x)) {
+        var pk = norm(x);
+        if (!seen[pk]) { seen[pk] = 1; out.push(x); }
+        return;
+      }
       x.split(/\s+/).forEach(function (w) {
         var k = norm(w);
         if (w && !seen[k]) { seen[k] = 1; out.push(w); }
@@ -691,8 +706,7 @@
       : '一行一个词，或直接粘整段（逗号/空格都能认）';
   }
 
-  /* ---------- 启动 ---------- */
-  function start(list) {
+  /* ---------- 启动 ---------- */  function start(list) {
     S.queue = list.filter(function (x) { return x && x.w; });
     if (!S.queue.length) { alert('还没有词，先填词表吧'); return showSetup(); }
     S.i = 0; S.step = 0; S.stars = 0; S.total = 0; S.miss = []; S.solved = 0; S.locked = false;
@@ -731,4 +745,14 @@
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
+
+  /* 给「教材词表」控件用：读 / 写设置页的词表 */
+  window.LEARN_TOOL = {
+    get: function () { return $('#words').value; },
+    set: function (text) {
+      $('#words').value = text;
+      try { localStorage.setItem('words_last', text); } catch (e) { }
+      updateCount();
+    }
+  };
 })();

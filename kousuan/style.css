@@ -1,0 +1,255 @@
+/* 口算练习 · 页面样式
+   站点颜色只走 CSS 变量（深色模式在 index.html 的 <style> 里覆盖）；
+   纸张用自己的一组固定颜色，永远是白底黑字。 */
+
+/* 纸张尺寸：A4 默认，B5 由 body.paper-b5 覆盖（宽 176、高 250） */
+:root{ --paper-w:210mm; --paper-h:297mm; }
+body.paper-b5{ --paper-w:176mm; --paper-h:250mm; }
+
+/* ---------------- 顶栏 ---------------- */
+.bar{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);
+     display:flex;align-items:center;gap:12px;padding:10px 16px;flex-wrap:wrap}
+.bar h1{font-size:16.5px;margin:0}
+.bar .sub{color:var(--muted);font-size:12.5px}
+.bar .spacer{flex:1}
+#status{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+.btn{font:inherit;font-size:14px;min-height:40px;padding:0 14px;border-radius:9px;
+     border:1px solid var(--line);background:var(--card);color:var(--fg);
+     display:inline-flex;align-items:center;justify-content:center;gap:6px;
+     text-decoration:none;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn.wide{width:100%;margin-top:10px}
+.btn:disabled{opacity:.5;cursor:default}
+
+/* ---------------- 侧栏 ---------------- */
+.layout{display:flex;align-items:flex-start}
+.panel{width:322px;flex:0 0 322px;background:var(--card);border-right:1px solid var(--line);
+       padding:14px 16px 40px;position:sticky;top:59px;max-height:calc(100vh - 59px);overflow:auto}
+.panel h2{font-size:12.5px;color:var(--muted);letter-spacing:1px;margin:0 0 8px;font-weight:600}
+.panel .grp{margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.panel .grp:last-child{border:0;padding-bottom:0}
+
+/* 按教材单元（和语文工具同一套视觉：竖排下拉 + 一个宽按钮 + hint） */
+.tbrow{display:flex;flex-direction:column;gap:8px;margin-bottom:8px}
+.tbrow select{width:100%;font:inherit;font-size:13.5px;border:1px solid var(--line);
+              border-radius:8px;padding:7px 8px;min-height:38px;background:var(--bg);color:var(--fg)}
+.tbrow select:disabled{opacity:.55}
+.rowbtn{display:flex;gap:8px;margin-top:7px}
+.rowbtn .btn{flex:1;font-size:13px;min-height:38px;padding:0 8px}
+#tbNote{min-height:1.5em}
+#tbWarn{color:var(--fg);font-weight:600}
+#tbState{font-variant-numeric:tabular-nums}
+
+.checks{display:flex;flex-direction:column;gap:2px}
+.checks label,.checkline{display:flex;align-items:center;gap:8px;font-size:13.5px;
+                         min-height:40px;cursor:pointer}
+.checks input,.checkline input{width:18px;height:18px;flex:0 0 auto;accent-color:var(--accent);margin:0}
+.checkline{margin-top:2px}
+
+.radios{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px}
+.radios label{display:flex;align-items:center;gap:7px;font-size:13.5px;min-height:38px;cursor:pointer}
+.radios input{width:18px;height:18px;flex:0 0 auto;accent-color:var(--accent);margin:0}
+
+/* 纸张 / 份数：一行一个下拉 */
+.fieldrow{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px;margin-bottom:8px}
+.fieldrow label{font-size:13.5px;color:var(--fg);white-space:nowrap}
+.fieldrow select{width:100%;font:inherit;font-size:13.5px;border:1px solid var(--line);
+                 border-radius:8px;padding:7px 8px;min-height:38px;background:var(--bg);color:var(--fg)}
+.fieldrow select:disabled{opacity:.55}
+/* 2 份时题量按份数固定：控件置灰，不响应点击 */
+#countGrp.is-off .radios{opacity:.45}
+#countGrp.is-off .radios label{cursor:default}
+#countGrp.is-off #hCount::after{content:'（2 份时固定 20 题 / 份）';font-weight:400;letter-spacing:0}
+
+.hint{font-size:12px;color:var(--muted);margin:8px 0 0;line-height:1.65}
+
+/* 错题重练：只在 ?wrong=1 时出现，侧边一道强调色，和普通设置区分开 */
+#wrongGrp{border-left:3px solid var(--accent);padding-left:10px}
+#wrongNote{color:var(--fg);margin-top:0;line-height:1.7}
+
+/* ---------------- 舞台 ---------------- */
+.stage{flex:1 1 auto;min-width:0;padding:14px 12px 60px;
+       display:flex;flex-direction:column;align-items:center}
+.tabs{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);
+      border-radius:11px;padding:4px;margin-bottom:14px}
+.tab{font:inherit;font-size:14px;min-height:40px;padding:0 18px;border:0;border-radius:8px;
+     background:transparent;color:var(--muted);cursor:pointer;transition:background .15s,color .15s}
+.tab.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+
+.pane{width:100%;display:flex;flex-direction:column;align-items:center}
+.pane[hidden]{display:none}
+
+.stage-top{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;
+           color:var(--muted);font-size:12.5px;margin-bottom:10px;flex-wrap:wrap}
+.sheets{width:100%;display:flex;flex-direction:column;align-items:center}
+
+/* ---------------- 纸：预览缩放，打印原尺寸 ---------------- */
+.sheet-wrap{width:calc(var(--paper-w) * var(--fit));height:calc(var(--paper-h) * var(--fit));
+            margin:0 auto 18px;overflow:hidden}
+
+.sheet{--p-bg:#fff; --p-fg:#161b21; --p-muted:#6b7580; --p-line:#cdd5dd;
+       --p-ink:#5a6672; --p-rule:#8fa3b8;
+       width:var(--paper-w);min-height:var(--paper-h);padding:12mm;background:var(--p-bg);color:var(--p-fg);
+       line-height:1.35;transform:scale(var(--fit));transform-origin:top left;
+       box-shadow:0 1px 3px rgba(16,24,40,.1),0 10px 30px -14px rgba(16,24,40,.25)}
+
+/* 页眉：标题 + 姓名 / 日期 / 得分；下划线 30 / 24 / 18mm，字号 10.5pt */
+.ph{display:flex;align-items:flex-end;justify-content:space-between;gap:5mm;
+    height:11mm;border-bottom:1.2px solid var(--p-line);padding-bottom:2mm;margin-bottom:3mm;
+    box-sizing:border-box}
+.ph-title{font-size:15pt;font-weight:700;line-height:1.2;letter-spacing:.3mm;white-space:nowrap}
+.ph-meta{display:flex;gap:4mm;font-size:10.5pt;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ph-meta span{display:inline-flex;align-items:flex-end;gap:1.5mm}
+.ph-meta i{display:inline-block;width:18mm;height:3.2mm;border-bottom:.9px solid var(--p-rule)}
+.ph-meta span:nth-child(1) i{width:30mm}
+.ph-meta span:nth-child(2) i{width:24mm}
+.ph-meta span:nth-child(3) i{width:18mm}
+
+/* 题目：题号 + 算式 + 写答案的横线 */
+.qgrid{display:grid;column-gap:3mm;row-gap:0;align-content:start}
+.q{display:flex;align-items:center;height:var(--rowh,20mm);min-width:0;padding:0 1mm}
+.qn{flex:0 0 auto;width:6.4mm;text-align:right;font-family:var(--num);
+    font-size:calc(var(--qfs,12pt) * .66);color:var(--p-muted);
+    font-variant-numeric:tabular-nums;margin-right:1.8mm}
+.qe{flex:0 0 auto;font-family:var(--num);font-size:var(--qfs,12pt);
+    font-variant-numeric:tabular-nums;white-space:nowrap}
+.qb{flex:1 1 auto;min-width:6mm;max-width:44mm;height:1.05em;margin-left:1mm;
+    border-bottom:1.2px solid var(--p-ink)}
+
+/* 一页两份：上下各一份独立练习，中间一条虚线 + 剪刀 */
+.sheet.two-up{height:var(--paper-h);min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.sheet.two-up .copy{flex:1 1 0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.sheet.two-up .copy .ph{flex:0 0 auto}
+.sheet.two-up .copy .qgrid{flex:0 1 auto}
+.cut{flex:0 0 5mm;height:5mm;display:flex;align-items:center;gap:2.5mm;
+     color:var(--p-muted);font-size:8.5pt;line-height:1}
+.cut::before,.cut::after{content:'';flex:1 1 auto;border-top:1.3px dashed var(--p-rule)}
+.cut-txt{flex:0 0 auto;white-space:nowrap}
+
+/* 答案页：2 份时按份分组 */
+.ans-title{font-size:9.5pt;font-weight:600;color:var(--p-muted);margin:3mm 0 1mm}
+.ans-title:first-of-type{margin-top:0}
+
+/* 页脚：题型 / 页码 */
+.pfoot{display:flex;justify-content:space-between;gap:4mm;margin-top:3mm;padding-top:1.5mm;
+       border-top:.8px solid var(--p-line);font-size:8pt;color:var(--p-muted);
+       font-variant-numeric:tabular-nums}
+
+/* 答案页 */
+.ansgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));
+         column-gap:4mm;row-gap:0;align-content:start}
+.aitem{display:flex;align-items:baseline;gap:2mm;height:7.5mm;font-family:var(--num);
+       font-size:11pt;font-variant-numeric:tabular-nums}
+.an{flex:0 0 8mm;text-align:right;color:var(--p-muted);font-size:9pt}
+.av{font-weight:700}
+
+/* ---------------- 屏幕练习 ---------------- */
+.prac{width:100%;max-width:660px;background:var(--card);border:1px solid var(--line);
+      border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 18px 20px}
+.prac-top{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.pill{font-size:12.5px;color:var(--muted);background:var(--bg);border:1px solid var(--line);
+      border-radius:999px;padding:4px 11px;font-variant-numeric:tabular-nums}
+.pill b{color:var(--fg);font-weight:600}
+
+.prac-q{font-family:var(--num);font-size:clamp(30px,8vw,46px);font-weight:600;letter-spacing:1px;
+        text-align:center;font-variant-numeric:tabular-nums;margin:8px 0 18px;line-height:1.2}
+
+.prac-answer{display:flex;gap:10px;justify-content:center;align-items:stretch;flex-wrap:wrap}
+#pAns{font:inherit;font-family:var(--num);font-size:22px;width:150px;min-height:48px;
+      text-align:center;padding:0 8px;border:1px solid var(--line);border-radius:10px;
+      background:var(--bg);color:var(--fg);outline:none;font-variant-numeric:tabular-nums}
+#pAns:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+#pAns:disabled{opacity:.55}
+#pGo{min-height:48px;padding:0 22px}
+
+.prac-fb{min-height:24px;margin:12px 0 0;text-align:center;font-size:14px;color:var(--muted)}
+.prac-fb.ok{color:var(--green);font-weight:600}
+.prac-fb.no{color:var(--red);font-weight:600}
+
+.prac-report{margin-top:16px;border-top:1px dashed var(--line);padding-top:14px}
+.prac-report h2{font-size:15px;margin:0 0 8px}
+.score{margin:0 0 10px;font-size:14px;font-variant-numeric:tabular-nums}
+.wrongs{display:flex;flex-direction:column;gap:5px;margin-top:6px;font-size:13.5px;
+        max-height:240px;overflow:auto}
+.wrong-head{margin:0 0 2px;color:var(--muted);font-size:13px}
+.wrong-line{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:6px 10px;
+            border:1px solid var(--line);border-radius:8px;background:var(--bg);
+            font-family:var(--num);font-variant-numeric:tabular-nums}
+.wn{font-size:12.5px;color:var(--muted);min-width:58px}
+.we{font-size:14px}
+.wa{font-weight:700;color:var(--red)}
+.wm{font-size:12.5px;color:var(--muted)}
+.allright{margin:4px 0 0;color:var(--green);font-size:13.5px}
+.prac-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+/* .btn 自己写了 display，作者样式会盖掉 [hidden] 的浏览器默认值，这里补回来 */
+#pRetry[hidden],#wrongGrp[hidden]{display:none}
+
+/* ---------------- 巧算讲解 ---------------- */
+.teach{width:100%;max-width:900px;margin:34px auto 0;text-align:left}
+.teach h2{font-size:17px;margin:0 0 6px}
+.teach-lead{margin:0 0 16px;color:var(--muted);font-size:13.5px;line-height:1.8}
+.teach-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.teach-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+            padding:16px 18px 18px}
+.teach-card h3{font-size:14.5px;margin:0 0 12px}
+.steps{display:flex;flex-direction:column;gap:7px;margin:0 0 12px}
+.step{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:12px;align-items:baseline}
+.step .se{font-family:var(--num);font-size:14.5px;color:var(--fg);
+          font-variant-numeric:tabular-nums;white-space:pre}
+.step .st{font-size:12.5px;color:var(--muted);line-height:1.5}
+.teach-note{margin:0;font-size:12.5px;color:var(--muted);line-height:1.75}
+
+/* ---------------- 页脚 ---------------- */
+.site-foot{margin-top:40px;padding:18px 20px 44px;border-top:1px solid var(--line);
+           color:var(--muted);font-size:12.5px;text-align:center}
+.site-foot p{margin:0}
+
+/* ---------------- 窄屏（360px 也放得下） ---------------- */
+@media (max-width:900px){
+  .layout{display:block}
+  .panel{width:auto;flex:none;position:static;max-height:none;
+         border-right:0;border-bottom:1px solid var(--line)}
+  .stage{padding:12px 10px 48px}
+  .teach-grid{grid-template-columns:1fr}
+  .bar{padding:8px 12px;gap:8px}
+  .bar .sub{display:none}
+  .bar h1{font-size:15px}
+}
+@media (max-width:460px){
+  .bar .btn{padding:0 10px;font-size:13px;flex:0 0 auto;white-space:nowrap}
+  .bar #status{display:none}          /* 题量信息下面还有一行，手机上别挤在顶栏 */
+  .bar h1{font-size:15px}
+  .tabs{width:100%;max-width:360px}
+  .tab{flex:1 1 0;padding:0 8px}
+  .prac{padding:14px}
+  #pAns{width:120px}
+  .step{grid-template-columns:1fr;gap:2px}
+  .step .st{padding-left:2px}
+}
+
+/* ---------------- 打印：A4 纵向，页边 12mm，白底黑字 ---------------- */
+@page{ size:A4 portrait; margin:12mm; }
+
+@media print{
+  html,body{ background:#fff !important; color:#000 !important; }
+  .bar,.panel,.tabs,.stage-top,.teach,.site-foot,.no-print{ display:none !important; }
+  .layout{ display:block; }
+  .stage{ padding:0; display:block; }
+  .pane{ display:block !important; width:auto !important; }
+  #panePractice{ display:none !important; }
+  #paneSheet{ display:block !important; }
+  .sheets{ display:block; }
+  .sheet-wrap{ width:auto !important; height:auto !important; margin:0 !important;
+               overflow:visible !important; break-after:page; page-break-after:always; }
+  .sheet-wrap:last-child{ break-after:auto; page-break-after:auto; }
+  .sheet{ transform:none !important; width:auto !important; min-height:0 !important;
+          padding:0 !important; margin:0 !important; box-shadow:none !important;
+          background:#fff !important; color:#000 !important; break-inside:avoid;
+          --p-bg:#fff; --p-fg:#000; --p-muted:#333; --p-line:#c8c8c8;
+          --p-ink:#000; --p-rule:#000; }
+  /* 2 份：一张纸正好一页，上下两份按裁切带平分 */
+  .sheet.two-up{ height:calc(var(--paper-h) - 24mm) !important; overflow:hidden !important; }
+}

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>课程表 / 作息表 · 填好打印贴墙</title>
+<meta name="description" content="自己填课程表和作息表：周一到周五、每天几节课随便改，带科目快捷选择，A4 打印贴墙上。">
+<link rel="canonical" href="https://teruss38.github.io/kid-toolbox/kebiao/">
+<meta name="theme-color" content="#2f6df6">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="小朋友工具箱">
+<meta property="og:title" content="课程表 / 作息表 · 填好打印贴墙">
+<meta property="og:description" content="自己填课程表和作息表：周一到周五、每天几节课随便改，带科目快捷选择，A4 打印贴墙上。">
+<meta property="og:url" content="https://teruss38.github.io/kid-toolbox/kebiao/">
+<meta property="og:image" content="https://teruss38.github.io/kid-toolbox/docs/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css">
+<style id="pageRule">@page{size:A4 landscape;margin:10mm}</style>
+</head>
+<body>
+
+<noscript><p class="noscript no-print">这个工具需要开启 JavaScript 才能编辑和打印；数据只存在你自己的浏览器里。</p></noscript>
+
+<div class="bar no-print">
+  <a class="btn" href="../index.html">← 看板</a>
+  <h1>课程表 / 作息表</h1>
+  <span class="sub">填好 → 打印 → 贴墙</span>
+  <span class="spacer"></span>
+  <span id="status"></span>
+  <button class="btn" id="reset">清空</button>
+  <button class="btn primary" id="print">打印 / 存 PDF</button>
+</div>
+
+<div class="modebar no-print">
+  <div class="seg" role="group" aria-label="页面类型">
+    <button class="seg-btn on" id="modeKb" type="button" aria-pressed="true">课程表</button>
+    <button class="seg-btn" id="modeZx" type="button" aria-pressed="false">作息表</button>
+  </div>
+  <p class="mode-hint" id="modeHint">点右边表格里的格子选科目；抬头可以空着，打印时会留下手写线。</p>
+</div>
+
+<div class="layout">
+  <aside class="panel no-print" aria-label="课程表和作息表设置">
+    <section class="grp">
+      <h2>打印抬头</h2>
+      <div class="fields">
+        <div class="field">
+          <label for="metaSchool">学校</label>
+          <input id="metaSchool" type="text" maxlength="16" autocomplete="off" placeholder="例如：阳光小学" aria-label="学校名称">
+        </div>
+        <div class="field">
+          <label for="metaClass">班级</label>
+          <input id="metaClass" type="text" maxlength="12" autocomplete="off" placeholder="例如：三年级 2 班" aria-label="班级">
+        </div>
+        <div class="field">
+          <label for="metaName">姓名</label>
+          <input id="metaName" type="text" maxlength="10" autocomplete="off" placeholder="例如：小明" aria-label="姓名">
+        </div>
+        <div class="field">
+          <label for="metaTerm">学期</label>
+          <input id="metaTerm" type="text" maxlength="20" autocomplete="off" placeholder="例如：2026 春季学期" aria-label="学期">
+        </div>
+      </div>
+      <p class="hint">都可以空着，页眉会留一条横线，方便打印后手写。</p>
+    </section>
+
+    <section class="grp" id="panelKb">
+      <h2>课程表</h2>
+      <div class="field">
+        <label for="periodSelect">每天几节课</label>
+        <select id="periodSelect" aria-label="每天几节课">
+          <option value="6">6 节（上午 4 节 + 下午 2 节）</option>
+          <option value="7">7 节（上午 4 节 + 下午 3 节）</option>
+          <option value="8" selected>8 节（上午 4 节 + 下午 4 节）</option>
+        </select>
+      </div>
+      <label class="chkline"><input type="checkbox" id="weekend" aria-label="显示周六和周日"> 显示周六 / 周日</label>
+      <p class="hint">点右边任意格子，从常用科目里选，或者直接打字自定义。空格子打印时就是留白。</p>
+      <p class="hint small">常用科目：语文 数学 英语 体育 美术 音乐 科学 道法 劳动 班会 自习。</p>
+    </section>
+
+    <section class="grp" id="panelZx" hidden>
+      <h2>作息表 <span class="count" id="zxCount">8 / 20 行</span></h2>
+      <div class="zx-list" id="zxRows"></div>
+      <button class="btn wide" id="zxAdd" type="button">+ 加一行</button>
+      <p class="hint">时间建议写成 06:50。用 ↑↓ 调整顺序，最多 20 行；完成列打印出来是 ☐，孩子做完自己打钩。</p>
+    </section>
+
+    <section class="grp">
+      <h2>打印</h2>
+      <p class="hint">点右上角「打印 / 存 PDF」。纸张 A4、缩放 100%、边距默认；课程表自动横版，作息表自动竖版。打印预览即打印效果，屏幕上看到 1 页就只打 1 页。</p>
+      <p class="hint">深色模式下只是网页外壳变暗，纸面始终白底黑字；打印也不会带界面颜色。</p>
+    </section>
+  </aside>
+
+  <main class="stage">
+    <div class="stage-top no-print">
+      <span id="previewTitle">课程表预览</span>
+      <span id="previewNote">打印预览即打印效果 · A4 横向 · 共 1 页</span>
+    </div>
+    <div id="preview"></div>
+  </main>
+</div>
+
+<footer class="site no-print">
+  <p>课程表和作息表只存在这台设备的浏览器里（localStorage，键名 <code>kt.kebiao.v1</code>），不上传、不联网、不需要登录；换设备或清理浏览器数据后就看不到了。</p>
+  <p>给家长：填好以后按 A4、缩放 100% 打印贴墙。课程表适合横版，作息表适合竖版；屏幕预览里有几页，打印出来就是几页。</p>
+</footer>
+
+<div class="modal no-print" id="picker" hidden>
+  <div class="picker" role="dialog" aria-modal="true" aria-labelledby="pickerTitle" aria-describedby="pickerWhere">
+    <div class="picker-head">
+      <h2 id="pickerTitle">选择科目</h2>
+      <button class="picker-close" id="pickerClose" type="button" aria-label="关闭科目选择器">×</button>
+    </div>
+    <p class="picker-where" id="pickerWhere"></p>
+    <div class="preset-grid" id="pickerPresets" role="group" aria-label="常用科目"></div>
+    <div class="picker-custom">
+      <label for="pickerCustom">自定义科目</label>
+      <input id="pickerCustom" type="text" maxlength="8" autocomplete="off" aria-label="自定义科目，最多 8 个字" placeholder="也可以直接打字">
+    </div>
+    <div class="picker-actions">
+      <button class="btn" id="pickerClear" type="button">清空这格</button>
+      <button class="btn primary" id="pickerApply" type="button">确定</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script src="../assets/pwa.js"></script>
+</body>
+</html>

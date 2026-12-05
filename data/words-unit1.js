@@ -1,5 +1,5 @@
-/* 示例词表：家庭主题 24 词（人工整理：音标 / 音节 / 词性 / 中文 / 例句）*/
-window.UNIT1={
+/* 示例词表：家庭主题 24 词（人工整理：音标 / 音节 / 词性 / 中文 / 例句） */
+window.UNIT1 = {
  "family": {
   "ipa": "ˈfæməli",
   "syl": "fam·i·ly",
@@ -18,7 +18,7 @@ window.UNIT1={
  },
  "mother": {
   "ipa": "ˈmʌðə(r)",
-  "syl": "moth·er",
+  "syl": "mo·ther",
   "zh": "妈妈",
   "en": "My mother is a teacher.",
   "cn": "我妈妈是老师。",
@@ -50,7 +50,7 @@ window.UNIT1={
  },
  "brother": {
   "ipa": "ˈbrʌðə(r)",
-  "syl": "broth·er",
+  "syl": "bro·ther",
   "zh": "哥哥；弟弟",
   "en": "I have one brother.",
   "cn": "我有一个哥哥。",
@@ -66,7 +66,7 @@ window.UNIT1={
  },
  "grandmother": {
   "ipa": "ˈɡrænmʌðə(r)",
-  "syl": "grand·moth·er",
+  "syl": "grand·mo·ther",
   "zh": "奶奶；外婆",
   "en": "My grandmother makes cakes.",
   "cn": "我奶奶会做蛋糕。",

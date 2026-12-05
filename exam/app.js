@@ -1,0 +1,3122 @@
+/* 测试卷 —— 英语 / 语文 / 数学，纯原生 JS：无框架、无网络请求，按本机教材数据出题。
+   全部 var / function / IIFE（ES5 写法），双击 file:// 也能直接用。
+
+   三科共用一套「五大题 + 档位 + 排版」框架：
+     英语  read / mask / sort / pair / dict          （原有题型，行为不改）
+     语文  zhread / zhsound / zhwordpy(优先) / zhword(回退) / zhlink / zhdict
+     数学  calc / cmp / fill / pic / eq / choose / chain （按单元 kinds 决定哪些大题出现）
+
+   node 里只导出出题和排版逻辑（不碰 DOM），方便跑逻辑测试。
+   纸面尺寸：A4 210×297mm，四边各 14mm → 正文区 182×269mm。
+*/
+(function (global) {
+  'use strict';
+
+  /* ------------------------------------------------------------------ *
+   * 纸面常量（mm）
+   * ------------------------------------------------------------------ */
+  var PAGE_W = 182;                 /* 210 - 左右各 14mm */
+  var PAGE_H = 269;                 /* 297 - 上下各 14mm */
+  var HEAD_H = 24;                  /* 卷头：标题 + 副标题 + 学校/班级/姓名/得分 */
+  var FOOT_H = 8;                   /* 页脚 */
+  var PAGE_BUDGET = PAGE_H - FOOT_H;/* 正文（含卷头）可用高度 */
+  var SEC_HEAD_H = 11.8;            /* 大题标题（9.2mm 行高 + 1.2mm 间距） */
+  var SEC_GAP = 3;                  /* 大题之间的空隙 */
+  var ANS_HEAD_H = 18;              /* 答案页页眉 */
+  var ANS_SEC_HEAD_H = 7;           /* 答案页大题标题 */
+  var ANS_ROW_H = 6.5;              /* 答案行高 */
+  var LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  var CN_NO = '一二三四五六七八九十';
+
+  /* ------------------------------------------------------------------ *
+   * 学科
+   * ------------------------------------------------------------------ */
+  var SUBJECT_META = {
+    en: {
+      name: '英语', title: '英语测试卷', dataKey: 'TEXTBOOKS',
+      empty: '这个范围还没有可用的词条，先在教材数据里补上再出卷。'
+    },
+    zh: {
+      name: '语文', title: '语文测试卷', dataKey: 'TEXTBOOKS_ZH',
+      empty: '这个范围还没有会写字，先在教材数据里补上再出卷。'
+    },
+    math: {
+      name: '数学', title: '数学测试卷', dataKey: 'TEXTBOOKS_MATH',
+      empty: '这个范围还没有可出的题型，先检查教材单元的 kinds。'
+    }
+  };
+  var SUBJECT_ORDER = ['en', 'zh', 'math'];
+
+  /* 自定义题库：bank/ 页面写在本机 localStorage；考试卷只读。
+     任何解析失败都当作「没有题库」，静默回退正式教材。 */
+  var BANK_KEY = 'kt.bank.v1';
+  var BANK_BOOK_PREFIX = 'bank:';
+
+  /* ------------------------------------------------------------------ *
+   * 英语：固定 5 个大题
+   * ------------------------------------------------------------------ */
+  var SECTIONS = [
+    { key: 'read', no: '一', title: '看中文写英文', cols: 2, rowH: 11, ansCols: 4 },
+    { key: 'mask', no: '二', title: '补全单词', cols: 2, rowH: 11.5, ansCols: 4 },
+    { key: 'sort', no: '三', title: '字母排序', cols: 2, rowH: 12, ansCols: 4 },
+    { key: 'pair', no: '四', title: '英汉配对', cols: 1, rowH: 11, ansCols: 2 },
+    { key: 'dict', no: '五', title: '听写清单', cols: 2, rowH: 12, ansCols: 4 }
+  ];
+
+  /* 看图版：前三题不变，第四、五大题换成看图选单词 / 看图补句子。
+     只有本单元「有图标的词」够 6 个（且图标互不重复）时才用这一套；
+     否则仍用上面的英汉配对 + 听写。 */
+  var SCENE_SECTIONS = SECTIONS.slice(0, 3).concat([
+    { key: 'scenePick', no: '四', title: '看图选单词', cols: 2, rowH: 20, ansCols: 2 },
+    { key: 'sceneFill', no: '五', title: '看图补句子', cols: 1, rowH: 20, ansCols: 1 }
+  ]);
+  var SCENE_MIN = 6;          /* 至少 6 个互不重复的图标才出看图题 */
+  var SCENE_ICON_MM = 15;     /* 看图题图标边长（题行 16mm，图标 15mm 留 1mm 余量） */
+  var SCENE_BLANK = '______'; /* 看图补句子的空 */
+
+  /* 语文：固定 5 个大题 */
+  var ZH_SECTIONS = [
+    { key: 'zhread', no: '一', title: '看拼音写汉字', cols: 2, rowH: 11, ansCols: 5 },
+    { key: 'zhsound', no: '二', title: '选正确读音', cols: 1, rowH: 10.5, ansCols: 2 },
+    { key: 'zhword', no: '三', title: '组词', cols: 2, rowH: 11.5, ansCols: 2 },
+    { key: 'zhlink', no: '四', title: '连线', cols: 1, rowH: 10.5, ansCols: 2 },
+    { key: 'zhdict', no: '五', title: '听写', cols: 2, rowH: 12, ansCols: 5 }
+  ];
+
+  /* 第三大题优先出「看拼音写词语」：本单元组词里够 6 个两字词就顶替「组词」，
+     不够就回退原来的组词题，保证任何单元都有卷可出、总分仍是 100。
+     题量 / 分值沿用档位（标准档 6×3=18）；两种题的行高、列数、答案列数一致。 */
+  var ZH_WORD_KEY = 'zhwordpy';
+  var ZH_WORD_TITLE = '看拼音写词语';
+  var ZH_WORD_MIN = 6;
+
+  /* 数学：按单元 kinds 决定哪些大题出现；跳过的题号按出现顺序重排。
+     pic / eq 是看图题：pic 顶替「填一填」的位置（数一数、比多少、看图列式），
+     eq 用于纯加减单元（2 道加法 + 2 道减法）。两者都是固定题量，
+     剩余分值由 planPoints 分给口算等其它大题。 */
+  var MATH_SECTIONS = [
+    { key: 'calc', no: '一', title: '口算', cols: 2, rowH: 11, ansCols: 5 },
+    { key: 'cmp', no: '二', title: '比大小', cols: 2, rowH: 11, ansCols: 4 },
+    { key: 'fill', no: '三', title: '填一填', cols: 2, rowH: 12.5, ansCols: 3 },
+    { key: 'pic', no: '三', title: '看图做题', cols: 2, rowH: 25.7, ansCols: 3 },
+    { key: 'eq', no: '三', title: '看图列式', cols: 2, rowH: 25.7, ansCols: 2 },
+    { key: 'choose', no: '四', title: '选一选', cols: 1, rowH: 13, ansCols: 2 },
+    { key: 'chain', no: '五', title: '算一算', cols: 2, rowH: 11, ansCols: 5 }
+  ];
+
+  var KIND_NAME = {
+    count: '数数', compare: '比大小', order: '第几 / 顺序',
+    add5: '5 以内加法', sub5: '5 以内减法',
+    add10: '10 以内加法', sub10: '10 以内减法',
+    classify: '分类', shapes: '立体图形', mixed: '连加连减'
+  };
+
+  /* 看图题：图标名与 figures.js 对齐；题干里的名字带拼音（走 appendZh） */
+  var PIC_ICONS = ['apple', 'ball', 'star', 'pencil', 'block', 'fish', 'flower'];
+  /* 减法要打叉，实心星星上画黑叉看不清，所以减法不用 star */
+  var PIC_SUB_ICONS = ['apple', 'ball', 'pencil', 'block', 'fish', 'flower'];
+  var PIC_ICON_CN = {
+    apple: '苹果', ball: '球', star: '星星', pencil: '铅笔',
+    block: '方块', fish: '鱼', flower: '花'
+  };
+  var PIC_COUNT = 6;               /* 看图做题固定 6 题（三小类各 2 题） */
+  var PIC_PTS = 3;                 /* 每题 3 分 → 18 分 */
+  var EQ_COUNT = 4;                /* 纯加减单元：看图列式固定 4 题 */
+  var EQ_PTS = 4;                  /* 每题 4 分 → 16 分，其余并入口算 */
+  var FIG_MAX_W = 79.5;            /* 半栏正文宽约 80mm，留 0.5mm 余量 */
+  var FIG_SIZE = 8;                /* 与 figures.js 默认值一致 */
+  var FIG_ROW_GAP = 1;
+  var FIG_PAD = 0.6;
+  var FIG_TEXT_H = 6.5;            /* 题干行 */
+  var FIG_TEXT_GAP = 1;            /* 图与题干之间 */
+
+  /* 一题图占多高：图（n 行图标）+ 题干行。作为排版上界，
+     图标因 maxW 缩小时只会更矮，不会撑破。 */
+  function figItemHeight(rowCount) {
+    var k = rowCount || 1;
+    return round1(FIG_PAD * 2 + k * FIG_SIZE + (k - 1) * FIG_ROW_GAP +
+      FIG_TEXT_GAP + FIG_TEXT_H);
+  }
+
+  /* 三档：题量不同，但总分都是 100（简单档单题分值更高）。
+     counts / pts / rowH = 无图标时（配对 + 听写）五个大题；
+     sceneCounts / scenePts / sceneRowH = 有图标时（看图选单词 + 看图补句子）。
+     两套都保证 100 分；标准档有图标时 6×2 + 3×2 = 18，接上前面 82 分。 */
+  var LEVELS = [
+    { id: 'easy', name: '简单', counts: [8, 6, 4, 4, 4], pts: [5, 4, 4, 3, 2],
+      rowH: [10, 10.5, 11, 10, 11],
+      sceneCounts: [8, 6, 4, 4, 2], scenePts: [5, 4, 4, 3, 4],
+      sceneRowH: [10, 10.5, 11, 16, 16],
+      desc: '26 题，单题分值高，适合第一次做整卷' },
+    { id: 'standard', name: '标准', counts: [10, 8, 6, 6, 6], pts: [4, 3, 3, 2, 1],
+      rowH: [10, 10.5, 11, 10, 11],
+      sceneCounts: [10, 8, 6, 6, 3], scenePts: [4, 3, 3, 2, 2],
+      sceneRowH: [10, 10.5, 11, 16, 16],
+      desc: '36 题，五种题型各就各位' },
+    { id: 'hard', name: '加强', counts: [12, 10, 8, 8, 8], pts: [4, 2, 2, 1, 1],
+      rowH: [8.2, 8.5, 9, 8, 10],
+      sceneCounts: [12, 10, 8, 6, 5], scenePts: [4, 2, 2, 1, 2],
+      sceneRowH: [8.2, 8.5, 9, 16, 16],
+      desc: '46 题，题量更大，单题分值低' }
+  ];
+  var LEVEL_MAP = {};
+  LEVELS.forEach(function (lv) { LEVEL_MAP[lv.id] = lv; });
+
+  var EXAM_NAME = { unit: '单元测试', mid: '期中测试', final: '期末测试' };
+
+  /* ------------------------------------------------------------------ *
+   * 小工具
+   * ------------------------------------------------------------------ */
+  function makeRnd(seed) {
+    var s = (seed >>> 0) || 0x9e3779b9;
+    return function () {
+      s ^= s << 13; s >>>= 0;
+      s ^= s >>> 17;
+      s ^= s << 5; s >>>= 0;
+      return s / 4294967296;
+    };
+  }
+
+  function shuffleInPlace(a, rnd) {
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(rnd() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function shuffled(a, rnd) { return shuffleInPlace(a.slice(), rnd); }
+
+  function round1(n) { return Math.round(n * 10) / 10; }
+
+  function hashStr(s) {
+    var h = 2166136261;
+    for (var i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = (h * 16777619) >>> 0;
+    }
+    return h >>> 0;
+  }
+
+  function ri(rnd, lo, hi) {
+    if (hi < lo) { var t = lo; lo = hi; hi = t; }
+    return lo + Math.floor(rnd() * (hi - lo + 1));
+  }
+
+  function normSeed(raw) {
+    var seed = parseInt(raw, 10);
+    if (isNaN(seed) || seed <= 0) seed = 1;
+    return seed >>> 0;
+  }
+
+  function isPinyinUnit(u) {
+    return !!(u && u.pinyin && (!u.chars || !u.chars.length));
+  }
+  function unitHasChars(u) { return !!(u && u.chars && u.chars.length >= 6); }
+
+  /* ------------------------------------------------------------------ *
+   * 英语词条：字符串 / 对象都收；缺中文时用 cn、en 兜底，都没有就跳过
+   * ------------------------------------------------------------------ */
+  function normalizeWord(it) {
+    var w = (typeof it === 'string') ? it : (it && it.w);
+    if (!w) return null;
+    w = String(w).replace(/\s+/g, ' ').trim();
+    if (!w) return null;
+    var zh = '';
+    if (it && typeof it === 'object') zh = it.zh || it.cn || it.en || '';
+    zh = String(zh).replace(/\s+/g, ' ').trim();
+    if (!zh) return null;
+    return { w: w, key: w.toLowerCase(), zh: zh };
+  }
+
+  function buildPool(picked) {
+    var out = [], seen = {};
+    (picked || []).forEach(function (p) {
+      var words = (p.unit && p.unit.words) || [];
+      words.forEach(function (raw) {
+        var o = normalizeWord(raw);
+        if (!o || seen[o.key]) return;
+        seen[o.key] = 1;
+        out.push(o);
+      });
+    });
+    return out;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 英语看图题：scene-icons.js 提供图标。
+   * 只有「图标互不重复、且至少 6 个」的单元才切换第四、五大题；
+   * 否则保留英汉配对 + 听写（旧卷子行为不变）。
+   * ------------------------------------------------------------------ */
+  function sceneAPI() {
+    var root = (typeof window !== 'undefined') ? window :
+      (typeof globalThis !== 'undefined' ? globalThis : null);
+    if (root && root.EXAM_SCENE) return root.EXAM_SCENE;
+    if (global && global.EXAM_SCENE) return global.EXAM_SCENE;
+    return null;
+  }
+
+  function sceneIconOf(word) {
+    var S = sceneAPI();
+    if (!S) return '';
+    if (typeof S.iconName === 'function') return S.iconName(word) || '';
+    var k = String(word == null ? '' : word).replace(/\s+/g, ' ').trim().toLowerCase();
+    return (S.SCENE_MAP && S.SCENE_MAP[k]) || '';
+  }
+
+  /* 每个图标只留一个代表词，避免「妈妈 / mum」这类同义词
+     在选项里出现两张一模一样的图。 */
+  function sceneUniqueWords(pool) {
+    var seen = {}, out = [];
+    (pool || []).forEach(function (w) {
+      var icon = sceneIconOf(w.w);
+      if (!icon || seen[icon]) return;
+      seen[icon] = 1;
+      out.push(w);
+    });
+    return out;
+  }
+
+  function sceneIconCount(pool) {
+    return sceneUniqueWords(pool).length;
+  }
+
+  function sceneEnabled(pool) {
+    return sceneIconCount(pool) >= SCENE_MIN;
+  }
+
+  /* 看图补句子的模板：按图标语义挑，答案就是词表里的原词。
+     单数人物 This is my ___. / 动物 This is a ___. / 文具 This is my ___.
+     水果、橡皮用 an；太阳 I can see the ___.；复数用 These are my ___.
+     或 I like ___.，保证句子读得通。 */
+  function sceneIconGroup(icon) {
+    if (icon === 'family' || icon === 'parents' || icon === 'father' ||
+      icon === 'mother' || icon === 'brother' || icon === 'sister' ||
+      icon === 'grandma' || icon === 'grandpa') return 'people';
+    if (icon === 'dog' || icon === 'cat' || icon === 'bird' || icon === 'fish' ||
+      icon === 'rabbit' || icon === 'hamster' || icon === 'tortoise') return 'animal';
+    if (icon === 'apple' || icon === 'banana') return 'food';
+    if (icon === 'sun') return 'nature';
+    return 'thing';
+  }
+
+  function sceneIsPlural(word) {
+    var k = String(word == null ? '' : word).replace(/\s+/g, ' ').trim().toLowerCase();
+    if (!/s$/.test(k) || k === 'fish') return false;
+    return !!sceneIconOf(k); /* SCENE_MAP 里以 s 结尾的已知词都是复数 */
+  }
+
+  function sceneSentenceTemplate(word) {
+    var icon = sceneIconOf(word);
+    var group = sceneIconGroup(icon);
+    if (sceneIsPlural(word)) {
+      if (group === 'people') {
+        if (icon === 'family') return 'These are ' + SCENE_BLANK + '.';
+        return 'These are my ' + SCENE_BLANK + '.';
+      }
+      return 'I like ' + SCENE_BLANK + '.';
+    }
+    if (group === 'people') return 'This is my ' + SCENE_BLANK + '.';
+    if (group === 'nature') return 'I can see the ' + SCENE_BLANK + '.';
+    if (icon === 'apple' || icon === 'eraser') return 'This is an ' + SCENE_BLANK + '.';
+    if (group === 'animal' || group === 'food') return 'This is a ' + SCENE_BLANK + '.';
+    return 'This is my ' + SCENE_BLANK + '.';
+  }
+
+  function sceneSentence(word) {
+    var tpl = sceneSentenceTemplate(word);
+    return { text: tpl, answer: tpl.replace(SCENE_BLANK, String(word)) };
+  }
+
+  function buildScenePick(sec, words, sceneWords, rnd) {
+    sec.items = words.map(function (w, i) {
+      var icon = sceneIconOf(w.w);
+      var wrong = [];
+      var candidates = shuffled(sceneWords.filter(function (x) {
+        return x.key !== w.key && sceneIconOf(x.w) !== icon;
+      }), rnd);
+      for (var k = 0; k < candidates.length && wrong.length < 2; k++) {
+        wrong.push(candidates[k]);
+      }
+      var opts = [{ text: w.w, ok: true }];
+      wrong.forEach(function (x) { opts.push({ text: x.w, ok: false }); });
+      shuffleInPlace(opts, rnd);
+
+      var ansLetter = 'A', ansText = w.w;
+      opts.forEach(function (o, j) {
+        o.letter = LETTERS.charAt(j);
+        if (o.ok) { ansLetter = o.letter; ansText = o.text; }
+      });
+      return {
+        n: i + 1, w: w.w, key: w.key, zh: w.zh,
+        opts: opts, ansLetter: ansLetter, ansText: ansText, ansWord: w.w
+      };
+    });
+  }
+
+  function buildSceneFill(sec, words) {
+    sec.items = words.map(function (w, i) {
+      var s = sceneSentence(w.w);
+      return {
+        n: i + 1, w: w.w, key: w.key, zh: w.zh,
+        sentence: s.text, ansText: s.answer, ansWord: w.w
+      };
+    });
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 单元范围（通用）：单元测试 1 个；期中前一半（向上取整）；期末全部
+   * ------------------------------------------------------------------ */
+  function allUnits(book) {
+    var raw = (book && book.units) || [];
+    return raw.map(function (u, i) {
+      return { unit: u || {}, no: (u && u.no != null ? u.no : i + 1), idx: i };
+    });
+  }
+  function pickUnits(book, examType, unitIndex) {
+    var list = allUnits(book);
+    if (!list.length) return [];
+    if (examType === 'unit') {
+      var k = parseInt(unitIndex, 10);
+      if (isNaN(k) || k < 0) k = 0;
+      if (k >= list.length) k = list.length - 1;
+      return [list[k]];
+    }
+    if (examType === 'mid') {
+      return list.slice(0, Math.max(1, Math.ceil(list.length / 2)));
+    }
+    return list.slice();
+  }
+
+  function firstNo(picked) { return picked.length ? picked[0].no : ''; }
+  function lastNo(picked) { return picked.length ? picked[picked.length - 1].no : ''; }
+
+  function rangeLabel(picked, examType) {
+    if (!picked.length) return '没有可用单元';
+    var first = picked[0];
+    var last = picked[picked.length - 1];
+    if (first.unit && first.unit.bank) {
+      var firstName = first.unit.name || '自定义单元';
+      if (examType === 'unit') return firstName;
+      if (examType === 'mid') {
+        return firstName + ' ～ ' + (last.unit.name || '自定义单元') +
+          '（前 ' + picked.length + ' 个单元）';
+      }
+      return '全部 ' + picked.length + ' 个单元';
+    }
+    if (examType === 'unit') {
+      var u = picked[0];
+      return 'Unit ' + u.no + (u.unit && u.unit.title ? ' · ' + u.unit.title : '');
+    }
+    if (examType === 'mid') {
+      return 'Unit ' + firstNo(picked) + '–' + lastNo(picked) + '（前 ' + picked.length + ' 个单元）';
+    }
+    return '全册 ' + picked.length + ' 个单元';
+  }
+  function rangeShort(picked, examType) {
+    if (!picked.length) return '—';
+    if (picked[0].unit && picked[0].unit.bank) {
+      var shortBankName = function (p) {
+        var n = String((p.unit && p.unit.name) || '自定义单元');
+        return n.length > 12 ? n.slice(0, 12) + '…' : n;
+      };
+      if (examType === 'unit') return shortBankName(picked[0]);
+      if (examType === 'mid') {
+        return shortBankName(picked[0]) + '–' + shortBankName(picked[picked.length - 1]);
+      }
+      return '全册';
+    }
+    if (examType === 'unit') return 'Unit ' + firstNo(picked);
+    if (examType === 'mid') return 'Unit ' + firstNo(picked) + '–' + lastNo(picked);
+    return '全册';
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 抽词：同卷尽量不重复；一个单元词不够时，先在本单元里绕圈，
+   *       不跨单元（单元测试必须只出该单元的词）。
+   * ------------------------------------------------------------------ */
+  function drawWords(pool, rnd, count, used) {
+    var picked = [], local = {};
+    if (!pool.length || count <= 0) return picked;
+
+    function take(list) {
+      for (var i = 0; i < list.length && picked.length < count; i++) {
+        var w = list[i];
+        if (local[w.key]) continue;
+        local[w.key] = 1;
+        used[w.key] = 1;
+        picked.push(w);
+      }
+    }
+
+    /* 第一轮：全卷没用过的词 */
+    take(shuffled(pool.filter(function (w) { return !used[w.key]; }), rnd));
+    /* 第二轮：本大题还没用过的词（词池跨过大题时） */
+    if (picked.length < count) {
+      take(shuffled(pool.filter(function (w) { return !local[w.key]; }), rnd));
+    }
+    /* 第三轮：词真的不够（比如 Unit 2 只有 4 个词），允许同一大题重复，
+       每轮重置 local，保证不会死循环 */
+    var guard = 0;
+    while (picked.length < count && guard < 80) {
+      guard++;
+      var before = picked.length;
+      take(shuffled(pool, rnd));
+      if (picked.length === before) local = {};
+    }
+    return picked;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 英语补全：按词形确定性地挖 1–2 个字母，空格、连字符原样保留
+   * ------------------------------------------------------------------ */
+  function isVowel(ch) { return /[aeiou]/i.test(ch); }
+
+  function maskWord(w) {
+    w = String(w || '');
+    var idx = [], i;
+    for (i = 0; i < w.length; i++) {
+      if (/[A-Za-z]/.test(w.charAt(i))) idx.push(i);
+    }
+    if (!idx.length) return w;
+
+    var want = idx.length >= 5 ? 2 : 1;
+    var inner = idx.slice(1, idx.length - 1);
+    if (!inner.length) inner = idx.slice();
+
+    var h = hashStr(w.toLowerCase());
+    var vowels = [], others = [];
+    inner.forEach(function (k) {
+      if (isVowel(w.charAt(k))) vowels.push(k); else others.push(k);
+    });
+    function order(a) {
+      var b = a.slice();
+      for (var j = b.length - 1; j > 0; j--) {
+        var k = (h + j * 31) % (j + 1);
+        var t = b[j]; b[j] = b[k]; b[k] = t;
+      }
+      return b;
+    }
+
+    /* 优先挖元音，元音不够再挖辅音；挖的位置本身也与词绑定 */
+    var queue = order(vowels).concat(order(others));
+    var take = Math.min(want, queue.length);
+    var out = w.split('');
+    for (i = 0; i < take; i++) out[queue[i]] = '_';
+    return out.join('');
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 英语字母排序：字母打乱，空格保留成空位（显示为 ␣），连字符/撇号原位保留
+   * ------------------------------------------------------------------ */
+  function splitSlots(w) {
+    var slots = [], letters = [];
+    for (var i = 0; i < w.length; i++) {
+      var ch = w.charAt(i);
+      if (/[A-Za-z]/.test(ch)) {
+        slots.push({ type: 'L', ch: ch });
+        letters.push(ch);
+      } else {
+        slots.push({ type: 'S', ch: ch });
+      }
+    }
+    return { slots: slots, letters: letters };
+  }
+
+  function scramble(w, rnd) {
+    var parts = splitSlots(String(w || ''));
+    var order = parts.letters.slice();
+
+    if (order.length > 1) {
+      var distinct = false;
+      for (var i = 1; i < order.length; i++) {
+        if (order[i] !== order[0]) { distinct = true; break; }
+      }
+      /* 打乱后如果和原词一模一样，再打乱；同一个 seed 结果稳定 */
+      if (distinct) {
+        for (var attempt = 0; attempt < 10; attempt++) {
+          shuffleInPlace(order, rnd);
+          if (order.join('') !== parts.letters.join('')) break;
+        }
+        /* 兜底：极端情况下仍和原词同序，就交换前两个不同的字母 */
+        if (order.join('') === parts.letters.join('')) {
+          for (var k = 0; k < order.length - 1; k++) {
+            if (order[k] !== order[k + 1]) {
+              var t = order[k]; order[k] = order[k + 1]; order[k + 1] = t;
+              break;
+            }
+          }
+        }
+      }
+    }
+
+    var out = [], li = 0;
+    parts.slots.forEach(function (s) {
+      if (s.type === 'L') out.push(order[li++]);
+      else if (s.ch === ' ') out.push('␣');
+      else out.push(s.ch);
+    });
+    return { letters: order.slice(), display: out.join(', ') };
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 英语配对：左列英文、右列中文（A、B、C…）；答案页记下每题的字母
+   * ------------------------------------------------------------------ */
+  function sameOrder(items, right) {
+    if (items.length !== right.length) return false;
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].zh !== right[i].zh) return false;
+    }
+    return true;
+  }
+  function allSameZh(right) {
+    for (var i = 1; i < right.length; i++) {
+      if (right[i].zh !== right[0].zh) return false;
+    }
+    return true;
+  }
+
+  function buildPair(sec, rnd) {
+    var right = sec.items.map(function (it) {
+      return { w: it.w, zh: it.zh, letter: '' };
+    });
+    shuffleInPlace(right, rnd);
+
+    var tries = 0;
+    while (tries < 6 && right.length > 1 && !allSameZh(right) && sameOrder(sec.items, right)) {
+      shuffleInPlace(right, rnd);
+      tries++;
+    }
+    right.forEach(function (r, i) { r.letter = LETTERS.charAt(i); });
+    sec.right = right;
+
+    var used = {};
+    sec.items.forEach(function (it) {
+      for (var j = 0; j < right.length; j++) {
+        if (!used[j] && right[j].zh === it.zh) {
+          it.letter = right[j].letter;
+          used[j] = 1;
+          break;
+        }
+      }
+      if (!it.letter) it.letter = right.length ? right[0].letter : 'A';
+    });
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 英语出卷
+   * ------------------------------------------------------------------ */
+  function buildItems(sec, words, rnd) {
+    sec.items = words.map(function (w, i) {
+      var it = { n: i + 1, w: w.w, key: w.key, zh: w.zh };
+      if (sec.key === 'mask') it.mask = maskWord(w.w);
+      if (sec.key === 'sort') {
+        var sc = scramble(w.w, rnd);
+        it.letters = sc.letters;
+        it.display = sc.display;
+      }
+      return it;
+    });
+    if (sec.key === 'pair') buildPair(sec, rnd);
+  }
+
+  function buildPaper(book, opts) {
+    opts = opts || {};
+    var level = LEVEL_MAP[opts.level] || LEVEL_MAP.standard;
+    var examType = (opts.examType === 'mid' || opts.examType === 'final') ? opts.examType : 'unit';
+    var picked = pickUnits(book, examType, opts.unitIndex);
+    var pool = buildPool(picked);
+
+    var seed = normSeed(opts.seed);
+    var rnd = makeRnd(seed);
+    var used = {};
+
+    /* 图标够 6 个（互不重复）→ 第四、五大题换成看图题 */
+    var iconCount = sceneIconCount(pool);
+    var useScene = iconCount >= SCENE_MIN;
+    var sceneWords = useScene ? sceneUniqueWords(pool) : [];
+    var defs = useScene ? SCENE_SECTIONS : SECTIONS;
+
+    var secs = defs.map(function (def, i) {
+      var count = useScene ? level.sceneCounts[i] : level.counts[i];
+      var pts = useScene ? level.scenePts[i] : level.pts[i];
+      var rowH = useScene ? level.sceneRowH[i] : level.rowH[i];
+      return {
+        key: def.key, no: def.no, title: def.title,
+        cols: def.cols, rowH: rowH || def.rowH, ansCols: def.ansCols,
+        count: count, pts: pts, total: count * pts,
+        items: [], right: null
+      };
+    });
+
+    secs.forEach(function (sec) {
+      if (sec.key === 'scenePick') {
+        buildScenePick(sec, drawWords(sceneWords, rnd, sec.count, used), sceneWords, rnd);
+      } else if (sec.key === 'sceneFill') {
+        buildSceneFill(sec, drawWords(sceneWords, rnd, sec.count, used));
+      } else {
+        buildItems(sec, drawWords(pool, rnd, sec.count, used), rnd);
+      }
+    });
+
+    var totalQ = 0, score = 0;
+    secs.forEach(function (sec) { totalQ += sec.items.length; score += sec.total; });
+
+    return {
+      meta: {
+        subject: 'en',
+        examType: examType,
+        examName: EXAM_NAME[examType],
+        levelId: level.id,
+        levelName: level.name,
+        seed: seed,
+        withAnswers: !!opts.answers,
+        bookId: (book && book.id) || '',
+        bookName: (book && book.name) || '教材',
+        unitCount: picked.length,
+        wordCount: pool.length,
+        scene: useScene,
+        sceneIconCount: iconCount,
+        rangeLabel: rangeLabel(picked, examType),
+        rangeShort: rangeShort(picked, examType),
+        score: score,
+        totalQ: totalQ
+      },
+      sections: secs,
+      pages: layoutPages(secs),
+      answer: { height: answerHeight(secs), pages: 1 },
+      totalQ: totalQ,
+      score: score
+    };
+  }
+
+  /* ================================================================== *
+   * 语文
+   * ================================================================== */
+
+  function writableUnits(book) {
+    return allUnits(book).filter(function (p) { return unitHasChars(p.unit); });
+  }
+
+  /* 语文选单元：期中＝有写字单元的前一半；期末＝全部有写字单元；
+     单元测试如果点到拼音单元，退到第一个有写字的单元（拼音单元不能出卷）。 */
+  function pickZhUnits(book, examType, unitIndex) {
+    var list = allUnits(book);
+    if (!list.length) return [];
+    if (examType === 'unit') {
+      var k = parseInt(unitIndex, 10);
+      if (isNaN(k) || k < 0) k = 0;
+      if (k >= list.length) k = list.length - 1;
+      if (unitHasChars(list[k].unit)) return [list[k]];
+      var w = writableUnits(book);
+      return w.length ? [w[0]] : [];
+    }
+    var wlist = writableUnits(book);
+    if (!wlist.length) return [];
+    if (examType === 'mid') {
+      return wlist.slice(0, Math.max(1, Math.ceil(wlist.length / 2)));
+    }
+    return wlist;
+  }
+
+  function zhPool(picked) {
+    var out = [], seen = {};
+    (picked || []).forEach(function (p) {
+      var chars = (p.unit && p.unit.chars) || [];
+      chars.forEach(function (raw) {
+        if (!raw || !raw.c) return;
+        var c = String(raw.c).trim();
+        var py = String(raw.py || '').trim();
+        if (!c || !py || seen[c]) return;
+        seen[c] = 1;
+        var words = [];
+        (raw.words || []).forEach(function (w) {
+          w = String(w || '').trim();
+          if (w) words.push(w);
+        });
+        out.push({ c: c, py: py, words: words, note: raw.note || '' });
+      });
+    });
+    return out;
+  }
+
+  /* 语文「看拼音写词语」：本单元 chars[].words 里的两字词，去重后按字拼拼音。
+     字的拼音先查单元里的 py，缺的用 window.PINYIN 兜底（node 里是 globalThis.PINYIN），
+     两字都查不到的词直接跳过。 */
+  function zhPinyinTable() {
+    if (typeof window !== 'undefined' && window && window.PINYIN) return window.PINYIN;
+    if (typeof globalThis !== 'undefined' && globalThis && globalThis.PINYIN) return globalThis.PINYIN;
+    if (global && global.PINYIN) return global.PINYIN;
+    return null;
+  }
+
+  function zhUnitPyMap(picked) {
+    var map = {};
+    (picked || []).forEach(function (p) {
+      var chars = (p.unit && p.unit.chars) || [];
+      chars.forEach(function (raw) {
+        if (!raw || !raw.c) return;
+        var c = String(raw.c).trim();
+        var py = String(raw.py || '').trim();
+        if (c && py && !map[c]) map[c] = py;
+      });
+    });
+    return map;
+  }
+
+  function zhCharPinyin(ch, unitMap, table) {
+    if (unitMap && unitMap[ch]) return unitMap[ch];
+    if (!table || !table[ch]) return '';
+    var v = table[ch];
+    return Array.isArray(v) ? (v[0] || '') : v;
+  }
+
+  /* 返回 [{ w: '天空', py: 'tiān kōng' }]，按出现顺序去重。
+     两字都必须是汉字；拼音缺一个就整词跳过。 */
+  function zhWordBank(picked) {
+    var unitMap = zhUnitPyMap(picked);
+    var table = zhPinyinTable();
+    var out = [], seen = {};
+    (picked || []).forEach(function (p) {
+      var chars = (p.unit && p.unit.chars) || [];
+      chars.forEach(function (raw) {
+        var words = (raw && raw.words) || [];
+        words.forEach(function (rawWord) {
+          var w = String(rawWord == null ? '' : rawWord).replace(/\s+/g, '');
+          if (!/^[\u4e00-\u9fa5]{2}$/.test(w) || seen[w]) return;
+          var py1 = zhCharPinyin(w.charAt(0), unitMap, table);
+          var py2 = zhCharPinyin(w.charAt(1), unitMap, table);
+          if (!py1 || !py2) return;
+          seen[w] = 1;
+          out.push({ w: w, py: py1 + ' ' + py2 });
+        });
+      });
+    });
+    return out;
+  }
+
+  /* 词不够就返回 null，让 buildZhPaper 回退「组词」。
+     要求至少 ZH_WORD_MIN 个（6 个），加强档题量 8 时也要求够 8 个，
+     避免为了凑题重复出词或改小分值。 */
+  function buildZhWordPyItems(picked, rnd, count) {
+    var bank = zhWordBank(picked);
+    var need = Math.max(ZH_WORD_MIN, count || 0);
+    if (bank.length < need) return null;
+    return shuffled(bank, rnd).slice(0, count).map(function (it, i) {
+      return { n: i + 1, w: it.w, py: it.py };
+    });
+  }
+
+  /* 抽字：和英语抽词同一套「先不重复、再循环」策略 */
+  function drawChars(pool, rnd, count, used) {
+    var picked = [], local = {};
+    if (!pool.length || count <= 0) return picked;
+
+    function take(list) {
+      for (var i = 0; i < list.length && picked.length < count; i++) {
+        var w = list[i];
+        if (local[w.c]) continue;
+        local[w.c] = 1;
+        used[w.c] = 1;
+        picked.push(w);
+      }
+    }
+
+    take(shuffled(pool.filter(function (w) { return !used[w.c]; }), rnd));
+    if (picked.length < count) {
+      take(shuffled(pool.filter(function (w) { return !local[w.c]; }), rnd));
+    }
+    var guard = 0;
+    while (picked.length < count && guard < 80) {
+      guard++;
+      var before = picked.length;
+      take(shuffled(pool, rnd));
+      if (picked.length === before) local = {};
+    }
+    return picked;
+  }
+
+  /* 连线专用：同一组里拼音必须唯一，否则孩子分不清该连哪个 */
+  function drawCharsUniquePy(pool, rnd, count, used) {
+    var picked = [], local = {}, pySeen = {};
+
+    function take(list, requireUniquePy) {
+      for (var i = 0; i < list.length && picked.length < count; i++) {
+        var w = list[i];
+        if (local[w.c]) continue;
+        if (requireUniquePy && pySeen[w.py]) continue;
+        local[w.c] = 1;
+        pySeen[w.py] = 1;
+        used[w.c] = 1;
+        picked.push(w);
+      }
+    }
+
+    take(shuffled(pool.filter(function (w) { return !used[w.c]; }), rnd), true);
+    if (picked.length < count) {
+      take(shuffled(pool.filter(function (w) { return !local[w.c]; }), rnd), true);
+    }
+    var guard = 0;
+    while (picked.length < count && guard < 40) {
+      guard++;
+      var before = picked.length;
+      take(shuffled(pool, rnd), false);
+      if (picked.length === before) local = {};
+    }
+    return picked;
+  }
+
+  /* 选读音的干扰项：从其它字的拼音里取，彼此不重复，也不等于正确读音 */
+  function pickDistractors(correct, pool, allPool, rnd) {
+    var seen = {}, out = [];
+    seen[correct] = 1;
+    var sources = [shuffled(pool, rnd), shuffled(allPool, rnd)];
+    for (var s = 0; s < sources.length && out.length < 2; s++) {
+      var list = sources[s];
+      for (var i = 0; i < list.length && out.length < 2; i++) {
+        var py = list[i].py;
+        if (!py || seen[py]) continue;
+        seen[py] = 1;
+        out.push(py);
+      }
+    }
+    /* 数据里拼音足够多；真遇到只有一个字的极端数据时，用声调变体兜底，
+       保证每题仍有三个不同的选项 */
+    if (out.length < 2) {
+      var syl = String(correct).replace(/[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/g, 'a');
+      var fills = [syl + 'ā', syl + 'á', syl + 'ǎ', syl + 'à'];
+      for (var k = 0; k < fills.length && out.length < 2; k++) {
+        if (!seen[fills[k]]) { seen[fills[k]] = 1; out.push(fills[k]); }
+      }
+    }
+    return out;
+  }
+
+  function buildZhSoundItems(chars, pool, allPool, rnd) {
+    return chars.map(function (ch, i) {
+      var ds = pickDistractors(ch.py, pool, allPool, rnd);
+      var opts = [{ py: ch.py, ok: true }, { py: ds[0] || ('m' + i), ok: false }, { py: ds[1] || ('b' + i), ok: false }];
+      shuffleInPlace(opts, rnd);
+      var correctOpt = null;
+      opts.forEach(function (o, j) {
+        o.letter = LETTERS.charAt(j);
+        if (o.ok) correctOpt = o;
+      });
+      return {
+        n: i + 1, c: ch.c, py: ch.py, opts: opts,
+        ansLetter: correctOpt ? correctOpt.letter : 'A'
+      };
+    });
+  }
+
+  function buildZhLink(sec, chars, rnd) {
+    var items = chars.map(function (ch, i) {
+      return { n: i + 1, c: ch.c, py: ch.py, letter: '' };
+    });
+    var right = items.map(function (it) {
+      return { c: it.c, py: it.py, letter: '' };
+    });
+    shuffleInPlace(right, rnd);
+
+    var tries = 0;
+    while (tries < 6 && right.length > 1 && samePyOrder(items, right)) {
+      shuffleInPlace(right, rnd);
+      tries++;
+    }
+    right.forEach(function (r, i) { r.letter = LETTERS.charAt(i); });
+
+    var used = {};
+    items.forEach(function (it) {
+      for (var j = 0; j < right.length; j++) {
+        if (!used[j] && right[j].py === it.py) {
+          it.letter = right[j].letter;
+          used[j] = 1;
+          break;
+        }
+      }
+      if (!it.letter) it.letter = right.length ? right[0].letter : 'A';
+    });
+    sec.items = items;
+    sec.right = right;
+  }
+
+  function samePyOrder(items, right) {
+    if (items.length !== right.length) return false;
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].py !== right[i].py) return false;
+    }
+    return true;
+  }
+
+  function zhRangeLabel(picked, examType) {
+    if (!picked.length) return '没有可出卷的写字单元';
+    var first = picked[0].unit.name || ('第 ' + (picked[0].idx + 1) + ' 单元');
+    var last = picked[picked.length - 1].unit.name || ('第 ' + (picked[picked.length - 1].idx + 1) + ' 单元');
+    if (examType === 'unit') return first;
+    if (examType === 'mid') return first + ' ～ ' + last + '（前 ' + picked.length + ' 个写字单元）';
+    return '全册 ' + picked.length + ' 个写字单元';
+  }
+  function zhRangeShort(picked, examType) {
+    if (!picked.length) return '—';
+    function shortName(p) {
+      var n = p.unit.name || ('第 ' + (p.idx + 1) + ' 单元');
+      return String(n).split(' · ')[0];
+    }
+    if (examType === 'unit') return shortName(picked[0]);
+    if (examType === 'mid') return shortName(picked[0]) + '–' + shortName(picked[picked.length - 1]);
+    return '全册';
+  }
+
+  function buildZhPaper(book, opts) {
+    opts = opts || {};
+    var level = LEVEL_MAP[opts.level] || LEVEL_MAP.standard;
+    var examType = (opts.examType === 'mid' || opts.examType === 'final') ? opts.examType : 'unit';
+    var picked = pickZhUnits(book, examType, opts.unitIndex);
+    var pool = zhPool(picked);
+    var allPool = zhPool(writableUnits(book));
+    var seed = normSeed(opts.seed);
+
+    if (!pool.length) {
+      return emptyPaper('zh', book, examType, level, seed, picked, opts);
+    }
+
+    var rnd = makeRnd(seed);
+    var used = {};
+
+    var secs = ZH_SECTIONS.map(function (def, i) {
+      var count = level.counts[i];
+      var pts = level.pts[i];
+      return {
+        key: def.key, no: def.no, title: def.title,
+        cols: def.cols, rowH: def.rowH, ansCols: def.ansCols,
+        count: count, pts: pts, total: count * pts,
+        items: [], right: null
+      };
+    });
+
+    /* 一、看拼音写汉字 */
+    var readChars = drawChars(pool, rnd, secs[0].count, used);
+    secs[0].items = readChars.map(function (ch, i) {
+      return { n: i + 1, c: ch.c, py: ch.py };
+    });
+
+    /* 二、选正确读音 */
+    var soundChars = drawChars(pool, rnd, secs[1].count, used);
+    secs[1].items = buildZhSoundItems(soundChars, pool, allPool, rnd);
+
+    /* 三、看拼音写词语；本单元两字词不足 6 个就回退「组词」 */
+    var wordPyItems = buildZhWordPyItems(picked, rnd, secs[2].count);
+    if (wordPyItems) {
+      secs[2].key = ZH_WORD_KEY;
+      secs[2].title = ZH_WORD_TITLE;
+      secs[2].items = wordPyItems;
+    } else {
+      var wordChars = drawChars(pool, rnd, secs[2].count, used);
+      secs[2].items = wordChars.map(function (ch, i) {
+        var words = ch.words.slice(0, 2);
+        if (!words.length) words = [ch.c];
+        return { n: i + 1, c: ch.c, words: words };
+      });
+    }
+
+    /* 四、连线 */
+    var linkChars = drawCharsUniquePy(pool, rnd, secs[3].count, used);
+    buildZhLink(secs[3], linkChars, rnd);
+
+    /* 五、听写 */
+    var dictChars = drawChars(pool, rnd, secs[4].count, used);
+    secs[4].items = dictChars.map(function (ch, i) {
+      return { n: i + 1, c: ch.c, py: ch.py };
+    });
+
+    var totalQ = 0, score = 0;
+    secs.forEach(function (sec) { totalQ += sec.items.length; score += sec.total; });
+
+    return {
+      meta: {
+        subject: 'zh',
+        examType: examType,
+        examName: EXAM_NAME[examType],
+        levelId: level.id,
+        levelName: level.name,
+        seed: seed,
+        withAnswers: !!opts.answers,
+        bookId: (book && book.id) || '',
+        bookName: (book && book.name) || '教材',
+        unitCount: picked.length,
+        charCount: pool.length,
+        rangeLabel: zhRangeLabel(picked, examType),
+        rangeShort: zhRangeShort(picked, examType),
+        score: score,
+        totalQ: totalQ
+      },
+      sections: secs,
+      pages: layoutPages(secs),
+      answer: { height: answerHeight(secs), pages: 1 },
+      totalQ: totalQ,
+      score: score
+    };
+  }
+
+  /* ================================================================== *
+   * 数学
+   * ================================================================== */
+
+  function pickMathUnits(book, examType, unitIndex) {
+    var list = allUnits(book);
+    if (!list.length) return [];
+    if (examType === 'unit') {
+      var k = parseInt(unitIndex, 10);
+      if (isNaN(k) || k < 0) k = 0;
+      if (k >= list.length) k = list.length - 1;
+      return [list[k]];
+    }
+    if (examType === 'mid') return list.slice(0, Math.min(3, list.length));
+    return list.slice();
+  }
+
+  function kindsOf(picked) {
+    var m = {};
+    (picked || []).forEach(function (p) {
+      ((p.unit && p.unit.kinds) || []).forEach(function (k) { m[k] = 1; });
+    });
+    return m;
+  }
+
+  function isCalcKind(kinds) {
+    return !!(kinds.add5 || kinds.sub5 || kinds.add10 || kinds.sub10 || kinds.mixed);
+  }
+  function hasPictureKind(kinds) {
+    return !!(kinds.count || kinds.compare);
+  }
+  /* 只有「数数 / 比多少」单元才补「填一填」：看图题固定 6×3=18，
+     若除了比大小没有别的大题能吸收剩下的 82 分，就补一档填一填。
+     期中、期末还有口算 / 选一选等大题，不需要补。 */
+  function needFillSupplement(kinds) {
+    return hasPictureKind(kinds) &&
+      !isCalcKind(kinds) && !(kinds.shapes || kinds.classify);
+  }
+
+  function mathActive(key, kinds) {
+    if (key === 'calc') return isCalcKind(kinds);
+    if (key === 'cmp') return !!kinds.compare;
+    if (key === 'fill') {
+      return (!hasPictureKind(kinds) && !!(kinds.count || kinds.order)) ||
+        needFillSupplement(kinds);
+    }
+    if (key === 'pic') return hasPictureKind(kinds);
+    if (key === 'eq') return isCalcKind(kinds) && !hasPictureKind(kinds);
+    if (key === 'choose') return !!(kinds.shapes || kinds.classify);
+    if (key === 'chain') return !!kinds.mixed;
+    return false;
+  }
+
+  /* 每个大题在档位里的基础题数与分值（fill / pic / eq 共用第三大题的槽位） */
+  function mathSlot(key) {
+    if (key === 'calc') return 0;
+    if (key === 'cmp') return 1;
+    if (key === 'fill' || key === 'pic' || key === 'eq') return 2;
+    if (key === 'choose') return 3;
+    return 4; /* chain */
+  }
+  function mathBaseFor(level, key) {
+    var i = mathSlot(key);
+    return { count: level.counts[i], pts: level.pts[i] };
+  }
+
+  /* 出卷和侧栏提示共用：按 kinds 列出本次真正会出的大题 */
+  function mathActiveList(level, kinds) {
+    var out = [];
+    MATH_SECTIONS.forEach(function (def) {
+      if (!mathActive(def.key, kinds)) return;
+      var b = mathBaseFor(level, def.key);
+      var item = {
+        key: def.key, def: def,
+        baseCount: b.count, basePts: b.pts
+      };
+      if (def.key === 'pic') item.fixed = { count: PIC_COUNT, pts: PIC_PTS };
+      if (def.key === 'eq') item.fixed = { count: EQ_COUNT, pts: EQ_PTS };
+      out.push(item);
+    });
+    return out;
+  }
+
+  /* 分值分配（支持固定题量的看图题）：
+     - 固定大题（看图做题 6×3=18 / 看图列式 4×4=16）先占住分值；
+     - 剩下的大题按「基础分值占比」算理想总分；
+     - 再用 DP 找一组「题数 × 每题分值」，把剩余总分正好补到 100；
+     - 代价同时考虑「大题总分接近理想占比」「题数别离档位太远」「单题分差别太夸张」。
+     这样即使只剩 1–2 个可调大题，也不会出现 99 / 101 分，或 6 题除不尽的怪分值。 */
+  function planPoints(active, level) {
+    var n = active.length, i, j;
+    var fixedTotal = 0, freeIdx = [];
+    for (i = 0; i < n; i++) {
+      var a = active[i];
+      if (a && a.fixed && a.fixed.count) {
+        fixedTotal += a.fixed.count * a.fixed.pts;
+      } else {
+        freeIdx.push(i);
+      }
+    }
+    var targetTotal = 100 - fixedTotal;
+    if (targetTotal < 0) return fallbackPlan(active);
+
+    var out = new Array(n);
+    for (i = 0; i < n; i++) {
+      if (active[i] && active[i].fixed && active[i].fixed.count) {
+        out[i] = {
+          count: active[i].fixed.count,
+          pts: active[i].fixed.pts,
+          total: active[i].fixed.count * active[i].fixed.pts
+        };
+      }
+    }
+    if (!freeIdx.length) {
+      return fixedTotal === 100 ? out : fallbackPlan(active);
+    }
+
+    var W = 0;
+    for (i = 0; i < freeIdx.length; i++) {
+      W += active[freeIdx[i]].baseCount * active[freeIdx[i]].basePts;
+    }
+    if (!W) return fallbackPlan(active);
+
+    var targets = [];
+    for (i = 0; i < freeIdx.length; i++) {
+      var w = active[freeIdx[i]].baseCount * active[freeIdx[i]].basePts;
+      targets.push(targetTotal * w / W);
+    }
+
+    var cands = [];
+    for (i = 0; i < freeIdx.length; i++) {
+      var b = active[freeIdx[i]].baseCount;
+      var tp = targets[i] / b;
+      var nlo = Math.max(2, b - 6);
+      var nhi = Math.min(16, b + 6);
+      var list = [];
+      for (var nn = nlo; nn <= nhi; nn++) {
+        for (var pp = 1; pp <= 10; pp++) {
+          var total = nn * pp;
+          if (total > targetTotal) continue;
+          var cost = Math.abs(total - targets[i]) +
+            0.6 * Math.abs(nn - b) +
+            0.2 * Math.abs(pp - tp);
+          list.push({ n: nn, p: pp, total: total, cost: cost });
+        }
+      }
+      list.sort(function (a2, b2) {
+        if (a2.cost !== b2.cost) return a2.cost - b2.cost;
+        if (a2.n !== b2.n) return a2.n - b2.n;
+        return a2.p - b2.p;
+      });
+      cands.push(list);
+    }
+
+    var INF = 1e9;
+    var dp = [];
+    for (i = 0; i <= targetTotal; i++) dp.push(INF);
+    dp[0] = 0;
+    var choices = [];
+
+    for (i = 0; i < freeIdx.length; i++) {
+      var ndp = [], pick = [];
+      for (j = 0; j <= targetTotal; j++) { ndp.push(INF); pick.push(null); }
+      var cl = cands[i];
+      for (var s = 0; s <= targetTotal; s++) {
+        if (dp[s] >= INF) continue;
+        for (j = 0; j < cl.length; j++) {
+          var c = cl[j];
+          var ns = s + c.total;
+          if (ns > targetTotal) continue;
+          var nc = dp[s] + c.cost;
+          if (nc < ndp[ns] - 1e-9) { ndp[ns] = nc; pick[ns] = c; }
+        }
+      }
+      choices.push(pick);
+      dp = ndp;
+    }
+
+    if (dp[targetTotal] >= INF) return fallbackPlan(active);
+
+    var rem = targetTotal;
+    for (i = freeIdx.length - 1; i >= 0; i--) {
+      var ch = choices[i][rem];
+      if (!ch) return fallbackPlan(active);
+      out[freeIdx[i]] = { count: ch.n, pts: ch.p, total: ch.total };
+      rem -= ch.total;
+    }
+    return out;
+  }
+
+  /* 在 freeIdx 上找一组「题数 2–16、单题 1–10 分」，让总分正好等于 rem */
+  function exactFreePlan(freeIdx, rem, out) {
+    if (rem < 0) return false;
+    var i, j;
+    var INF = 1e9;
+    var dp = [];
+    for (i = 0; i <= rem; i++) dp.push(INF);
+    dp[0] = 0;
+    var choices = [];
+    for (i = 0; i < freeIdx.length; i++) {
+      var ndp = [], pick = [];
+      for (j = 0; j <= rem; j++) { ndp.push(INF); pick.push(null); }
+      for (var s = 0; s <= rem; s++) {
+        if (dp[s] >= INF) continue;
+        for (var nn = 2; nn <= 16; nn++) {
+          for (var pp = 1; pp <= 10; pp++) {
+            var total = nn * pp;
+            if (s + total > rem) continue;
+            if (dp[s] + 1 < ndp[s + total]) {
+              ndp[s + total] = dp[s] + 1;
+              pick[s + total] = { n: nn, p: pp, total: total };
+            }
+          }
+        }
+      }
+      choices.push(pick);
+      dp = ndp;
+    }
+    if (dp[rem] >= INF) return false;
+    var r = rem;
+    for (i = freeIdx.length - 1; i >= 0; i--) {
+      var ch = choices[i][r];
+      if (!ch) return false;
+      out[freeIdx[i]] = { count: ch.n, pts: ch.p, total: ch.total };
+      r -= ch.total;
+    }
+    return r === 0;
+  }
+
+  /* 兜底：先保住固定大题，再把剩余分值均分；均分不整除时用小 DP 找精确组合。
+     极少数自定义 kinds（例如只有 count）会让「固定 18 分 + 82 分」除不尽。
+     这时把固定大题的单题分值在 1–10 里微调（优先离原分值最近），保证总分仍是 100。 */
+  function fallbackPlan(active) {
+    var n = active.length, i;
+    var fixedIdx = -1, fixedCount = 0, fixedOrig = 0, otherFixedTotal = 0;
+    var freeIdx = [];
+    var out = new Array(n);
+
+    for (i = 0; i < n; i++) {
+      var a = active[i];
+      if (a && a.fixed && a.fixed.count) {
+        var total = a.fixed.count * a.fixed.pts;
+        out[i] = { count: a.fixed.count, pts: a.fixed.pts, total: total };
+        if (fixedIdx < 0) {
+          fixedIdx = i;
+          fixedCount = a.fixed.count;
+          fixedOrig = a.fixed.pts;
+        } else {
+          otherFixedTotal += total;
+        }
+      } else {
+        freeIdx.push(i);
+      }
+    }
+
+    var fixedTotal = otherFixedTotal +
+      (fixedIdx >= 0 ? fixedCount * fixedOrig : 0);
+    var rem = 100 - fixedTotal;
+    if (!freeIdx.length) return out;
+
+    if (rem >= 0 && exactFreePlan(freeIdx, rem, out)) return out;
+
+    /* 固定大题的分值微调：只改单题分值，题数保持不变 */
+    if (fixedIdx >= 0) {
+      var candidates = [];
+      for (var p = 1; p <= 10; p++) {
+        if (p !== fixedOrig) candidates.push(p);
+      }
+      candidates.sort(function (a2, b2) {
+        var d = Math.abs(a2 - fixedOrig) - Math.abs(b2 - fixedOrig);
+        return d !== 0 ? d : (a2 - b2);
+      });
+      for (i = 0; i < candidates.length; i++) {
+        var ft = fixedCount * candidates[i];
+        var rr = 100 - otherFixedTotal - ft;
+        if (rr < 0) continue;
+        var trial = out.slice();
+        trial[fixedIdx] = { count: fixedCount, pts: candidates[i], total: ft };
+        if (exactFreePlan(freeIdx, rr, trial)) return trial;
+      }
+    }
+
+    /* 最后兜底：均分；只会在极端数据上用到，保证不死循环 */
+    var base = Math.floor(Math.max(0, rem) / (10 * freeIdx.length));
+    if (base < 1) base = 1;
+    for (i = 0; i < freeIdx.length; i++) {
+      out[freeIdx[i]] = { count: 10, pts: base, total: 10 * base };
+    }
+    return out;
+  }
+
+  function genCalc(op, rnd) {
+    var a, b;
+    if (op === 'add5') {
+      a = ri(rnd, 0, 5);
+      b = ri(rnd, 0, 5 - a);
+      return { a: a, op: '+', b: b, ans: a + b };
+    }
+    if (op === 'sub5') {
+      a = ri(rnd, 1, 5);
+      b = ri(rnd, 0, a);
+      return { a: a, op: '-', b: b, ans: a - b };
+    }
+    if (op === 'add10') {
+      a = ri(rnd, 1, 9);
+      b = ri(rnd, 1, 10 - a);
+      return { a: a, op: '+', b: b, ans: a + b };
+    }
+    if (op === 'sub10') {
+      a = ri(rnd, 2, 10);
+      b = ri(rnd, 1, a);
+      return { a: a, op: '-', b: b, ans: a - b };
+    }
+    /* mixed：口算里的综合，仍限制在 10 以内加减 */
+    if (rnd() < 0.5) {
+      a = ri(rnd, 1, 9);
+      b = ri(rnd, 1, 10 - a);
+      return { a: a, op: '+', b: b, ans: a + b };
+    }
+    a = ri(rnd, 2, 10);
+    b = ri(rnd, 1, a);
+    return { a: a, op: '-', b: b, ans: a - b };
+  }
+
+  function makeCalcItems(kinds, count, rnd) {
+    var ops = [];
+    if (kinds.add5) ops.push('add5');
+    if (kinds.sub5) ops.push('sub5');
+    if (kinds.add10) ops.push('add10');
+    if (kinds.sub10) ops.push('sub10');
+    if (kinds.mixed) ops.push('mixed');
+    if (!ops.length) ops.push('add10');
+
+    var items = [], used = {};
+    for (var i = 0; i < count; i++) {
+      var op = ops[i % ops.length];
+      var q = null, key = '', tries = 0;
+      while (tries < 80) {
+        q = genCalc(op, rnd);
+        key = q.a + q.op + q.b;
+        if (!used[key]) break;
+        tries++;
+        q = null;
+      }
+      if (!q) { q = genCalc(op, rnd); key = q.a + q.op + q.b; }
+      used[key] = 1;
+      items.push({
+        n: i + 1, a: q.a, op: q.op, b: q.b, ans: q.ans,
+        expr: q.a + ' ' + q.op + ' ' + q.b + ' ='
+      });
+    }
+    return items;
+  }
+
+  function makeCmpItems(count, rnd) {
+    var items = [], used = {};
+    for (var i = 0; i < count; i++) {
+      var a = 0, b = 0, key = '', tries = 0, ans = '=';
+      while (tries < 80) {
+        var r = rnd();
+        if (r < 0.2) { a = ri(rnd, 0, 10); b = a; }
+        else if (r < 0.6) { a = ri(rnd, 1, 10); b = ri(rnd, 0, a - 1); }
+        else { a = ri(rnd, 0, 9); b = ri(rnd, a + 1, 10); }
+        key = a + ':' + b;
+        if (!used[key]) break;
+        tries++;
+      }
+      used[key] = 1;
+      ans = a > b ? '>' : (a < b ? '<' : '=');
+      items.push({ n: i + 1, a: a, b: b, ans: ans });
+    }
+    return items;
+  }
+
+  function genFill(kind, rnd) {
+    var a, b, total, part, s, n;
+    if (kind === 'compose') {
+      a = ri(rnd, 1, 9);
+      b = ri(rnd, 1, 10 - a);
+      return { text: a + ' 和 ' + b + ' 合起来是（　　）', ans: a + b };
+    }
+    if (kind === 'split') {
+      total = ri(rnd, 5, 10);
+      part = ri(rnd, 1, total - 1);
+      return { text: total + ' 可以分成 ' + part + ' 和（　　）', ans: total - part };
+    }
+    if (kind === 'before') {
+      n = ri(rnd, 2, 10);
+      return { text: n + ' 前面一个数是（　　）', ans: n - 1 };
+    }
+    if (kind === 'after') {
+      n = ri(rnd, 0, 9);
+      return { text: n + ' 后面一个数是（　　）', ans: n + 1 };
+    }
+    if (kind === 'seq') {
+      s = ri(rnd, 0, 7);
+      return { text: s + '、' + (s + 1) + '、（　　）、' + (s + 3), ans: s + 2 };
+    }
+    if (kind === 'more') {
+      n = ri(rnd, 0, 9);
+      return { text: '比 ' + n + ' 多 1 的数是（　　）', ans: n + 1 };
+    }
+    if (kind === 'less') {
+      n = ri(rnd, 1, 10);
+      return { text: '比 ' + n + ' 少 1 的数是（　　）', ans: n - 1 };
+    }
+    /* ordinal */
+    n = ri(rnd, 1, 9);
+    return { text: '小明前面有 ' + n + ' 人，他排第（　　）', ans: n + 1 };
+  }
+
+  function makeFillItems(kinds, count, rnd) {
+    var lib = [];
+    if (kinds.count) lib.push('compose', 'split', 'more', 'less', 'after');
+    if (kinds.order) lib.push('before', 'after', 'seq', 'ordinal');
+    if (!lib.length) lib.push('compose');
+    var items = [], used = {};
+    for (var i = 0; i < count; i++) {
+      var kind = lib[i % lib.length];
+      var q = null, tries = 0;
+      while (tries < 60) {
+        q = genFill(kind, rnd);
+        if (!used[q.text]) break;
+        tries++;
+        q = null;
+      }
+      if (!q) q = genFill(kind, rnd);
+      used[q.text] = 1;
+      items.push({ n: i + 1, text: q.text, ans: q.ans, kind: kind });
+    }
+    return items;
+  }
+
+  /* 一年级认知范围内的文字选择题 */
+  var CHOOSE_BANK = [
+    { kind: 'shapes', q: '下面哪个是球？', opts: ['足球', '课本', '水杯'], ans: 0 },
+    { kind: 'shapes', q: '下面哪个是正方体？', opts: ['魔方', '皮球', '水杯'], ans: 0 },
+    { kind: 'shapes', q: '下面哪个是长方体？', opts: ['冰箱', '足球', '魔方'], ans: 0 },
+    { kind: 'shapes', q: '下面哪个是圆柱？', opts: ['水杯', '课本', '足球'], ans: 0 },
+    { kind: 'shapes', q: '下面哪个可以滚动？', opts: ['球', '课本', '桌子'], ans: 0 },
+    { kind: 'shapes', q: '下面哪个不能滚动？', opts: ['正方体', '球', '圆柱'], ans: 0 },
+    { kind: 'shapes', q: '下面哪个不是立体图形？', opts: ['正方形', '正方体', '球'], ans: 0 },
+    { kind: 'shapes', q: '下面哪个是立体图形？', opts: ['正方体', '正方形', '长方形'], ans: 0 },
+    { kind: 'shapes', q: '下面哪个物体的面是圆的？', opts: ['足球', '课本', '魔方'], ans: 0 },
+    { kind: 'shapes', q: '下面哪个物体像圆柱？', opts: ['易拉罐', '皮球', '魔方'], ans: 0 },
+    { kind: 'shapes', q: '下面哪个物体像正方体？', opts: ['骰子', '足球', '水杯'], ans: 0 },
+    { kind: 'shapes', q: '下面哪个物体像长方体？', opts: ['牙膏盒', '皮球', '魔方'], ans: 0 },
+    { kind: 'classify', q: '下面哪个是文具？', opts: ['铅笔', '苹果', '小狗'], ans: 0 },
+    { kind: 'classify', q: '下面哪个是水果？', opts: ['西瓜', '尺子', '小鸟'], ans: 0 },
+    { kind: 'classify', q: '下面哪个是动物？', opts: ['小兔', '书包', '桌子'], ans: 0 },
+    { kind: 'classify', q: '下面哪个和其他两个不是一类？', opts: ['苹果', '香蕉', '铅笔'], ans: 2 },
+    { kind: 'classify', q: '下面哪个和另外两个不是一类？', opts: ['小狗', '小猫', '桌子'], ans: 2 },
+    { kind: 'classify', q: '下面哪个可以吃？', opts: ['面包', '橡皮', '尺子'], ans: 0 },
+    { kind: 'classify', q: '下面哪个是学习用品？', opts: ['书包', '香蕉', '小猫'], ans: 0 },
+    { kind: 'classify', q: '下面哪个不是水果？', opts: ['白菜', '苹果', '香蕉'], ans: 0 },
+    { kind: 'classify', q: '下面哪个是蔬菜？', opts: ['白菜', '苹果', '橡皮'], ans: 0 },
+    { kind: 'classify', q: '下面哪个是交通工具？', opts: ['汽车', '书包', '苹果'], ans: 0 },
+    { kind: 'classify', q: '下面哪个是玩具？', opts: ['积木', '课本', '水杯'], ans: 0 },
+    { kind: 'classify', q: '下面哪个是衣服？', opts: ['上衣', '铅笔', '香蕉'], ans: 0 },
+    { kind: 'classify', q: '下面哪个是植物？', opts: ['大树', '小猫', '石头'], ans: 0 }
+  ];
+
+  function makeChooseItems(kinds, count, rnd) {
+    var bank = CHOOSE_BANK.filter(function (q) {
+      return (kinds.shapes && q.kind === 'shapes') || (kinds.classify && q.kind === 'classify');
+    });
+    if (!bank.length) bank = CHOOSE_BANK.slice();
+    var items = [], used = {};
+    for (var i = 0; i < count; i++) {
+      var qi = -1, tries = 0;
+      while (tries < 80) {
+        var cand = Math.floor(rnd() * bank.length);
+        if (!used[cand]) { qi = cand; break; }
+        tries++;
+      }
+      if (qi < 0) qi = i % bank.length;
+      used[qi] = 1;
+      var q = bank[qi];
+
+      var opts = q.opts.map(function (text, idx) {
+        return { text: text, ok: idx === q.ans, letter: '' };
+      });
+      shuffleInPlace(opts, rnd);
+      var correct = null;
+      opts.forEach(function (o, j) {
+        o.letter = LETTERS.charAt(j);
+        if (o.ok) correct = o;
+      });
+      items.push({
+        n: i + 1, q: q.q, opts: opts,
+        ansLetter: correct ? correct.letter : 'A',
+        ansText: correct ? correct.text : (q.opts[q.ans] || '')
+      });
+    }
+    return items;
+  }
+
+  /* ---------------- 看图题 ---------------- *
+   * 题目只存「图标名 + 每行个数 + 答案」，具体 SVG 由 exam/figures.js
+   * 在浏览器里画；node 逻辑测试不碰 DOM，也能验答案和排版。
+   * 同一个 seed 走同一个 rnd 序列，所以图也完全可复现。 */
+
+  function pickIcon(rnd, avoid) {
+    var i = ri(rnd, 0, PIC_ICONS.length - 1);
+    if (avoid != null && PIC_ICONS.length > 1 && i === avoid) {
+      i = (i + 1 + ri(rnd, 0, PIC_ICONS.length - 2)) % PIC_ICONS.length;
+    }
+    return PIC_ICONS[i];
+  }
+
+  function picFigure(icon, rows) {
+    return {
+      kind: icon,
+      rows: rows,
+      opts: { maxW: FIG_MAX_W }
+    };
+  }
+
+  /* 数一数：一行 N 个，答案 N（N 取 3–10） */
+  function genPicCount(rnd) {
+    var icon = pickIcon(rnd);
+    var n = ri(rnd, 3, 10);
+    return {
+      sub: 'count', q: '一共有（　　）个',
+      ans: n, ansText: String(n),
+      fig: picFigure(icon, [{ count: n, icon: icon }]),
+      height: figItemHeight(1)
+    };
+  }
+
+  /* 比多少：两行不同图标，第一行一定比第二行多，答案 = 两行差值 */
+  function genPicCompare(rnd) {
+    var ai = ri(rnd, 0, PIC_ICONS.length - 1);
+    var bi = (ai + ri(rnd, 1, PIC_ICONS.length - 1)) % PIC_ICONS.length;
+    var ia = PIC_ICONS[ai], ib = PIC_ICONS[bi];
+    var a = ri(rnd, 4, 8);
+    var b = ri(rnd, 2, a - 1);
+    return {
+      sub: 'compare',
+      q: PIC_ICON_CN[ia] + '比' + PIC_ICON_CN[ib] + '多（　　）个',
+      ans: a - b, ansText: String(a - b),
+      fig: picFigure(ia, [
+        { count: a, icon: ia },
+        { count: b, icon: ib }
+      ]),
+      height: figItemHeight(2)
+    };
+  }
+
+  /* 看图列式（加）：两行同款图标，答案 a + b = c */
+  function genPicAdd(rnd) {
+    var icon = pickIcon(rnd);
+    var a = ri(rnd, 1, 5);
+    var b = ri(rnd, 1, 5);
+    if (a + b < 3) b = 3 - a;
+    return {
+      sub: 'add', q: '（　　）+（　　）=（　　）',
+      ans: a + b, ansText: a + ' + ' + b + ' = ' + (a + b),
+      fig: picFigure(icon, [
+        { count: a, icon: icon },
+        { count: b, icon: icon }
+      ]),
+      height: figItemHeight(2)
+    };
+  }
+
+  /* 看图列式（减）：一行共 total 个，最后 take 个打叉，答案 total - take */
+  function genPicSub(rnd) {
+    var icon = PIC_SUB_ICONS[ri(rnd, 0, PIC_SUB_ICONS.length - 1)];
+    var total = ri(rnd, 4, 10);
+    var take = ri(rnd, 1, total - 1);
+    return {
+      sub: 'sub', q: '（　　）-（　　）=（　　）',
+      ans: total - take, ansText: total + ' - ' + take + ' = ' + (total - take),
+      fig: picFigure(icon, [{ count: total, icon: icon, cross: take }]),
+      height: figItemHeight(1)
+    };
+  }
+
+  /* 看图做题：6 题，数一数 / 比多少 / 看图列式各 2 题 */
+  function makePicItems(count, rnd) {
+    var subs = ['count', 'compare', 'add'];
+    var items = [], used = {}, i;
+    for (i = 0; i < count; i++) {
+      var sub = subs[Math.floor(i / 2) % subs.length];
+      var it = null, key = '', tries = 0;
+      while (tries < 60) {
+        it = sub === 'count' ? genPicCount(rnd)
+          : (sub === 'compare' ? genPicCompare(rnd) : genPicAdd(rnd));
+        key = it.sub + ':' + it.ansText + ':' + it.fig.kind;
+        if (!used[key]) break;
+        tries++;
+        it = null;
+      }
+      if (!it) {
+        it = sub === 'count' ? genPicCount(rnd)
+          : (sub === 'compare' ? genPicCompare(rnd) : genPicAdd(rnd));
+        key = it.sub + ':' + it.ansText + ':' + it.fig.kind;
+      }
+      used[key] = 1;
+      it.n = i + 1;
+      items.push(it);
+    }
+    return items;
+  }
+
+  /* 看图列式：4 题，前 2 题加法、后 2 题减法 */
+  function makeEqItems(count, rnd) {
+    var items = [], used = {};
+    for (var i = 0; i < count; i++) {
+      var wantAdd = i < Math.ceil(count / 2);
+      var it = null, key = '', tries = 0;
+      while (tries < 80) {
+        it = wantAdd ? genPicAdd(rnd) : genPicSub(rnd);
+        key = it.sub + ':' + it.ansText + ':' + it.fig.kind;
+        if (!used[key]) break;
+        tries++;
+        it = null;
+      }
+      if (!it) {
+        it = wantAdd ? genPicAdd(rnd) : genPicSub(rnd);
+        key = it.sub + ':' + it.ansText + ':' + it.fig.kind;
+      }
+      used[key] = 1;
+      it.n = i + 1;
+      items.push(it);
+    }
+    return items;
+  }
+
+  function genChain(rnd) {
+    var t = rnd();
+    var a, b, c, total;
+    if (t < 0.4) {
+      a = ri(rnd, 1, 4);
+      b = ri(rnd, 1, Math.min(4, 9 - a));
+      c = ri(rnd, 1, 10 - a - b);
+      return { expr: a + ' + ' + b + ' + ' + c + ' =', ans: a + b + c };
+    }
+    if (t < 0.75) {
+      total = ri(rnd, 5, 10);
+      b = ri(rnd, 1, Math.min(3, total - 2));
+      c = ri(rnd, 1, total - b);
+      return { expr: total + ' - ' + b + ' - ' + c + ' =', ans: total - b - c };
+    }
+    a = ri(rnd, 1, 5);
+    b = ri(rnd, 1, Math.min(5, 10 - a));
+    c = ri(rnd, 1, a + b);
+    return { expr: a + ' + ' + b + ' - ' + c + ' =', ans: a + b - c };
+  }
+
+  function makeChainItems(count, rnd) {
+    var items = [], used = {};
+    for (var i = 0; i < count; i++) {
+      var q = null, tries = 0;
+      while (tries < 80) {
+        q = genChain(rnd);
+        if (!used[q.expr]) break;
+        tries++;
+        q = null;
+      }
+      if (!q) q = genChain(rnd);
+      used[q.expr] = 1;
+      items.push({ n: i + 1, expr: q.expr, ans: q.ans });
+    }
+    return items;
+  }
+
+  function mathRangeLabel(picked, examType) {
+    if (!picked.length) return '没有可用单元';
+    var first = picked[0].unit.name || ('第 ' + (picked[0].idx + 1) + ' 单元');
+    var last = picked[picked.length - 1].unit.name || ('第 ' + (picked[picked.length - 1].idx + 1) + ' 单元');
+    if (examType === 'unit') return first;
+    if (examType === 'mid') return first + ' ～ ' + last + '（前 ' + picked.length + ' 个单元）';
+    return '全册 ' + picked.length + ' 个单元';
+  }
+  function mathRangeShort(picked, examType) {
+    if (!picked.length) return '—';
+    function shortName(p) {
+      var n = p.unit.name || ('第 ' + (p.idx + 1) + ' 单元');
+      return String(n).split(' · ')[0];
+    }
+    if (examType === 'unit') return shortName(picked[0]);
+    if (examType === 'mid') return shortName(picked[0]) + '–' + shortName(picked[picked.length - 1]);
+    return '全册';
+  }
+
+  /* 看图题按行算高：同一行取两张图里较高的那张 */
+  function figureRowHeights(sec) {
+    var heights = [], rowH = 0, n = 0;
+    sec.items.forEach(function (it) {
+      rowH = Math.max(rowH, it.height || sec.rowH);
+      n++;
+      if (n === sec.cols) {
+        heights.push(round1(rowH));
+        rowH = 0;
+        n = 0;
+      }
+    });
+    if (n) heights.push(round1(rowH));
+    return heights;
+  }
+
+  function buildMathPaper(book, opts) {
+    opts = opts || {};
+    var level = LEVEL_MAP[opts.level] || LEVEL_MAP.standard;
+    var examType = (opts.examType === 'mid' || opts.examType === 'final') ? opts.examType : 'unit';
+    var picked = pickMathUnits(book, examType, opts.unitIndex);
+    var kinds = kindsOf(picked);
+    var seed = normSeed(opts.seed);
+
+    var activeList = mathActiveList(level, kinds);
+    if (!activeList.length) {
+      return emptyPaper('math', book, examType, level, seed, picked, opts);
+    }
+
+    var plan = planPoints(activeList, level);
+    var rnd = makeRnd(seed);
+
+    var secs = activeList.map(function (a, j) {
+      var def = a.def;
+      var p = plan[j];
+      return {
+        key: def.key, no: CN_NO.charAt(j), title: def.title,
+        cols: def.cols, rowH: def.rowH, ansCols: def.ansCols,
+        count: p.count, pts: p.pts, total: p.total,
+        items: [], right: null
+      };
+    });
+
+    secs.forEach(function (sec) {
+      if (sec.key === 'calc') sec.items = makeCalcItems(kinds, sec.count, rnd);
+      else if (sec.key === 'cmp') sec.items = makeCmpItems(sec.count, rnd);
+      else if (sec.key === 'fill') sec.items = makeFillItems(kinds, sec.count, rnd);
+      else if (sec.key === 'pic') sec.items = makePicItems(sec.count, rnd);
+      else if (sec.key === 'eq') sec.items = makeEqItems(sec.count, rnd);
+      else if (sec.key === 'choose') sec.items = makeChooseItems(kinds, sec.count, rnd);
+      else if (sec.key === 'chain') sec.items = makeChainItems(sec.count, rnd);
+      if (sec.key === 'pic' || sec.key === 'eq') sec.rowHeights = figureRowHeights(sec);
+    });
+
+    var totalQ = 0, score = 0;
+    secs.forEach(function (sec) { totalQ += sec.items.length; score += sec.total; });
+
+    return {
+      meta: {
+        subject: 'math',
+        examType: examType,
+        examName: EXAM_NAME[examType],
+        levelId: level.id,
+        levelName: level.name,
+        seed: seed,
+        withAnswers: !!opts.answers,
+        bookId: (book && book.id) || '',
+        bookName: (book && book.name) || '教材',
+        unitCount: picked.length,
+        kinds: kinds,
+        rangeLabel: mathRangeLabel(picked, examType),
+        rangeShort: mathRangeShort(picked, examType),
+        score: score,
+        totalQ: totalQ
+      },
+      sections: secs,
+      pages: layoutPages(secs),
+      answer: { height: answerHeight(secs), pages: 1 },
+      totalQ: totalQ,
+      score: score
+    };
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 空卷（没有可用字 / 题型）：结构仍完整，浏览器只显示提示
+   * ------------------------------------------------------------------ */
+  function emptyPaper(subject, book, examType, level, seed, picked, opts) {
+    var label = subject === 'zh'
+      ? zhRangeLabel(picked, examType)
+      : mathRangeLabel(picked, examType);
+    return {
+      meta: {
+        subject: subject,
+        examType: examType,
+        examName: EXAM_NAME[examType],
+        levelId: level.id,
+        levelName: level.name,
+        seed: seed,
+        withAnswers: !!(opts && opts.answers),
+        bookId: (book && book.id) || '',
+        bookName: (book && book.name) || '教材',
+        unitCount: picked.length,
+        wordCount: 0,
+        charCount: 0,
+        rangeLabel: label,
+        rangeShort: rangeShortFor(subject, picked, examType),
+        score: 0,
+        totalQ: 0
+      },
+      sections: [],
+      pages: [],
+      answer: { height: 0, pages: 1 },
+      totalQ: 0,
+      score: 0
+    };
+  }
+  function rangeShortFor(subject, picked, examType) {
+    return subject === 'zh' ? zhRangeShort(picked, examType) : mathRangeShort(picked, examType);
+  }
+
+  function buildExamPaper(subject, book, opts) {
+    if (subject === 'zh') return buildZhPaper(book, opts);
+    if (subject === 'math') return buildMathPaper(book, opts);
+    return buildPaper(book, opts);
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 排版（mm）：第一页有卷头；放不下就换页；答案页单独算高度
+   * ------------------------------------------------------------------ */
+  function sectionRows(sec) {
+    if (sec.rowHeights && sec.rowHeights.length) return sec.rowHeights.length;
+    return sec.cols === 1 ? sec.items.length : Math.ceil(sec.items.length / sec.cols);
+  }
+  function sectionHeight(sec) {
+    var body = 0, i;
+    if (sec.rowHeights && sec.rowHeights.length) {
+      for (i = 0; i < sec.rowHeights.length; i++) body += sec.rowHeights[i];
+    } else {
+      body = sectionRows(sec) * sec.rowH;
+    }
+    return SEC_HEAD_H + body + SEC_GAP;
+  }
+
+  function layoutPages(sections) {
+    var pages = [], cur = { no: 1, height: HEAD_H, secs: [] };
+    sections.forEach(function (sec, idx) {
+      var h = sectionHeight(sec);
+      if (cur.secs.length && cur.height + h > PAGE_BUDGET) {
+        pages.push(cur);
+        cur = { no: pages.length + 1, height: 0, secs: [] };
+      }
+      cur.secs.push(idx);
+      cur.height += h;
+    });
+    if (cur.secs.length) pages.push(cur);
+    pages.forEach(function (p) { p.height = round1(p.height); });
+    return pages;
+  }
+
+  function answerHeight(sections) {
+    var h = ANS_HEAD_H;
+    sections.forEach(function (sec) {
+      var rows = Math.ceil(sec.items.length / sec.ansCols);
+      h += ANS_SEC_HEAD_H + rows * ANS_ROW_H + SEC_GAP;
+    });
+    return round1(h);
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 自定义题库（kt.bank.v1）→ 教材形态
+   * 只读本机 localStorage；字段不认识、JSON 坏了都当没有题库，静默回退。
+   * ------------------------------------------------------------------ */
+  function bankStorage() {
+    try { return global.localStorage || null; } catch (e) { return null; }
+  }
+
+  function bankHasKind(key) {
+    return Object.prototype.hasOwnProperty.call(KIND_NAME, key);
+  }
+
+  function bankPinyin(ch, pinyinMap) {
+    var P = pinyinMap || (global && global.PINYIN);
+    if (!P) return '';
+    var v = P[ch];
+    return Array.isArray(v) ? (v[0] || '') : (v || '');
+  }
+
+  function readBankPacks(storage) {
+    if (!storage || typeof storage.getItem !== 'function') return [];
+    var raw;
+    try {
+      raw = storage.getItem(BANK_KEY);
+    } catch (e) {
+      return [];
+    }
+    if (!raw) return [];
+
+    var data;
+    try {
+      data = JSON.parse(raw);
+    } catch (e) {
+      return [];
+    }
+
+    var list = [];
+    if (data && Array.isArray(data.packs)) list = data.packs;
+    else if (Array.isArray(data)) list = data;
+    else return [];
+
+    var out = [];
+    for (var i = 0; i < list.length; i++) {
+      var p = list[i];
+      if (!p || typeof p !== 'object') continue;
+      if (p.format !== 'kid-toolbox-bank' || p.version !== 1) continue;
+      if (p.subject !== 'en' && p.subject !== 'zh' && p.subject !== 'math') continue;
+      if (!Array.isArray(p.units) || !p.units.length) continue;
+      out.push(p);
+    }
+    return out;
+  }
+
+  function bankBookFromPack(pack, index, pinyinMap) {
+    if (!pack || !Array.isArray(pack.units)) return null;
+
+    var name = String(pack.name || '').replace(/\s+/g, ' ').trim();
+    if (!name) return null;
+
+    var units = [];
+    for (var i = 0; i < pack.units.length; i++) {
+      var u = pack.units[i];
+      if (!u || typeof u !== 'object') continue;
+      var uname = String(u.name || '').replace(/\s+/g, ' ').trim() ||
+        ('第 ' + (i + 1) + ' 个单元');
+
+      if (pack.subject === 'en') {
+        var words = [];
+        var rawWords = Array.isArray(u.words) ? u.words : [];
+        for (var j = 0; j < rawWords.length; j++) {
+          var w = rawWords[j];
+          if (!w || typeof w !== 'object') continue;
+          var word = String(w.w || '').replace(/\s+/g, ' ').trim();
+          var zh = String(w.zh || '').replace(/\s+/g, ' ').trim();
+          /* 英语卷按中文出题；没有中文意思的词只能跳过 */
+          if (!word || !zh) continue;
+          var wordItem = { w: word, zh: zh, key: word.toLowerCase(), bank: 1 };
+          var ipa = String(w.ipa || '').trim();
+          if (ipa) wordItem.ipa = ipa;
+          words.push(wordItem);
+        }
+        if (words.length) units.push({ name: uname, words: words, bank: 1 });
+      } else if (pack.subject === 'zh') {
+        var chars = [];
+        var rawChars = Array.isArray(u.chars) ? u.chars : [];
+        for (var k = 0; k < rawChars.length; k++) {
+          var c = rawChars[k];
+          if (!c || typeof c !== 'object') continue;
+          var ch = String(c.c || '').trim();
+          if (!/^[\u4e00-\u9fa5]$/.test(ch)) continue;
+          var py = String(c.py || '').trim() || bankPinyin(ch, pinyinMap);
+          /* 语文卷的五个大题都依赖拼音；查不到就跳过这个字 */
+          if (!py) continue;
+          var wordList = [];
+          if (Array.isArray(c.words)) {
+            for (var m = 0; m < c.words.length; m++) {
+              if (typeof c.words[m] === 'string') {
+                var one = c.words[m].trim();
+                if (one) wordList.push(one);
+              }
+            }
+          }
+          if (!wordList.length) wordList.push(ch);
+          chars.push({ c: ch, py: py, words: wordList });
+        }
+        if (chars.length) units.push({ name: uname, chars: chars, bank: 1 });
+      } else {
+        var kinds = [];
+        var rawKinds = Array.isArray(u.kinds) ? u.kinds : [];
+        for (var n = 0; n < rawKinds.length; n++) {
+          var kind = rawKinds[n];
+          if (typeof kind === 'string' && bankHasKind(kind) && kinds.indexOf(kind) < 0) {
+            kinds.push(kind);
+          }
+        }
+        if (kinds.length) units.push({ name: uname, kinds: kinds, bank: 1 });
+      }
+    }
+
+    if (!units.length) return null;
+
+    var pid = (pack.id !== undefined && pack.id !== null && String(pack.id)) ||
+      ('p' + index + '-' + hashStr(name));
+    return {
+      id: BANK_BOOK_PREFIX + pid,
+      name: name,
+      bank: 1,
+      units: units
+    };
+  }
+
+  function bankBooks(subject, storage, pinyinMap) {
+    var packs = readBankPacks(storage || bankStorage());
+    var out = [];
+    var seenId = {};
+    for (var i = 0; i < packs.length; i++) {
+      if (packs[i].subject !== subject) continue;
+      var book = bankBookFromPack(packs[i], i, pinyinMap);
+      if (!book) continue;
+      var id = book.id;
+      var n = 2;
+      while (seenId[id]) {
+        id = book.id + ':' + n;
+        n++;
+      }
+      book.id = id;
+      seenId[id] = 1;
+      out.push(book);
+    }
+    return out;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * node：只导出纯逻辑，不碰 DOM
+   * ------------------------------------------------------------------ */
+  if (typeof document === 'undefined') {
+    if (typeof module === 'object' && module && module.exports) {
+      module.exports = {
+        PAGE_W: PAGE_W,
+        PAGE_H: PAGE_H,
+        PAGE_BUDGET: PAGE_BUDGET,
+        FOOT_H: FOOT_H,
+        HEAD_H: HEAD_H,
+        ANS_HEAD_H: ANS_HEAD_H,
+        LEVELS: LEVELS,
+        LEVEL_MAP: LEVEL_MAP,
+        SECTIONS: SECTIONS,
+        SCENE_SECTIONS: SCENE_SECTIONS,
+        SCENE_MIN: SCENE_MIN,
+        SCENE_ICON_MM: SCENE_ICON_MM,
+        SCENE_BLANK: SCENE_BLANK,
+        ZH_SECTIONS: ZH_SECTIONS,
+        MATH_SECTIONS: MATH_SECTIONS,
+        EXAM_NAME: EXAM_NAME,
+        SUBJECT_META: SUBJECT_META,
+        BANK_KEY: BANK_KEY,
+        readBankPacks: readBankPacks,
+        bankBookFromPack: bankBookFromPack,
+        bankBooks: bankBooks,
+        makeRnd: makeRnd,
+        ri: ri,
+        maskWord: maskWord,
+        scramble: scramble,
+        normalizeWord: normalizeWord,
+        buildPool: buildPool,
+        sceneAPI: sceneAPI,
+        sceneIconOf: sceneIconOf,
+        sceneUniqueWords: sceneUniqueWords,
+        sceneIconCount: sceneIconCount,
+        sceneEnabled: sceneEnabled,
+        sceneSentence: sceneSentence,
+        sceneSentenceTemplate: sceneSentenceTemplate,
+        sceneIsPlural: sceneIsPlural,
+        buildScenePick: buildScenePick,
+        buildSceneFill: buildSceneFill,
+        pickUnits: pickUnits,
+        buildPaper: buildPaper,
+        allUnits: allUnits,
+        writableUnits: writableUnits,
+        pickZhUnits: pickZhUnits,
+        zhPool: zhPool,
+        ZH_WORD_KEY: ZH_WORD_KEY,
+        ZH_WORD_MIN: ZH_WORD_MIN,
+        zhWordBank: zhWordBank,
+        buildZhWordPyItems: buildZhWordPyItems,
+        drawChars: drawChars,
+        buildZhPaper: buildZhPaper,
+        pickMathUnits: pickMathUnits,
+        kindsOf: kindsOf,
+        mathActive: mathActive,
+        mathActiveList: mathActiveList,
+        mathBaseFor: mathBaseFor,
+        PIC_ICONS: PIC_ICONS,
+        PIC_ICON_CN: PIC_ICON_CN,
+        PIC_COUNT: PIC_COUNT,
+        PIC_PTS: PIC_PTS,
+        EQ_COUNT: EQ_COUNT,
+        EQ_PTS: EQ_PTS,
+        figItemHeight: figItemHeight,
+        figureRowHeights: figureRowHeights,
+        makePicItems: makePicItems,
+        makeEqItems: makeEqItems,
+        planPoints: planPoints,
+        fallbackPlan: fallbackPlan,
+        buildMathPaper: buildMathPaper,
+        buildExamPaper: buildExamPaper,
+        sectionRows: sectionRows,
+        sectionHeight: sectionHeight,
+        layoutPages: layoutPages,
+        answerHeight: answerHeight
+      };
+    }
+    return;
+  }
+
+  /* ================================================================== *
+   * 下面是浏览器部分：控件、预览、打印
+   * ================================================================== */
+
+  var cfg = { subject: 'en', examType: 'unit', bookId: '', unitIndex: 0, grade: 1, term: '上', level: 'standard', answers: 1, seed: 0 };
+  var booksBySubject = { en: [], zh: [], math: [] };
+  var paper = null;
+
+  function $(sel) { return document.querySelector(sel); }
+  /* ===== 中文注音（ruby） ===== */
+function pyOf(ch) {
+  var P = window.PINYIN;
+  if (!P) return '';
+  var v = P[ch];
+  return Array.isArray(v) ? (v[0] || '') : (v || '');
+}
+function appendZh(parent, text) {
+  String(text == null ? '' : text).split('').forEach(function (ch) {
+    if (!/[\u4e00-\u9fa5]/.test(ch)) { parent.appendChild(document.createTextNode(ch)); return; }
+    var py = pyOf(ch);
+    if (!py) { parent.appendChild(document.createTextNode(ch)); return; }
+    var r = document.createElement('ruby');
+    r.appendChild(document.createTextNode(ch));
+    var rt = document.createElement('rt');
+    rt.textContent = py;
+    r.appendChild(rt);
+    parent.appendChild(r);
+  });
+  return parent;
+}
+function zhSpan(cls, text) {
+  var sp = document.createElement('span');
+  sp.className = cls;
+  return appendZh(sp, text);
+}
+
+/* 中文太长时降一档字号，避免出现省略号 */
+function markZh(el, text) {
+  if (String(text || '').replace(/[（）]/g, '').length > 6) el.classList.add('long');
+  return el;
+}
+
+function el(tag, cls, txt) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (txt != null) n.textContent = txt;
+    return n;
+  }
+  function clear(node) {
+    while (node && node.firstChild) node.removeChild(node.firstChild);
+  }
+
+  function subjectMeta(id) { return SUBJECT_META[id] || SUBJECT_META.en; }
+  function currentBooks() { return booksBySubject[cfg.subject] || []; }
+  function newSeed() { return (Math.floor(Math.random() * 999999) + 1) >>> 0; }
+
+  function findBook(id) {
+    var bs = currentBooks();
+    for (var i = 0; i < bs.length; i++) if (bs[i].id === id) return bs[i];
+    return null;
+  }
+  function currentBook() { return findBook(cfg.bookId) || currentBooks()[0] || null; }
+
+  /* ---------------- 年级 / 学期 ----------------
+     老教材没有 grade/term 时按 1 / 上 处理；题库（bank）不参与过滤，
+     保持原来「我的题库」随时可选。 */
+  var GRADE_NAMES = ['', '一年级', '二年级', '三年级', '四年级', '五年级', '六年级'];
+  var TERMS = ['上', '下'];
+  var TERM_NAMES = { '上': '上册', '下': '下册' };
+
+  function gradeOf(book) {
+    var g = parseInt(book && book.grade, 10);
+    return (g >= 1 && g <= 6) ? g : 1;
+  }
+  function termOf(book) {
+    return String((book && book.term) || '').charAt(0) === '下' ? '下' : '上';
+  }
+  function gradeName(g) { return GRADE_NAMES[g] || (g + ' 年级'); }
+  function termName(t) { return TERM_NAMES[t] || (t + '册'); }
+
+  function scopeGrades() {
+    var seen = {}, out = [];
+    currentBooks().forEach(function (b) {
+      if (!b || b.bank) return;
+      var g = gradeOf(b);
+      if (!seen[g]) { seen[g] = 1; out.push(g); }
+    });
+    out.sort(function (a, b) { return a - b; });
+    return out.length ? out : [1];
+  }
+  function scopeTerms(grade) {
+    var seen = {}, out = [];
+    currentBooks().forEach(function (b) {
+      if (!b || b.bank) return;
+      if (gradeOf(b) !== grade) return;
+      var t = termOf(b);
+      if (!seen[t]) { seen[t] = 1; out.push(t); }
+    });
+    out.sort(function (a, b) { return TERMS.indexOf(a) - TERMS.indexOf(b); });
+    return out.length ? out : ['上'];
+  }
+  function booksInScope() {
+    var out = [];
+    currentBooks().forEach(function (b) {
+      if (!b) return;
+      if (b.bank || (gradeOf(b) === cfg.grade && termOf(b) === cfg.term)) out.push(b);
+    });
+    return out;
+  }
+
+  function fillGradeOptions() {
+    var sel = $('#tbGrade');
+    var gs = scopeGrades();
+    clear(sel);
+    gs.forEach(function (g) {
+      var o = document.createElement('option');
+      o.value = String(g);
+      o.textContent = gradeName(g);
+      sel.appendChild(o);
+    });
+    if (gs.indexOf(cfg.grade) < 0) cfg.grade = gs[0];
+    sel.value = String(cfg.grade);
+    sel.disabled = gs.length < 1;   /* 只有一档也显示，以后加书自动松开 */
+  }
+
+  function fillTermOptions() {
+    var sel = $('#tbTerm');
+    var ts = scopeTerms(cfg.grade);
+    clear(sel);
+    ts.forEach(function (t) {
+      var o = document.createElement('option');
+      o.value = t;
+      o.textContent = termName(t);
+      sel.appendChild(o);
+    });
+    if (ts.indexOf(cfg.term) < 0) cfg.term = ts[0];
+    sel.value = cfg.term;
+    sel.disabled = ts.length < 1;
+  }
+
+  /* 正式教材在前，自定义题库追加在后；顺序跟着 bank/ 列表（导入时间） */
+  function refreshBankBooks() {
+    booksBySubject = {
+      en: (global.TEXTBOOKS || []).slice().concat(bankBooks('en')),
+      zh: (global.TEXTBOOKS_ZH || []).slice().concat(bankBooks('zh')),
+      math: (global.TEXTBOOKS_MATH || []).slice().concat(bankBooks('math'))
+    };
+  }
+
+  /* 另一个标签页导入 / 删除题库后，下拉和试卷跟着变；题库没选就保持原教材 */
+  function onBankStorage(event) {
+    if (event && event.key && event.key !== BANK_KEY) return;
+    refreshBankBooks();
+    fillGradeOptions();
+    fillTermOptions();
+    fillBooks();
+    fillUnits();
+    onChange();
+  }
+
+  /* ---------------- URL ---------------- */
+  function readURL() {
+    var q = null;
+    try { q = new URLSearchParams(location.search); } catch (e) { q = null; }
+    if (!q) return;
+
+    var v = q.get('subject');
+    if (v === 'en' || v === 'zh' || v === 'math') cfg.subject = v;
+
+    v = q.get('exam');
+    if (v === 'unit' || v === 'mid' || v === 'final') cfg.examType = v;
+
+    v = q.get('book');
+    if (v && findBook(v)) cfg.bookId = v;
+
+    var hasGrade = false, hasTerm = false;
+    v = q.get('grade');
+    var g = parseInt(v, 10);
+    if (g >= 1 && g <= 6) { cfg.grade = g; hasGrade = true; }
+    v = q.get('term');
+    var t = String(v || '').charAt(0);
+    if (t === '上' || t === '下') { cfg.term = t; hasTerm = true; }
+    /* 旧链接没有 grade/term：落到所选书自己的年级/学期 */
+    var bk = findBook(cfg.bookId);
+    if (bk) {
+      if (!hasGrade) cfg.grade = gradeOf(bk);
+      if (!hasTerm) cfg.term = termOf(bk);
+    }
+
+    v = q.get('level');
+    if (v && LEVEL_MAP[v]) cfg.level = v;
+
+    v = q.get('answers');
+    if (v === '0' || v === '1') cfg.answers = v === '1' ? 1 : 0;
+
+    v = q.get('unit');
+    var u = parseInt(v, 10);
+    if (!isNaN(u) && u >= 1) cfg.unitIndex = u - 1;
+
+    v = q.get('seed');
+    var s = parseInt(v, 10);
+    if (!isNaN(s) && s > 0) cfg.seed = s >>> 0;
+  }
+
+  function writeURL() {
+    var qs = 'subject=' + cfg.subject +
+      '&exam=' + cfg.examType +
+      '&grade=' + cfg.grade +
+      '&term=' + encodeURIComponent(cfg.term) +
+      '&book=' + encodeURIComponent(cfg.bookId) +
+      '&unit=' + (cfg.unitIndex + 1) +
+      '&level=' + cfg.level +
+      '&answers=' + (cfg.answers ? 1 : 0) +
+      '&seed=' + cfg.seed;
+    try {
+      history.replaceState(null, '', location.pathname + '?' + qs);
+    } catch (e) { /* file:// 下个别浏览器不让改地址栏，工具照常能用 */ }
+  }
+
+  /* ---------------- 下拉与提示 ---------------- */
+  function fillBooks() {
+    var sel = $('#tbBook');
+    clear(sel);
+    var bs = booksInScope();
+    var bankCount = 0;
+    bs.forEach(function (b) { if (b && b.bank) bankCount++; });
+
+    var groups = {}, order = [];
+    bs.forEach(function (b) {
+      var g = (b && b.bank) ? '我的题库' : (b.group || '教材');
+      if (!groups[g]) { groups[g] = []; order.push(g); }
+      groups[g].push(b);
+    });
+    order.forEach(function (g) {
+      var wrap = document.createElement('optgroup');
+      wrap.label = g;
+      groups[g].forEach(function (b) {
+        var o = document.createElement('option');
+        o.value = b.id;
+        if (b && b.bank) {
+          o.textContent = bankCount > 1 ? '我的题库 · ' + (b.name || '未命名') : '我的题库';
+        } else {
+          o.textContent = b.name || b.id;
+        }
+        wrap.appendChild(o);
+      });
+      sel.appendChild(wrap);
+    });
+    var keep = false;
+    bs.forEach(function (b) { if (b && b.id === cfg.bookId) keep = true; });
+    if (!keep) cfg.bookId = bs.length ? bs[0].id : '';
+    sel.value = cfg.bookId;
+  }
+
+  function unitSelectable(u) {
+    return cfg.subject !== 'zh' || unitHasChars(u);
+  }
+
+  function fillUnits() {
+    var book = currentBook();
+    var units = (book && book.units) || [];
+    var isBank = !!(book && book.bank);
+    var sel = $('#tbUnit');
+    clear(sel);
+
+    units.forEach(function (u, i) {
+      var o = document.createElement('option');
+      o.value = String(i);
+      if (isBank) {
+        /* 自定义题库的单元直接显示自己起的名字，不套「Unit N」 */
+        o.textContent = (u && u.name ? u.name : ('第 ' + (i + 1) + ' 个单元'));
+      } else if (cfg.subject === 'en') {
+        o.textContent = 'Unit ' + (u && u.no != null ? u.no : i + 1) +
+          (u && (u.title || u.name) ? '\u3000' + (u.title || u.name) : '');
+      } else {
+        o.textContent = (u && u.name ? u.name : ('第 ' + (i + 1) + ' 单元')) +
+          (cfg.subject === 'zh' && !unitHasChars(u) ? '（拼音单元 · 没有写字）' : '');
+        if (cfg.subject === 'zh' && !unitHasChars(u)) o.disabled = true;
+      }
+      sel.appendChild(o);
+    });
+
+    if (!units.length) { cfg.unitIndex = 0; return; }
+    if (cfg.unitIndex >= units.length) cfg.unitIndex = 0;
+    if (cfg.unitIndex < 0) cfg.unitIndex = 0;
+    if (!unitSelectable(units[cfg.unitIndex])) {
+      for (var i = 0; i < units.length; i++) {
+        if (unitSelectable(units[i])) { cfg.unitIndex = i; break; }
+      }
+    }
+    sel.value = String(cfg.unitIndex);
+    sel.disabled = cfg.examType !== 'unit';
+  }
+
+  function updateHints() {
+    var book = currentBook();
+    var lv = LEVEL_MAP[cfg.level] || LEVEL_MAP.standard;
+    var range = $('#unitRange');
+    var cover = $('#coverHint');
+    var isBank = !!(book && book.bank);
+    var bankNote = isBank ? '（来自「我的题库」，只在本机）' : '';
+
+    if (cfg.subject === 'en') {
+      var picked = pickUnits(book, cfg.examType, cfg.unitIndex);
+      var pool = buildPool(picked);
+      var iconN = sceneIconCount(pool);
+      range.textContent = '范围：' + rangeLabel(picked, cfg.examType) +
+        (cfg.examType === 'unit'
+          ? '（单元测试只考这一单元）'
+          : '（' + (cfg.examType === 'mid' ? '期中' : '期末') + '范围，单元选择已锁定）');
+      cover.textContent = '本次覆盖 ' + pool.length + ' 个词、' + picked.length + ' 个单元' +
+        (iconN >= SCENE_MIN
+          ? '（' + iconN + ' 个图标可用，第四、五大题出看图题）'
+          : '') +
+        bankNote + '。';
+    } else if (cfg.subject === 'zh') {
+      var zp = pickZhUnits(book, cfg.examType, cfg.unitIndex);
+      var zpool = zhPool(zp);
+      var totalUnits = ((book && book.units) || []).length;
+      var writableCount = writableUnits(book).length;
+      range.textContent = '范围：' + zhRangeLabel(zp, cfg.examType) +
+        (cfg.examType === 'unit'
+          ? '（单元测试只考这一单元的写字）'
+          : '（' + (cfg.examType === 'mid' ? '期中' : '期末') + '范围，单元选择已锁定）');
+      cover.textContent = '本次覆盖 ' + zpool.length + ' 个会写字、' + zp.length + ' 个写字单元' +
+        (totalUnits > writableCount ? '（已跳过 ' + (totalUnits - writableCount) + ' 个拼音单元）' : '') +
+        bankNote + '。';
+    } else {
+      var mp = pickMathUnits(book, cfg.examType, cfg.unitIndex);
+      var kinds = kindsOf(mp);
+      var mlist = mathActiveList(lv, kinds);
+      var titles = mlist.map(function (a) { return a.def.title; });
+      range.textContent = '范围：' + mathRangeLabel(mp, cfg.examType) +
+        (cfg.examType === 'unit'
+          ? '（单元测试只考这一单元）'
+          : '（' + (cfg.examType === 'mid' ? '期中' : '期末') + '范围，单元选择已锁定）');
+      cover.textContent = '本次覆盖 ' + mp.length + ' 个单元 · 题型：' +
+        (titles.length ? titles.join('、') : '无（这个范围的 kinds 里没有可出的题）') +
+        bankNote + '。';
+    }
+
+    var lh;
+    if (cfg.subject === 'math') {
+      var activeList = mathActiveList(lv, kinds);
+      var plan = activeList.length ? planPoints(activeList, lv) : [];
+      var segs = [];
+      activeList.forEach(function (a, j) {
+        segs.push(a.def.title + ' ' + plan[j].count + '×' + plan[j].pts + ' 分');
+      });
+      lh = '本次题量：' + (segs.length ? segs.join('；') : '无') +
+        '；总分 100。缺少的题型自动跳过，分值按比例分给其它大题。' + lv.desc + '。';
+    } else {
+      if (cfg.subject === 'en' && sceneEnabled(pool)) {
+        var sceneQ = 0;
+        lv.sceneCounts.forEach(function (n) { sceneQ += n; });
+        lh = '五大题题量 ' + lv.sceneCounts.join(' / ') +
+          '；单题分值 ' + lv.scenePts.join(' / ') + ' 分；总分 100。' +
+          '本单元图标够用，第四、五大题是看图选单词、看图补句子，共 ' + sceneQ + ' 题。';
+      } else {
+        lh = '五大题题量 ' + lv.counts.join(' / ') +
+          '；单题分值 ' + lv.pts.join(' / ') + ' 分；总分 100。';
+        if (cfg.subject === 'zh' && !isBank) {
+          lh += '拼音单元没有写字，已跳过；字不够时循环使用。';
+        }
+        lh += lv.desc + '。';
+      }
+    }
+    $('#levelHint').textContent = lh;
+
+    var eh = $('#examHint');
+    if (eh) {
+      eh.textContent = cfg.subject === 'en'
+        ? '期中＝前一半单元，期末＝全册。单元测试只出所选单元的词。'
+        : (cfg.subject === 'zh'
+          ? '期中＝有写字单元的前一半，期末＝全部写字单元；拼音单元不能出卷。'
+          : '期中＝前 3 个单元，期末＝全部 6 个单元。');
+    }
+  }
+
+  function syncControls() {
+    var i, ns;
+
+    ns = document.querySelectorAll('#subjectSeg button');
+    for (i = 0; i < ns.length; i++) {
+      var son = ns[i].getAttribute('data-subject') === cfg.subject;
+      ns[i].className = son ? 'on' : '';
+      ns[i].setAttribute('aria-pressed', son ? 'true' : 'false');
+    }
+    $('#toolTitle').textContent = subjectMeta(cfg.subject).title;
+    $('#toolSub').textContent = cfg.subject === 'en'
+      ? '单元 / 期中 / 期末 · 按教材出题'
+      : subjectMeta(cfg.subject).name + ' · 单元 / 期中 / 期末 · 按教材出题';
+    try {
+      document.title = subjectMeta(cfg.subject).title + ' · 单元 / 期中 / 期末（按教材出题）';
+    } catch (e) { /* 旧浏览器忽略 */ }
+
+    ns = document.querySelectorAll('#examSeg button');
+    for (i = 0; i < ns.length; i++) {
+      var on = ns[i].getAttribute('data-exam') === cfg.examType;
+      ns[i].className = on ? 'on' : '';
+      ns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+
+    ns = document.querySelectorAll('#levelSeg button');
+    for (i = 0; i < ns.length; i++) {
+      var lon = ns[i].getAttribute('data-level') === cfg.level;
+      ns[i].className = lon ? 'on' : '';
+      ns[i].setAttribute('aria-pressed', lon ? 'true' : 'false');
+    }
+
+    $('#tbGrade').value = String(cfg.grade);
+    $('#tbTerm').value = cfg.term;
+    $('#tbBook').value = cfg.bookId;
+    $('#tbUnit').value = String(cfg.unitIndex);
+    $('#tbUnit').disabled = cfg.examType !== 'unit';
+    $('#withAnswers').checked = !!cfg.answers;
+    $('#seedVal').textContent = String(cfg.seed || '—');
+    updateHints();
+  }
+
+  /* ---------------- 预览 ---------------- */
+  function pageHeader(meta) {
+    var h = el('header', 'ph');
+    var top = el('div', 'ph-top');
+    top.appendChild(el('h2', 'ph-title', subjectMeta(cfg.subject).title));
+    top.appendChild(el('span', 'ph-tag', meta.examName));
+    h.appendChild(top);
+    h.appendChild(el('p', 'ph-sub', meta.bookName + ' · ' + meta.rangeLabel +
+      ' · 满分 ' + meta.score + ' 分'));
+    var line = el('div', 'ph-meta');
+    ['学校', '班级', '姓名', '得分'].forEach(function (txt) {
+      var s = el('span');
+      s.appendChild(document.createTextNode(txt));
+      s.appendChild(el('i'));
+      line.appendChild(s);
+    });
+    h.appendChild(line);
+    return h;
+  }
+
+  function pageFooter(meta, pg, pageCount) {
+    var f = el('div', 'pfoot');
+    f.appendChild(el('span', '', subjectMeta(cfg.subject).title + ' · ' + meta.examName + ' · ' + meta.rangeShort));
+    f.appendChild(el('span', '', '第 ' + pg.no + ' / ' + pageCount + ' 页 · 满分 ' + meta.score + ' 分'));
+    return f;
+  }
+
+  function figureNode(it) {
+    var box = el('span', 'fig');
+    var F = global.EXAM_FIGURES;
+    if (F && typeof F.figure === 'function' && it.fig) {
+      try {
+        box.innerHTML = F.figure(it.fig.kind, it.fig.rows, it.fig.opts || {});
+      } catch (e) {
+        box.appendChild(document.createTextNode('（图）'));
+      }
+    } else {
+      box.appendChild(document.createTextNode('（图）'));
+    }
+    return box;
+  }
+
+  /* 英语看图题的图标：scene-icons.js 返回完整 SVG 字符串。
+     图片不写单词，避免把答案暴露在 DOM / 读屏里。 */
+  function sceneIconNode(word, mm) {
+    var box = el('span', 'fig scene-fig');
+    var S = sceneAPI();
+    var svg = '';
+    if (S && typeof S.iconFor === 'function') {
+      try { svg = S.iconFor(word, mm) || ''; } catch (e) { svg = ''; }
+    }
+    if (svg) box.innerHTML = svg;
+    else box.appendChild(document.createTextNode('（图）'));
+    return box;
+  }
+
+  function scenePickBlock(sec) {
+    var grid = el('div', 'items');
+    grid.style.gridTemplateColumns = 'repeat(' + sec.cols + ',minmax(0,1fr))';
+    sec.items.forEach(function (it) {
+      var box = el('div', 'item scene-pick');
+      box.style.height = sec.rowH + 'mm';
+      box.appendChild(el('span', 'no', it.n + '.'));
+      box.appendChild(sceneIconNode(it.w, SCENE_ICON_MM));
+      var opts = el('span', 'opts scene-opts');
+      it.opts.forEach(function (o) {
+        opts.appendChild(el('span', 'opt', o.letter + '. ' + o.text));
+      });
+      box.appendChild(opts);
+      grid.appendChild(box);
+    });
+    return grid;
+  }
+
+  function sceneFillBlock(sec) {
+    var grid = el('div', 'items');
+    grid.style.gridTemplateColumns = 'minmax(0,1fr)';
+    sec.items.forEach(function (it) {
+      var box = el('div', 'item scene-fill');
+      box.style.height = sec.rowH + 'mm';
+      box.appendChild(el('span', 'no', it.n + '.'));
+      box.appendChild(sceneIconNode(it.w, SCENE_ICON_MM));
+      var sent = el('span', 'scene-sentence');
+    String(it.sentence || '').split(SCENE_BLANK).forEach(function (part, idx) {
+      if (idx) sent.appendChild(el('i', 'scene-blank'));
+      if (part) sent.appendChild(document.createTextNode(part));
+    });
+    box.appendChild(sent);
+      grid.appendChild(box);
+    });
+    return grid;
+  }
+
+  function itemRow(sec, it) {
+    var row = el('div', 'item');
+    var h = sec.rowH;
+    if (sec.rowHeights && sec.rowHeights.length) {
+      var ri2 = Math.floor((it.n - 1) / sec.cols);
+      if (sec.rowHeights[ri2]) h = sec.rowHeights[ri2];
+    }
+    row.style.height = h + 'mm';
+    row.appendChild(el('span', 'no', it.n + '.'));
+    if (sec.key === 'read') {
+      row.appendChild(markZh(zhSpan('zh', it.zh), it.zh));
+      row.appendChild(el('span', 'line'));
+    } else if (sec.key === 'mask') {
+      row.className = 'item maskrow';
+      row.appendChild(el('span', 'mask', it.mask));
+      row.appendChild(markZh(zhSpan('zh', '（' + it.zh + '）'), it.zh));
+      row.appendChild(el('span', 'line'));
+    } else if (sec.key === 'sort') {
+      row.className = 'item sortrow';
+      row.appendChild(el('span', 'letters', it.display));
+      row.appendChild(el('span', 'eq', '='));
+      row.appendChild(el('span', 'line'));
+      row.appendChild(zhSpan('zh', '（' + it.zh + '）'));
+    } else if (sec.key === 'dict') {
+      row.appendChild(el('span', 'line'));
+    } else if (sec.key === 'zhread' || sec.key === 'zhwordpy') {
+      row.appendChild(el('span', 'py', it.py));
+      row.appendChild(el('span', 'line'));
+    } else if (sec.key === 'zhsound') {
+      row.appendChild(el('span', 'char', it.c));
+      var opts = el('span', 'opts');
+      it.opts.forEach(function (o) {
+        opts.appendChild(el('span', 'opt', o.letter + '. ' + o.py));
+      });
+      row.appendChild(opts);
+    } else if (sec.key === 'zhword') {
+      row.appendChild(el('span', 'char', it.c));
+      row.appendChild(el('span', 'blank', '（　　　　）'));
+      row.appendChild(el('span', 'blank', '（　　　　）'));
+    } else if (sec.key === 'zhdict') {
+      row.appendChild(el('span', 'line'));
+    } else if (sec.key === 'calc' || sec.key === 'chain') {
+      row.appendChild(el('span', 'expr', it.expr));
+      row.appendChild(el('span', 'blank', '（　　）'));
+    } else if (sec.key === 'cmp') {
+      row.appendChild(el('span', 'expr', String(it.a)));
+      row.appendChild(el('span', 'circle', ''));
+      row.appendChild(el('span', 'expr', String(it.b)));
+    } else if (sec.key === 'fill') {
+      var fsp = zhSpan('fill-text', it.text);
+      if (String(it.text || '').length > 16) fsp.classList.add('long');
+      row.appendChild(fsp);
+    } else if (sec.key === 'pic' || sec.key === 'eq') {
+      row.className = 'item fig-item';
+      var body = el('div', 'fig-body');
+      body.appendChild(figureNode(it));
+      body.appendChild(zhSpan('fig-q', it.q));
+      row.appendChild(body);
+    }
+    return row;
+  }
+
+  function chooseBlock(sec) {
+    var grid = el('div', 'items');
+    grid.style.gridTemplateColumns = 'minmax(0,1fr)';
+    sec.items.forEach(function (it) {
+      var box = el('div', 'item choose');
+      box.style.height = sec.rowH + 'mm';
+      var line = el('div', 'choose-line');
+      line.appendChild(el('span', 'no', it.n + '.'));
+      line.appendChild(zhSpan('fill-text', it.q));
+      box.appendChild(line);
+      var opts = el('div', 'choose-opts');
+      it.opts.forEach(function (o) {
+        opts.appendChild(zhSpan('opt', o.letter + '. ' + o.text));
+      });
+      box.appendChild(opts);
+      grid.appendChild(box);
+    });
+    return grid;
+  }
+
+  function zhLinkBlock(sec) {
+    var pair = el('div', 'pair');
+    var left = el('div', 'pair-col');
+    var right = el('div', 'pair-col');
+    sec.items.forEach(function (it) {
+      var row = el('div', 'pitem');
+      row.style.height = sec.rowH + 'mm';
+      row.appendChild(el('span', 'no', it.n + '.'));
+      row.appendChild(el('span', 'char', it.c));
+      left.appendChild(row);
+    });
+    sec.right.forEach(function (r) {
+      var row = el('div', 'pitem');
+      row.style.height = sec.rowH + 'mm';
+      row.appendChild(el('span', 'ltr', r.letter + '.'));
+      row.appendChild(el('span', 'py', r.py));
+      right.appendChild(row);
+    });
+    pair.appendChild(left);
+    pair.appendChild(right);
+    return pair;
+  }
+
+  function sectionPointsText(sec) {
+    if (sec.key === 'pair') {
+      return '（把英文和中文连起来；每题 ' + sec.pts + ' 分，共 ' + sec.total + ' 分）';
+    }
+    if (sec.key === 'dict') {
+      return '（家长读，孩子写；每题 ' + sec.pts + ' 分，共 ' + sec.total + ' 分）';
+    }
+    if (sec.key === 'scenePick') {
+      return '（看图选单词；每题 ' + sec.pts + ' 分，共 ' + sec.total + ' 分）';
+    }
+    if (sec.key === 'sceneFill') {
+      return '（看图补全句子；每题 ' + sec.pts + ' 分，共 ' + sec.total + ' 分）';
+    }
+    if (sec.key === 'zhlink') {
+      return '（把汉字和读音连起来；每题 ' + sec.pts + ' 分，共 ' + sec.total + ' 分）';
+    }
+    if (sec.key === 'zhdict') {
+      return '（家长读，孩子写；每题 ' + sec.pts + ' 分，共 ' + sec.total + ' 分）';
+    }
+    if (sec.key === 'cmp') {
+      return '（在○里填 >、< 或 =；每题 ' + sec.pts + ' 分，共 ' + sec.total + ' 分）';
+    }
+    if (sec.key === 'choose') {
+      return '（把正确答案的字母填在括号里；每题 ' + sec.pts + ' 分，共 ' + sec.total + ' 分）';
+    }
+    if (sec.key === 'pic') {
+      return '（数一数、比一比、看列式；每题 ' + sec.pts + ' 分，共 ' + sec.total + ' 分）';
+    }
+    if (sec.key === 'eq') {
+      return '（看图写算式；每题 ' + sec.pts + ' 分，共 ' + sec.total + ' 分）';
+    }
+    return '（每题 ' + sec.pts + ' 分，共 ' + sec.total + ' 分）';
+  }
+
+  function sectionBlock(sec) {
+    var box = el('section', 'sec');
+    var h = el('h3', 'sec-h');
+    h.appendChild(document.createTextNode(sec.no + '、'));
+    appendZh(h, sec.title);
+    h.appendChild(el('span', 'pts', sectionPointsText(sec)));
+    box.appendChild(h);
+
+    if (sec.key === 'pair') {
+      var pair = el('div', 'pair');
+      var left = el('div', 'pair-col');
+      var right = el('div', 'pair-col');
+      sec.items.forEach(function (it) {
+        var row = el('div', 'pitem');
+        row.style.height = sec.rowH + 'mm';
+        row.appendChild(el('span', 'no', it.n + '.'));
+        row.appendChild(el('span', 'en', it.w));
+        left.appendChild(row);
+      });
+      sec.right.forEach(function (r) {
+        var row = el('div', 'pitem');
+        row.style.height = sec.rowH + 'mm';
+        row.appendChild(el('span', 'ltr', r.letter + '.'));
+        row.appendChild(markZh(zhSpan('zh', r.zh), r.zh));
+        right.appendChild(row);
+      });
+      pair.appendChild(left);
+      pair.appendChild(right);
+      box.appendChild(pair);
+    } else if (sec.key === 'zhlink') {
+      box.appendChild(zhLinkBlock(sec));
+    } else if (sec.key === 'choose') {
+      box.appendChild(chooseBlock(sec));
+    } else if (sec.key === 'scenePick') {
+      box.appendChild(scenePickBlock(sec));
+    } else if (sec.key === 'sceneFill') {
+      box.appendChild(sceneFillBlock(sec));
+    } else {
+      var grid = el('div', 'items');
+      grid.style.gridTemplateColumns = sec.cols === 1
+        ? 'minmax(0,1fr)'
+        : 'repeat(' + sec.cols + ',minmax(0,1fr))';
+      sec.items.forEach(function (it) { grid.appendChild(itemRow(sec, it)); });
+      box.appendChild(grid);
+    }
+    return box;
+  }
+
+  function sheetPage(pg) {
+    var wrap = el('div', 'sheet-wrap');
+    var page = el('article', 'page');
+    if (pg.no === 1) page.appendChild(pageHeader(paper.meta));
+    pg.secs.forEach(function (idx) { page.appendChild(sectionBlock(paper.sections[idx])); });
+    page.appendChild(pageFooter(paper.meta, pg, paper.pages.length));
+    wrap.appendChild(page);
+    return wrap;
+  }
+
+  function answerText(sec, it) {
+    if (sec.key === 'pair') return it.w + ' — ' + it.letter + '. ' + it.zh;
+    if (sec.key === 'scenePick') return it.ansLetter + '. ' + it.ansText;
+    if (sec.key === 'sceneFill') return it.ansText;
+    if (sec.key === 'zhread' || sec.key === 'zhdict') return it.c;
+    if (sec.key === 'zhwordpy') return it.w;
+    if (sec.key === 'zhsound') return it.c + ' ' + it.ansLetter + '. ' + it.py;
+    if (sec.key === 'zhword') return it.c + '：' + it.words.join('、');
+    if (sec.key === 'zhlink') return it.c + ' — ' + it.letter + '. ' + it.py;
+    if (sec.key === 'calc' || sec.key === 'chain') return String(it.ans);
+    if (sec.key === 'cmp') return it.ans;
+    if (sec.key === 'fill') return String(it.ans);
+    if (sec.key === 'pic' || sec.key === 'eq') return it.ansText;
+    if (sec.key === 'choose') return it.ansLetter + '. ' + it.ansText;
+    return it.w;
+  }
+
+  function answerSection(sec) {
+    var box = el('section', 'ans-sec');
+    var h = el('h3', 'ans-sec-h');
+    h.appendChild(document.createTextNode(sec.no + '、' + sec.title));
+    h.appendChild(el('span', 'pts', '（共 ' + sec.total + ' 分）'));
+    box.appendChild(h);
+
+    var grid = el('div', 'ans-grid');
+    grid.style.gridTemplateColumns = 'repeat(' + sec.ansCols + ',minmax(0,1fr))';
+    sec.items.forEach(function (it) {
+      var s = el('span', sec.key === 'pair' ? 'ans-item pair' : 'ans-item');
+      s.appendChild(el('b', '', it.n + '.'));
+      s.appendChild(document.createTextNode(answerText(sec, it)));
+      grid.appendChild(s);
+    });
+    box.appendChild(grid);
+    return box;
+  }
+
+  function answerPage() {
+    var wrap = el('div', 'sheet-wrap');
+    var page = el('article', 'page answer');
+    var head = el('header', 'ans-head');
+    head.appendChild(el('h2', '', '答案 · 仅供家长/老师'));
+    head.appendChild(el('p', '', paper.meta.bookName + ' · ' + paper.meta.rangeLabel +
+      ' · ' + paper.meta.levelName + ' · 满分 ' + paper.meta.score + ' 分 · seed ' + paper.meta.seed));
+    page.appendChild(head);
+
+    paper.sections.forEach(function (sec) { page.appendChild(answerSection(sec)); });
+
+    var f = el('div', 'pfoot');
+    f.appendChild(el('span', '', subjectMeta(cfg.subject).title + ' · 答案'));
+    f.appendChild(el('span', '', '共 ' + paper.totalQ + ' 题'));
+    page.appendChild(f);
+    wrap.appendChild(page);
+    return wrap;
+  }
+
+  /* 补全单词 / 字母排序的中文释义：题干固定不缩，释义按「当前可用宽度/行高」自动降字号，
+     保证长词（grandmother/grandfather）也不会把题面挤成省略号、整行也不溢出。 */
+  function fitMaskRows() {
+    var rows = document.querySelectorAll('.item.maskrow, .item.sortrow');
+    for (var i = 0; i < rows.length; i++) {
+      var row = rows[i], zh = row.querySelector('.zh');
+      if (!zh) continue;
+      zh.style.fontSize = '';
+      var size = parseFloat(getComputedStyle(zh).fontSize) || 14;
+      var guard = 0;
+      while (size > 6 && guard < 20) {
+        var cw = zh.clientWidth, sw = zh.scrollWidth, rowH = row.clientHeight;
+        var overW = sw > cw + 0.5, overH = rowH > 0 && zh.offsetHeight > rowH + 0.5;
+        if (!overW && !overH) break;
+        var next = size;
+        if (overW && cw > 2) next = Math.min(next, size * (cw - 1) / sw);
+        if (overH) next = Math.min(next, size * (rowH - 1) / zh.offsetHeight);
+        next = Math.max(6, Math.min(size - 0.25, next));
+        zh.style.fontSize = next.toFixed(2) + 'px';
+        size = next;
+        guard++;
+      }
+    }
+  }
+
+  function fit() {
+    var stage = document.querySelector('.stage');
+    if (!stage) return;
+    var avail = stage.clientWidth;
+    if (!avail) return;
+    var paperPx = 210 * (96 / 25.4);
+    var s = Math.min(1, (avail - 24) / paperPx);
+    if (!isFinite(s) || s <= 0) s = 1;
+    document.documentElement.style.setProperty('--fit', String(Math.round(s * 1000) / 1000));
+  }
+
+  function render() {
+    var book = currentBook();
+    paper = buildExamPaper(cfg.subject, book, {
+      examType: cfg.examType,
+      unitIndex: cfg.unitIndex,
+      level: cfg.level,
+      seed: cfg.seed,
+      answers: cfg.answers
+    });
+
+    var host = $('#sheets');
+    clear(host);
+
+    var noData = !paper.sections.length ||
+      (cfg.subject === 'en' && !paper.meta.wordCount) ||
+      (cfg.subject === 'zh' && !paper.meta.charCount);
+    if (noData) host.appendChild(el('p', 'empty', subjectMeta(cfg.subject).empty));
+
+    paper.pages.forEach(function (pg) { host.appendChild(sheetPage(pg)); });
+    if (cfg.answers && (paper.sections.length || cfg.subject === 'en')) {
+      host.appendChild(answerPage());
+    }
+
+    var prefix = cfg.subject === 'en' ? '' : subjectMeta(cfg.subject).name + ' · ';
+    $('#status').textContent = prefix + paper.meta.levelName + ' · ' +
+      paper.pages.length + ' 页' + (cfg.answers ? ' + 答案' : '') +
+      ' · ' + paper.totalQ + ' 题';
+    $('#sheetInfo').textContent = prefix + paper.meta.examName + ' · ' + paper.meta.rangeShort +
+      ' · 满分 ' + paper.meta.score + ' 分 · 共 ' + paper.totalQ + ' 题' +
+      (cfg.answers ? ' · 答案另 1 页' : '');
+
+    fitMaskRows();
+    fit();
+  }
+
+  function onChange() {
+    writeURL();
+    syncControls();
+    render();
+  }
+
+  /* ---------------- 控件事件 ---------------- */
+  function bind() {
+    var i;
+
+    var subjectBtns = document.querySelectorAll('#subjectSeg button');
+    for (i = 0; i < subjectBtns.length; i++) {
+      subjectBtns[i].addEventListener('click', function () {
+        var next = this.getAttribute('data-subject');
+        if (next === cfg.subject) return;
+        cfg.subject = next;
+        cfg.bookId = '';
+        cfg.unitIndex = 0;
+        refreshBankBooks();
+        /* 换学科：默认落到该学科第一本书的年级/学期（没有教材就是 1/上） */
+        cfg.grade = gradeOf(currentBooks()[0]);
+        cfg.term = termOf(currentBooks()[0]);
+        fillGradeOptions();
+        fillTermOptions();
+        fillBooks();
+        fillUnits();
+        onChange();
+      });
+    }
+
+    var examBtns = document.querySelectorAll('#examSeg button');
+    for (i = 0; i < examBtns.length; i++) {
+      examBtns[i].addEventListener('click', function () {
+        cfg.examType = this.getAttribute('data-exam');
+        fillUnits();
+        onChange();
+      });
+    }
+
+    var levelBtns = document.querySelectorAll('#levelSeg button');
+    for (i = 0; i < levelBtns.length; i++) {
+      levelBtns[i].addEventListener('click', function () {
+        cfg.level = this.getAttribute('data-level');
+        onChange();
+      });
+    }
+
+    $('#tbGrade').addEventListener('change', function () {
+      cfg.grade = parseInt(this.value, 10) || 1;
+      fillTermOptions();
+      cfg.unitIndex = 0;
+      fillBooks();
+      fillUnits();
+      onChange();
+    });
+
+    $('#tbTerm').addEventListener('change', function () {
+      cfg.term = this.value === '下' ? '下' : '上';
+      cfg.unitIndex = 0;
+      fillBooks();
+      fillUnits();
+      onChange();
+    });
+
+    $('#tbBook').addEventListener('change', function () {
+      cfg.bookId = this.value;
+      cfg.unitIndex = 0;
+      fillUnits();
+      onChange();
+    });
+
+    $('#tbUnit').addEventListener('change', function () {
+      cfg.unitIndex = parseInt(this.value, 10) || 0;
+      onChange();
+    });
+
+    $('#withAnswers').addEventListener('change', function () {
+      cfg.answers = this.checked ? 1 : 0;
+      onChange();
+    });
+
+    $('#regen').addEventListener('click', function () {
+      cfg.seed = newSeed();
+      onChange();
+    });
+
+    $('#print').addEventListener('click', function () { window.print(); });
+
+    $('#copy').addEventListener('click', function () {
+      var btn = this;
+      var done = function () {
+        btn.textContent = '✓ 已复制';
+        setTimeout(function () { btn.textContent = '复制分享链接'; }, 1500);
+      };
+      var fail = function () { window.prompt('复制这个链接：', location.href); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(location.href).then(done, fail);
+      } else {
+        fail();
+      }
+    });
+
+    window.addEventListener('resize', fit);
+    if (typeof window !== 'undefined' && window.addEventListener) {
+      window.addEventListener('storage', onBankStorage);
+    }
+  }
+
+  function boot() {
+    cfg.bookId = '';
+    refreshBankBooks();
+    readURL();
+
+    /* 默认学科没有教材数据时，退到第一个有数据的学科 */
+    if (!currentBooks().length) {
+      for (var i = 0; i < SUBJECT_ORDER.length; i++) {
+        var sid = SUBJECT_ORDER[i];
+        if (booksBySubject[sid] && booksBySubject[sid].length) {
+          cfg.subject = sid;
+          break;
+        }
+      }
+    }
+
+    fillGradeOptions();
+    fillTermOptions();
+    fillBooks();
+    fillUnits();
+    if (!cfg.seed) cfg.seed = newSeed();
+    bind();
+    syncControls();
+    writeURL();
+    render();
+  }
+
+  boot();
+})(typeof window !== 'undefined' ? window : this);

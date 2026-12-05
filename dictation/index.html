@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>家长听写模式 · 电脑报词，孩子在本子上写</title>
+<meta name="description" content="把词表交给电脑念：英语按英式发音、语文按普通话，间隔和重复次数可调，家长不用自己报词；可打印听写纸。">
+<link rel="canonical" href="https://teruss38.github.io/kid-toolbox/dictation/">
+<meta name="theme-color" content="#2f6df6">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="小朋友工具箱">
+<meta property="og:title" content="家长听写模式 · 电脑报词">
+<meta property="og:description" content="把词表交给电脑念：英语按英式发音、语文按普通话，间隔和重复次数可调，家长不用自己报词；可打印听写纸。">
+<meta property="og:url" content="https://teruss38.github.io/kid-toolbox/dictation/">
+<meta property="og:image" content="https://teruss38.github.io/kid-toolbox/docs/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="bar no-print">
+  <a class="btn" href="../index.html">← 看板</a>
+  <h1>家长听写模式</h1>
+  <span class="sub">电脑报词 · 孩子在本子上写</span>
+  <span class="spacer"></span>
+  <span id="status" role="status"></span>
+  <button class="btn" id="printSheet">打印听写纸</button>
+</div>
+
+<div class="layout">
+  <aside class="panel no-print" aria-label="听写设置">
+    <div class="grp">
+      <h2 id="hLang">语言</h2>
+      <div class="seg" role="group" aria-labelledby="hLang">
+        <button class="segbtn on" id="langEn" type="button" aria-pressed="true" aria-label="英语听写：电脑用英式发音念单词">英语</button>
+        <button class="segbtn" id="langZh" type="button" aria-pressed="false" aria-label="语文听写：电脑用普通话念词语">语文</button>
+      </div>
+      <p class="hint">英语用英式发音（en-GB），跟教材录音一致；语文用普通话（zh-CN）。两种语言各记各的词表。</p>
+    </div>
+
+    <div class="grp" id="tbBlock">
+      <h2 id="hTb">教材词表</h2>
+      <div class="tbrow" role="group" aria-labelledby="hTb">
+        <select id="tbBook" aria-label="选择教材"></select>
+        <select id="tbUnit" aria-label="选择单元"></select>
+      </div>
+      <div class="tbrow2">
+        <button class="btn" id="tbFill" type="button" aria-label="把这一个单元的单词填进词表（替换原来的）">填入本单元</button>
+        <button class="btn" id="tbAdd" type="button" aria-label="把这一个单元的单词追加到词表后面">追加</button>
+      </div>
+      <div class="tbrow2">
+        <button class="btn" id="tbSave" type="button" aria-label="把当前词表存成自己的单元">存为单元</button>
+        <button class="btn" id="tbDel" type="button" aria-label="删掉自己存的这个单元">删除</button>
+      </div>
+      <p class="hint" id="tbNote"></p>
+    </div>
+
+    <div class="grp" id="tbBlockZh" hidden>
+      <h2 id="hTbZh">语文教材字表</h2>
+      <div class="tbrow" role="group" aria-labelledby="hTbZh">
+        <select id="tbBookZh" aria-label="选择语文教材"></select>
+        <select id="tbUnitZh" aria-label="选择单元"></select>
+      </div>
+      <div class="tbrow2">
+        <button class="btn" id="tbFillZh" type="button" aria-label="把这一个单元的生字填进词表（替换原来的）">填入本单元</button>
+        <button class="btn" id="tbAddZh" type="button" aria-label="把这一个单元的生字追加到词表后面">追加</button>
+      </div>
+      <p class="hint" id="tbNoteZh"></p>
+    </div>
+
+    <div class="grp">
+      <h2><label for="words">词表</label></h2>
+      <textarea id="words" spellcheck="false" autocomplete="off" aria-label="听写词表，一行一个词"
+        placeholder="一行一个词，例如：&#10;grandma&#10;dad&#10;mum"></textarea>
+      <p class="hint" id="wcount"></p>
+    </div>
+
+    <div class="grp">
+      <h2 id="hInterval">间隔</h2>
+      <select id="interval" aria-labelledby="hInterval">
+        <option value="4">4 秒</option>
+        <option value="6" selected>6 秒</option>
+        <option value="8">8 秒</option>
+        <option value="10">10 秒</option>
+        <option value="15">15 秒</option>
+      </select>
+      <p class="hint">从「念完」开始算，够孩子在本子上写完一个词。写不完就点「暂停」，不用慌。</p>
+    </div>
+
+    <div class="grp">
+      <h2 id="hRepeat">每词念几遍</h2>
+      <div class="seg" role="group" aria-labelledby="hRepeat">
+        <button class="segbtn" id="rep1" type="button" aria-pressed="false" aria-label="每个词念 1 遍">1 遍</button>
+        <button class="segbtn on" id="rep2" type="button" aria-pressed="true" aria-label="每个词念 2 遍">2 遍</button>
+      </div>
+      <p class="hint">念两遍之间会停半秒。一年级建议两遍：第一遍听清，第二遍跟着默念。</p>
+    </div>
+
+    <div class="grp">
+      <h2 id="hRate">语速</h2>
+      <select id="rate" aria-labelledby="hRate">
+        <option value="0.8">慢一点（0.8×）</option>
+        <option value="1" selected>正常（1.0×）</option>
+        <option value="1.2">快一点（1.2×）</option>
+      </select>
+    </div>
+
+    <div class="grp">
+      <h2 id="hOrder">顺序</h2>
+      <select id="shuffle" aria-labelledby="hOrder">
+        <option value="0" selected>按词表顺序</option>
+        <option value="1">打乱顺序</option>
+      </select>
+      <p class="hint">打乱时每次开始都会重新洗牌，孩子背不下来顺序。</p>
+    </div>
+
+    <div class="grp">
+      <h2>舞台显示</h2>
+      <label class="switch" for="show">
+        <input type="checkbox" id="show">
+        <span class="switch-txt">显示单词<small>打开后舞台上会同时显示当前词，方便家长核对。默认关着——孩子看得到词就不叫听写了。</small></span>
+      </label>
+    </div>
+
+    <button class="btn primary wide" id="start" type="button" aria-label="开始听写，先倒计时 3 秒">开始听写</button>
+    <p class="hint">电脑没有语音（或者没装英语 / 中文发音）时，会自动切到「家长念」模式：舞台大字显示当前词，家长照着念，电脑只管计时和进度。</p>
+  </aside>
+
+  <main class="stage">
+    <div class="board">
+      <section id="panelIdle" class="pane" aria-label="怎么用">
+        <h2 class="idle-h">电脑报词，孩子在本子上写</h2>
+        <ol class="guide">
+          <li><b>贴词表</b>：左栏一行一个词，或者用「教材词表」一键填进来。</li>
+          <li><b>选间隔</b>：默认念两遍、隔 6 秒，一年级够写完一个词。</li>
+          <li><b>点开始</b>：3、2、1，之后电脑自己念，家长不用开口。</li>
+          <li><b>写完核对</b>：随时可以打开「显示单词」对一眼，或者点右上角「打印听写纸」。</li>
+        </ol>
+        <p class="hint">键盘：空格 = 跳过，R = 重听，P = 暂停。手机上点下面的四个大按钮。</p>
+        <p class="hint">语文听写就把语言切成「语文」，一行一个词，比如：春天、花朵、小鸟。</p>
+        <noscript><p class="hint">这个工具要靠浏览器念词和计时，请先打开 JavaScript，再刷新页面。</p></noscript>
+      </section>
+
+      <section id="panelRun" class="pane" aria-label="听写进行中" hidden>
+        <p class="runmeta" aria-live="polite">第 <b id="idx">1</b> / <b id="total">0</b> 个</p>
+
+        <div class="watch" id="watch">
+          <div class="ring" id="ring">
+            <div class="ring-in"><div class="big num" id="big">3</div></div>
+          </div>
+        </div>
+
+        <p class="what" id="what" aria-live="polite">准备好，马上开始</p>
+        <p class="left" id="left" hidden>还剩 <b id="leftSec">6</b> 秒</p>
+        <p class="wordline" id="wordLine" hidden></p>
+
+        <p class="notice" id="notice" role="status" hidden></p>
+
+        <div class="ctrl">
+          <button class="btn" id="replay" type="button" aria-label="重听当前这个词，进度不变">🔁 重听</button>
+          <button class="btn" id="skip" type="button" aria-label="跳过当前这个词，直接念下一个">⏭ 跳过</button>
+          <button class="btn" id="pause" type="button" aria-label="暂停听写">⏸ 暂停</button>
+          <button class="btn" id="stop" type="button" aria-label="结束这次听写，进入核对">⏹ 结束</button>
+        </div>
+
+        <p class="keyhint">空格 跳过 · R 重听 · P 暂停</p>
+      </section>
+
+      <section id="panelDone" class="pane" aria-label="听写结束" hidden>
+        <h2 class="idle-h">听写完了</h2>
+        <p class="doneMeta">用时 <b id="doneTime">00:00</b> · 一共 <b id="doneCount">0</b> 个词</p>
+        <p class="hint">照着下面的顺序一个一个核对，写错的圈出来，明天再听一遍。</p>
+        <ol class="checklist" id="doneList"></ol>
+        <div class="ctrl">
+          <button class="btn primary" id="again" type="button" aria-label="用同样的词表再听写一遍">再来一遍</button>
+          <button class="btn" id="edit" type="button" aria-label="回到左栏修改词表">改词表</button>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<footer class="site-foot no-print">
+  <p>家长听写模式 · 词表只存在你自己的浏览器里，不上传、不联网；电脑念词用的是系统自带的语音。</p>
+</footer>
+
+<script src="../data/textbook.js"></script>
+<script src="../data/textbook-zh.js"></script>
+<script src="../assets/textbook-ui.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

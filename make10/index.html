@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>凑十法演示 · 20 以内进位加法（8 + 5 = 8 + 2 + 3）</title>
+<meta name="description" content="点一点看懂 20 以内进位加法：8 + 5 先把 5 拆成 2 和 3，给 8 补满 10，再加剩下的 3 得 13。带分步讲解和 5 题小练习。">
+<link rel="canonical" href="https://teruss38.github.io/kid-toolbox/make10/">
+<meta name="theme-color" content="#2f6df6">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="小朋友工具箱">
+<meta property="og:title" content="凑十法演示 · 20 以内进位加法">
+<meta property="og:description" content="8 + 5 怎么变成 10 + 3？看着圆点搬家，三步学会凑十法，再连做 5 道小练习。">
+<meta property="og:url" content="https://teruss38.github.io/kid-toolbox/make10/">
+<meta property="og:image" content="https://teruss38.github.io/kid-toolbox/docs/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="bar">
+  <a class="btn" href="../index.html">← 看板</a>
+  <h1>凑十法演示</h1>
+  <span class="sub">20 以内进位加法 · 先凑十，再加剩下的</span>
+  <span class="spacer"></span>
+  <a class="btn" href="#practice">去练习</a>
+</div>
+
+<main class="stage">
+
+  <section class="box" aria-labelledby="qTitle">
+    <p class="eyebrow" id="qTitle">看题目</p>
+    <p class="problem" id="problem" aria-live="polite">
+      <span id="pA">8</span><span class="op">+</span><span id="pB">5</span><span class="op">=</span><span class="qmark" id="pQ">?</span>
+    </p>
+    <p class="lead">先看第一组差几个到 10，再从第二组拿几个过来。</p>
+    <div class="actions">
+      <button class="btn" id="newBtn" type="button">换一题</button>
+      <button class="btn primary" id="startBtn" type="button">开始凑十</button>
+    </div>
+  </section>
+
+  <section class="box" aria-labelledby="figTitle">
+    <div class="box-head">
+      <h2 id="figTitle">摆一摆</h2>
+      <span class="hint">点「开始凑十」，看圆点搬家</span>
+    </div>
+
+    <div class="groups">
+      <div class="group" id="groupA">
+        <span class="ten-badge" id="tenBadge" hidden>10</span>
+        <div class="group-head"><span>第一组</span><span><b id="countA">8</b> 个</span></div>
+        <div class="dots" id="dotsA" aria-hidden="true"></div>
+      </div>
+      <div class="between" aria-hidden="true">+</div>
+      <div class="group" id="groupB">
+        <div class="group-head"><span>第二组</span><span><b id="countB">5</b> 个</span></div>
+        <div class="dots" id="dotsB" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <p class="eq" id="eq" aria-live="polite">8 + 5 = ?</p>
+    <p class="note" id="diagramNote"></p>
+    <p class="sr-only" id="figState" aria-live="polite"></p>
+  </section>
+
+  <section class="box" aria-labelledby="stepTitle">
+    <div class="box-head">
+      <h2 id="stepTitle">分步讲解</h2>
+      <span class="hint">上一步 / 下一步，对照圆点看</span>
+    </div>
+
+    <ol class="steps" id="stepList">
+      <li class="step">
+        <span class="st-no" aria-hidden="true">1</span>
+        <div class="st-txt">
+          <p class="st-title" id="st1t"></p>
+          <p class="st-body" id="st1b"></p>
+        </div>
+      </li>
+      <li class="step">
+        <span class="st-no" aria-hidden="true">2</span>
+        <div class="st-txt">
+          <p class="st-title" id="st2t"></p>
+          <p class="st-body" id="st2b"></p>
+        </div>
+      </li>
+      <li class="step">
+        <span class="st-no" aria-hidden="true">3</span>
+        <div class="st-txt">
+          <p class="st-title" id="st3t"></p>
+          <p class="st-body" id="st3b"></p>
+        </div>
+      </li>
+    </ol>
+
+    <div class="stepnav">
+      <button class="btn small" id="prevStep" type="button">← 上一步</button>
+      <span id="stepNow">第 1 / 3 步</span>
+      <button class="btn small" id="nextStep" type="button">下一步 →</button>
+    </div>
+  </section>
+
+  <section class="box" id="practice" aria-labelledby="pracTitle">
+    <div class="box-head">
+      <h2 id="pracTitle">练一练</h2>
+      <span class="hint">连做 5 题，把两个空填完整</span>
+    </div>
+
+    <div id="pracMain">
+      <div class="prac-top">
+        <span id="pracIdx"></span>
+        <span id="pracScore"></span>
+      </div>
+
+      <p class="prac-q" id="pracQ"></p>
+
+      <div class="fill" role="group" aria-label="把 10 加几等于几填完整">
+        <span aria-hidden="true">10</span>
+        <span class="op" aria-hidden="true">+</span>
+        <input id="ansLeft" type="text" inputmode="numeric" autocomplete="off" maxlength="2" aria-label="10 加几">
+        <span class="op" aria-hidden="true">=</span>
+        <input id="ansSum" type="text" inputmode="numeric" autocomplete="off" maxlength="2" aria-label="等于几">
+      </div>
+
+      <p class="prac-hint" id="pracHint" hidden></p>
+
+      <div class="actions">
+        <button class="btn" id="hintBtn" type="button" aria-expanded="false" aria-controls="pracHint">提示</button>
+        <button class="btn primary" id="checkBtn" type="button">检查</button>
+        <button class="btn primary" id="nextBtn" type="button" hidden>下一题</button>
+      </div>
+
+      <p class="fb" id="pracFb" aria-live="polite"></p>
+    </div>
+
+    <div id="pracDone" hidden>
+      <p class="done-score" id="pracDoneScore" aria-live="polite"></p>
+      <p class="done-note" id="pracDoneNote"></p>
+      <div class="actions">
+        <button class="btn primary" id="againBtn" type="button">再来一组</button>
+      </div>
+    </div>
+  </section>
+
+  <noscript><p class="hint">这个演示要靠浏览器算一算，请打开 JavaScript 后刷新页面。</p></noscript>
+</main>
+
+<footer class="site-foot">
+  <p>凑十法演示 · 所有内容都在你的浏览器里计算，不联网、不收集任何数据。</p>
+</footer>
+
+<script src="app.js"></script>
+<script src="../assets/pwa.js"></script>
+</body>
+</html>

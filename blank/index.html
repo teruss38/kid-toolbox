@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>空白练习纸 · 四线三格 / 作文方格 / 田字格 / 竖式</title>
+<meta name="description" content="在线生成空白练习纸：英语四线三格、语文作文方格、田字格和竖式计算，行列可调，A4 打印直接用。">
+<link rel="canonical" href="https://teruss38.github.io/kid-toolbox/blank/">
+<meta name="theme-color" content="#2f6df6">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="小朋友工具箱">
+<meta property="og:title" content="空白练习纸 · 四线三格 / 作文方格 / 田字格 / 竖式">
+<meta property="og:description" content="在线生成空白练习纸：英语四线三格、语文作文方格、田字格和竖式计算，行列可调，A4 打印直接用。">
+<meta property="og:url" content="https://teruss38.github.io/kid-toolbox/blank/">
+<meta property="og:image" content="https://teruss38.github.io/kid-toolbox/docs/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="bar no-print">
+  <a class="btn" href="../index.html">← 看板</a>
+  <h1>空白练习纸</h1>
+  <span class="sub">四线三格 · 作文方格 · 田字格 · 竖式</span>
+  <span class="spacer"></span>
+  <span id="status"></span>
+  <button class="btn primary" id="print">打印 / 存 PDF</button>
+</div>
+
+<div class="layout">
+  <aside class="panel no-print" aria-label="练习纸设置">
+    <section class="grp">
+      <h2 id="hType">类型</h2>
+      <div class="seg" role="group" aria-labelledby="hType">
+        <button class="type-btn" type="button" data-type="line" aria-pressed="true">四线三格</button>
+        <button class="type-btn" type="button" data-type="grid" aria-pressed="false">作文方格</button>
+        <button class="type-btn" type="button" data-type="tian" aria-pressed="false">田字格</button>
+        <button class="type-btn" type="button" data-type="vertical" aria-pressed="false">竖式</button>
+      </div>
+      <p class="hint">点类型即时换纸；地址栏会记住当前类型，方便下次直接用。</p>
+    </section>
+
+    <section class="grp">
+      <h2>页眉</h2>
+      <label class="block-label" for="title">标题</label>
+      <input class="text-in" id="title" type="text" value="练习纸" maxlength="30" autocomplete="off">
+      <label class="checkline"><input id="showMeta" type="checkbox" checked> 显示姓名 / 日期 / 得分栏</label>
+    </section>
+
+    <section class="grp opts" id="optsLine" data-opts="line" role="group" aria-labelledby="lineHead">
+      <h2 id="lineHead">四线三格</h2>
+      <div class="field-row">
+        <label for="lineRows">行数</label>
+        <select id="lineRows">
+          <option value="8">8 行</option>
+          <option value="10">10 行</option>
+          <option value="12" selected>12 行</option>
+          <option value="15">15 行</option>
+        </select>
+      </div>
+      <label class="checkline"><input id="lineSide" type="checkbox"> 左侧留「日期 / 编号」窄列</label>
+      <label class="checkline"><input id="lineSample" type="checkbox"> 每行行首印浅灰小写 a 示范</label>
+      <p class="hint">线高固定 9mm，四条线里中间两根更细；预览按 A4 实际尺寸排版。</p>
+    </section>
+
+    <section class="grp opts" id="optsGrid" data-opts="grid" role="group" aria-labelledby="gridHead" hidden>
+      <h2 id="gridHead">作文方格</h2>
+      <div class="field-row">
+        <label for="gridCols">每行格数</label>
+        <select id="gridCols">
+          <option value="15">15 格</option>
+          <option value="20" selected>20 格</option>
+        </select>
+      </div>
+      <div class="field-row">
+        <label for="gridRows">行数</label>
+        <select id="gridRows">
+          <option value="10">10 行</option>
+          <option value="15" selected>15 行</option>
+          <option value="20">20 行</option>
+        </select>
+      </div>
+      <div class="field-row">
+        <label for="gridCell">稿纸格大小</label>
+        <select id="gridCell">
+          <option value="8">8 mm</option>
+          <option value="9" selected>9 mm</option>
+          <option value="10">10 mm</option>
+        </select>
+      </div>
+      <label class="checkline"><input id="gridRule" type="checkbox"> 每 5 行加一条稍深的分隔线</label>
+      <label class="checkline"><input id="gridCount" type="checkbox"> 右上角标字数（每行 × 行数）</label>
+      <p class="hint" id="gridNote">实际行数会按 A4 高度自动取整，不溢出纸面。</p>
+    </section>
+
+    <section class="grp opts" id="optsTian" data-opts="tian" role="group" aria-labelledby="tianHead" hidden>
+      <h2 id="tianHead">田字格</h2>
+      <div class="field-row">
+        <label for="tianCols">每行格数</label>
+        <select id="tianCols">
+          <option value="8">8 格</option>
+          <option value="10" selected>10 格</option>
+          <option value="12">12 格</option>
+        </select>
+      </div>
+      <div class="field-row">
+        <label for="tianMode">格型</label>
+        <select id="tianMode">
+          <option value="tian" selected>田字格</option>
+          <option value="mi">米字格</option>
+        </select>
+      </div>
+      <p class="hint" id="tianNote">格子铺满一行，行数按 A4 高度自动铺满；只有空白格，不印描红。</p>
+    </section>
+
+    <section class="grp opts" id="optsVertical" data-opts="vertical" role="group" aria-labelledby="vHead" hidden>
+      <h2 id="vHead">竖式</h2>
+      <div class="field-row">
+        <label for="vKind">题型</label>
+        <select id="vKind">
+          <option value="add" selected>加法</option>
+          <option value="sub">减法</option>
+          <option value="mix">加减混合</option>
+        </select>
+      </div>
+      <div class="field-row">
+        <label for="vRange">范围</label>
+        <select id="vRange">
+          <option value="20" selected>20 以内</option>
+          <option value="100">100 以内（两位数）</option>
+        </select>
+      </div>
+      <div class="field-row">
+        <label for="vCount">题量</label>
+        <select id="vCount">
+          <option value="8">8 题</option>
+          <option value="12" selected>12 题</option>
+          <option value="16">16 题</option>
+        </select>
+      </div>
+      <label class="checkline"><input id="vSign" type="checkbox" checked> 加一点：印上运算符号（+ / -）</label>
+      <p class="hint">只排空白竖式框，不生成具体数字；加减混合的符号按 + / - 交替。竖式要对齐数位。</p>
+    </section>
+
+    <section class="grp">
+      <h2>页数</h2>
+      <div class="panel-count"><span>当前版式</span><span id="panelInfo" role="status" aria-live="polite">共 1 页</span></div>
+      <p class="hint">A4 纵向 · 页边距 12mm · 屏幕上预览几页，打印就是几页。</p>
+    </section>
+  </aside>
+
+  <main class="stage" aria-label="A4 练习纸预览">
+    <div class="stage-top no-print">
+      <span id="stageInfo">共 1 页 · A4 纵向</span>
+      <span>预览即打印效果</span>
+    </div>
+    <div class="preview" id="preview"></div>
+    <noscript><p class="hint no-print">这个工具需要浏览器运行一点点本地脚本，请打开 JavaScript 后刷新页面。</p></noscript>
+  </main>
+</div>
+
+<footer class="site-foot no-print">
+  <p><b>隐私：</b>空白练习纸不登录、不上传、不收集任何数据，所有版式都在这台设备的浏览器里生成，断网也能用。</p>
+  <p>打印：A4 纵向、缩放 100%、页边距 12mm；屏幕上显示几页，打印出来就是几页。</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

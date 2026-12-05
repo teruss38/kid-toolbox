@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>测试卷 · 英语 / 语文 / 数学（单元 / 期中 / 期末）</title>
+<meta name="description" content="按教材单元自动出英语、语文、数学测试卷：单元测试、期中（前半册 / 前 3 单元）、期末（全册），A4 打印，附答案页，seed 可复现。">
+<link rel="canonical" href="https://teruss38.github.io/kid-toolbox/exam/">
+<meta name="theme-color" content="#2f6df6">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="小朋友工具箱">
+<meta property="og:title" content="测试卷 · 英语 / 语文 / 数学（单元 / 期中 / 期末）">
+<meta property="og:description" content="按教材单元自动出英语、语文、数学测试卷：单元测试、期中（前半册 / 前 3 单元）、期末（全册），A4 打印，附答案页，seed 可复现。">
+<meta property="og:url" content="https://teruss38.github.io/kid-toolbox/exam/">
+<meta property="og:image" content="https://teruss38.github.io/kid-toolbox/docs/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="bar no-print">
+  <a class="btn" href="../index.html">← 看板</a>
+  <h1 id="toolTitle">英语测试卷</h1>
+  <div class="seg seg-subject" id="subjectSeg" role="group" aria-label="学科">
+    <button type="button" data-subject="en" class="on" aria-pressed="true">英语</button>
+    <button type="button" data-subject="zh" aria-pressed="false">语文</button>
+    <button type="button" data-subject="math" aria-pressed="false">数学</button>
+  </div>
+  <span class="sub" id="toolSub">单元 / 期中 / 期末 · 按教材出题</span>
+  <span class="spacer"></span>
+  <span id="status" role="status"></span>
+  <button class="btn primary" id="print">打印 / 存 PDF</button>
+</div>
+
+<div class="layout">
+  <aside class="panel no-print" aria-label="出题设置">
+    <section class="grp">
+      <h2 id="hExam">考试类型</h2>
+      <div class="seg" id="examSeg" role="group" aria-labelledby="hExam">
+        <button type="button" data-exam="unit" class="on" aria-pressed="true">单元测试</button>
+        <button type="button" data-exam="mid" aria-pressed="false">期中测试</button>
+        <button type="button" data-exam="final" aria-pressed="false">期末测试</button>
+      </div>
+      <p class="hint" id="examHint">期中＝前一半单元，期末＝全册。单元测试只出所选单元的词。</p>
+    </section>
+
+    <section class="grp">
+      <h2>教材与单元</h2>
+      <label class="lbl" for="tbGrade">年级</label>
+      <select id="tbGrade"></select>
+      <label class="lbl" for="tbTerm">学期</label>
+      <select id="tbTerm"></select>
+      <label class="lbl" for="tbBook">教材</label>
+      <select id="tbBook"></select>
+      <label class="lbl" for="tbUnit">单元</label>
+      <select id="tbUnit"></select>
+      <p class="hint" id="unitRange"></p>
+      <p class="hint" id="coverHint"></p>
+      <p class="hint" id="bankHint">想考自己的词？在 <a href="../bank/index.html">我的题库</a> 导入 JSON，教材下拉最后就会多一项「我的题库」。</p>
+    </section>
+
+    <section class="grp">
+      <h2 id="hLevel">题量档位</h2>
+      <div class="seg" id="levelSeg" role="group" aria-labelledby="hLevel">
+        <button type="button" data-level="easy" aria-pressed="false">简单</button>
+        <button type="button" data-level="standard" class="on" aria-pressed="true">标准</button>
+        <button type="button" data-level="hard" aria-pressed="false">加强</button>
+      </div>
+      <p class="hint" id="levelHint"></p>
+    </section>
+
+    <section class="grp">
+      <h2>答案与复现</h2>
+      <label class="checkline"><input type="checkbox" id="withAnswers" checked> 附答案页（单独一页）</label>
+      <div class="seedrow">
+        <span>seed <b id="seedVal">—</b></span>
+        <button class="btn" id="regen" type="button">换一套</button>
+      </div>
+      <button class="btn wide" id="copy" type="button">复制分享链接</button>
+      <p class="hint">同一个 seed ＋同样的设置＝同一张卷子；链接里带着 seed，切换学科也不会变。</p>
+    </section>
+
+    <section class="grp">
+      <h2>打印</h2>
+      <p class="hint">A4 纵向、边距 14mm、缩放 100%。屏幕上显示几页，打出来就是几页。</p>
+    </section>
+  </aside>
+
+  <main class="stage">
+    <div class="stage-top no-print">
+      <span id="sheetInfo"></span>
+      <span>预览即打印效果 · A4 纵向</span>
+    </div>
+    <div id="sheets" class="sheets"></div>
+    <noscript><p class="hint">这个工具要靠浏览器出题，请先打开 JavaScript，再刷新页面。</p></noscript>
+  </main>
+</div>
+
+<footer class="site-foot no-print">
+  <p>英语 / 语文 / 数学测试卷 · 题目由本机教材数据生成，不联网、不上传、不收集任何信息。</p>
+  <p>教材里没有的单元，可以先在 <code>data/textbook.js</code>、<code>data/textbook-zh.js</code>、<code>data/textbook-math.js</code> 里补，再回来出卷。</p>
+</footer>
+
+<script src="../data/textbook.js"></script>
+<script src="../data/textbook-zh.js"></script>
+<script src="../data/textbook-math.js"></script>
+<script src="../data/pinyin.js"></script>
+<script src="figures.js"></script>
+<script src="scene-icons.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

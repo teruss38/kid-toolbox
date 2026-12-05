@@ -1,0 +1,104 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>乘法口诀表 · 竖式计算纸（可打印）</title>
+<meta name="description" content="九九乘法口诀表（完整版 / 挖空练习版）和竖式计算纸：10 / 20 / 100 以内加减，A4 打印，附答案页。">
+<link rel="canonical" href="https://teruss38.github.io/kid-toolbox/koujue/">
+<meta name="theme-color" content="#2f6df6">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="小朋友工具箱">
+<meta property="og:title" content="乘法口诀表 · 竖式计算纸">
+<meta property="og:description" content="九九乘法口诀表（完整版 / 挖空练习版）和竖式计算纸：10 / 20 / 100 以内加减，A4 打印，附答案页。">
+<meta property="og:url" content="https://teruss38.github.io/kid-toolbox/koujue/">
+<meta property="og:image" content="https://teruss38.github.io/kid-toolbox/docs/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="bar no-print">
+  <a class="btn" href="../index.html">← 看板</a>
+  <h1>乘法口诀 / 竖式纸</h1>
+  <span class="sub">口诀表 · 竖式计算 · 可打印</span>
+  <span class="spacer"></span>
+  <span id="status"></span>
+  <button class="btn primary" id="print">打印 / 存 PDF</button>
+</div>
+
+<div class="layout">
+  <aside class="panel no-print" aria-label="设置">
+    <div class="grp">
+      <h2 id="hMode">模式</h2>
+      <div class="seg" role="group" aria-labelledby="hMode">
+        <button type="button" class="segbtn on" data-seg="mode" data-val="table" aria-pressed="true">乘法口诀表</button>
+        <button type="button" class="segbtn" data-seg="mode" data-val="vertical" aria-pressed="false">竖式计算纸</button>
+      </div>
+    </div>
+
+    <div class="grp" id="grpTable">
+      <h2 id="hStyle">版式</h2>
+      <div class="seg" role="group" aria-labelledby="hStyle">
+        <button type="button" class="segbtn on" data-seg="style" data-val="triangle" aria-pressed="true">三角形</button>
+        <button type="button" class="segbtn" data-seg="style" data-val="square" aria-pressed="false">方形 9×9</button>
+      </div>
+      <label class="checkline"><input type="checkbox" id="blank"> 留空练习（结果写 □）</label>
+      <label class="checkline"><input type="checkbox" id="mnemonic"> 口诀文字版（加「三四十二」）</label>
+      <p class="hint">三角形是 1×1 到 9×9 的阶梯表，共 45 格；方形是完整 9×9，共 81 格。两种都在一页里。「留空练习」和「口诀文字版」同时打开时，口诀里带着答案，建议只开一个。</p>
+    </div>
+
+    <div class="grp" id="grpVertical" hidden>
+      <h2 id="hType">题型</h2>
+      <div class="seg" role="group" aria-labelledby="hType">
+        <button type="button" class="segbtn on" data-seg="type" data-val="add" aria-pressed="true">加法</button>
+        <button type="button" class="segbtn" data-seg="type" data-val="sub" aria-pressed="false">减法</button>
+        <button type="button" class="segbtn" data-seg="type" data-val="mix" aria-pressed="false">加减混合</button>
+      </div>
+
+      <h2 id="hRange" class="mt">范围</h2>
+      <div class="seg" role="group" aria-labelledby="hRange">
+        <button type="button" class="segbtn" data-seg="range" data-val="10" aria-pressed="false">10 以内</button>
+        <button type="button" class="segbtn on" data-seg="range" data-val="20" aria-pressed="true">20 以内</button>
+        <button type="button" class="segbtn" data-seg="range" data-val="100" aria-pressed="false">100 以内</button>
+      </div>
+
+      <h2 id="hCount" class="mt">题量</h2>
+      <div class="seg" role="group" aria-labelledby="hCount">
+        <button type="button" class="segbtn" data-seg="count" data-val="8" aria-pressed="false">8 题</button>
+        <button type="button" class="segbtn on" data-seg="count" data-val="12" aria-pressed="true">12 题</button>
+        <button type="button" class="segbtn" data-seg="count" data-val="16" aria-pressed="false">16 题</button>
+      </div>
+
+      <label class="checkline"><input type="checkbox" id="answers"> 附答案页（另起一页）</label>
+      <button class="btn wide" id="regen" type="button">换一套题</button>
+      <p class="hint">20 以内不出负数；100 以内是两位数加减，和不超过 100。同一个链接（带 seed）打开，永远是同一套题。</p>
+    </div>
+
+    <div class="grp">
+      <h2>打印与分享</h2>
+      <p class="hint" id="pageHint">共 1 页</p>
+      <button class="btn wide" id="copy" type="button">复制分享链接</button>
+      <p class="hint">点右上角「打印 / 存 PDF」：A4 纵向、缩放 100%、边距默认。屏幕上几页，打出来就是几页。</p>
+    </div>
+  </aside>
+
+  <main class="stage">
+    <div class="stage-top no-print">
+      <span id="sheetInfo" aria-live="polite"></span>
+      <span>预览即打印效果 · A4 纵向</span>
+    </div>
+    <div id="sheets" class="sheets"></div>
+    <noscript><p class="hint">这个工具要靠浏览器生成口诀表和竖式题，请先打开 JavaScript，再刷新页面。</p></noscript>
+  </main>
+</div>
+
+<footer class="site-foot no-print">
+  <p>乘法口诀表 / 竖式计算纸 · 本站不收集任何数据，所有内容都在你的浏览器里生成，不联网也能用。</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
