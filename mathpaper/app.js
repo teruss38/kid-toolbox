@@ -10,7 +10,35 @@
   'use strict';
 
   function $(id) { return document.getElementById(id); }
-  function ri(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+
+  /* ===== 可播种随机数（mulberry32）：同一种子 → 同一批题 ===== */
+  /* 32 位整数乘（不用 Math.imul，保持纯 ES5）：结果取低 32 位 */
+  function mul32(a, b) {
+    var ah = (a >>> 16) & 0xffff, al = a & 0xffff;
+    var bh = (b >>> 16) & 0xffff, bl = b & 0xffff;
+    return ((al * bl) + ((((ah * bl) + (al * bh)) << 16) >>> 0)) | 0;
+  }
+  function mulberry32(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) | 0;
+      var t = mul32((a ^ (a >>> 15)) | 0, (1 + a) | 0);
+      t = (t + mul32((t ^ (t >>> 7)) | 0, (61 + t) | 0)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  /* 字符串 → 32 位种子（FNV-1a 变体，用 mul32 保持 ES5） */
+  function hashStr(s) {
+    var h = 2166136261 >>> 0;
+    for (var i = 0; i < s.length; i++) {
+      h = mul32((h ^ s.charCodeAt(i)) | 0, 16777619) >>> 0;
+    }
+    return h >>> 0;
+  }
+
+  /* 当前随机源：每次渲染前换成按种子算出的 rng；关「每天换一批」时用 Math.random */
+  var rand = Math.random;
+  function ri(a, b) { return a + Math.floor(rand() * (b - a + 1)); }
   function pick(arr) { return arr[ri(0, arr.length - 1)]; }
   function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
   function shuffle(arr) {
@@ -22,14 +50,16 @@
 
   /* ===== 配置 ===== */
   var CFG_KEY = 'kt.mathpaper.cfg';
+  var SEED_KEY = 'kt.mathpaper.seed';
   var cfg = {
     range: 10,
     types: { ks: true, fc: true, tu: true, bj: true, sw: true },
     count: 20,
     answers: true,
-    pinyin: true
+    pinyin: true,
+    pages: 1,
+    daily: true
   };
-  var paper = null;   /* 本次生成的题目数据（答案页用） */
 
   function loadCfg() {
     try {
@@ -45,10 +75,43 @@
       if (typeof o.count === 'number' && o.count >= 5 && o.count <= 60) cfg.count = Math.round(o.count);
       if (typeof o.answers === 'boolean') cfg.answers = o.answers;
       if (typeof o.pinyin === 'boolean') cfg.pinyin = o.pinyin;
+      if (typeof o.pages === 'number' && o.pages >= 1 && o.pages <= 4) cfg.pages = Math.round(o.pages);
+      if (typeof o.daily === 'boolean') cfg.daily = o.daily;
     } catch (e) { /* 隐私模式 / 数据坏了：用默认 */ }
   }
   function saveCfg() {
     try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); } catch (e) { /* 就算了 */ }
+  }
+
+  /* ===== 日期联动：每天一批新题，同一天内刷新不变 ===== */
+  function todayStr() {
+    var d = new Date(), m = d.getMonth() + 1, day = d.getDate();
+    return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (day < 10 ? '0' : '') + day;
+  }
+  function loadSeed() {
+    try {
+      var o = JSON.parse(localStorage.getItem(SEED_KEY));
+      if (o && typeof o.date === 'string') return { date: o.date, salt: o.salt | 0 };
+    } catch (e) { /* 就算了 */ }
+    return null;
+  }
+  function saveSeed(st) {
+    try { localStorage.setItem(SEED_KEY, JSON.stringify(st)); } catch (e) { /* 就算了 */ }
+  }
+  /* 基础种子串：开着「每天自动换一批」= 今天日期|手动换的次数（当天内稳定，隔天自动变）；
+     关掉 = 每次都随机（刷新即换）。 */
+  function baseSeedStr() {
+    if (!cfg.daily) return 'rand|' + Date.now() + '|' + Math.floor(Math.random() * 1000000000);
+    var today = todayStr(), st = loadSeed();
+    if (!st || st.date !== today) { st = { date: today, salt: 0 }; saveSeed(st); }
+    return today + '|' + st.salt;
+  }
+  /* 「换一批」：当天内 +1（明天日期变了自然又是新题） */
+  function bumpSalt() {
+    var today = todayStr(), st = loadSeed();
+    if (!st || st.date !== today) st = { date: today, salt: 0 };
+    st.salt = (st.salt || 0) + 1;
+    saveSeed(st);
   }
 
   /* ===== 拼音（照 exam/app.js 的做法：ruby 标在汉字上方；查不到就跳过该字） ===== */
@@ -130,7 +193,7 @@
   function genKousuan(n, max) {
     var out = [], seen = {}, guard = 0;
     while (out.length < n && guard++ < n * 80) {
-      var add = Math.random() < 0.5, a, b;
+      var add = rand() < 0.5, a, b;
       if (add) { a = ri(1, max); b = ri(0, max - a); }
       else { a = ri(1, max); b = ri(0, a); }
       var key = a + (add ? '+' : '-') + b;
@@ -157,7 +220,7 @@
 
   /* 3. 看图列式：3 小题，保证一加一减，第三题随机 */
   function genPicture(max) {
-    var kinds = ['add', 'sub', Math.random() < 0.5 ? 'add' : 'sub'];
+    var kinds = ['add', 'sub', rand() < 0.5 ? 'add' : 'sub'];
     shuffle(kinds);
     var icons = iconList();
     var out = [];
@@ -189,7 +252,7 @@
     var out = [], seen = {}, guard = 0;
     while (out.length < 8 && guard++ < 400) {
       var item, lval, rval;
-      if (Math.random() < 0.5) {
+      if (rand() < 0.5) {
         /* a + b ○ c */
         var a = ri(0, max - 1), b = ri(1, max - a);
         lval = a + b;
@@ -246,6 +309,59 @@
       }
     }
     return out;
+  }
+
+  /* 6. 难版思维题（等差填数）：把范围内的数分成 5 对差相等的减法，使连等式成立。
+     范围 10：1~10 全部用完（每个数恰好用一次）；范围 20：从 1~20 里挑 10 个数。
+     方法：按随机顺序试差值 d，对每个 d 用回溯找 5 对不重复的数（差都等于 d）。
+     d=1（相邻配对）和 d=5（10 以内：1-6、2-7、3-8、4-9、5-10）必然有解，
+     所以一定构造得出有解实例；找不到就往下一个 d 试。 */
+  function findPairs(d, max, need, useAll) {
+    var avail = {}, i;
+    for (i = 1; i <= max; i++) avail[i] = true;
+    function remaining() { var c = 0; for (var k = 1; k <= max; k++) if (avail[k]) c++; return c; }
+    var pairs = [];
+    function rec() {
+      var left = need - pairs.length;
+      if (left === 0) return useAll ? remaining() === 0 : true;
+      if (remaining() < left * 2) return false;
+      var x = 0;
+      for (i = 1; i <= max; i++) if (avail[i]) { x = i; break; }
+      if (!x) return false;
+      var opts = [];
+      if (x + d <= max && avail[x + d]) opts.push(x + d);
+      if (x - d >= 1 && avail[x - d]) opts.push(x - d);
+      shuffle(opts);
+      for (var j = 0; j < opts.length; j++) {
+        var p = opts[j];
+        avail[x] = false; avail[p] = false;
+        pairs.push(x > p ? [x, p] : [p, x]);
+        if (rec()) return true;
+        pairs.pop(); avail[x] = true; avail[p] = true;
+      }
+      return false;
+    }
+    return rec() ? pairs : null;
+  }
+
+  function genChain(max) {
+    var ds = [], d;
+    for (d = 1; d < max; d++) ds.push(d);
+    shuffle(ds);
+    var pairs = null;
+    for (var t = 0; t < ds.length && !pairs; t++) pairs = findPairs(ds[t], max, 5, max === 10);
+    if (!pairs) { /* 理论上到不了：d=1 必成功；兜底用相邻配对 */
+      pairs = [];
+      for (d = 1; d <= 9; d++) pairs.push([d + 1, d]);
+    }
+    shuffle(pairs);
+    var done = pairs.map(function (pr) { return pr[0] + '-' + pr[1]; }).join('=');
+    return {
+      title: max === 10
+        ? '把 1~10 填进下面的□里，每个数只能用一次，使等式成立。'
+        : '从 1~20 中挑出 10 个数填进下面的□里，每个数只能用一次，使等式成立。',
+      done: done
+    };
   }
 
   /* ===== 版面部件 ===== */
@@ -393,139 +509,193 @@
     });
   }
 
+  /* 难版思维题：题干（带拼音）+ 一排 □-□=□-□=… 的填数模板 */
+  function bodyChain(q, ch) {
+    var wrap = mk('div', 'chainq');
+    var ins = mk('div', 'chainins');
+    ins.appendChild(mk('span', 'tno', '(4)'));
+    appendZh(ins, ch.title);
+    wrap.appendChild(ins);
+    var row = mk('div', 'chainrow');
+    for (var i = 0; i < 5; i++) {
+      row.appendChild(mk('span', 'bx'));
+      row.appendChild(mk('span', null, '-'));
+      row.appendChild(mk('span', 'bx'));
+      if (i < 4) row.appendChild(mk('span', null, '='));
+    }
+    wrap.appendChild(row);
+    q.appendChild(wrap);
+  }
+
   var BODIES = { ks: bodyKousuan, fc: bodyDecom, tu: bodyPicture, bj: bodyCompare, sw: bodyThink };
 
-  /* ===== 答案页 ===== */
+  /* ===== 答案页（覆盖所有练习页，按「第X页 · 题号」标注） ===== */
 
-  function aSec(no, title) {
+  function aSec(no, title, prefix) {
     var sec = mk('div', 'asec');
     var h2 = mk('h2');
+    if (prefix) appendZh(h2, prefix);
     h2.appendChild(mk('span', null, no + '. '));
     appendZh(h2, title);
     sec.appendChild(h2);
     return sec;
   }
 
-  function buildAnswerPage(nums) {
+  function buildAnswerPage(papers, nums) {
     var page = mk('div', 'page apage');
     var h1 = mk('h1');
     appendZh(h1, '答案（家长看）');
     page.appendChild(h1);
+    var multi = papers.length > 1;
+    /* 多页练习 → 答案双栏紧凑排（1~4 页都能收进一张 A4）；单页练习 → 单栏 */
+    var cols = mk('div', 'acols');
+    if (!multi) cols.classList.add('single');
+    page.appendChild(cols);
 
-    if (paper.ks) {
-      var s1 = aSec(nums.ks, '细心算一算。');
-      var grid = mk('div', 'kline');
-      paper.ks.forEach(function (it) {
-        grid.appendChild(mk('p', null, it.a + ' ' + it.op + ' ' + it.b + ' = ' + it.ans));
-      });
-      s1.appendChild(grid);
-      page.appendChild(s1);
-    }
-    if (paper.fc) {
-      var s2 = aSec(nums.fc, '照样子，填一填。');
-      paper.fc.forEach(function (it) {
-        var p = mk('p');
-        p.textContent = (it.example ? '例：' : '') + it.n + ' 可以分成 ' + it.a + ' 和 ' + it.b;
-        s2.appendChild(p);
-      });
-      page.appendChild(s2);
-    }
-    if (paper.tu) {
-      var s3 = aSec(nums.tu, '看图列式计算。');
-      paper.tu.forEach(function (it, i) {
-        var p = mk('p');
-        p.textContent = '(' + (i + 1) + ') ' + it.expr + ' = ' + it.ans;
-        s3.appendChild(p);
-      });
-      page.appendChild(s3);
-    }
-    if (paper.bj) {
-      var s4 = aSec(nums.bj, '在○里填上「>」「<」或「=」。');
-      var g4 = mk('div', 'cgrid');
-      paper.bj.forEach(function (it) {
-        g4.appendChild(mk('p', null, it.left + ' ' + it.sign + ' ' + it.right));
-      });
-      s4.appendChild(g4);
-      page.appendChild(s4);
-    }
-    if (paper.sw) {
-      var s5 = aSec(nums.sw, '想一想，填一填。');
-      paper.sw.forEach(function (it, i) {
-        var p = mk('p');
-        p.textContent = '(' + (i + 1) + ') ';
-        it.segs.forEach(function (sg) {
-          if (sg.box) p.appendChild(mk('span', 'ans-hl', String(it.ans)));
-          else p.appendChild(document.createTextNode(sg.t));
+    papers.forEach(function (paper, pi) {
+      var prefix = multi ? '第' + (pi + 1) + '页 · ' : '';
+
+      if (paper.ks) {
+        var s1 = aSec(nums.ks, '细心算一算。', prefix);
+        var grid = mk('div', 'kline');
+        paper.ks.forEach(function (it) {
+          grid.appendChild(mk('p', null, it.a + ' ' + it.op + ' ' + it.b + ' = ' + it.ans));
         });
-        s5.appendChild(p);
-      });
-      page.appendChild(s5);
-    }
+        s1.appendChild(grid);
+        cols.appendChild(s1);
+      }
+      if (paper.fc) {
+        var s2 = aSec(nums.fc, '照样子，填一填。', prefix);
+        paper.fc.forEach(function (it) {
+          var p = mk('p');
+          p.textContent = (it.example ? '例：' : '') + it.n + ' 可以分成 ' + it.a + ' 和 ' + it.b;
+          s2.appendChild(p);
+        });
+        cols.appendChild(s2);
+      }
+      if (paper.tu) {
+        var s3 = aSec(nums.tu, '看图列式计算。', prefix);
+        paper.tu.forEach(function (it, i) {
+          var p = mk('p');
+          p.textContent = '(' + (i + 1) + ') ' + it.expr + ' = ' + it.ans;
+          s3.appendChild(p);
+        });
+        cols.appendChild(s3);
+      }
+      if (paper.bj) {
+        var s4 = aSec(nums.bj, '在○里填上「>」「<」或「=」。', prefix);
+        var g4 = mk('div', 'cgrid');
+        paper.bj.forEach(function (it) {
+          g4.appendChild(mk('p', null, it.left + ' ' + it.sign + ' ' + it.right));
+        });
+        s4.appendChild(g4);
+        cols.appendChild(s4);
+      }
+      if (paper.sw) {
+        var s5 = aSec(nums.sw, '想一想，填一填。', prefix);
+        paper.sw.forEach(function (it, i) {
+          var p = mk('p');
+          p.textContent = '(' + (i + 1) + ') ';
+          it.segs.forEach(function (sg) {
+            if (sg.box) p.appendChild(mk('span', 'ans-hl', String(it.ans)));
+            else p.appendChild(document.createTextNode(sg.t));
+          });
+          s5.appendChild(p);
+        });
+        if (paper.chain) {
+          var p2 = mk('p');
+          p2.appendChild(mk('span', null, '(4) '));
+          appendZh(p2, '填法：');
+          p2.appendChild(mk('span', 'ans-hl', paper.chain.done));
+          s5.appendChild(p2);
+        }
+        cols.appendChild(s5);
+      }
+    });
     return page;
   }
 
   /* ===== 总渲染 ===== */
 
+  /* 生成一页的题目数据（rand 已按「基础种子 + 页号」设好） */
+  function genPaper() {
+    var p = {};
+    if (cfg.types.ks) p.ks = genKousuan(cfg.count, cfg.range);
+    if (cfg.types.fc) p.fc = genDecom(cfg.range);
+    if (cfg.types.tu) p.tu = genPicture(cfg.range);
+    if (cfg.types.bj) p.bj = genCompare(cfg.range);
+    if (cfg.types.sw) { p.sw = genThink(cfg.range); p.chain = genChain(cfg.range); }
+    return p;
+  }
+
   function render() {
     var host = $('pages');
     host.innerHTML = '';
-    paper = { ks: null, fc: null, tu: null, bj: null, sw: null };
+
+    /* 每页用「基础种子 + 页号」做种子：每天每页内容确定，页与页之间不同 */
+    var base = baseSeedStr();
+    var papers = [];
+    for (var pi = 0; pi < cfg.pages; pi++) {
+      rand = mulberry32(hashStr(base + '#page' + pi));
+      papers.push(genPaper());
+    }
+    rand = Math.random;
 
     var enabled = SECTIONS.filter(function (s) { return cfg.types[s.key]; });
-    enabled.forEach(function (s) {
-      if (s.key === 'ks') paper.ks = genKousuan(cfg.count, cfg.range);
-      else if (s.key === 'fc') paper.fc = genDecom(cfg.range);
-      else if (s.key === 'tu') paper.tu = genPicture(cfg.range);
-      else if (s.key === 'bj') paper.bj = genCompare(cfg.range);
-      else if (s.key === 'sw') paper.sw = genThink(cfg.range);
+    var nums = {}, no = 0;
+    enabled.forEach(function (s) { no += 1; nums[s.key] = no; });
+
+    papers.forEach(function (paper, i) {
+      var page = mk('div', 'page');
+      page.appendChild(buildHead());
+      var pageno = mk('div', 'pageno');
+      appendZh(pageno, '第' + (i + 1) + '页 / 共' + cfg.pages + '页');
+      page.appendChild(pageno);
+
+      if (!enabled.length) {
+        page.appendChild(mk('p', null, '左侧至少选一种题型，这里就会出题。'));
+      } else {
+        var basics = enabled.filter(function (s) { return s.basic; });
+        var thinks = enabled.filter(function (s) { return !s.basic; });
+
+        if (basics.length) {
+          page.appendChild(buildBanner('知识巩固（练基础）'));
+          basics.forEach(function (s) {
+            var q = mk('div', 'q');
+            q.appendChild(qHead(nums[s.key], s.title));
+            BODIES[s.key](q, paper[s.key]);
+            page.appendChild(q);
+          });
+        }
+        if (thinks.length) {
+          page.appendChild(buildBanner('思维空间（练培优）'));
+          thinks.forEach(function (s) {
+            var q = mk('div', 'q');
+            q.appendChild(qHead(nums[s.key], s.title));
+            BODIES[s.key](q, paper[s.key]);
+            if (s.key === 'sw' && paper.chain) bodyChain(q, paper.chain);
+            page.appendChild(q);
+          });
+        }
+      }
+
+      var slot = mk('div', 'page-slot');
+      var scaler = mk('div', 'scaler');
+      scaler.appendChild(page);
+      slot.appendChild(scaler);
+      host.appendChild(slot);
     });
 
-    var page = mk('div', 'page');
-    page.appendChild(buildHead());
-
-    var nums = {}, no = 0;
-    var basics = enabled.filter(function (s) { return s.basic; });
-    var thinks = enabled.filter(function (s) { return !s.basic; });
-
-    if (!enabled.length) {
-      var empty = mk('p', null, '左侧至少选一种题型，这里就会出题。');
-      page.appendChild(empty);
-    } else {
-      if (basics.length) {
-        page.appendChild(buildBanner('知识巩固（练基础）'));
-        basics.forEach(function (s) {
-          no += 1; nums[s.key] = no;
-          var q = mk('div', 'q');
-          q.appendChild(qHead(no, s.title));
-          BODIES[s.key](q, paper[s.key]);
-          page.appendChild(q);
-        });
-      }
-      if (thinks.length) {
-        page.appendChild(buildBanner('思维空间（练培优）'));
-        thinks.forEach(function (s) {
-          no += 1; nums[s.key] = no;
-          var q = mk('div', 'q');
-          q.appendChild(qHead(no, s.title));
-          BODIES[s.key](q, paper[s.key]);
-          page.appendChild(q);
-        });
-      }
-    }
-
-    var slot1 = mk('div', 'page-slot');
-    var scaler1 = mk('div', 'scaler');
-    scaler1.appendChild(page);
-    slot1.appendChild(scaler1);
-    host.appendChild(slot1);
-
     if (cfg.answers) {
-      var ap = buildAnswerPage(nums);
+      var ap = buildAnswerPage(papers, nums);
       var slot2 = mk('div', 'page-slot');
       var scaler2 = mk('div', 'scaler');
       scaler2.appendChild(ap);
       slot2.appendChild(scaler2);
       host.appendChild(slot2);
+      /* 答案页高度随内容自适应（可能不止一张 A4）：占位高度按内容算，避免压住后面的块 */
+      var hmm = (ap.offsetHeight * 25.4 / 96).toFixed(1);
+      scaler2.style.height = 'calc(' + hmm + 'mm * var(--s))';
     }
 
     /* 一页排不下时自动收紧（最多两档），再不行就提示 */
@@ -535,6 +705,7 @@
     var pages = host.querySelectorAll('.page');
     for (var i = 0; i < pages.length; i++) {
       var p = pages[i];
+      if (p.classList.contains('apage')) continue;
       if (p.scrollHeight > p.clientHeight + 2) {
         p.classList.add('squeeze');
         if (p.scrollHeight > p.clientHeight + 2) {
@@ -567,6 +738,8 @@
     $('ksCount').value = String(cfg.count);
     $('optAnswers').checked = cfg.answers;
     $('optPinyin').checked = cfg.pinyin;
+    $('optDaily').checked = cfg.daily;
+    $('pageCount').value = String(cfg.pages);
   }
 
   function bind() {
@@ -597,7 +770,21 @@
     $('optPinyin').addEventListener('change', function () {
       cfg.pinyin = this.checked; saveCfg(); render();
     });
-    $('regen').addEventListener('click', function () { render(); });
+    $('optDaily').addEventListener('change', function () {
+      cfg.daily = this.checked; saveCfg(); render();
+    });
+    $('pageCount').addEventListener('change', function () {
+      var v = parseInt(this.value, 10);
+      cfg.pages = clamp(isFinite(v) ? v : 1, 1, 4);
+      this.value = String(cfg.pages);
+      saveCfg(); render();
+    });
+    $('regen').addEventListener('click', function () {
+      /* 开着「每天自动换一批」时：当天内临时换一批（盐 +1，明天又自动换）；
+         关着时：每次渲染都用随机种子，随时手动换。 */
+      if (cfg.daily) bumpSalt();
+      render();
+    });
     $('print').addEventListener('click', function () { window.print(); });
     window.addEventListener('resize', fit);
   }
