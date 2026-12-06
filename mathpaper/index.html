@@ -81,13 +81,29 @@
         <label><input type="checkbox" id="optAnswers" checked> 附答案页（另起一页，家长看）</label>
         <label><input type="checkbox" id="optPinyin" checked> 中文题目带拼音</label>
         <label><input type="checkbox" id="optDaily" checked> 每天自动换一批（同一天内题目不变）</label>
+        <label><input type="checkbox" id="optColor" checked> 彩色（图标上色 + 少量点缀，打印保留颜色）</label>
       </div>
-      <p class="hint">设置会存在本机，下次打开还是这样。开着「每天自动换一批」时，「换一批」仍可手动临时换，当天有效、明天自动再换。</p>
+      <p class="hint">设置会存在本机，下次打开还是这样。开着「每天自动换一批」时，「换一批」仍可手动临时换，当天有效、明天自动再换。关掉「彩色」恢复纯黑白，更省墨。</p>
+    </div>
+
+    <div class="grp">
+      <h2>我的素材</h2>
+      <div class="checks">
+        <label><input type="checkbox" id="optUseAssets"> 用我的素材出题（看图列式用上传的图）</label>
+      </div>
+      <p class="hint" id="assetUseHint" hidden>先添加素材，才能用素材出题。</p>
+      <div class="assetrow">
+        <button class="btn" id="assetAdd" type="button">添加图片</button>
+        <input id="assetFile" type="file" accept="image/*" multiple hidden>
+      </div>
+      <div id="assetList" class="assetlist" aria-label="已上传的素材"></div>
+      <p class="hint" id="assetMsg" role="status"></p>
+      <p class="hint">图片只存在这台电脑上（浏览器本地存储），不会上传。每张会自动压成小图（最长边 160 像素）；素材总量约 3MB 封顶，放太多会提示先删一些。Minecraft、乐高的照片就很合适。</p>
     </div>
 
     <div class="grp">
       <h2>打印</h2>
-      <p class="hint">点右上角「打印 / 存 PDF」，A4 纵向、缩放 100%。练习纸永远白底黑字，不跟深色模式走。</p>
+      <p class="hint">点右上角「打印 / 存 PDF」，A4 纵向、缩放 100%。练习纸是白底；开着「彩色」时图标和区块点缀带颜色，打印也保留；关掉更省墨。不跟深色模式走。</p>
       <p class="hint">双面打印或每张 2 页更省纸；答案页可单独不打印给小孩。</p>
     </div>
   </aside>

@@ -58,7 +58,9 @@
     answers: true,
     pinyin: true,
     pages: 1,
-    daily: true
+    daily: true,
+    color: true,
+    useAssets: false
   };
 
   function loadCfg() {
@@ -77,6 +79,8 @@
       if (typeof o.pinyin === 'boolean') cfg.pinyin = o.pinyin;
       if (typeof o.pages === 'number' && o.pages >= 1 && o.pages <= 4) cfg.pages = Math.round(o.pages);
       if (typeof o.daily === 'boolean') cfg.daily = o.daily;
+      if (typeof o.color === 'boolean') cfg.color = o.color;
+      if (typeof o.useAssets === 'boolean') cfg.useAssets = o.useAssets;
     } catch (e) { /* 隐私模式 / 数据坏了：用默认 */ }
   }
   function saveCfg() {
@@ -112,6 +116,189 @@
     if (!st || st.date !== today) st = { date: today, salt: 0 };
     st.salt = (st.salt || 0) + 1;
     saveSeed(st);
+  }
+
+  /* ===== 我的素材（用户上传的图片，给「看图列式」当计数对象） =====
+     全部存本机 localStorage（键 kt.mathpaper.assets），不上传、不联网。
+     上传后统一压成最长边 160px 的 JPEG 小图；data URI 总字符数封顶约
+     ASSET_MAX_TOTAL（≈2~3MB，保护 localStorage 配额），超了拒绝新增。 */
+  var ASSET_KEY = 'kt.mathpaper.assets';
+  var ASSET_MAX_EDGE = 160;               /* px：压缩后最长边 */
+  var ASSET_MAX_TOTAL = 2800000;          /* data URI 总字符数上限（配额保护） */
+  var ASSET_MAX_FILE = 30 * 1024 * 1024;  /* 单张原图超 30MB 直接拒（解码太重） */
+  var assets = [];                        /* [{ id, name, data }] */
+  var assetSeq = 0;
+
+  function assetMsg(text) {
+    var n = $('assetMsg');
+    if (n) n.textContent = text || '';
+  }
+  function assetsTotal() {
+    var t = 0;
+    for (var i = 0; i < assets.length; i++) t += assets[i].data.length;
+    return t;
+  }
+  function loadAssets() {
+    assets = [];
+    try {
+      var o = JSON.parse(localStorage.getItem(ASSET_KEY));
+      if (Array.isArray(o)) {
+        for (var i = 0; i < o.length; i++) {
+          var it = o[i];
+          if (it && typeof it.data === 'string' && it.data.indexOf('data:image/') === 0) {
+            assets.push({
+              id: typeof it.id === 'string' && it.id ? it.id : ('a' + i),
+              name: typeof it.name === 'string' && it.name ? it.name.slice(0, 20) : ('素材' + (i + 1)),
+              data: it.data
+            });
+          }
+        }
+      }
+    } catch (e) { assets = []; }
+  }
+  function saveAssets() {
+    try {
+      localStorage.setItem(ASSET_KEY, JSON.stringify(assets));
+      return true;
+    } catch (e) { return false; }
+  }
+  function assetById(id) {
+    for (var i = 0; i < assets.length; i++) if (assets[i].id === id) return assets[i];
+    return null;
+  }
+
+  /* 压缩单张：FileReader → Image → canvas 缩到最长边 ≤160px → JPEG data URI。
+     非图片 / 读不出 / 超大都走 cb(errText) 拒绝。 */
+  function compressFile(file, cb) {
+    if (!file) return cb('没有文件。');
+    if (!/^image\//.test(file.type || '')) return cb('「' + (file.name || '这个文件') + '」不是图片，已跳过。');
+    if (file.size > ASSET_MAX_FILE) return cb('「' + file.name + '」超过 30MB，已跳过。');
+    var fr = new FileReader();
+    fr.onerror = function () { cb('「' + file.name + '」读取失败。'); };
+    fr.onload = function () {
+      var img = new Image();
+      img.onerror = function () { cb('「' + file.name + '」不是能识别的图片。'); };
+      img.onload = function () {
+        try {
+          var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+          if (!w || !h) return cb('「' + file.name + '」尺寸不对。');
+          var scale = Math.min(1, ASSET_MAX_EDGE / Math.max(w, h));
+          var cv = document.createElement('canvas');
+          cv.width = Math.max(1, Math.round(w * scale));
+          cv.height = Math.max(1, Math.round(h * scale));
+          var cx = cv.getContext('2d');
+          cx.fillStyle = '#fff'; /* JPEG 没有透明通道，先垫白底 */
+          cx.fillRect(0, 0, cv.width, cv.height);
+          cx.drawImage(img, 0, 0, cv.width, cv.height);
+          var data = cv.toDataURL('image/jpeg', 0.72);
+          if (data.indexOf('data:image/') !== 0) return cb('「' + file.name + '」压缩失败。');
+          cb(null, {
+            id: 'a' + Date.now().toString(36) + '-' + (++assetSeq),
+            name: (file.name || '素材').replace(/\.[^.]+$/, '').slice(0, 20) || '素材',
+            data: data
+          });
+        } catch (e) { cb('「' + file.name + '」处理失败。'); }
+      };
+      img.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  }
+
+  /* 添加多张：逐张压缩；总量超配额就拒绝新增并提示；保存失败回滚 */
+  function addAssets(files) {
+    if (!files || !files.length) return;
+    var list = [], i;
+    for (i = 0; i < files.length; i++) list.push(files[i]);
+    var before = assets.slice();
+    var added = 0, rejected = 0, msgs = [];
+    function finish() {
+      if (rejected) msgs.push('有 ' + rejected + ' 张没加上：素材太多，请删一些再加。');
+      if (!added) { assetMsg(msgs.join(' ')); return; }
+      if (!saveAssets()) {
+        assets = before; saveAssets();
+        renderAssetList(); syncUseAssets();
+        assetMsg('浏览器存储满了，这次没存上，请删一些素材再试。');
+        return;
+      }
+      renderAssetList(); syncUseAssets();
+      assetMsg('已添加 ' + added + ' 张素材。' + (msgs.length ? ' ' + msgs.join(' ') : ''));
+    }
+    (function next() {
+      if (!list.length) return finish();
+      var f = list.shift();
+      compressFile(f, function (err, item) {
+        if (err) { msgs.push(err); return next(); }
+        if (assetsTotal() + item.data.length > ASSET_MAX_TOTAL) {
+          rejected++; /* 只记数，最后汇总成一句提示，不刷屏 */
+          return next();
+        }
+        assets.push(item); added++;
+        next();
+      });
+    })();
+  }
+
+  function deleteAsset(id) {
+    var out = [];
+    for (var i = 0; i < assets.length; i++) if (assets[i].id !== id) out.push(assets[i]);
+    assets = out;
+    saveAssets();
+    if (cfg.useAssets && !assets.length) { cfg.useAssets = false; saveCfg(); }
+    renderAssetList(); syncUseAssets(); render();
+    assetMsg('已删除。');
+  }
+
+  function renameAsset(id) {
+    var a = assetById(id);
+    if (!a) return;
+    var v = window.prompt('给这个素材改个名字：', a.name);
+    if (v == null) return;
+    v = String(v).replace(/^\s+|\s+$/g, '').slice(0, 20);
+    if (!v) return;
+    a.name = v;
+    saveAssets(); renderAssetList();
+  }
+
+  function renderAssetList() {
+    var host = $('assetList');
+    if (!host) return;
+    host.innerHTML = '';
+    assets.forEach(function (a) {
+      var item = mk('div', 'assetitem');
+      var thumb = mk('div', 'athumb');
+      var im = document.createElement('img');
+      im.src = a.data;
+      im.alt = a.name;
+      thumb.appendChild(im);
+      var del = mk('button', 'adel', '×');
+      del.type = 'button';
+      del.title = '删除这个素材';
+      del.setAttribute('aria-label', '删除' + a.name);
+      del.addEventListener('click', function () { deleteAsset(a.id); });
+      thumb.appendChild(del);
+      item.appendChild(thumb);
+      var nm = mk('span', 'aname', a.name);
+      nm.title = '点一下可改名';
+      nm.addEventListener('click', function () { renameAsset(a.id); });
+      item.appendChild(nm);
+      host.appendChild(item);
+    });
+  }
+
+  /* 「用我的素材出题」开关状态：没素材时置灰 + 提示先添加 */
+  function syncUseAssets() {
+    var box = $('optUseAssets');
+    if (!box) return;
+    var has = assets.length > 0;
+    if (!has && cfg.useAssets) { cfg.useAssets = false; saveCfg(); }
+    box.disabled = !has;
+    box.checked = cfg.useAssets && has;
+    var lab = box.parentNode;
+    if (lab && lab.classList) {
+      if (has) lab.classList.remove('dimmed'); else lab.classList.add('dimmed');
+    }
+    var hint = $('assetUseHint');
+    if (hint) hint.hidden = has;
   }
 
   /* ===== 拼音（照 exam/app.js 的做法：ruby 标在汉字上方；查不到就跳过该字） ===== */
@@ -218,19 +405,24 @@
     return out;
   }
 
-  /* 3. 看图列式：3 小题，保证一加一减，第三题随机 */
+  /* 3. 看图列式：3 小题，保证一加一减，第三题随机。
+     开着「用我的素材出题」且有素材时，约 3/4 的小题用上传的素材图当计数对象，
+     其余仍用内置图标（混用，孩子熟悉的东西 + 常见图标都有）。 */
   function genPicture(max) {
     var kinds = ['add', 'sub', rand() < 0.5 ? 'add' : 'sub'];
     shuffle(kinds);
     var icons = iconList();
+    var useA = cfg.useAssets && assets.length > 0;
     var out = [];
     for (var i = 0; i < kinds.length; i++) {
       var icon = icons[(i + ri(0, icons.length - 1)) % icons.length];
+      var assetId = null;
+      if (useA && rand() < 0.75) assetId = pick(assets).id;
       if (kinds[i] === 'add') {
         var a = ri(1, Math.min(12, max - 1));
         var b = ri(1, Math.min(12, max - a));
         out.push({
-          kind: 'add', icon: icon, a: a, b: b,
+          kind: 'add', icon: icon, asset: assetId, a: a, b: b,
           caption: '一共有多少个？',
           expr: a + ' + ' + b, ans: a + b
         });
@@ -238,7 +430,7 @@
         var n = ri(2, max);
         var k = ri(1, n - 1);
         out.push({
-          kind: 'sub', icon: icon, n: n, k: k,
+          kind: 'sub', icon: icon, asset: assetId, n: n, k: k,
           caption: '还剩几个？',
           expr: n + ' - ' + k, ans: n - k
         });
@@ -386,8 +578,8 @@
     return head;
   }
 
-  function buildBanner(title) {
-    var sec = mk('div', 'sec');
+  function buildBanner(title, cls) {
+    var sec = mk('div', 'sec' + (cls ? ' ' + cls : ''));
     appendZh(sec, title);
     return sec;
   }
@@ -460,6 +652,25 @@
     q.appendChild(row);
   }
 
+  /* 一组素材图：数一数共 count 个，最后 cross 个打叉（减法题） */
+  function assetFig(asset, count, cross) {
+    var fig = mk('span', 'fig');
+    /* 图多了就缩小一点：既保证一行放得下（页内容宽约 188mm），
+       也不把整页挤爆（比内置图标 5.8mm 大一圈，纸上更醒目） */
+    var sz = count <= 10 ? 8 : count <= 13 ? 7 : count <= 17 ? 6 : 5.2;
+    for (var j = 0; j < count; j++) {
+      var wrap = mk('span', 'pitem' + (cross > 0 && j >= count - cross ? ' crossed' : ''));
+      var im = document.createElement('img');
+      im.src = asset.data;
+      im.alt = asset.name;
+      im.style.width = sz + 'mm';
+      im.style.height = sz + 'mm';
+      wrap.appendChild(im);
+      fig.appendChild(wrap);
+    }
+    return fig;
+  }
+
   function bodyPicture(q, data) {
     var opts = { size: cfg.range === 10 ? 5.8 : 5.2, gap: 1.8, stroke: 0.5 };
     data.forEach(function (it, i) {
@@ -467,7 +678,15 @@
       line.appendChild(mk('span', 'pno', '(' + (i + 1) + ')'));
       var body = mk('div', 'picbody');
       var figrow = mk('div', 'figrow');
-      if (it.kind === 'add') {
+      var asset = it.asset ? assetById(it.asset) : null;
+      if (asset) {
+        if (it.kind === 'add') {
+          figrow.appendChild(assetFig(asset, it.a, 0));
+          figrow.appendChild(assetFig(asset, it.b, 0));
+        } else {
+          figrow.appendChild(assetFig(asset, it.n, it.k));
+        }
+      } else if (it.kind === 'add') {
         var g1 = mk('span'); g1.innerHTML = figSVG(it.icon, [it.a], opts);
         var g2 = mk('span'); g2.innerHTML = figSVG(it.icon, [it.b], opts);
         figrow.appendChild(g1); figrow.appendChild(g2);
@@ -647,6 +866,7 @@
 
     papers.forEach(function (paper, i) {
       var page = mk('div', 'page');
+      if (cfg.color) page.classList.add('color');
       page.appendChild(buildHead());
       var pageno = mk('div', 'pageno');
       appendZh(pageno, '第' + (i + 1) + '页 / 共' + cfg.pages + '页');
@@ -659,7 +879,7 @@
         var thinks = enabled.filter(function (s) { return !s.basic; });
 
         if (basics.length) {
-          page.appendChild(buildBanner('知识巩固（练基础）'));
+          page.appendChild(buildBanner('知识巩固（练基础）', 'sec-a'));
           basics.forEach(function (s) {
             var q = mk('div', 'q');
             q.appendChild(qHead(nums[s.key], s.title));
@@ -668,7 +888,7 @@
           });
         }
         if (thinks.length) {
-          page.appendChild(buildBanner('思维空间（练培优）'));
+          page.appendChild(buildBanner('思维空间（练培优）', 'sec-b'));
           thinks.forEach(function (s) {
             var q = mk('div', 'q');
             q.appendChild(qHead(nums[s.key], s.title));
@@ -739,7 +959,9 @@
     $('optAnswers').checked = cfg.answers;
     $('optPinyin').checked = cfg.pinyin;
     $('optDaily').checked = cfg.daily;
+    $('optColor').checked = cfg.color;
     $('pageCount').value = String(cfg.pages);
+    syncUseAssets();
   }
 
   function bind() {
@@ -773,6 +995,18 @@
     $('optDaily').addEventListener('change', function () {
       cfg.daily = this.checked; saveCfg(); render();
     });
+    $('optColor').addEventListener('change', function () {
+      cfg.color = this.checked; saveCfg(); render();
+    });
+    $('optUseAssets').addEventListener('change', function () {
+      if (!assets.length) { this.checked = false; return; }
+      cfg.useAssets = this.checked; saveCfg(); render();
+    });
+    $('assetAdd').addEventListener('click', function () { $('assetFile').click(); });
+    $('assetFile').addEventListener('change', function () {
+      addAssets(this.files);
+      this.value = '';
+    });
     $('pageCount').addEventListener('change', function () {
       var v = parseInt(this.value, 10);
       cfg.pages = clamp(isFinite(v) ? v : 1, 1, 4);
@@ -790,7 +1024,10 @@
   }
 
   loadCfg();
+  loadAssets();
+  if (cfg.useAssets && !assets.length) { cfg.useAssets = false; saveCfg(); }
   syncUI();
+  renderAssetList();
   bind();
   render();
 })();

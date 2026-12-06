@@ -98,6 +98,16 @@ body{margin:0;background:var(--bg);color:var(--fg);
 .picbody{flex:1 1 auto;min-width:0;}
 .figrow{display:flex;align-items:center;gap:7mm;line-height:0;}
 .figrow svg{display:block;}
+/* 素材图（「用我的素材出题」时替代内置图标） */
+.figrow .fig{display:inline-flex;align-items:center;gap:1.2mm;}
+.figrow .pitem{position:relative;display:inline-block;line-height:0;}
+.figrow .pitem img{display:block;object-fit:cover;border-radius:.5mm;}
+.figrow .pitem.crossed{opacity:.35;}
+.figrow .pitem.crossed::before,.figrow .pitem.crossed::after{
+  content:"";position:absolute;left:6%;top:45%;width:88%;height:9%;
+  background:#444;border-radius:1mm;}
+.figrow .pitem.crossed::before{transform:rotate(45deg);}
+.figrow .pitem.crossed::after{transform:rotate(-45deg);}
 .piccap{font-size:10.5pt;margin:.8mm 0 1mm;line-height:1.5;}
 .exprrow{display:flex;align-items:center;gap:2.6mm;font-size:12pt;line-height:1;}
 /* 作答方框 / 圆圈 */
@@ -159,6 +169,49 @@ rt{font-size:.46em;font-weight:400;color:#222;letter-spacing:0;line-height:1.15;
 
 .warnbox{max-width:820px;margin:0 auto 12px;padding:10px 14px;border:1px solid #d9a03a;
          border-radius:10px;background:#fff8e8;color:#6b4e13;font-size:13px;}
+
+/* ---------- 彩色模式（.page.color 才生效；关掉就是纯黑白） ----------
+   图标上色原理：figures.js 的 SVG 用 presentation attribute 写死 stroke/fill="#111"，
+   presentation attribute 优先级低于任何 CSS 规则，所以这里用 CSS 覆盖即可，
+   不用改共享的 exam/figures.js。颜色偏柔和，打印出来清晰不刺眼。 */
+.page.color .fi[data-icon="apple"]{stroke:#d9534f;}
+.page.color .fi[data-icon="apple"] .solid{fill:#5f9e6e;}
+.page.color .fi[data-icon="ball"]{stroke:#4a7fd4;}
+.page.color .fi[data-icon="ball"] .solid{fill:#8fb4e8;}
+.page.color .fi[data-icon="star"]{stroke:#e0a11f;}
+.page.color .fi[data-icon="star"] .solid{fill:#f2c14e;}
+.page.color .fi[data-icon="pencil"]{stroke:#c07a3a;}
+.page.color .fi[data-icon="pencil"] .solid{fill:#5a5a5a;}
+.page.color .fi[data-icon="block"]{stroke:#4a9e8f;}
+.page.color .fi[data-icon="block"] .solid{fill:#84c8bc;}
+.page.color .fi[data-icon="fish"]{stroke:#5b8fd9;}
+.page.color .fi[data-icon="fish"] .solid{fill:#2f5f9e;}
+.page.color .fi[data-icon="flower"]{stroke:#d977a6;}
+.page.color .fi[data-icon="flower"] .solid{fill:#e8b23a;}
+/* 区块横幅：知识巩固一个柔和蓝、思维空间一个柔和橙，只染分隔线和小圆点 */
+.page.color .sec.sec-a{border-bottom-color:#4a7fd4;}
+.page.color .sec.sec-b{border-bottom-color:#e0a13c;}
+.page.color .sec::before{content:"";display:inline-block;align-self:center;
+  width:2.6mm;height:2.6mm;border-radius:50%;flex:0 0 auto;}
+.page.color .sec.sec-a::before{background:#7fa8e0;}
+.page.color .sec.sec-b::before{background:#f2c14e;}
+
+/* ---------- 素材管理器（面板） ---------- */
+.assetrow{margin-top:8px;}
+.assetlist{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;}
+.assetlist:empty{margin-top:0;}
+.assetitem{width:58px;font-size:10.5px;}
+.assetitem .athumb{position:relative;width:58px;height:58px;}
+.assetitem .athumb img{width:58px;height:58px;object-fit:cover;display:block;
+  border-radius:8px;border:1px solid var(--line);background:var(--bg);}
+.assetitem .adel{position:absolute;top:-7px;right:-7px;width:19px;height:19px;padding:0;
+  border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--fg);
+  font-size:12px;line-height:1;cursor:pointer;}
+.assetitem .adel:hover{border-color:#d9534f;color:#d9534f;}
+.assetitem .aname{display:block;margin-top:3px;color:var(--muted);text-align:center;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;}
+.assetitem .aname:hover{color:var(--accent);text-decoration:underline;}
+.checks label.dimmed{opacity:.55;cursor:not-allowed;}
 
 /* ---------- 打印 ---------- */
 @page{size:A4 portrait;margin:0;}
