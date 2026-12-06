@@ -20,9 +20,9 @@
 
   var TYPE_NAME = { kousuan: '口算', hanzi: '汉字', word: '单词' };
   var WEEK_TITLE = ['本周', '上周'];
-  /* 口算 / 自然拼读 / 拼音会自动记成绩；听写、单词等有记录才提「没练」，
+  /* 口算 / 自然拼读 / 拼音 / 单词（背单词闯关）会自动记成绩；听写等有记录才提「没练」，
      免得每周都提醒不会产生记录的入口。 */
-  var TRACKED = { kousuan: 1, phonics: 1, pinyin: 1 };
+  var TRACKED = { kousuan: 1, phonics: 1, pinyin: 1, words: 1 };
 
   /* ---------------- 日期（本地日历日，避免时区 / 夏令时坑） ---------------- */
   function pad2(n) { return n < 10 ? '0' + n : '' + n; }

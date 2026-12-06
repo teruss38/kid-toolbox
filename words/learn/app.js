@@ -32,6 +32,7 @@
     total: 0,       // 总星数
     miss: [],       // 这一轮答错的词
     solved: 0,      // 一次过关的词数
+    logged: false,  // 这一轮成绩是否已记入周报
     locked: false,  // 反馈中，锁住输入
     confettiUntil: 0
   };
@@ -632,6 +633,11 @@
 
   /* ---------- 结算 ---------- */
   function renderDone() {
+    /* 把这一轮成绩记入学习周报（每轮只记一次） */
+    if (window.Stats && window.Stats.log && S.queue.length && !S.logged) {
+      S.logged = true;
+      window.Stats.log({ tool: 'words', subject: 'en', total: S.queue.length, ok: S.solved });
+    }
     renderProgress();
     $('#steps').innerHTML = '';
     var st = $('#stage');
@@ -709,7 +715,7 @@
   /* ---------- 启动 ---------- */  function start(list) {
     S.queue = list.filter(function (x) { return x && x.w; });
     if (!S.queue.length) { alert('还没有词，先填词表吧'); return showSetup(); }
-    S.i = 0; S.step = 0; S.stars = 0; S.total = 0; S.miss = []; S.solved = 0; S.locked = false;
+    S.i = 0; S.step = 0; S.stars = 0; S.total = 0; S.miss = []; S.solved = 0; S.logged = false; S.locked = false;
     hideSetup();
     $('#stage').innerHTML = '';
     render();
