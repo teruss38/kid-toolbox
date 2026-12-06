@@ -5,7 +5,7 @@
    - 静态资源（css/js/png/woff2）：缓存优先 + 后台更新 → 秒开
    - 只处理同源 GET
 */
-const VERSION = 'v3.54.0';
+const VERSION = 'v3.55.0';
 const CACHE = 'kt-' + VERSION;
 
 /* 首屏外壳：装 SW 时就抓下来 */
@@ -43,6 +43,9 @@ const PRECACHE = [
   'make10/index.html',
   'make10/app.js',
   'make10/style.css',
+  'mathfun/index.html',
+  'mathfun/app.js',
+  'mathfun/style.css',
   'daka/index.html',
   'daka/app.js',
   'shizi/index.html',
