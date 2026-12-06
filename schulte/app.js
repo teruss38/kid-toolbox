@@ -452,8 +452,12 @@
   }
 
   function fit() {
+    var host = $('#sheets');
     var stage = $('#stage');
-    var avail = stage.clientWidth - 30;
+    var w = (host && host.clientWidth) ? host.clientWidth
+          : (stage && stage.clientWidth) ? stage.clientWidth
+          : window.innerWidth;
+    var avail = w - 24;
     var pageW = 210 * 96 / 25.4;
     var s = avail / pageW;
     if (!isFinite(s) || s <= 0) s = 1;
