@@ -470,11 +470,11 @@
     return out;
   }
 
-  /* 5. 思维题：符号等式，3 小题（□ 里填数） */
+  /* 5. 思维题：符号等式，只出 1 小题（□ 里填数），题型随机 */
   function genThink(max) {
     var out = [];
-    for (var i = 0; i < 3; i++) {
-      var f = i === 0 ? 'a' : pick(['a', 'b1', 'b2']);
+    {
+      var f = pick(['a', 'b1', 'b2']);
       if (f === 'a') {
         /* a + b = c + □ */
         var s = ri(3, max);
@@ -717,9 +717,8 @@
   }
 
   function bodyThink(q, data) {
-    data.forEach(function (it, i) {
+    data.forEach(function (it) {
       var line = mk('div', 'tline');
-      line.appendChild(mk('span', 'tno', '(' + (i + 1) + ')'));
       it.segs.forEach(function (sg) {
         if (sg.box) line.appendChild(mk('span', 'bx'));
         else line.appendChild(mk('span', null, sg.t));
@@ -732,7 +731,6 @@
   function bodyChain(q, ch) {
     var wrap = mk('div', 'chainq');
     var ins = mk('div', 'chainins');
-    ins.appendChild(mk('span', 'tno', '(4)'));
     appendZh(ins, ch.title);
     wrap.appendChild(ins);
     var row = mk('div', 'chainrow');
@@ -810,20 +808,20 @@
         s4.appendChild(g4);
         cols.appendChild(s4);
       }
-      if (paper.sw) {
+      if (paper.sw || paper.chain) {
         var s5 = aSec(nums.sw, '想一想，填一填。', prefix);
-        paper.sw.forEach(function (it, i) {
-          var p = mk('p');
-          p.textContent = '(' + (i + 1) + ') ';
-          it.segs.forEach(function (sg) {
-            if (sg.box) p.appendChild(mk('span', 'ans-hl', String(it.ans)));
-            else p.appendChild(document.createTextNode(sg.t));
+        if (paper.sw) {
+          paper.sw.forEach(function (it) {
+            var p = mk('p');
+            it.segs.forEach(function (sg) {
+              if (sg.box) p.appendChild(mk('span', 'ans-hl', String(it.ans)));
+              else p.appendChild(document.createTextNode(sg.t));
+            });
+            s5.appendChild(p);
           });
-          s5.appendChild(p);
-        });
+        }
         if (paper.chain) {
           var p2 = mk('p');
-          p2.appendChild(mk('span', null, '(4) '));
           appendZh(p2, '填法：');
           p2.appendChild(mk('span', 'ans-hl', paper.chain.done));
           s5.appendChild(p2);
@@ -843,7 +841,12 @@
     if (cfg.types.fc) p.fc = genDecom(cfg.range);
     if (cfg.types.tu) p.tu = genPicture(cfg.range);
     if (cfg.types.bj) p.bj = genCompare(cfg.range);
-    if (cfg.types.sw) { p.sw = genThink(cfg.range); p.chain = genChain(cfg.range); }
+    if (cfg.types.sw) {
+      /* 思维空间只出 1 小题：随机二选一 —— 符号等式 或 等差填数，
+         两种题型都有机会出现，但一页只出一种、只出一道。 */
+      if (rand() < 0.5) { p.sw = genThink(cfg.range); p.chain = null; }
+      else { p.sw = null; p.chain = genChain(cfg.range); }
+    }
     return p;
   }
 
@@ -892,8 +895,13 @@
           thinks.forEach(function (s) {
             var q = mk('div', 'q');
             q.appendChild(qHead(nums[s.key], s.title));
-            BODIES[s.key](q, paper[s.key]);
-            if (s.key === 'sw' && paper.chain) bodyChain(q, paper.chain);
+            if (s.key === 'sw') {
+              /* 思维空间只有一题：符号等式或等差填数二选一 */
+              if (paper.sw) bodyThink(q, paper.sw);
+              if (paper.chain) bodyChain(q, paper.chain);
+            } else {
+              BODIES[s.key](q, paper[s.key]);
+            }
             page.appendChild(q);
           });
         }
@@ -961,7 +969,17 @@
     $('optDaily').checked = cfg.daily;
     $('optColor').checked = cfg.color;
     $('pageCount').value = String(cfg.pages);
+    syncRegenHint();
     syncUseAssets();
+  }
+
+  /* 「换一批」的可发现性提示：跟着「每天自动换一批」开关变措辞 */
+  function syncRegenHint() {
+    var rh = $('regenHint');
+    if (!rh) return;
+    rh.textContent = cfg.daily
+      ? '同一天题目固定，明天自动换新的；想现在换一批，点右上角「换一批」。'
+      : '现在每次打开或点「换一批」，都会随机换新一批题目。';
   }
 
   function bind() {
@@ -993,7 +1011,7 @@
       cfg.pinyin = this.checked; saveCfg(); render();
     });
     $('optDaily').addEventListener('change', function () {
-      cfg.daily = this.checked; saveCfg(); render();
+      cfg.daily = this.checked; saveCfg(); syncRegenHint(); render();
     });
     $('optColor').addEventListener('change', function () {
       cfg.color = this.checked; saveCfg(); render();

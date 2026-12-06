@@ -28,6 +28,10 @@ body{margin:0;background:var(--bg);color:var(--fg);
      display:inline-flex;align-items:center;}
 .btn:hover{border-color:var(--accent);}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;}
+/* 「换一批」提示：顶栏里独占一行，窄屏自动换行不溢出；深浅色都跟主题变量 */
+.bar .regen-hint{flex:1 0 100%;margin:2px 0 0;font-size:12.5px;line-height:1.5;
+  color:var(--fg);background:var(--accent-soft);border:1px solid var(--line);
+  border-radius:8px;padding:5px 10px;overflow-wrap:break-word;}
 
 /* ---------- 布局 ---------- */
 .layout{display:flex;align-items:flex-start;}
