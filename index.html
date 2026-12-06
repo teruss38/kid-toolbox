@@ -71,7 +71,9 @@
       <h2 id="todayTitle">今天做什么</h2>
       <span class="today-streak" id="todayStreak"></span>
     </div>
+    <a class="today-go" id="todayGo" href="#todayList">开始今日练习</a>
     <ul class="today-list" id="todayList"></ul>
+    <p class="today-cheer" id="todayCheer" hidden></p>
   </section>
 
   <p class="sec-title" id="liveTitle">可用工具</p>
@@ -295,12 +297,15 @@ $('#install').addEventListener('click', async () => {
   $('#install').hidden = true;
 });
 
-/* ===== 今天做什么（只存本机，连续天数按「全部完成」算） ===== */
+/* ===== 今天做什么（只存本机，连续天数按「全部完成」算） =====
+   statsTool —— 练习工具记进 kt.stats.v1（assets/stats.js）的工具名；
+   看板加载 / 回到标签页时读今天的记录，练过的任务自动打钩。
+   没有 statsTool 的任务（字帖、听写）靠手动打钩。 */
 const TODAY_KEY = 'kt.today.v1';
 const TODAY_TASKS = [
   { id: 'tianzige', emoji: '✍️', label: '字帖 1 页', href: 'tianzige/' },
-  { id: 'kousuan', emoji: '➕', label: '口算 20 题', href: 'kousuan/?count=20' },
-  { id: 'words', emoji: '🔤', label: '单词 10 个', href: 'words/' },
+  { id: 'kousuan', emoji: '➕', label: '口算 20 题', href: 'kousuan/?count=20', statsTool: 'kousuan' },
+  { id: 'words', emoji: '🎮', label: '背单词闯关', href: 'words/learn/', statsTool: 'words' },
   { id: 'dictation', emoji: '🔊', label: '听写 1 次', href: 'dictation/' }
 ];
 function dayKey(offset) {
@@ -313,6 +318,53 @@ if (!todayState || typeof todayState !== 'object') todayState = { date: '', done
 if (todayState.date !== dayKey(0)) { todayState.date = dayKey(0); todayState.done = {}; }
 function saveToday() { try { localStorage.setItem(TODAY_KEY, JSON.stringify(todayState)); } catch (e) { } }
 function todayDone() { return TODAY_TASKS.filter(t => todayState.done[t.id]).length; }
+
+/* 全部完成的那一下才 +1 连续天数；同一天反复打钩不会重复加 */
+function maybeStreak() {
+  if (todayDone() === TODAY_TASKS.length && todayState.lastAll !== todayState.date) {
+    todayState.streak = (todayState.lastAll === dayKey(1)) ? (todayState.streak || 0) + 1 : 1;
+    todayState.lastAll = todayState.date;
+    return true;
+  }
+  return false;
+}
+
+/* 今天有练习记录的 Stats 工具名集合（记录格式见 assets/stats.js：{tool, day, …}） */
+function statsToolsToday() {
+  const set = {};
+  let raw;
+  try { raw = localStorage.getItem('kt.stats.v1'); } catch (e) { return set; }
+  if (!raw) return set;
+  let arr;
+  try { arr = JSON.parse(raw); } catch (e) { return set; }
+  if (!Array.isArray(arr)) return set;
+  const today = dayKey(0);
+  for (let i = 0; i < arr.length; i++) {
+    const e = arr[i];
+    if (e && e.day === today && typeof e.tool === 'string' && e.tool) set[e.tool] = 1;
+  }
+  return set;
+}
+
+/* 把「今天练过」的任务自动打钩（只补没打过的，不动已手动勾掉的——
+   但注意：如果 Stats 里今天仍有记录，切回标签页时会重新勾上）。
+   自动完成的项也计入连续天数；手动取消后仍可手动恢复。 */
+function applyAutoCheckin() {
+  const tools = statsToolsToday();
+  let changed = false;
+  TODAY_TASKS.forEach(t => {
+    if (t.statsTool && tools[t.statsTool] && !todayState.done[t.id]) {
+      todayState.done[t.id] = 1;
+      changed = true;
+    }
+  });
+  if (changed) {
+    maybeStreak();
+    saveToday();
+  }
+  return changed;
+}
+
 function renderToday() {
   const ul = $('#todayList');
   ul.innerHTML = '';
@@ -329,10 +381,7 @@ function renderToday() {
     b.setAttribute('aria-pressed', todayState.done[t.id] ? 'true' : 'false');
     b.addEventListener('click', () => {
       todayState.done[t.id] = todayState.done[t.id] ? 0 : 1;
-      if (todayDone() === TODAY_TASKS.length && todayState.lastAll !== todayState.date) {
-        todayState.streak = (todayState.lastAll === dayKey(1)) ? (todayState.streak || 0) + 1 : 1;
-        todayState.lastAll = todayState.date;
-      }
+      maybeStreak();
       saveToday();
       renderToday();
     });
@@ -340,12 +389,52 @@ function renderToday() {
     ul.appendChild(li);
   });
   const n = todayDone();
-  $('#todayStreak').textContent = n + ' / ' + TODAY_TASKS.length + ' 完成'
+  const total = TODAY_TASKS.length;
+  $('#todayStreak').textContent = n + ' / ' + total + ' 完成'
     + (todayState.streak > 0 ? ' · 连续 ' + todayState.streak + ' 天全部完成' : '');
+
+  /* 主按钮：跳第一个未完成的任务；全部完成时变成庆祝态并禁用 */
+  const go = $('#todayGo');
+  if (n >= total) {
+    go.textContent = '今天全部完成啦 🎉';
+    go.classList.add('is-done');
+    go.setAttribute('aria-disabled', 'true');
+    go.removeAttribute('href');
+  } else {
+    go.classList.remove('is-done');
+    go.removeAttribute('aria-disabled');
+    let next = null;
+    for (let i = 0; i < TODAY_TASKS.length; i++) {
+      if (!todayState.done[TODAY_TASKS[i].id]) { next = TODAY_TASKS[i]; break; }
+    }
+    go.href = next.href;
+    go.textContent = n > 0 ? '继续练习' : '开始今日练习';
+  }
+
+  /* 全部完成时的温和庆祝 */
+  const cheer = $('#todayCheer');
+  if (n >= total) {
+    cheer.hidden = false;
+    cheer.textContent = todayState.streak > 0
+      ? '今天的全部练习完成啦！🎉 连续 ' + todayState.streak + ' 天'
+      : '今天的全部练习完成啦！🎉';
+  } else {
+    cheer.hidden = true;
+    cheer.textContent = '';
+  }
 }
+
+/* 从工具页练完回到看板（切回标签页 / 另一标签页写了 Stats）时，重新自动打钩 */
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && applyAutoCheckin()) renderToday();
+});
+window.addEventListener('storage', e => {
+  if (e.key === 'kt.stats.v1' && applyAutoCheckin()) renderToday();
+});
 
 /* 离线 / Service Worker：统一在 assets/pwa.js 里处理（所有页面都引同一份） */
 
+applyAutoCheckin();
 renderToday();
 render();
 </script>

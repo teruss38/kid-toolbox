@@ -21,6 +21,7 @@
    题型（全部程序生成，不存题库文件）：
    add20 加法 / sub20 减法 / compare 比大小
    count 数一数 / pattern 找规律 / shape 认图形
+   mix 加减混合 / fill 填未知数 / word 应用题
    出题范围随难度变：简单 ≤10、中等 ≤20、困难 50 / 100。
 */
 (function (global) {
@@ -312,9 +313,13 @@
     compare: { name: '比大小',     emoji: '⚖️' },
     count:   { name: '数一数',     emoji: '🔢' },
     pattern: { name: '找规律',     emoji: '🧩' },
-    shape:   { name: '认图形',     emoji: '🔷' }
+    shape:   { name: '认图形',     emoji: '🔷' },
+    mix:     { name: '加减混合',   emoji: '🎲' },
+    fill:    { name: '填未知数',   emoji: '🔍' },
+    word:    { name: '应用题',     emoji: '📖' }
   };
-  var TYPE_ORDER = ['add20', 'sub20', 'compare', 'count', 'pattern', 'shape'];
+  var TYPE_ORDER = ['add20', 'sub20', 'compare', 'count', 'pattern', 'shape',
+    'mix', 'fill', 'word'];
 
   function typeName(t) {
     if (t === 'add20') {
@@ -324,6 +329,14 @@
     if (t === 'sub20') {
       if (DIFF === 'easy') return '10 以内减法';
       if (DIFF === 'hard') return '50 / 100 以内减法';
+    }
+    if (t === 'mix') {
+      if (DIFF === 'easy') return '10 以内加减混合';
+      if (DIFF === 'hard') return '50 / 100 以内加减混合';
+    }
+    if (t === 'fill') {
+      if (DIFF === 'easy') return '10 以内填未知数';
+      if (DIFF === 'hard') return '50 / 100 填未知数';
     }
     return (TYPES[t] && TYPES[t].name) || '数学';
   }
@@ -373,6 +386,14 @@
       options: out.map(function (x) { return { t: 'text', v: String(x) }; }),
       answer: out.indexOf(ans)
     };
+  }
+
+  /* 选项挨着答案附近出（干扰项不跑太远，对小孩更友好） */
+  function nearOptions(ans, maxVal) {
+    var lo = Math.max(1, ans - 5);
+    var hi = Math.min(maxVal, ans + 5);
+    if (hi - lo < 3) { hi = Math.min(maxVal, lo + 3); lo = Math.max(1, hi - 3); }
+    return numOptions(ans, 4, hi, lo);
   }
 
   function optText(opt) {
@@ -623,9 +644,178 @@
     return q;
   }
 
+  /* ---------- 7. mix：加减混合（两步，结果为正） ----------
+     简单：结果和中间值 ≤10；中等 ≤20；困难 50 / 100。
+     图形区只在简单 / 中等画（画第一步帮助理解），困难不画。 */
+  function genMix() {
+    var p = diffP(), addFirst = Math.random() < 0.5;
+    var a, b, c, m, r, maxLim;
+    if (DIFF === 'easy') {
+      maxLim = 10;
+      if (addFirst) { a = rnd(2, 9); b = rnd(1, 10 - a); m = a + b; c = rnd(1, m - 1); }
+      else { a = rnd(2, 10); b = rnd(1, a - 1); m = a - b; c = rnd(1, 10 - m); }
+      r = addFirst ? m - c : m + c;
+    } else if (DIFF === 'hard') {
+      maxLim = Math.random() < 0.5 ? 50 : 100;
+      if (addFirst) { a = rnd(1, maxLim - 1); b = rnd(1, maxLim - a); m = a + b; c = rnd(1, m - 1); }
+      else { a = rnd(2, maxLim); b = rnd(1, a - 1); m = a - b; c = rnd(1, maxLim - m); }
+      r = addFirst ? m - c : m + c;
+    } else {
+      maxLim = 20;
+      if (addFirst) { a = rnd(2, 14); b = rnd(1, 20 - a); m = a + b; c = rnd(1, m - 1); }
+      else { a = rnd(3, 20); b = rnd(1, a - 1); m = a - b; c = rnd(1, 20 - m); }
+      r = addFirst ? m - c : m + c;
+    }
+    var stem = a + (addFirst ? ' + ' : ' - ') + b + (addFirst ? ' - ' : ' + ') + c + ' = ?';
+    var q = {
+      type: 'mix',
+      stem: stem,
+      fig: null,
+      options: [], answer: 0,
+      explain: addFirst
+        ? '先算 ' + a + ' + ' + b + ' = ' + m + '，再算 ' + m + ' - ' + c + ' = ' + r + '。'
+        : '先算 ' + a + ' - ' + b + ' = ' + m + '，再算 ' + m + ' + ' + c + ' = ' + r + '。',
+      say: a + (addFirst ? ' 加 ' : ' 减 ') + b + (addFirst ? ' 减 ' : ' 加 ') + c + ' 等于几？'
+    };
+    var no = nearOptions(r, maxLim);
+    q.options = no.options; q.answer = no.answer;
+    if (DIFF !== 'hard' && Math.random() < p.figProb) {
+      if (addFirst) q.fig = { kind: 'add', icon: pick(['apple', 'star', 'fish', 'flower']), a: a, b: b };
+      else q.fig = { kind: 'sub', icon: pick(['apple', 'ball', 'fish', 'flower']), total: a, cross: b };
+    }
+    q.key = q.type + '|' + stem + '|' + optText(q.options[q.answer]);
+    return q;
+  }
+
+  /* ---------- 8. fill：填未知数（a + □ = s / □ - b = r / a - □ = r） ----------
+     简单：和 / 差 ≤10；中等 ≤20；困难 50 / 100。 */
+  function genFill() {
+    var variant = rnd(0, 2);   /* 0：a + □ = s   1：□ - b = r   2：a - □ = r */
+    var maxLim;
+    if (DIFF === 'easy') maxLim = 10;
+    else if (DIFF === 'hard') maxLim = Math.random() < 0.5 ? 50 : 100;
+    else maxLim = 20;
+    var ans, stem, say, explain, x, y;
+    if (variant === 0) {
+      /* a + □ = s → □ = s - a */
+      var s = DIFF === 'easy' ? rnd(3, 10) : DIFF === 'hard' ? rnd(11, maxLim) : rnd(11, 20);
+      x = rnd(1, s - 1);
+      ans = s - x;
+      stem = x + ' + □ = ' + s + '，□ = ?';
+      say = x + ' 加几等于 ' + s + '？';
+      explain = '想：' + x + ' + ' + ans + ' = ' + s + '，所以 □ = ' + ans + '。';
+    } else if (variant === 1) {
+      /* □ - b = r → □ = r + b */
+      var b = DIFF === 'hard' ? rnd(2, 20) : rnd(1, DIFF === 'easy' ? 8 : 9);
+      var t = rnd(b + 1, maxLim);
+      ans = t;
+      y = t - b;
+      stem = '□ - ' + b + ' = ' + y + '，□ = ?';
+      say = '几减 ' + b + ' 等于 ' + y + '？';
+      explain = '想：' + y + ' + ' + b + ' = ' + ans + '，所以 □ = ' + ans + '。';
+    } else {
+      /* a - □ = r → □ = a - r */
+      var a = DIFF === 'easy' ? rnd(2, 10) : DIFF === 'hard' ? rnd(11, maxLim) : rnd(11, 20);
+      ans = DIFF === 'easy' ? rnd(1, a - 1) : rnd(2, Math.min(20, a - 1));
+      y = a - ans;
+      stem = a + ' - □ = ' + y + '，□ = ?';
+      say = a + ' 减几等于 ' + y + '？';
+      explain = '想：' + a + ' - ' + ans + ' = ' + y + '，所以 □ = ' + ans + '。';
+    }
+    var q = {
+      type: 'fill',
+      stem: stem,
+      fig: null,
+      options: [], answer: 0,
+      explain: explain,
+      say: say
+    };
+    var no = nearOptions(ans, maxLim);
+    q.options = no.options; q.answer = no.answer;
+    q.key = q.type + '|' + stem + '|' + optText(q.options[q.answer]);
+    return q;
+  }
+
+  /* ---------- 9. word：应用题（生活情境 + 图标帮助理解） ----------
+     情境题库 8 组 × 加 / 减 两种 = 16 条模板，数字随机生成。
+     图形区：数量 ≤20 时用 iconFig 画出来（画 100 个图标没意义）。 */
+  var WORD_SCENES = [
+    { icon: 'apple', noun: '苹果', m: '个',
+      add: '小明有 {a} 个苹果，妈妈又给他 {b} 个，现在一共有几个苹果？',
+      sub: '盘子里有 {a} 个苹果，小明吃了 {b} 个，还剩几个苹果？' },
+    { icon: 'fish', noun: '鱼', m: '条',
+      add: '鱼缸里有 {a} 条鱼，爸爸又买来 {b} 条，现在一共有几条鱼？',
+      sub: '鱼缸里有 {a} 条鱼，送给邻居 {b} 条，还剩几条鱼？' },
+    { icon: 'flower', noun: '花', m: '朵',
+      add: '花坛里开了 {a} 朵花，又开了 {b} 朵，现在一共有几朵花？',
+      sub: '花坛里原来有 {a} 朵花，谢了 {b} 朵，还剩几朵花？' },
+    { icon: 'star', noun: '星星', m: '颗',
+      add: '天上有 {a} 颗星星，又亮起了 {b} 颗，现在一共有几颗星星？',
+      sub: '天上有 {a} 颗星星，云遮住了 {b} 颗，还看得见几颗？' },
+    { icon: 'ball', noun: '皮球', m: '个',
+      add: '小红有 {a} 个皮球，妈妈又给她 {b} 个，现在一共有几个皮球？',
+      sub: '小红有 {a} 个皮球，借给小刚 {b} 个，还剩几个皮球？' },
+    { icon: 'pencil', noun: '铅笔', m: '支',
+      add: '笔袋里有 {a} 支铅笔，又买来 {b} 支，现在一共有几支铅笔？',
+      sub: '笔袋里有 {a} 支铅笔，用掉了 {b} 支，还剩几支铅笔？' },
+    { icon: 'block', noun: '积木', m: '块',
+      add: '小华有 {a} 块积木，爸爸又给他 {b} 块，现在一共有几块积木？',
+      sub: '小华有 {a} 块积木，搭房子用了 {b} 块，还剩几块积木？' },
+    { icon: 'apple', noun: '苹果', m: '个',
+      add: '果盘里有 {a} 个苹果，妈妈又洗了 {b} 个放进去，现在一共有几个苹果？',
+      sub: '篮子里有 {a} 个苹果，爸爸拿走了 {b} 个，还剩几个苹果？' }
+  ];
+
+  function fillTpl(tpl, a, b) {
+    return tpl.replace(/\{a\}/g, String(a)).replace(/\{b\}/g, String(b));
+  }
+
+  function genWord() {
+    var scene = pick(WORD_SCENES);
+    var addCase = Math.random() < 0.5;
+    var a, b, r, maxLim;
+    if (DIFF === 'easy') {
+      maxLim = 10;
+      if (addCase) { a = rnd(2, 9); b = rnd(1, 10 - a); }
+      else { a = rnd(2, 10); b = rnd(1, a - 1); }
+    } else if (DIFF === 'hard') {
+      maxLim = Math.random() < 0.5 ? 50 : 100;
+      if (addCase) { a = rnd(1, maxLim - 1); b = rnd(1, maxLim - a); }
+      else { a = rnd(11, maxLim); b = rnd(2, Math.min(20, a - 1)); }
+    } else {
+      maxLim = 20;
+      if (addCase) { a = rnd(2, 10); b = rnd(1, 20 - a); }
+      else { a = rnd(11, 18); b = rnd(2, 9); if (b >= a) b = a - 1; }
+    }
+    r = addCase ? a + b : a - b;
+    var stem = fillTpl(addCase ? scene.add : scene.sub, a, b);
+    var q = {
+      type: 'word',
+      stem: stem,
+      fig: null,
+      options: [], answer: 0,
+      explain: addCase
+        ? '原来有 ' + a + ' ' + scene.m + scene.noun + '，又拿来 ' + b + ' ' + scene.m +
+          '，合起来 ' + a + ' + ' + b + ' = ' + r + ' ' + scene.m + '。'
+        : '原来有 ' + a + ' ' + scene.m + scene.noun + '，去掉 ' + b + ' ' + scene.m +
+          '，' + a + ' - ' + b + ' = ' + r + '，还剩 ' + r + ' ' + scene.m + '。',
+      say: stem   /* 题干本身就是口语，直接读 */
+    };
+    var no = nearOptions(r, maxLim);
+    q.options = no.options; q.answer = no.answer;
+    if (a <= 20) {
+      q.fig = addCase
+        ? { kind: 'add', icon: scene.icon, a: a, b: b }
+        : { kind: 'sub', icon: scene.icon, total: a, cross: b };
+    }
+    q.key = q.type + '|' + stem + '|' + optText(q.options[q.answer]);
+    return q;
+  }
+
   var GEN = {
     add20: genAdd20, sub20: genSub20, compare: genCompare,
-    count: genCount, pattern: genPattern, shape: genShape
+    count: genCount, pattern: genPattern, shape: genShape,
+    mix: genMix, fill: genFill, word: genWord
   };
 
   function genQuestion(type) {
@@ -1223,6 +1413,10 @@
       return out;
     },
     getDiff: function () { return DIFF; },
+    /* 本地批量测试（node / CDP）用：直接设难度，不写 localStorage、不动 UI */
+    setDiff: function (d) {
+      if (d === 'easy' || d === 'mid' || d === 'hard') DIFF = d;
+    },
     speakText: function (q) { return q ? (q.say || stemToSay(q.stem)) : ''; }
   };
   if (typeof module !== 'undefined' && module && module.exports) module.exports = api;

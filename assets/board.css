@@ -53,6 +53,15 @@ a.card:active{transform:translateY(0) scale(.997)}
 .today-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .today h2{margin:0;font-size:15px;letter-spacing:.3px}
 .today-streak{font-size:12.5px;color:var(--muted)}
+.today-go{
+  display:block;margin:12px 0 0;padding:11px 16px;border-radius:12px;text-align:center;
+  font-size:14px;font-weight:700;text-decoration:none;color:#fff;background:var(--accent);
+  box-shadow:var(--shadow);transition:.15s;
+}
+.today-go:hover{filter:brightness(1.07)}
+.today-go.is-done{background:var(--green);cursor:default}
+.today-go.is-done:hover{filter:none}
+.today-cheer{margin:11px 0 0;font-size:13px;font-weight:600;color:var(--green);text-align:center}
 .today-list{
   list-style:none;margin:12px 0 0;padding:0;display:grid;
   grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;
@@ -74,6 +83,7 @@ a.card:active{transform:translateY(0) scale(.997)}
 .today-item.done .today-btn{background:var(--green);border-color:var(--green);color:#fff}
 
   :root[data-theme="dark"] .today-item.done{background:#12251a;border-color:#265c3b}
+  :root[data-theme="dark"] .today-cheer{color:#5ed08a}
 
 @media (max-width:520px){
   .today{padding:13px 14px 15px}
