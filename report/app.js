@@ -13,15 +13,16 @@
   var TOOLS = [
     { key: 'kousuan', name: '口算', subject: 'math' },
     { key: 'phonics', name: '自然拼读', subject: 'en' },
+    { key: 'pinyin', name: '拼音', subject: 'zh' },
     { key: 'dictation', name: '听写', subject: 'zh' },
     { key: 'words', name: '单词', subject: 'en' }
   ];
 
   var TYPE_NAME = { kousuan: '口算', hanzi: '汉字', word: '单词' };
   var WEEK_TITLE = ['本周', '上周'];
-  /* 目前只有口算 / 自然拼读会自动记成绩；听写、单词等有记录才提「没练」，
-     免得每周都提醒两个根本不会产生记录的入口。 */
-  var TRACKED = { kousuan: 1, phonics: 1 };
+  /* 口算 / 自然拼读 / 拼音会自动记成绩；听写、单词等有记录才提「没练」，
+     免得每周都提醒不会产生记录的入口。 */
+  var TRACKED = { kousuan: 1, phonics: 1, pinyin: 1 };
 
   /* ---------------- 日期（本地日历日，避免时区 / 夏令时坑） ---------------- */
   function pad2(n) { return n < 10 ? '0' + n : '' + n; }
