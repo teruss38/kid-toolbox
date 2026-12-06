@@ -1,0 +1,162 @@
+/* 数学练习纸 · 样式
+   屏幕：左侧配置面板（跟主题走），右侧白纸黑字预览。
+   打印：A4 纵向，白底黑字，答案页单独一页。 */
+
+:root{
+  --bg:#eef0f4; --panel:#fff; --fg:#1c232b; --muted:#68727e;
+  --line:#d9dfe6; --accent:#2f6df6; --accent-soft:#e3ebfd;
+  --s:1;
+}
+:root[data-theme="dark"]{
+  --bg:#0f1216; --panel:#171c23; --fg:#e7ebf0; --muted:#97a2af;
+  --line:#2a323d; --accent:#6b93ff; --accent-soft:#1c2739;
+}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);
+     font:14px/1.6 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ---------- 顶栏 ---------- */
+.bar{position:sticky;top:0;z-index:30;background:var(--panel);border-bottom:1px solid var(--line);
+     display:flex;align-items:center;gap:12px;padding:10px 16px;flex-wrap:wrap;}
+.bar h1{font-size:16.5px;margin:0;}
+.bar .sub{color:var(--muted);font-size:12.5px;}
+.bar .spacer{flex:1;}
+.btn{font:inherit;font-size:14px;min-height:38px;padding:0 14px;border-radius:9px;
+     border:1px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer;text-decoration:none;
+     display:inline-flex;align-items:center;}
+.btn:hover{border-color:var(--accent);}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;}
+
+/* ---------- 布局 ---------- */
+.layout{display:flex;align-items:flex-start;}
+.panel{width:320px;flex:0 0 320px;background:var(--panel);border-right:1px solid var(--line);
+       padding:14px 16px 40px;position:sticky;top:59px;max-height:calc(100vh - 59px);overflow:auto;}
+.panel h2{font-size:12.5px;color:var(--muted);letter-spacing:1px;margin:0 0 8px;font-weight:600;}
+.grp{margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--line);}
+.grp:last-child{border-bottom:0;}
+.hint{font-size:12px;color:var(--muted);margin:8px 0 0;line-height:1.6;}
+.radios,.checks{display:flex;flex-direction:column;gap:7px;font-size:13.5px;}
+.radios label,.checks label{display:flex;align-items:center;gap:7px;cursor:pointer;}
+.radios input,.checks input{width:16px;height:16px;accent-color:var(--accent);flex:0 0 auto;}
+.fieldrow{display:flex;align-items:center;gap:8px;}
+.fieldrow input[type=number]{font:inherit;font-size:14px;width:90px;min-height:36px;padding:0 10px;
+  border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--fg);}
+.fieldrow .unit{color:var(--muted);font-size:12.5px;}
+
+.stage{flex:1 1 auto;min-width:0;padding:18px 12px 60px;display:flex;flex-direction:column;align-items:center;}
+.stage-top{width:100%;max-width:820px;display:flex;justify-content:space-between;gap:10px;
+           color:var(--muted);font-size:12.5px;margin-bottom:10px;flex-wrap:wrap;}
+.sheets{width:100%;display:flex;flex-direction:column;align-items:center;}
+
+/* 预览缩放：A4 太大，按窗口缩 */
+.scaler{transform:scale(var(--s));transform-origin:top left;
+        width:calc(210mm * var(--s));height:calc(297mm * var(--s));}
+.page-slot{margin-bottom:16px;}
+
+/* ---------- A4 纸（永远白底黑字，不跟主题） ---------- */
+.page{width:210mm;height:297mm;background:#fff;color:#111;padding:9mm 11mm 8mm;
+      position:relative;overflow:hidden;
+      box-shadow:0 1px 3px rgba(16,24,40,.1),0 10px 30px -14px rgba(16,24,40,.25);}
+
+/* 页眉 */
+.phead{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:6mm;
+       border-bottom:1.2px solid #333;padding-bottom:2mm;margin-bottom:3mm;}
+.phead h1{justify-self:start;font-size:16pt;font-weight:700;margin:0;letter-spacing:1px;}
+.pmeta{display:flex;gap:7mm;font-size:9.5pt;color:#333;}
+.pmeta span{display:inline-flex;align-items:flex-end;gap:1.6mm;}
+.pmeta i{display:inline-block;width:20mm;border-bottom:.9px solid #555;height:4mm;}
+
+/* 区块横幅：知识巩固 / 思维空间 */
+.sec{display:flex;align-items:baseline;gap:3mm;border-bottom:1.6px solid #111;
+     padding-bottom:1mm;margin:3.2mm 0 2mm;font-size:11.5pt;font-weight:700;}
+.sec .sec-sub{font-size:9pt;font-weight:400;color:#444;}
+
+/* 大题 */
+.q{margin:0 0 2.6mm;}
+.qt{font-size:10.5pt;font-weight:700;margin:0 0 1.4mm;}
+.qt .no{margin-right:1.5mm;}
+
+/* 1. 口算：5 列 */
+.kgrid{display:grid;grid-template-columns:repeat(5,1fr);row-gap:var(--ksrow-gap,2.2mm);}
+.kcell{height:var(--ksrow-h,7.6mm);display:flex;align-items:center;font-size:12pt;
+       font-family:"Cambria Math","Times New Roman",serif;white-space:nowrap;}
+.kcell .al{display:inline-block;min-width:10mm;border-bottom:.45mm solid #666;height:5mm;margin-left:1.2mm;}
+
+/* 2. 数的分解：一排圆圈 */
+.bondrow{display:flex;justify-content:space-between;align-items:flex-start;}
+.bond{width:19.2%;}
+.bond svg{display:block;width:100%;height:auto;}
+.bond .btag{display:block;text-align:center;font-size:8pt;color:#555;margin-top:.4mm;}
+
+/* 3. 看图列式 */
+.picq{display:flex;align-items:flex-start;gap:3mm;margin-bottom:2.8mm;}
+.picq .pno{flex:0 0 auto;font-size:10.5pt;font-weight:700;padding-top:1mm;}
+.picbody{flex:1 1 auto;min-width:0;}
+.figrow{display:flex;align-items:center;gap:7mm;line-height:0;}
+.figrow svg{display:block;}
+.piccap{font-size:10.5pt;margin:.8mm 0 1mm;line-height:1.5;}
+.exprrow{display:flex;align-items:center;gap:2.6mm;font-size:12pt;line-height:1;}
+/* 作答方框 / 圆圈 */
+.bx{display:inline-block;width:8.5mm;height:8.5mm;border:.5mm solid #111;border-radius:.6mm;vertical-align:middle;}
+.oc{display:inline-block;width:7.5mm;height:7.5mm;border:.5mm solid #111;border-radius:50%;vertical-align:middle;}
+
+/* 4. 比大小：4 列 */
+.cgrid{display:grid;grid-template-columns:repeat(4,1fr);row-gap:2.6mm;}
+.ccell{display:flex;align-items:center;justify-content:center;gap:2.2mm;font-size:11.5pt;
+       font-family:"Cambria Math","Times New Roman",serif;white-space:nowrap;}
+
+/* 5. 思维题 */
+.tline{font-size:11.5pt;font-family:"Cambria Math","Times New Roman",serif;
+       margin:0 0 2.4mm;display:flex;align-items:center;gap:1.6mm;flex-wrap:wrap;}
+.tline .tno{font-weight:700;margin-right:1mm;font-family:inherit;}
+.tline .bx{width:8mm;height:8mm;}
+
+/* 答案页 */
+.apage h1{font-size:15pt;margin:0 0 3mm;}
+.asec{margin-bottom:3.6mm;}
+.asec h2{font-size:10.5pt;margin:0 0 1.2mm;border-bottom:.8px solid #999;padding-bottom:.8mm;}
+.asec p{margin:0;font-size:10.5pt;line-height:1.9;font-family:"Cambria Math","Times New Roman",serif;}
+.asec .kline{display:grid;grid-template-columns:repeat(5,1fr);gap:0 3mm;}
+.ans-hl{font-weight:700;border-bottom:1.2px solid #111;padding:0 .8mm;}
+
+/* 拼音：汉字上方 */
+ruby{ruby-align:center;ruby-position:over;}
+rt{font-size:.46em;font-weight:400;color:#222;letter-spacing:0;line-height:1.15;
+   -webkit-user-select:none;user-select:none;}
+
+/* 挤一页：题量太大时由 JS 挂 .squeeze / .squeeze2 收紧 */
+.page.squeeze .q{margin-bottom:1.6mm;}
+.page.squeeze .sec{margin:2mm 0 1.4mm;}
+.page.squeeze2 .q{margin-bottom:1mm;}
+.page.squeeze2 .sec{margin:1.4mm 0 1mm;}
+.page.squeeze2 .kgrid{row-gap:1.2mm;}
+.page.squeeze2 .picq{margin-bottom:1.6mm;}
+
+.warnbox{max-width:820px;margin:0 auto 12px;padding:10px 14px;border:1px solid #d9a03a;
+         border-radius:10px;background:#fff8e8;color:#6b4e13;font-size:13px;}
+
+/* ---------- 打印 ---------- */
+@page{size:A4 portrait;margin:0;}
+@media print{
+  body{background:#fff;}
+  .bar,.panel,.stage-top,.site-foot,.warnbox{display:none !important;}
+  /* 预览用的包装层在打印里整体消失（display:contents），
+     让 .page 直接进文档流：否则 Chrome 打印分页会多吐一张空白页。 */
+  .layout,.stage,.sheets,.page-slot,.scaler{display:contents !important;}
+  .layout,.stage{padding:0;}
+  /* 297mm 整页在 Chrome 打印里会因亚像素取整多出一张空白页；
+     打印时把纸高收 0.4mm（肉眼不可见），保证一页正好一张。 */
+  .page{box-shadow:none;margin:0;height:296.6mm;page-break-after:always;break-after:page;}
+  .page:last-child{page-break-after:auto;break-after:auto;}
+  rt{color:#000;}
+}
+
+/* ---------- 窄屏：面板挪到上面 ---------- */
+@media (max-width:760px){
+  .layout{flex-direction:column;}
+  .panel{width:100%;flex:none;position:static;max-height:none;
+         border-right:0;border-bottom:1px solid var(--line);padding:12px 14px 20px;}
+  .stage{width:100%;padding:12px 6px 40px;}
+}
