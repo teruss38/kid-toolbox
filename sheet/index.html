@@ -104,6 +104,19 @@
   .fld select{ font:inherit; font-size:13.5px; min-height:36px; padding:0 8px; border-radius:9px;
                border:1px solid var(--line); background:#fff; color:#22272e; }
 
+  /* ---------- 模式切换 + 句子排版 ---------- */
+  .seg{ display:flex; border:1px solid var(--line); border-radius:9px; overflow:hidden; margin-bottom:14px; }
+  .seg-btn{ flex:1; font:inherit; font-size:13.5px; min-height:36px; border:0; background:#fff;
+            cursor:pointer; color:var(--muted); }
+  .seg-btn + .seg-btn{ border-left:1px solid var(--line); }
+  .seg-btn.active{ background:var(--accent); color:#fff; font-weight:600; }
+  .sblock{ margin-bottom:6mm; }
+  .sgap{ height:3mm; }
+  .sline{ display:flex; align-items:center; height:9mm; }
+  .sno{ flex:0 0 9mm; font-family:'Andika','PingFang SC',sans-serif; font-size:8pt; font-weight:700;
+        color:#9aa7b4; text-align:right; padding-right:2.5mm; line-height:1; }
+  .sgridwrap{ flex:1 1 auto; min-width:0; line-height:0; }
+
   /* ---------- 说明 ---------- */
   .docs{ max-width:880px; margin:0 auto 60px; padding:0 20px; }
   .docs h2{ font-size:16px; margin:28px 0 10px; }
@@ -161,17 +174,26 @@
       </div>
       <p class="hint" id="tbNote"></p>
     </div>
-    <h2>单词</h2>
+    <h2>模式</h2>
+    <div class="seg" role="group" aria-label="输入模式">
+      <button class="seg-btn active" id="modeWord" type="button">单词</button>
+      <button class="seg-btn" id="modeSent" type="button">句子</button>
+    </div>
+    <h2 id="inputHead">单词</h2>
     <textarea id="words" spellcheck="false"></textarea>
     <div class="rowbtn">
       <button class="btn" id="demo">填入示例</button>
       <button class="btn" id="clear">清空</button>
     </div>
-    <p class="hint">
+    <p class="hint" id="hintWord">
       逗号、空格、换行都行。专有名词请保留大写（China）。<br>
       满 <span id="rowhint">20</span> 行一页；不足补空白行；超过一页自动排成多套。
     </p>
-    <p class="hint">
+    <p class="hint" id="hintSent" hidden>
+      一行一句，句子里的逗号、空格都会保留。<br>
+      每句上面<b>浅色格是例句</b>，下面<b>空白四线格</b>供抄写或默写；长句自动换行，排不下自动分页。
+    </p>
+    <p class="hint" id="hintTip">
       课本常见的词会自动带上<b>记忆点</b>和<b>分级</b>；其他单词先显示音标和中文。
     </p>
   </aside>
@@ -181,6 +203,8 @@
 <div class="docs">
   <h2>这张纸怎么用</h2>
   <p><b>正面抄写</b>：第一格是范字（浅色底），后面四格临写。<b>反面默写</b>：看中文写英文，写完再看右边的重点音标。</p>
+  <p><b>句子模式</b>：左侧切到「句子」，一行输入一句。每句先给一遍浅色例句，下面跟同样行数的空白四线格，
+  抄写、默写都够用；长句自动换行、排不下自动分页。长句建议用「横向宽版」，一行放得下更多词。</p>
   <p>四线三格总高 9mm，和中国小学英语练习本一致。字母 <code>a c e o m n</code> 的高度正好等于中间一格，
   头顶贴第 2 条线、底坐第 3 条线（基线）；<code>g p y</code> 的下伸落在第 4 条线以上。</p>
 
@@ -507,6 +531,86 @@ function page2Land(rows, L){
     body + '<div class="foot"><span>共 ' + rows.length + ' 行</span><span>得分 ______ / ' + rows.length + '</span></div></div>';
 }
 
+/* ===== 句子模式：整句书写线（示例句 + 空白四线格） ===== */
+const SENT = {
+  FS: 3 / 0.498,   /* 与单词模式同字号：x 高 3mm、四线三格总高 9mm，适合儿童手写 */
+  SP: 3, NO_W: 9,  /* 四线格线距（mm）、句号栏宽（mm） */
+  GAP_EX: 3, GAP_BLK: 6, HEAD: 15, FOOT: 7
+};
+function esc(s){ return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+/* 句子换行：按空格拆词、贪心排满一行；宽度 = 字宽合计 × 字号（mm，与 tw 同口径） */
+function wrapSentence(s, maxW, fs){
+  const words = s.split(/\s+/).filter(Boolean);
+  const lines = []; let cur = '';
+  words.forEach(w => {
+    const t = cur ? cur + ' ' + w : w;
+    if (cur && ew(t) * fs > maxW){ lines.push(cur); cur = w; }
+    else cur = t;
+  });
+  if (cur) lines.push(cur);
+  return lines.length ? lines : [''];
+}
+/* 整宽四线三格：tint=例句（浅色底 + 文字），否则空白书写线 */
+function sentSVG(width, text, tint){
+  const sp = SENT.SP, h = sp * 3, out = [];
+  out.push('<svg class="ln" viewBox="0 0 ' + width.toFixed(3) + ' ' + h.toFixed(3) +
+    '" preserveAspectRatio="none" style="width:' + width.toFixed(3) + 'mm;height:' + h.toFixed(3) + 'mm">');
+  if (tint) out.push('<rect x="0" y="0" width="' + width.toFixed(3) + '" height="' + h.toFixed(3) +
+    '" fill="#fdfaf3"/>');
+  [[0,.32,'#93a5b7'],[sp,.26,'#b6c4d2'],[2*sp,.48,'#6f869e'],[3*sp,.26,'#a7b7c7']]
+    .forEach(([y,w,c]) => out.push('<line x1="0" y1="' + y + '" x2="' + width.toFixed(3) + '" y2="' + y +
+      '" stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="square"/>'));
+  if (text) out.push('<text x="1.5" y="' + (2 * sp) + '" font-family="Andika" font-size="' +
+    SENT.FS.toFixed(3) + '" fill="#1b1b1b">' + esc(text) + '</text>');
+  out.push('</svg>');
+  return out.join('');
+}
+/* 分句成块并按页高装页：块高 = 例句行×9 + 间距3 + 书写行×9 + 块间距6 */
+function sentChunks(list, land){
+  const contentW = land ? LAND.CONTENT : CONTENT;
+  const gridW = contentW - SENT.NO_W;
+  const maxW = gridW - 3;
+  const avail = (land ? LAND.PAGE_H : 297) - 9 - 8 - SENT.HEAD - SENT.FOOT;
+  const blocks = list.map((s, i) => {
+    const lines = wrapSentence(s, maxW, SENT.FS);
+    return { n: i + 1, lines, h: lines.length * 9 * 2 + SENT.GAP_EX + SENT.GAP_BLK };
+  });
+  const chunks = []; let cur = [], used = 0;
+  blocks.forEach(b => {
+    if (cur.length && used + b.h > avail){ chunks.push(cur); cur = []; used = 0; }
+    cur.push(b); used += b.h;
+  });
+  if (cur.length) chunks.push(cur);
+  return { chunks, gridW };
+}
+function sentPage(blocks, land, gridW){
+  const body = blocks.map(b => {
+    const ex = b.lines.map((ln, k) =>
+      '<div class="sline"><span class="sno">' + (k === 0 ? b.n : '') + '</span>' +
+      '<div class="sgridwrap">' + sentSVG(gridW, ln, true) + '</div></div>').join('');
+    const bl = b.lines.map(() =>
+      '<div class="sline"><span class="sno"></span>' +
+      '<div class="sgridwrap">' + sentSVG(gridW, null, false) + '</div></div>').join('');
+    return '<div class="sblock">' + ex + '<div class="sgap"></div>' + bl + '</div>';
+  }).join('');
+  return '<div class="page' + (land ? ' land' : '') + '">' +
+    headHTML('句子抄写', '照着浅色例句写，注意大写和标点<br>写完一句自己读一遍，再看下一句') +
+    body + '<div class="foot"><span>本页 ' + blocks.length + ' 句</span><span>小朋友工具箱 · 四线三格</span></div></div>';
+}
+function renderSentences(raw){
+  const pages = document.getElementById('pages');
+  const list = raw.split(/\n+/).map(s => s.trim()).filter(Boolean);
+  if (!list.length){ pages.innerHTML = '<p style="color:#6b7580">左边一行一句输入句子，右边即时出页面。</p>'; return; }
+  const land = isLand();
+  const r = sentChunks(list, land);
+  let html = '';
+  r.chunks.forEach(chunk => {
+    html += '<div class="page-slot"><div class="scaler">' + sentPage(chunk, land, r.gridW) + '</div></div>';
+  });
+  pages.innerHTML = html;
+  fit();
+}
+
 /* ===== 纸张方向 ===== */
 function isLand(){ return document.body.classList.contains('land'); }
 function applyPageSize(){
@@ -530,9 +634,30 @@ function setOrient(mode, writeUrl){
   render();
 }
 
+/* ===== 单词 / 句子模式 ===== */
+let mode = 'word';
+const SENT_DEMO = 'I like to play.\nMy name is Sam.\nI go to school by bus every day.\n' +
+  'Look at the blackboard, please.\nMy favourite animal is the panda because it is very cute and friendly.';
+function syncModeUI(){
+  const sent = mode === 'sent';
+  document.getElementById('modeWord').classList.toggle('active', !sent);
+  document.getElementById('modeSent').classList.toggle('active', sent);
+  document.getElementById('inputHead').textContent = sent ? '句子（一行一句）' : '单词';
+  document.getElementById('hintWord').hidden = sent;
+  document.getElementById('hintSent').hidden = !sent;
+  document.getElementById('hintTip').hidden = sent;
+}
+function setMode(m){
+  mode = (m === 'sent') ? 'sent' : 'word';
+  try { localStorage.setItem('kt.sheet.mode', mode); } catch (e) { /* 隐私模式就算了 */ }
+  syncModeUI();
+  render();
+}
+
 /* ===== 主流程 ===== */
 function render(){
   const raw = document.getElementById('words').value;
+  if (mode === 'sent'){ renderSentences(raw); return; }
   const list = raw.split(/[\s,，、;；\n]+/).map(s => s.trim()).filter(Boolean);
   const pages = document.getElementById('pages');
   if (!list.length){ pages.innerHTML = '<p style="color:#6b7580">左边输入单词，右边即时出页面。</p>'; return; }
@@ -571,11 +696,21 @@ const DEMO = 'mix, mural, ocean, sand, seaweed, seashell, jellyfish, starfish, a
   document.getElementById('words').value = (w && String(w).trim()) ? w : DEMO;
 })();
 document.getElementById('words').addEventListener('input', () => { clearTimeout(window.__t); window.__t = setTimeout(render, 180); });
-document.getElementById('demo').onclick = () => { document.getElementById('words').value = DEMO; render(); };
+document.getElementById('demo').onclick = () => {
+  document.getElementById('words').value = (mode === 'sent') ? SENT_DEMO : DEMO; render();
+};
 document.getElementById('clear').onclick = () => { document.getElementById('words').value = ''; render(); };
 document.getElementById('print').onclick = () => window.print();
 document.getElementById('orient').addEventListener('change', e => { setOrient(e.target.value, true); });
+document.getElementById('modeWord').addEventListener('click', () => { setMode('word'); });
+document.getElementById('modeSent').addEventListener('click', () => { setMode('sent'); });
 window.addEventListener('resize', fit);
+(function(){
+  var m = 'word';
+  try { m = localStorage.getItem('kt.sheet.mode') || 'word'; } catch (e) { /* 隐私模式 */ }
+  mode = (m === 'sent') ? 'sent' : 'word';
+  syncModeUI();
+})();
 (function(){
   var urlLand = /[?&]orient=land(?:&|$)/.test(location.search);
   var saved = 'port';
@@ -587,7 +722,11 @@ window.addEventListener('resize', fit);
 const tbUI = TextbookUI.mount({
   policy: 'always',
   getWords: function () { return document.getElementById('words').value; },
-  setWords: function (t) { document.getElementById('words').value = t; render(); }
+  /* 教材词表填的是单词：句子模式下点「填入/追加」自动切回单词模式，避免把词表当句子排 */
+  setWords: function (t) {
+    if (mode === 'sent'){ mode = 'word'; try { localStorage.setItem('kt.sheet.mode', 'word'); } catch (e) {} syncModeUI(); }
+    document.getElementById('words').value = t; render();
+  }
 });
 </script>
 </html>

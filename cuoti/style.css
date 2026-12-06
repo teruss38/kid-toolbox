@@ -81,6 +81,25 @@ button{font:inherit}
 .q-list li:last-child{border-bottom:0}
 .more{font-size:12px; color:var(--muted); margin:7px 0 0}
 
+/* 趣味数学错题：一条一卡片（题型徽章 + 题干 + 答案 + 讲解） */
+.mf-list{
+  list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px;
+  max-height:300px; overflow:auto;
+}
+.mf-list li{
+  background:var(--bg); border:1px solid var(--line); border-radius:9px;
+  padding:8px 10px; font-size:12.5px; line-height:1.55; overflow-wrap:anywhere;
+}
+.mf-line{margin:0}
+.mf-t{
+  display:inline-block; font-size:11px; font-weight:600; color:var(--accent);
+  border:1px solid var(--accent); border-radius:999px; padding:0 8px;
+  margin-right:6px; white-space:nowrap;
+}
+.mf-q{font-weight:600}
+.mf-a{margin:3px 0 0; color:var(--green)}
+.mf-e{margin:2px 0 0; color:var(--muted)}
+
 .zi-list{
   list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:8px;
   max-height:214px; overflow:auto;

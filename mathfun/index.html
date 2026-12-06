@@ -21,9 +21,12 @@
 <a class="skip" href="#main">跳到主要内容</a>
 
 <header class="mf-top">
+  <a class="btn board-btn" id="boardBtn" href="../index.html" aria-label="返回看板（工具箱首页）" title="返回看板">🏠<span class="board-txt"> 看板</span></a>
   <button type="button" class="btn ghost" id="exitBtn" hidden>← 退出</button>
   <h1 class="mf-title" id="screenTitle">趣味数学</h1>
   <span class="mf-progress" id="progressLabel" hidden></span>
+  <button type="button" class="btn icon-btn" id="soundBtn" aria-pressed="true" title="音效：开（点一下静音）">🔊</button>
+  <button type="button" class="btn icon-btn" id="pyBtn" aria-pressed="true" title="拼音：开（点一下隐藏）">拼</button>
 </header>
 
 <main class="wrap" id="main">
@@ -32,6 +35,16 @@
   <section class="screen" id="homeScreen" aria-labelledby="homeTitle">
     <p class="hero" id="homeTitle">今天想练点什么？</p>
     <p class="hero-sub">一次一道题，慢慢做，不着急。</p>
+
+    <div class="diff-box">
+      <p class="diff-title" id="diffTitle">先选个难度</p>
+      <div class="diff-row" role="group" aria-labelledby="diffTitle">
+        <button class="diff-btn" type="button" data-diff="easy" aria-pressed="false">简单</button>
+        <button class="diff-btn" type="button" data-diff="mid" aria-pressed="true">中等</button>
+        <button class="diff-btn" type="button" data-diff="hard" aria-pressed="false">困难</button>
+      </div>
+      <p class="diff-hint" id="diffHint"></p>
+    </div>
 
     <div class="modes">
       <button class="mode" id="dailyBtn" type="button">
@@ -68,6 +81,10 @@
   <section class="screen" id="quizScreen" hidden>
     <div class="fig-area" id="figArea" hidden></div>
     <p class="stem" id="stem"></p>
+    <div class="stem-tools">
+      <button class="btn speak-btn" id="speakBtn" type="button" title="把题目读出来">🔊 读题</button>
+      <label class="auto-say" for="autoSayChk"><input type="checkbox" id="autoSayChk">自动读题</label>
+    </div>
     <div class="opts" id="opts" role="group" aria-label="选项，点一个作答"></div>
 
     <div class="feedback" id="feedback" hidden>

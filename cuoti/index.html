@@ -48,6 +48,17 @@
       <p class="hint">口算练习里答错的题会自动出现在这里；清空前会再问一次。</p>
     </section>
 
+    <section class="grp" aria-labelledby="hMathfun">
+      <h2 id="hMathfun">趣味数学 <span class="cnt" id="mfCount">0 道</span></h2>
+      <p class="empty" id="mfEmpty">趣味数学里还没攒下错题，厉害。</p>
+      <ul class="mf-list" id="mfList" aria-label="趣味数学错题" hidden></ul>
+      <p class="more" id="mfMore" hidden></p>
+      <div class="action-row">
+        <a class="btn" id="goMathfun" href="../mathfun/index.html?mode=wrong">去趣味数学再练</a>
+      </div>
+      <p class="hint" id="mfHint">趣味数学里答错的题会出现在这里；在趣味数学里答对就算掌握，这里会自动消失。</p>
+    </section>
+
     <section class="grp" aria-labelledby="hHan">
       <h2 id="hHan">写错的字 <span class="cnt" id="hanCount">0 个</span></h2>
       <p class="empty" id="hanEmpty">还没写错过字，厉害。</p>
@@ -93,7 +104,7 @@
 </div>
 
 <footer class="site no-print">
-  <p>口算错题、写错的字和拼读错词只存在这台设备的浏览器里（localStorage），英语生词本也是本机读取；不上传、不用登录，换设备或清缓存就看不到了。</p>
+  <p>口算错题、趣味数错题、写错的字和拼读错词只存在这台设备的浏览器里（localStorage），英语生词本也是本机读取；不上传、不用登录，换设备或清缓存就看不到了。</p>
   <p>给家长：错题攒到一小叠就打印一张，做完在旁边写日期；错题清零了，这一页就可以翻过去。</p>
 </footer>
 

@@ -4,12 +4,16 @@
    数据来源（只读）：
    - assets/mistakes.js 的 window.Mistakes：口算错题 kousuan、写错的字 hanzi
    - localStorage['words_wrong_v1']：单词卡 / 背单词写下的英语生词（字符串数组）
-   英语生词本这个页面只读，不清、不写。 */
+   - localStorage['kt.mathfun.wrong']：趣味数学的错题（mathfun 自己的存储，
+     这里只合并展示 + 给一个「去再练」的链接，不读改不写）
+   英语生词本和趣味数学错题这个页面都只读，不清、不写。 */
 (function (global) {
   'use strict';
 
   /* ---------------- 常量 ---------------- */
   var WORDS_KEY = 'words_wrong_v1';
+  var MATHFUN_KEY = 'kt.mathfun.wrong';
+  var MF_LIST_MAX = 12;          /* 趣味数学错题最多列 12 条 */
   var COLS = 2;                 /* 错题纸两列 */
   var ROWS_PER_PAGE = 10;       /* 一列 10 行，一页 20 道 */
   var PER_PAGE = COLS * ROWS_PER_PAGE;
@@ -136,6 +140,44 @@
     return out;
   }
 
+  /* ---------------- 趣味数学错题（mathfun 自己的存储，只读） ----------------
+     mathfun 存的是 [{ key, q:{type,stem,options,answer,explain,...}, ts,
+     mastered, ans, tname }]。这里只列还没掌握的（mastered 为假）；
+     答对算掌握的逻辑在 mathfun 里，本页不改这份数据。 */
+  var MF_SHAPE = { circle: '圆形', triangle: '三角形', square: '正方形', rect: '长方形' };
+
+  /* 兼容旧记录：没存 ans 字段时，从选项里尽量推一个能看的文本 */
+  function mfAnswerText(q) {
+    var o = q && q.options && q.options[q.answer];
+    if (!o) return '';
+    if (o.t === 'text') return String(o.v);
+    if (o.t === 'shape') return MF_SHAPE[o.v] || '图形';
+    return '图标';
+  }
+
+  function readMathfun() {
+    var raw = storageRead(MATHFUN_KEY);
+    var arr;
+    try { arr = JSON.parse(raw || '[]'); } catch (e) { return []; }
+    if (!Array.isArray(arr)) return [];
+    var out = [];
+    for (var i = 0; i < arr.length; i++) {
+      var e = arr[i];
+      if (!e || !e.q || e.mastered) continue;
+      var q = e.q;
+      var stem = cleanText(q.stem);
+      if (!stem) continue;
+      out.push({
+        key: String(e.key == null ? '' : e.key),
+        tname: cleanText(e.tname) || '数学',
+        stem: stem,
+        ans: cleanText(e.ans) || mfAnswerText(q),
+        explain: cleanText(q.explain)
+      });
+    }
+    return out;
+  }
+
   /* ---------------- 拼读错词（Mistakes 里 type:'word'） ----------------
      自然拼读写入 { type:'word', data:{ w, zh } }；也兼容直接写在顶层的
      { type:'word', w, zh }。同一个词（不区分大小写）合并计数，
@@ -201,6 +243,7 @@
     var han = readHanzi();
     var words = readWords();
     var pho = readPhonics();
+    var mf = readMathfun();
     var phoShown = pho.slice(0, WORD_MAX);
     return {
       kou: kou,
@@ -208,6 +251,9 @@
       words: words,
       phonics: pho,
       phonicsShown: phoShown,
+      mathfun: mf,
+      mathfunShown: mf.slice(0, MF_LIST_MAX),
+      mathfunHref: mf.length ? '../mathfun/index.html?mode=wrong' : '',
       tianzigeHref: han.length
         ? '../tianzige/?chars=' + encodeURIComponent(han.slice(0, LIST_MAX).join(''))
         : '',
@@ -313,6 +359,60 @@
       hint.textContent = kou.length
         ? '生成口算重练卷：错题排在最前面，再补足题量；打印版式和口算练习一样。'
         : '还没有口算错题：先去口算练习做一组，答错的题会自动攒起来，再来生成重练卷。';
+    }
+  }
+
+  /* 趣味数学错题面板：题型 + 题干 + 答案 + 讲解，只展示不清空。
+     「去趣味数学再练」带 ?mode=wrong，mathfun 打开后直接进错题再练。 */
+  function mfItem(entry) {
+    var li = el('li');
+    var p1 = el('p', 'mf-line');
+    p1.appendChild(el('span', 'mf-t', entry.tname));
+    p1.appendChild(el('span', 'mf-q', entry.stem));
+    li.appendChild(p1);
+    if (entry.ans) li.appendChild(el('p', 'mf-a', '正确答案：' + entry.ans));
+    if (entry.explain) li.appendChild(el('p', 'mf-e', entry.explain));
+    return li;
+  }
+
+  function renderMathfunPanel(model) {
+    var mf = model.mathfun;
+    var shown = model.mathfunShown;
+    setText(byId('mfCount'), mf.length + ' 道');
+    setShown(byId('mfEmpty'), mf.length === 0);
+
+    var ul = byId('mfList');
+    if (ul) {
+      clearNode(ul);
+      for (var i = 0; i < shown.length; i++) ul.appendChild(mfItem(shown[i]));
+      ul.hidden = shown.length === 0;
+    }
+
+    var more = byId('mfMore');
+    if (more) {
+      if (mf.length > shown.length) {
+        more.textContent = '还有 ' + (mf.length - shown.length) + ' 道，去趣味数学里练';
+        more.hidden = false;
+      } else {
+        more.textContent = '';
+        more.hidden = true;
+      }
+    }
+
+    setLink(byId('goMathfun'), model.mathfunHref);
+    var link = byId('goMathfun');
+    if (link) {
+      if (model.mathfunHref) link.removeAttribute('title');
+      else link.setAttribute('title', '还没有趣味数错题');
+    }
+
+    var hint = byId('mfHint');
+    if (hint) {
+      if (!mf.length) {
+        hint.textContent = '趣味数学里答错的题会攒到这里；在趣味数学里答对就算掌握，这里会自动消失。';
+      } else {
+        hint.textContent = '点「去趣味数学再练」直接重练这些题；答对一道少一道。';
+      }
     }
   }
 
@@ -539,11 +639,12 @@
   /* ---------------- 状态 / 打印 ---------------- */
   function statusText(model) {
     if (!model.kou.length && !model.han.length && !model.words.length &&
-        !model.phonics.length) {
+        !model.phonics.length && !model.mathfun.length) {
       return '错题本是空的，今天很顺';
     }
     return model.kou.length + ' 道口算 · ' + model.han.length + ' 个错字 · ' +
-      model.phonics.length + ' 个拼读错词 · ' + model.words.length + ' 个生词';
+      model.phonics.length + ' 个拼读错词 · ' + model.words.length + ' 个生词 · ' +
+      model.mathfun.length + ' 道趣味数学';
   }
 
   function announce(text) {
@@ -576,6 +677,7 @@
     state = model;
 
     renderKouPanel(model);
+    renderMathfunPanel(model);
     renderHanziPanel(model);
     renderPhonicsPanel(model);
     renderWordsPanel(model);
@@ -673,12 +775,15 @@
     readHanzi: readHanzi,
     readWords: readWords,
     readPhonics: readPhonics,
+    readMathfun: readMathfun,
+    mfAnswerText: mfAnswerText,
     collectPhonics: collectPhonics,
     phonicsHref: phonicsHref,
     PAGE: PAGE,
     PER_PAGE: PER_PAGE,
     LIST_MAX: LIST_MAX,
-    WORD_MAX: WORD_MAX
+    WORD_MAX: WORD_MAX,
+    MF_LIST_MAX: MF_LIST_MAX
   };
   if (typeof module !== 'undefined' && module && module.exports) module.exports = api;
 

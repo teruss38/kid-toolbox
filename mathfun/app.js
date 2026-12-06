@@ -10,10 +10,18 @@
 
    错题存 localStorage['kt.mathfun.wrong']，去重、带时间；
    「错题再练」里答对 → 标记已掌握（从待练移除）。
+   错题本页（cuoti/）会合并展示这份存储，并可带 ?mode=wrong 跳回来再练。
+
+   设置（都存 localStorage，顶栏 / 首页可改）：
+   - kt.mathfun.diff    难度 easy | mid（默认） | hard
+   - kt.mathfun.sound   音效 '1'（默认）| '0'；Web Audio 现场合成，无音频文件
+   - kt.mathfun.pinyin  拼音 '1'（默认）| '0'
+   - kt.mathfun.autosay 自动读题 '0'（默认）| '1'；speechSynthesis 读题
 
    题型（全部程序生成，不存题库文件）：
-   add20 20以内加法 / sub20 20以内减法 / compare 比大小
+   add20 加法 / sub20 减法 / compare 比大小
    count 数一数 / pattern 找规律 / shape 认图形
+   出题范围随难度变：简单 ≤10、中等 ≤20、困难 50 / 100。
 */
 (function (global) {
   'use strict';
@@ -45,16 +53,185 @@
     if (n) n.textContent = text;
   }
 
-  /* ===== 中文注音（ruby）：照 exam/app.js 的 appendZh 模式 ===== */
+  /* ================= 设置（全部存 localStorage，file:// 也能记住） =================
+     kt.mathfun.diff    难度：easy | mid（默认） | hard
+     kt.mathfun.sound   音效：'1' 开（默认） | '0' 关
+     kt.mathfun.pinyin  拼音：'1' 开（默认） | '0' 关
+     kt.mathfun.autosay 自动读题：'1' 开 | '0' 关（默认，避免吵） */
+  var K_DIFF = 'kt.mathfun.diff';
+  var K_SOUND = 'kt.mathfun.sound';
+  var K_PINYIN = 'kt.mathfun.pinyin';
+  var K_AUTOSAY = 'kt.mathfun.autosay';
+
+  var DIFF = 'mid';
+  var SOUND_ON = true;
+  var AUTO_SPEAK = false;
+
+  function lsGet(k, def) {
+    try {
+      var v = localStorage.getItem(k);
+      return v == null ? def : v;
+    } catch (e) { return def; }
+  }
+  function lsSet(k, v) {
+    try { localStorage.setItem(k, v); } catch (e) { /* 存不了就算了 */ }
+  }
+  function loadSettings() {
+    var d = lsGet(K_DIFF, 'mid');
+    DIFF = (d === 'easy' || d === 'hard') ? d : 'mid';
+    SOUND_ON = lsGet(K_SOUND, '1') !== '0';
+    PY_ON = lsGet(K_PINYIN, '1') !== '0';
+    AUTO_SPEAK = lsGet(K_AUTOSAY, '0') === '1';
+  }
+
+  /* ================= 音效（Web Audio 现场合成，不用音频文件） =================
+     浏览器自动播放策略：AudioContext 在首次用户交互（点选项 / 点开关）时
+     才创建 / resume。所有调用都包 try/catch，没有 Web Audio 就安静跳过。 */
+  var AC = null;
+
+  function audioCtx() {
+    if (AC) return AC;
+    var Ctor = global.AudioContext || global.webkitAudioContext;
+    if (!Ctor) return null;
+    try { AC = new Ctor(); } catch (e) { AC = null; }
+    return AC;
+  }
+  function resumeAudio() {
+    var ac = audioCtx();
+    if (ac && ac.state === 'suspended' && ac.resume) {
+      try {
+        var p = ac.resume();
+        /* 没有用户手势时 resume 会被拒：接住，别让控制台报未处理错误 */
+        if (p && typeof p.catch === 'function') p.catch(function () {});
+      } catch (e) { /* 忽略 */ }
+    }
+    return ac;
+  }
+  function tone(ac, freq, t0, dur, type, vol) {
+    var o = ac.createOscillator(), g = ac.createGain();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(freq, t0);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol, t0 + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g);
+    g.connect(ac.destination);
+    o.start(t0);
+    o.stop(t0 + dur + 0.05);
+  }
+  function playSeq(notes, type, vol, step) {
+    if (!SOUND_ON) return;
+    var ac = resumeAudio();
+    if (!ac) return;
+    try {
+      var t = ac.currentTime + 0.01, i;
+      for (i = 0; i < notes.length; i++) {
+        tone(ac, notes[i], t + i * step, step * 1.9, type, vol);
+      }
+    } catch (e) { /* 声音失败不影响练习 */ }
+  }
+  /* 答对：明亮的上行琶音（C5-E5-G5-C6，三角波，短促悦耳） */
+  function sndRight() {
+    playSeq([523.25, 659.25, 783.99, 1046.5], 'triangle', 0.15, 0.09);
+  }
+  /* 答错：柔和低频「咚」（正弦波轻轻滑低，音量小，不吓人） */
+  function sndWrong() {
+    if (!SOUND_ON) return;
+    var ac = resumeAudio();
+    if (!ac) return;
+    try {
+      var t = ac.currentTime + 0.01;
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(233, t);
+      o.frequency.exponentialRampToValueAtTime(155, t + 0.28);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.11, t + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.42);
+      o.connect(g);
+      g.connect(ac.destination);
+      o.start(t);
+      o.stop(t + 0.5);
+    } catch (e) { /* 忽略 */ }
+  }
+  /* 完成一轮：简短的欢呼式上行音阶（do re mi fa sol la do） */
+  function sndFinish() {
+    playSeq([261.63, 293.66, 329.63, 349.23, 392.0, 440.0, 523.25], 'triangle', 0.13, 0.085);
+  }
+  /* 打开音效时轻轻叮一声，告诉家长有声音了 */
+  function sndBlip() {
+    playSeq([880], 'sine', 0.1, 0.12);
+  }
+
+  /* ================= 语音读题（speechSynthesis，本地 API） =================
+     数学算式不直接读符号串，出题时单独生成一句口语化的 say 文本；
+     旧错题记录没有 say 时按 stem 兜底转换。没有中文语音就静默降级。 */
+  var ttsVoice = null;
+
+  function ttsOK() {
+    try {
+      return ('speechSynthesis' in global) &&
+             (typeof global.SpeechSynthesisUtterance === 'function');
+    } catch (e) { return false; }
+  }
+  function pickVoice() {
+    try {
+      var vs = global.speechSynthesis.getVoices() || [];
+      for (var i = 0; i < vs.length; i++) {
+        if (/^zh([-_]|$)/i.test(vs[i].lang || '') || /Chinese/i.test(vs[i].name || '')) return vs[i];
+      }
+    } catch (e) { /* 忽略 */ }
+    return null;
+  }
+  function hush() {
+    try { if (ttsOK()) global.speechSynthesis.cancel(); } catch (e) { /* 忽略 */ }
+  }
+  function speak(text) {
+    if (!text || !ttsOK()) return false;
+    try {
+      global.speechSynthesis.cancel();
+      var u = new global.SpeechSynthesisUtterance(text);
+      u.lang = 'zh-CN';
+      if (!ttsVoice) ttsVoice = pickVoice();
+      if (ttsVoice) u.voice = ttsVoice;
+      u.rate = 0.95;
+      u.pitch = 1.05;
+      global.speechSynthesis.speak(u);
+      return true;
+    } catch (e) { return false; }
+  }
+  /* 没有 say 字段的旧题：把符号串转成能读的中文 */
+  function stemToSay(stem) {
+    var s = String(stem == null ? '' : stem);
+    s = s.replace(/\s*\+\s*/g, ' 加 ');
+    s = s.replace(/\s*-\s*/g, ' 减 ');
+    s = s.replace(/○/g, ' 和 ');
+    s = s.replace(/\s*=\s*\?\s*$/, ' 等于几');
+    s = s.replace(/[?？]/g, '？');
+    return s;
+  }
+  function currentSay() {
+    var q = S.queue[S.i];
+    if (!q) return '';
+    return q.say || stemToSay(q.stem);
+  }
+
+  /* ===== 中文注音（ruby）：照 exam/app.js 的 appendZh 模式 =====
+     拼音可开关（存 localStorage）：appendZh 把「容器 → 最新文本」记进
+     zhReg，切换开关时 applyPinyin() 按当前 PY_ON 重新填一遍所有容器。 */
+  var PY_ON = true;          /* init() 里从 localStorage 读 */
+  var zhReg = [];
+
   function pyOf(ch) {
     var P = global.PINYIN;
     if (!P) return '';
     var v = P[ch];
     return Array.isArray(v) ? (v[0] || '') : (v || '');
   }
-  function appendZh(parent, text) {
+  function fillZh(parent, text) {
+    clearNode(parent);
     String(text == null ? '' : text).split('').forEach(function (ch) {
-      if (!/[\u4e00-\u9fa5]/.test(ch)) { parent.appendChild(document.createTextNode(ch)); return; }
+      if (!PY_ON || !/[\u4e00-\u9fa5]/.test(ch)) { parent.appendChild(document.createTextNode(ch)); return; }
       var py = pyOf(ch);
       if (!py) { parent.appendChild(document.createTextNode(ch)); return; }
       var r = document.createElement('ruby');
@@ -65,6 +242,25 @@
       parent.appendChild(r);
     });
     return parent;
+  }
+  function appendZh(parent, text) {
+    text = String(text == null ? '' : text);
+    var found = false, i;
+    for (i = 0; i < zhReg.length; i++) {
+      if (zhReg[i].p === parent) { zhReg[i].t = text; found = true; break; }
+    }
+    if (!found) zhReg.push({ p: parent, t: text });
+    return fillZh(parent, text);
+  }
+  function applyPinyin() {
+    var keep = [], i;
+    for (i = 0; i < zhReg.length; i++) {
+      if (document.body && document.body.contains(zhReg[i].p)) {
+        fillZh(zhReg[i].p, zhReg[i].t);
+        keep.push(zhReg[i]);
+      }
+    }
+    zhReg = keep;
   }
   function zhSpan(cls, text) {
     var sp = document.createElement('span');
@@ -120,15 +316,56 @@
   };
   var TYPE_ORDER = ['add20', 'sub20', 'compare', 'count', 'pattern', 'shape'];
 
-  function typeName(t) { return (TYPES[t] && TYPES[t].name) || '数学'; }
+  function typeName(t) {
+    if (t === 'add20') {
+      if (DIFF === 'easy') return '10 以内加法';
+      if (DIFF === 'hard') return '50 / 100 以内加法';
+    }
+    if (t === 'sub20') {
+      if (DIFF === 'easy') return '10 以内减法';
+      if (DIFF === 'hard') return '50 / 100 以内减法';
+    }
+    return (TYPES[t] && TYPES[t].name) || '数学';
+  }
 
-  /* 选项：{ t:'text'|'icon'|'shape', v:... }；answer 是正确选项的下标 */
-  function numOptions(ans, n, max) {
+  /* 难度参数：简单 ≤10、中等 ≤20（保持原状）、困难 50/100 */
+  function diffP() {
+    if (DIFF === 'easy') {
+      return {
+        figProb: 0.25,              /* 图形区少出现 */
+        countMin: 3, countMax: 8, countOptMax: 10,
+        patPeriod: 2, patExtraMax: 2,
+        shapeTotalMin: 5, shapeTotalMax: 6, shapeCountMax: 3, shapeOptMax: 7,
+        cmpRightMax: 10, cmpOffsets: [-2, -1, 0, 0, 1, 2]   /* 差距小 */
+      };
+    }
+    if (DIFF === 'hard') {
+      return {
+        figProb: 0.5,               /* 只有总数 ≤20 时才配图（画 100 个图标没意义） */
+        countMin: 8, countMax: 20, countOptMax: 25,
+        patPeriod: 3, patExtraMax: 4,
+        shapeTotalMin: 9, shapeTotalMax: 12, shapeCountMax: 5, shapeOptMax: 12,
+        cmpRightMax: 99, cmpOffsets: [-8, -6, -4, -2, -1, 1, 2, 4, 6, 8]  /* 差距大 */
+      };
+    }
+    return {
+      figProb: 0.5,
+      countMin: 4, countMax: 12, countOptMax: 15,
+      patPeriod: 0, patExtraMax: 2,          /* 0 = 随机 2 或 3 */
+      shapeTotalMin: 7, shapeTotalMax: 9, shapeCountMax: 4, shapeOptMax: 9,
+      cmpRightMax: 20, cmpOffsets: [-3, -2, -1, 0, 0, 1, 2, 3]
+    };
+  }
+
+  /* 选项：{ t:'text'|'icon'|'shape', v:... }；answer 是正确选项的下标。
+     lo 可选：困难模式让干扰项落在答案附近（更像样地难）。 */
+  function numOptions(ans, n, max, lo) {
     var seen = {}, out = [ans], guard = 0, v;
+    lo = lo || 1;
     seen[ans] = 1;
     while (out.length < n && guard < 300) {
       guard++;
-      v = rnd(1, max);
+      v = rnd(lo, max);
       if (!seen[v]) { seen[v] = 1; out.push(v); }
     }
     out = shuffle(out);
@@ -145,39 +382,78 @@
     return String(opt.v);
   }
 
-  /* ---------- 1. add20：20 以内加法 ---------- */
-  function genAdd20() {
-    var a = rnd(1, 10);
-    var b = rnd(1, 20 - a);
-    var sum = a + b;
-    var explain;
-    if (sum > 10) {
+  /* ---------- 加法讲解：按难度给合适的思路 ---------- */
+  function addExplain(a, b, sum) {
+    if (sum <= 10) return '从 ' + a + ' 接着往后数 ' + b + ' 个，数到 ' + sum + '。';
+    if (a <= 10 && sum <= 20) {
       var need = 10 - a, rest = b - need;
-      explain = '凑十法：先算 ' + a + ' + ' + need + ' = 10，再算 10 + ' + rest + ' = ' + sum + '。';
-    } else {
-      explain = '从 ' + a + ' 接着往后数 ' + b + ' 个，数到 ' + sum + '。';
+      return '凑十法：先算 ' + a + ' + ' + need + ' = 10，再算 10 + ' + rest + ' = ' + sum + '。';
     }
+    if (b >= 10) {
+      var bT = Math.floor(b / 10) * 10, bU = b - bT;
+      if (bU === 0) return '先算 ' + a + ' + ' + bT + ' = ' + sum + '，整十数相加很轻松。';
+      return '把 ' + b + ' 分成 ' + bT + ' 和 ' + bU + '：先算 ' + a + ' + ' + bT + ' = ' +
+        (a + bT) + '，再算 ' + (a + bT) + ' + ' + bU + ' = ' + sum + '。';
+    }
+    return '从 ' + a + ' 接着往后数 ' + b + ' 个，数到 ' + sum + '。';
+  }
+
+  /* ---------- 1. 加法（简单 ≤10 / 中等 ≤20 / 困难 50、100） ---------- */
+  function genAdd20() {
+    var p = diffP(), a, b, sum, optMax, optLo;
+    if (DIFF === 'easy') {
+      a = rnd(1, 9);
+      b = rnd(1, 10 - a);
+      optMax = 10; optLo = 1;
+    } else if (DIFF === 'hard') {
+      var max = Math.random() < 0.5 ? 50 : 100;
+      a = rnd(1, max - 1);
+      b = rnd(1, max - a);
+      sum = a + b;
+      optLo = Math.max(1, sum - 12);
+      optMax = Math.min(100, sum + 12);
+    } else {
+      a = rnd(1, 10);
+      b = rnd(1, 20 - a);
+      optMax = 20; optLo = 1;
+    }
+    sum = a + b;
     var q = {
       type: 'add20',
       stem: a + ' + ' + b + ' = ?',
       fig: null,
       options: [], answer: 0,
-      explain: explain
+      explain: addExplain(a, b, sum),
+      say: a + ' 加 ' + b + ' 等于几？'
     };
-    var no = numOptions(sum, 4, 20);
+    var no = numOptions(sum, 4, optMax, optLo);
     q.options = no.options; q.answer = no.answer;
-    if (Math.random() < 0.5) {
+    /* 困难时总数可能到 100，画几十个图标没意义：只对 20 以内的题配图 */
+    if (Math.random() < p.figProb && sum <= 20) {
       q.fig = { kind: 'add', icon: pick(['apple', 'star', 'fish', 'flower']), a: a, b: b };
     }
     q.key = q.type + '|' + q.stem + '|' + optText(q.options[q.answer]);
     return q;
   }
 
-  /* ---------- 2. sub20：20 以内减法 ---------- */
+  /* ---------- 2. 减法（简单 ≤10 / 中等 ≤20 / 困难 50、100） ---------- */
   function genSub20() {
-    var total = rnd(11, 18);
-    var sub = rnd(2, 9);
-    if (sub >= total) sub = total - 1;
+    var p = diffP(), total, sub, optMax = 20, optLo = 1;
+    if (DIFF === 'easy') {
+      total = rnd(2, 10);
+      sub = rnd(1, total - 1);
+      optMax = 10;
+    } else if (DIFF === 'hard') {
+      var max = Math.random() < 0.5 ? 50 : 100;
+      total = rnd(11, max);
+      sub = rnd(2, Math.min(20, total - 1));
+      optLo = Math.max(1, (total - sub) - 12);
+      optMax = Math.min(100, (total - sub) + 12);
+    } else {
+      total = rnd(11, 18);
+      sub = rnd(2, 9);
+      if (sub >= total) sub = total - 1;
+    }
     var rest = total - sub;
     var q = {
       type: 'sub20',
@@ -185,34 +461,44 @@
       fig: null,
       options: [], answer: 0,
       explain: '想加法算减法：因为 ' + sub + ' + ' + rest + ' = ' + total +
-        '，所以 ' + total + ' - ' + sub + ' = ' + rest + '。'
+        '，所以 ' + total + ' - ' + sub + ' = ' + rest + '。',
+      say: total + ' 减 ' + sub + ' 等于几？'
     };
-    var no = numOptions(rest, 4, 20);
+    var no = numOptions(rest, 4, optMax, optLo);
     q.options = no.options; q.answer = no.answer;
-    if (Math.random() < 0.5) {
+    if (Math.random() < p.figProb && total <= 20) {
       q.fig = { kind: 'sub', icon: pick(['apple', 'ball', 'fish', 'flower']), total: total, cross: sub };
     }
     q.key = q.type + '|' + q.stem + '|' + optText(q.options[q.answer]);
     return q;
   }
 
-  /* ---------- 3. compare：比大小 ---------- */
+  /* ---------- 3. compare：比大小（简单差距小 / 困难差距大） ---------- */
   function genCompare() {
+    var p = diffP();
     var isAdd = Math.random() < 0.5;
-    var leftText, value;
+    var leftText, leftSay, value;
     if (isAdd) {
-      var a = rnd(1, 9), b = rnd(1, 9);
-      if (a + b > 20) b = 20 - a;
+      var a, b;
+      if (DIFF === 'easy') { a = rnd(1, 5); b = rnd(1, 5); }
+      else if (DIFF === 'hard') { a = rnd(2, 30); b = rnd(2, 50 - a); }
+      else { a = rnd(1, 9); b = rnd(1, 9); if (a + b > 20) b = 20 - a; }
       leftText = a + ' + ' + b;
+      leftSay = a + ' 加 ' + b;
       value = a + b;
     } else {
-      var t = rnd(6, 18), s = rnd(1, t - 1);
+      var t, s;
+      if (DIFF === 'easy') { t = rnd(2, 10); s = rnd(1, t - 1); }
+      else if (DIFF === 'hard') { t = rnd(11, 50); s = rnd(1, t - 1); }
+      else { t = rnd(6, 18); s = rnd(1, t - 1); }
       leftText = t + ' - ' + s;
+      leftSay = t + ' 减 ' + s;
       value = t - s;
     }
-    var right = value + pick([-3, -2, -1, 0, 0, 1, 2, 3]);   /* 0 出现两次：约 1/4 的题填 ＝ */
+    /* 0 出现两次：约 1/4 的题填 ＝（简单/中等）；困难差距大，不给 0 */
+    var right = value + pick(p.cmpOffsets);
     if (right < 1) right = value + 1;
-    if (right > 20) right = value - 1;
+    if (right > p.cmpRightMax) right = value - 1;
     var sign = value > right ? '＞' : (value < right ? '＜' : '＝');
     var word = value > right ? '大' : (value < right ? '小' : '一样大');
     var q = {
@@ -222,7 +508,8 @@
       options: shuffle(['＞', '＜', '＝']).map(function (x) { return { t: 'text', v: x }; }),
       answer: 0,
       explain: '先算左边：' + leftText + ' = ' + value + '；' + value + ' 和 ' + right +
-        ' 比，' + value + ' ' + word + '，所以填 ' + sign + '。'
+        ' 比，' + value + ' ' + word + '，所以填 ' + sign + '。',
+      say: leftSay + ' 和 ' + right + ' 比，圆圈里填什么？'
     };
     for (var i = 0; i < q.options.length; i++) {
       if (q.options[i].v === sign) { q.answer = i; break; }
@@ -231,14 +518,15 @@
     return q;
   }
 
-  /* ---------- 4. count：数一数 ---------- */
+  /* ---------- 4. count：数一数（简单 3~8 / 中等 4~12 / 困难 8~20） ---------- */
   var MEASURE = { apple: '个', ball: '个', star: '颗', pencil: '支', block: '块', fish: '条', flower: '朵' };
 
   function genCount() {
+    var p = diffP();
     var fig = F();
     var icons = fig ? fig.ICONS : ['apple'];
     var icon = pick(icons);
-    var n = rnd(4, 12);
+    var n = rnd(p.countMin, p.countMax);
     var name = (fig && fig.NAMES[icon]) || '图';
     var m = MEASURE[icon] || '个';
     var q = {
@@ -246,21 +534,25 @@
       stem: '有几' + m + name + '？',
       fig: { kind: 'count', icon: icon, n: n },
       options: [], answer: 0,
-      explain: '跟着图一个一个数，数到几就是有几个。一共有 ' + n + ' ' + m + name + '。'
+      explain: '跟着图一个一个数，数到几就是有几个。一共有 ' + n + ' ' + m + name + '。',
+      say: '数一数，有几' + m + name + '？'
     };
-    var no = numOptions(n, 4, 15);
+    var no = numOptions(n, 4, p.countOptMax);
     q.options = no.options; q.answer = no.answer;
     q.key = q.type + '|' + q.stem + '|' + n;
     return q;
   }
 
-  /* ---------- 5. pattern：找规律 ---------- */
+  /* ---------- 5. pattern：找规律 ----------
+     简单：周期 2；中等：周期 2 或 3（原状）；困难：周期 3、序列更长，
+     三个一组里可以自带重复（如「两个圆一个三角」这种嵌套感）。 */
   function genPattern() {
+    var p = diffP();
     var fig = F();
     var icons = fig ? fig.ICONS : ['apple', 'ball'];
-    var period = Math.random() < 0.5 ? 2 : 3;
+    var period = p.patPeriod || (Math.random() < 0.5 ? 2 : 3);
     var pool = shuffle(icons).slice(0, period);
-    var showLen = period + rnd(1, 2);
+    var showLen = period + rnd(1, p.patExtraMax);
     var seq = [], i;
     for (i = 0; i < showLen; i++) seq.push(pool[i % period]);
     var nextIcon = pool[showLen % period];
@@ -276,7 +568,8 @@
       options: optIcons.map(function (k) { return { t: 'icon', v: k }; }),
       answer: 0,
       explain: '规律是「' + names.join('、') + '」一组一组重复，所以下一个是「' +
-        ((fig && fig.NAMES[nextIcon]) || nextIcon) + '」。'
+        ((fig && fig.NAMES[nextIcon]) || nextIcon) + '」。',
+      say: '找规律，下一个是什么？'
     };
     for (i = 0; i < q.options.length; i++) {
       if (q.options[i].v === nextIcon) { q.answer = i; break; }
@@ -287,6 +580,7 @@
 
   /* ---------- 6. shape：认图形（认一认 / 数一数 两种） ---------- */
   function genShape() {
+    var p = diffP();
     var q;
     if (Math.random() < 0.5) {
       /* 认一认：下面哪个是 X？ */
@@ -297,17 +591,18 @@
         stem: '下面哪个是' + GEO[target].name + '？',
         fig: null,
         options: opts, answer: 0,
-        explain: SHAPE_TIP[target]
+        explain: SHAPE_TIP[target],
+        say: '下面哪个是' + GEO[target].name + '？'
       };
       for (var i = 0; i < opts.length; i++) {
         if (opts[i].v === target) { q.answer = i; break; }
       }
       q.key = q.type + '|identify|' + target;
     } else {
-      /* 数图形：有几个 X？ */
+      /* 数图形：有几个 X？（困难：图更多、目标更多） */
       var target2 = pick(GEO_ORDER);
-      var total = rnd(7, 9);
-      var count = rnd(2, 4);
+      var total = rnd(p.shapeTotalMin, p.shapeTotalMax);
+      var count = rnd(2, p.shapeCountMax);
       var items = [], k;
       for (k = 0; k < count; k++) items.push(target2);
       var othersKinds = GEO_ORDER.filter(function (x) { return x !== target2; });
@@ -318,9 +613,10 @@
         stem: '有几个' + GEO[target2].name + '？',
         fig: { kind: 'shapes', items: items },
         options: [], answer: 0,
-        explain: '跟着图一个一个数，「' + GEO[target2].name + '」有 ' + count + ' 个。'
+        explain: '跟着图一个一个数，「' + GEO[target2].name + '」有 ' + count + ' 个。',
+        say: '数一数，有几个' + GEO[target2].name + '？'
       };
-      var no = numOptions(count, 4, 9);
+      var no = numOptions(count, 4, p.shapeOptMax);
       q.options = no.options; q.answer = no.answer;
       q.key = q.type + '|count|' + target2 + '|' + count + '|' + total;
     }
@@ -351,7 +647,13 @@
   }
   function wAdd(q) {
     var list = wLoad().filter(function (x) { return x && x.key !== q.key; });
-    list.unshift({ key: q.key, q: q, ts: Date.now(), mastered: false });
+    /* ans / tname 是给错题本页（cuoti）展示用的：它不加载图标库，
+       这里直接把正确答案文本和题型名算好存进去。 */
+    list.unshift({
+      key: q.key, q: q, ts: Date.now(), mastered: false,
+      ans: optText(q.options[q.answer]),
+      tname: typeName(q.type)
+    });
     if (list.length > 100) list = list.slice(0, 100);
     wSave(list);
   }
@@ -452,6 +754,7 @@
   }
 
   function goHome() {
+    hush();
     S.mode = null; S.queue = []; S.i = 0;
     updateWrongSub();
     showScreen('home');
@@ -580,6 +883,16 @@
     $('#feedback').hidden = true;
     $('#nextBtn').hidden = true;
     showScreen('quiz');
+
+    /* 自动读题（默认关）：新题出现稍等片刻再读，别吓着孩子 */
+    var chk = $('#autoSayChk');
+    if (chk) chk.checked = AUTO_SPEAK;
+    if (AUTO_SPEAK) {
+      var qRef = q;
+      setTimeout(function () {
+        if (S.queue[S.i] === qRef) speak(qRef.say || stemToSay(qRef.stem));
+      }, 400);
+    }
   }
 
   /* ---------- 判对错 ---------- */
@@ -612,6 +925,7 @@
       S.ok++;
       appendZh(fbMain, pick(PRAISE));
       firework();
+      sndRight();
       say('答对了');
       if (S.mode === 'wrong') wMaster(q.key);
     } else {
@@ -619,6 +933,7 @@
       fbExplain.hidden = false;
       appendZh(fbExplain, q.explain);
       leaves();
+      sndWrong();
       say('再想一想，正确答案是 ' + optText(q.options[q.answer]));
       wAdd(q);
       S.wrongRound.push(q);
@@ -685,6 +1000,7 @@
     }
 
     showScreen('result');
+    sndFinish();
     say('练习完成，答对 ' + ok + ' 题，共 ' + total + ' 题');
   }
 
@@ -699,7 +1015,7 @@
       b.setAttribute('aria-pressed', 'false');
       b.dataset.type = t;
       b.appendChild(el('span', 'spec-emoji', TYPES[t].emoji));
-      b.appendChild(zhSpan('spec-name', TYPES[t].name));
+      b.appendChild(zhSpan('spec-name', typeName(t)));
       b.addEventListener('click', function () {
         var on = b.getAttribute('aria-pressed') === 'true';
         b.setAttribute('aria-pressed', on ? 'false' : 'true');
@@ -721,6 +1037,50 @@
 
   function updateSpecStart() {
     $('#specStart').disabled = selectedTypes().length === 0;
+  }
+
+  /* ---------- 难度 / 开关 UI ---------- */
+  var DIFF_HINT = {
+    easy: '简单：10 以内加减，图少、规律短，适合刚起步。',
+    mid: '中等：20 以内加减，图和规律都适中。',
+    hard: '困难：加减到 50 / 100，数字大、规律长，挑战一下！'
+  };
+
+  function updateDiffUI() {
+    var btns = document.querySelectorAll('.diff-btn'), i;
+    for (i = 0; i < btns.length; i++) {
+      var on = btns[i].getAttribute('data-diff') === DIFF;
+      btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      btns[i].classList.toggle('on', on);
+    }
+    var hint = $('#diffHint');
+    if (hint) hint.textContent = DIFF_HINT[DIFF] || '';
+  }
+
+  function setDiff(d) {
+    if (d !== 'easy' && d !== 'hard') d = 'mid';
+    if (d === DIFF) return;
+    DIFF = d;
+    lsSet(K_DIFF, d);
+    updateDiffUI();
+    buildSpecGrid();     /* 题型名随难度变（如「20 以内加法」→「10 以内加法」） */
+    updateSpecStart();
+    say('难度已换成' + (d === 'easy' ? '简单' : (d === 'hard' ? '困难' : '中等')));
+  }
+
+  function updateSoundBtn() {
+    var b = $('#soundBtn');
+    if (!b) return;
+    b.textContent = SOUND_ON ? '🔊' : '🔇';
+    b.setAttribute('aria-pressed', SOUND_ON ? 'true' : 'false');
+    b.setAttribute('title', SOUND_ON ? '音效：开（点一下静音）' : '音效：关（点一下打开）');
+  }
+
+  function updatePyBtn() {
+    var b = $('#pyBtn');
+    if (!b) return;
+    b.setAttribute('aria-pressed', PY_ON ? 'true' : 'false');
+    b.setAttribute('title', PY_ON ? '拼音：开（点一下隐藏）' : '拼音：关（点一下显示）');
   }
 
   function bindHome() {
@@ -770,15 +1130,69 @@
     });
 
     $('#homeBtn').addEventListener('click', goHome);
+
+    /* 难度三档 */
+    var diffBtns = document.querySelectorAll('.diff-btn');
+    for (var di = 0; di < diffBtns.length; di++) {
+      diffBtns[di].addEventListener('click', function () {
+        setDiff(this.getAttribute('data-diff'));
+      });
+    }
+
+    /* 顶栏：音效 / 拼音开关 */
+    $('#soundBtn').addEventListener('click', function () {
+      SOUND_ON = !SOUND_ON;
+      lsSet(K_SOUND, SOUND_ON ? '1' : '0');
+      updateSoundBtn();
+      if (SOUND_ON) { resumeAudio(); sndBlip(); }   /* 打开时轻轻叮一声 */
+    });
+    $('#pyBtn').addEventListener('click', function () {
+      PY_ON = !PY_ON;
+      lsSet(K_PINYIN, PY_ON ? '1' : '0');
+      updatePyBtn();
+      applyPinyin();
+    });
+
+    /* 读题按钮 + 自动读题开关 */
+    $('#speakBtn').addEventListener('click', function () {
+      speak(currentSay());
+    });
+    $('#autoSayChk').addEventListener('change', function () {
+      AUTO_SPEAK = this.checked;
+      lsSet(K_AUTOSAY, AUTO_SPEAK ? '1' : '0');
+      if (!AUTO_SPEAK) hush();
+    });
   }
 
   /* ================= 启动 ================= */
 
+  /* 支持 ?mode=wrong 直接进错题再练（错题本页 cuoti 的链接会带这个参数） */
+  function startWrongFromUrl() {
+    var search = (global.location && global.location.search) || '';
+    if (/[?&]mode=wrong(&|#|$)/.test(search) && wPending().length) {
+      startRound('wrong');
+      return true;
+    }
+    return false;
+  }
+
   function init() {
+    loadSettings();
     buildSpecGrid();
     bindHome();
     updateWrongSub();
-    showScreen('home');
+    updateDiffUI();
+    updateSoundBtn();
+    updatePyBtn();
+    /* 语音列表是异步加载的，到了再挑中文语音 */
+    try {
+      if ('speechSynthesis' in global && global.speechSynthesis.addEventListener) {
+        global.speechSynthesis.addEventListener('voiceschanged', function () {
+          ttsVoice = pickVoice();
+        });
+      }
+    } catch (e) { /* 忽略 */ }
+    if (!startWrongFromUrl()) showScreen('home');
   }
 
   if (typeof document !== 'undefined' && document) {
@@ -801,7 +1215,15 @@
     correctIndex: function () {
       var q = S.queue[S.i];
       return q ? q.answer : -1;
-    }
+    },
+    /* 本地验证（CDP 脚本）：当前轮题面 / 当前难度 / 某题的朗读文本 */
+    stems: function () {
+      var out = [], i;
+      for (i = 0; i < S.queue.length; i++) out.push(S.queue[i] && S.queue[i].stem);
+      return out;
+    },
+    getDiff: function () { return DIFF; },
+    speakText: function (q) { return q ? (q.say || stemToSay(q.stem)) : ''; }
   };
   if (typeof module !== 'undefined' && module && module.exports) module.exports = api;
   global.__mathfun = api;
