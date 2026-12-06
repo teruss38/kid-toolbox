@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="zh-CN">
 <meta charset="utf-8">
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/theme.css">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>舒尔特方格 · 专注力训练</title>
 <meta name="description" content="在线舒尔特方格：3×3 到 6×6、正序倒序、点数字计时、自动记录最好成绩，可打印成 A4 练习纸。">
@@ -27,8 +29,8 @@
     --overlay:rgba(12,16,22,.5);
     --c1:#b8342c; --c2:#1c56c4; --c3:#177046; --c4:#96540a; --c5:#6a3cae; --c6:#0b7376;
   }
-  @media (prefers-color-scheme:dark){
-    :root{
+  
+    :root[data-theme="dark"]{
       --bg:#12161b; --card:#1a2027; --fg:#e8ecf1; --muted:#98a4b2; --line:#2b343e;
       --accent:#6b95ff; --accent-soft:#1e2d4b;
       --ok-bg:#12351f; --ok-fg:#74d9a4;
@@ -37,7 +39,7 @@
       --overlay:rgba(0,0,0,.62);
       --c1:#ff9b90; --c2:#8fb8ff; --c3:#7fdbaa; --c4:#efc06f; --c5:#c3a8ff; --c6:#6fd6d8;
     }
-  }
+  
   body{background:var(--bg)}
   :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 

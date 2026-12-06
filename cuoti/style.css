@@ -232,8 +232,8 @@ footer.site p{max-width:1040px; margin:4px auto}
 }
 
 /* ---------------- 深色模式：只暗外壳，纸面不动 ---------------- */
-@media (prefers-color-scheme: dark){
-  :root{
+
+  :root[data-theme="dark"]{
     color-scheme:dark;
     --bg:#12161b; --card:#1b2026; --fg:#e7ecf2; --muted:#9aa6b2; --line:#2c343d;
     --accent:#6b96ff; --accent-soft:#1d2a46; --on-accent:#0d1220;
@@ -241,15 +241,15 @@ footer.site p{max-width:1040px; margin:4px auto}
     --shadow:0 1px 3px rgba(0,0,0,.5),0 12px 30px -16px rgba(0,0,0,.8);
     --tz-border:#8f5f5c; --tz-line:#5d403e;
   }
-  body{background:var(--bg)}
-  .bar, .panel{background:var(--card)}
-  .btn{background:var(--card); color:var(--fg)}
-  .btn.primary{background:var(--accent); border-color:var(--accent); color:var(--on-accent)}
-  .q-list{background:var(--bg)}
-  .word-list li{background:var(--accent-soft)}
+  :root[data-theme="dark"] body{background:var(--bg)}
+  :root[data-theme="dark"] .bar,:root[data-theme="dark"] .panel{background:var(--card)}
+  :root[data-theme="dark"] .btn{background:var(--card); color:var(--fg)}
+  :root[data-theme="dark"] .btn.primary{background:var(--accent); border-color:var(--accent); color:var(--on-accent)}
+  :root[data-theme="dark"] .q-list{background:var(--bg)}
+  :root[data-theme="dark"] .word-list li{background:var(--accent-soft)}
   /* 纸永远是白纸黑字 */
-  .page{background:var(--paper); color:var(--paper-ink)}
-}
+  :root[data-theme="dark"] .page{background:var(--paper); color:var(--paper-ink)}
+
 
 @media (prefers-reduced-motion: reduce){
   *, *::before, *::after{

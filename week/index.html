@@ -2,6 +2,8 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/theme.css">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>一周练习包 · 英语 / 语文 / 数学 5 天练习</title>
 <meta name="description" content="选一份英语词表、一组生字或一个计算范围，一次生成周一到周五 5 页练习：英语抄写/默写/听写/补全/自测，语文描红/临写/看拼音写/听写/自测，数学口算/竖式/自测，A4 打印一周不用再排。">
@@ -153,21 +155,21 @@
     .row:nth-child(even){ background:#fff; }
     .tz{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
   }
-  @media (prefers-color-scheme: dark){
-    :root{ --bg:#0e1217; --card:#171d24; --fg:#e7ecf2; --muted:#9aa7b4; --line:#2b3440;
+  
+    :root[data-theme="dark"]{ --bg:#0e1217; --card:#171d24; --fg:#e7ecf2; --muted:#9aa7b4; --line:#2b3440;
            --accent:#8ab4ff; --accent-soft:#1c2a42; }
-    body{ background:var(--bg); }
-    .bar,.panel{ background:var(--card); }
-    .btn{ background:var(--card); color:var(--fg); }
-    .btn.primary{ background:#2f6df6; border-color:#2f6df6; color:#fff; }
-    .seg{ background:var(--card); }
-    .seg button{ background:var(--card); color:var(--fg); }
-    .seg button.on{ background:#2f6df6; color:#fff; }
-    .seg.wrap button{ background:var(--card); color:var(--fg); }
-    .seg.wrap button.on{ background:#2f6df6; border-color:#2f6df6; color:#fff; }
-    textarea,.ctl select,.ctl input[type=text],.tbrow select{ background:var(--bg); color:var(--fg); }
-    .page{ background:#fff; color:#111; }
-  }
+    :root[data-theme="dark"] body{ background:var(--bg); }
+    :root[data-theme="dark"] .bar,:root[data-theme="dark"] .panel{ background:var(--card); }
+    :root[data-theme="dark"] .btn{ background:var(--card); color:var(--fg); }
+    :root[data-theme="dark"] .btn.primary{ background:#2f6df6; border-color:#2f6df6; color:#fff; }
+    :root[data-theme="dark"] .seg{ background:var(--card); }
+    :root[data-theme="dark"] .seg button{ background:var(--card); color:var(--fg); }
+    :root[data-theme="dark"] .seg button.on{ background:#2f6df6; color:#fff; }
+    :root[data-theme="dark"] .seg.wrap button{ background:var(--card); color:var(--fg); }
+    :root[data-theme="dark"] .seg.wrap button.on{ background:#2f6df6; border-color:#2f6df6; color:#fff; }
+    :root[data-theme="dark"] textarea,:root[data-theme="dark"] .ctl select,:root[data-theme="dark"] .ctl input[type=text],:root[data-theme="dark"] .tbrow select{ background:var(--bg); color:var(--fg); }
+    :root[data-theme="dark"] .page{ background:#fff; color:#111; }
+  
   @media (max-width:880px){
     .layout{ display:block; }
     .panel{ width:auto; flex:none; position:static; max-height:none; border-right:0;

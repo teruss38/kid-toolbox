@@ -284,37 +284,37 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 }
 
 /* ---------- 深色模式：只改外壳 ---------- */
-@media (prefers-color-scheme: dark){
-  :root{
+
+  :root[data-theme="dark"]{
     --bg:#0e1217; --card:#171d24; --fg:#e7ecf2; --muted:#9aa7b4; --line:#2b3440;
     --accent:#8ab4ff; --accent-soft:#1c2a42;
     --ok:#54c98a; --ok-soft:#123024;
     --bad:#ff8a80; --bad-soft:#3a1e1e;
     --gold:#f2b64c; --gold-soft:#33280f;
   }
-  body{background:var(--bg)}
-  .bar{background:var(--card)}
-  .bar .btn{background:var(--card);border-color:var(--line);color:var(--fg)}
-  .bar .btn:hover{border-color:#3a4654}
-  .bar .back{background:#212933;color:var(--fg)}
-  .prog .track{background:#222b35}
-  .steps i{background:#37414d}
-  .steps i.past{background:#3f5f96}
-  .opt{background:var(--card);border-color:var(--line)}
-  .slots{background:#121820;border-color:#2f3a47}
-  .slots.filled{background:var(--card);border-color:#3f5f96}
-  .slot{background:#1c2a42;border-color:#2f4a78;color:#a9c6ff}
-  .chunk{background:var(--card);border-color:#2f3a47}
-  .chunk.syl{background:#33280f;border-color:#5a4520;color:#f2b64c}
-  .tcell{background:var(--card);border-color:#2f3a47;box-shadow:inset 0 -3px 0 #121820;color:var(--fg)}
-  .tcell.cur{box-shadow:0 0 0 4px var(--accent-soft),inset 0 -3px 0 #121820}
-  .btn{background:#212933;color:var(--fg)}
-  .btn.primary{background:linear-gradient(160deg,#3f7bf5,#2f6df6);color:#fff}
-  .ipa{color:#8ab4ff}
-  .fb.bad{color:#f2b64c}
-  .done .wc{background:var(--card);border-color:var(--line)}
-  .done .wc.miss{background:#33280f;border-color:#5a4520}
-}
+  :root[data-theme="dark"] body{background:var(--bg)}
+  :root[data-theme="dark"] .bar{background:var(--card)}
+  :root[data-theme="dark"] .bar .btn{background:var(--card);border-color:var(--line);color:var(--fg)}
+  :root[data-theme="dark"] .bar .btn:hover{border-color:#3a4654}
+  :root[data-theme="dark"] .bar .back{background:#212933;color:var(--fg)}
+  :root[data-theme="dark"] .prog .track{background:#222b35}
+  :root[data-theme="dark"] .steps i{background:#37414d}
+  :root[data-theme="dark"] .steps i.past{background:#3f5f96}
+  :root[data-theme="dark"] .opt{background:var(--card);border-color:var(--line)}
+  :root[data-theme="dark"] .slots{background:#121820;border-color:#2f3a47}
+  :root[data-theme="dark"] .slots.filled{background:var(--card);border-color:#3f5f96}
+  :root[data-theme="dark"] .slot{background:#1c2a42;border-color:#2f4a78;color:#a9c6ff}
+  :root[data-theme="dark"] .chunk{background:var(--card);border-color:#2f3a47}
+  :root[data-theme="dark"] .chunk.syl{background:#33280f;border-color:#5a4520;color:#f2b64c}
+  :root[data-theme="dark"] .tcell{background:var(--card);border-color:#2f3a47;box-shadow:inset 0 -3px 0 #121820;color:var(--fg)}
+  :root[data-theme="dark"] .tcell.cur{box-shadow:0 0 0 4px var(--accent-soft),inset 0 -3px 0 #121820}
+  :root[data-theme="dark"] .btn{background:#212933;color:var(--fg)}
+  :root[data-theme="dark"] .btn.primary{background:linear-gradient(160deg,#3f7bf5,#2f6df6);color:#fff}
+  :root[data-theme="dark"] .ipa{color:#8ab4ff}
+  :root[data-theme="dark"] .fb.bad{color:#f2b64c}
+  :root[data-theme="dark"] .done .wc{background:var(--card);border-color:var(--line)}
+  :root[data-theme="dark"] .done .wc.miss{background:#33280f;border-color:#5a4520}
+
 
 /* ---------- 打印兜底（本页为屏幕专用，仅保证白底黑字） ---------- */
 @media print{

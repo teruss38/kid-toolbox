@@ -303,8 +303,8 @@ code{
 }
 
 /* ---------- 深色：只换外壳配色 ---------- */
-@media (prefers-color-scheme: dark){
-  :root{
+
+  :root[data-theme="dark"]{
     color-scheme:dark;
     --bg:#0f1318;
     --card:#171d24;
@@ -318,12 +318,12 @@ code{
     --green:#77d39b;
     --shadow:0 1px 3px rgba(0,0,0,.45),0 12px 30px -16px rgba(0,0,0,.8);
   }
-  .badge.subject-zh{background:#332717;color:#ffc46b}
-  .badge.subject-math{background:#163023;color:#7ee0a2}
-  .badge.source-manual{background:#232b34;color:#c2ccd7}
-  .badge.source-ai{background:#2a2036;color:#d0b0f5}
-  .badge.source-import{background:#172a3a;color:#8cc9f0}
-}
+  :root[data-theme="dark"] .badge.subject-zh{background:#332717;color:#ffc46b}
+  :root[data-theme="dark"] .badge.subject-math{background:#163023;color:#7ee0a2}
+  :root[data-theme="dark"] .badge.source-manual{background:#232b34;color:#c2ccd7}
+  :root[data-theme="dark"] .badge.source-ai{background:#2a2036;color:#d0b0f5}
+  :root[data-theme="dark"] .badge.source-import{background:#172a3a;color:#8cc9f0}
+
 
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{

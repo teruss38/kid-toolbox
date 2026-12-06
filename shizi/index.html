@@ -2,6 +2,8 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/theme.css">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>识字卡 / 听写卡 · 按课文生字一键打印</title>
 <meta name="description" content="粘贴课文生字，一键生成识字卡和听写卡：大字田字格、拼音、组词，A4 打印出来剪开就能用。">
@@ -193,27 +195,27 @@
   }
 
   /* 深色模式：只改外壳；纸 .page 及卡面永远白底黑字 */
-  @media (prefers-color-scheme: dark){
-    :root{
+  
+    :root[data-theme="dark"]{
       --bg:#0e1217; --card:#171d24; --fg:#e7ecf2; --muted:#9aa7b4; --line:#2b3440;
       --accent:#8ab4ff; --accent-soft:#1c2a42; --red:#f2776f; --green:#54c98a; --amber:#e0a458;
     }
-    body{background:var(--bg)}
-    .bar,.modebar,.panel{background:var(--card)}
-    .btn{background:var(--card);color:var(--fg)}
-    .btn:hover{border-color:#3a4654}
-    .btn.primary{background:#2f6df6;border-color:#2f6df6;color:#fff}
-    .btn.primary:hover{filter:brightness(1.08)}
-    .seg{background:var(--card)}
-    .seg button{color:var(--fg)}
-    .seg button:hover:not(.on){background:var(--accent-soft)}
-    .seg button.on{background:#2f6df6;color:#fff}
-    textarea{background:var(--bg);color:var(--fg)}
-    textarea::placeholder{color:#8b98a6}
-    .empty{background:var(--card)}
+    :root[data-theme="dark"] body{background:var(--bg)}
+    :root[data-theme="dark"] .bar,:root[data-theme="dark"] .modebar,:root[data-theme="dark"] .panel{background:var(--card)}
+    :root[data-theme="dark"] .btn{background:var(--card);color:var(--fg)}
+    :root[data-theme="dark"] .btn:hover{border-color:#3a4654}
+    :root[data-theme="dark"] .btn.primary{background:#2f6df6;border-color:#2f6df6;color:#fff}
+    :root[data-theme="dark"] .btn.primary:hover{filter:brightness(1.08)}
+    :root[data-theme="dark"] .seg{background:var(--card)}
+    :root[data-theme="dark"] .seg button{color:var(--fg)}
+    :root[data-theme="dark"] .seg button:hover:not(.on){background:var(--accent-soft)}
+    :root[data-theme="dark"] .seg button.on{background:#2f6df6;color:#fff}
+    :root[data-theme="dark"] textarea{background:var(--bg);color:var(--fg)}
+    :root[data-theme="dark"] textarea::placeholder{color:#8b98a6}
+    :root[data-theme="dark"] .empty{background:var(--card)}
     /* 纸张永远是白纸黑字（这是要打印的） */
-    .page{background:#fff;color:var(--p-ink)}
-  }
+    :root[data-theme="dark"] .page{background:#fff;color:var(--p-ink)}
+  
 
   /* 打印：A4 纵向，页边 12mm。预览里几页，打出来就几页。 */
   @page{size:A4 portrait;margin:12mm}

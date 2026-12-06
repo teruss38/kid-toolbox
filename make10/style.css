@@ -15,8 +15,8 @@
   --num:"SF Mono",ui-monospace,"Cascadia Mono",Menlo,Consolas,"Courier New",monospace;
 }
 
-@media (prefers-color-scheme: dark){
-  :root{
+
+  :root[data-theme="dark"]{
     --bg:#0f1216; --card:#171c23; --fg:#e7ebf0; --muted:#97a2af;
     --line:#28303a; --accent:#6b93ff; --accent-soft:#1c2739;
     --green:#74d9a4; --green-soft:#12351f;
@@ -24,7 +24,7 @@
     --b:#e8ad5c; --b-strong:#ffd08a; --b-soft:#33270f;
     --moved:#74d9a4; --on-green:#0b1220; --on-accent:#0b1220;
   }
-}
+
 
 *{box-sizing:border-box}
 [hidden]{display:none !important}

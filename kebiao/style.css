@@ -370,30 +370,30 @@ footer.site code{font-size:12px; background:var(--bg); border-radius:4px; paddin
 }
 
 /* ---------- 深色模式：只暗外壳，纸面保持白底黑字 ---------- */
-@media (prefers-color-scheme: dark){
-  :root{
+
+  :root[data-theme="dark"]{
     color-scheme:dark;
     --bg:#0f1216; --card:#171c23; --fg:#e7ebf0; --muted:#97a2af;
     --line:#2a333d; --accent:#7da2ff; --accent-soft:#1b2740;
     --on-accent:#0b1220; --danger:#ff8a7a; --overlay:rgba(0,0,0,.68);
     --shadow:0 1px 3px rgba(0,0,0,.55),0 12px 30px -14px rgba(0,0,0,.8);
   }
-  body{background:var(--bg)}
-  .bar,.modebar,.panel{background:var(--card)}
-  .seg{background:var(--bg)}
-  .zx-edit{background:var(--bg)}
-  .zx-in,.btn,.zx-acts button,.picker{background:var(--card); color:var(--fg)}
-  .zx-in::placeholder,.field input::placeholder{color:#8d99a6}
-  .field input,.field select,.picker-custom input{background:var(--bg); color:var(--fg)}
-  .subject-btn{background:var(--bg); color:var(--fg)}
-  .subject-btn.current{background:var(--accent-soft)}
-  .page{background:var(--paper); color:var(--paper-ink)}
-  .page *{color:var(--paper-ink)}
-  .page .period-half,.page .p-term,.page .p-meta,.page .page-foot,.page .zx-table td.c-note,.page .meta-label{color:var(--paper-muted)}
-  .page .meta-val{color:var(--paper-ink)}
-  .page .kb-table tr.lunch th{color:var(--paper-muted)}
-  footer.site code{background:var(--card)}
-}
+  :root[data-theme="dark"] body{background:var(--bg)}
+  :root[data-theme="dark"] .bar,:root[data-theme="dark"] .modebar,:root[data-theme="dark"] .panel{background:var(--card)}
+  :root[data-theme="dark"] .seg{background:var(--bg)}
+  :root[data-theme="dark"] .zx-edit{background:var(--bg)}
+  :root[data-theme="dark"] .zx-in,:root[data-theme="dark"] .btn,:root[data-theme="dark"] .zx-acts button,:root[data-theme="dark"] .picker{background:var(--card); color:var(--fg)}
+  :root[data-theme="dark"] .zx-in::placeholder,:root[data-theme="dark"] .field input::placeholder{color:#8d99a6}
+  :root[data-theme="dark"] .field input,:root[data-theme="dark"] .field select,:root[data-theme="dark"] .picker-custom input{background:var(--bg); color:var(--fg)}
+  :root[data-theme="dark"] .subject-btn{background:var(--bg); color:var(--fg)}
+  :root[data-theme="dark"] .subject-btn.current{background:var(--accent-soft)}
+  :root[data-theme="dark"] .page{background:var(--paper); color:var(--paper-ink)}
+  :root[data-theme="dark"] .page *{color:var(--paper-ink)}
+  :root[data-theme="dark"] .page .period-half,:root[data-theme="dark"] .page .p-term,:root[data-theme="dark"] .page .p-meta,:root[data-theme="dark"] .page .page-foot,:root[data-theme="dark"] .page .zx-table td.c-note,:root[data-theme="dark"] .page .meta-label{color:var(--paper-muted)}
+  :root[data-theme="dark"] .page .meta-val{color:var(--paper-ink)}
+  :root[data-theme="dark"] .page .kb-table tr.lunch th{color:var(--paper-muted)}
+  :root[data-theme="dark"] footer.site code{background:var(--card)}
+
 
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{

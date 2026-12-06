@@ -5,7 +5,7 @@
    - 静态资源（css/js/png/woff2）：缓存优先 + 后台更新 → 秒开
    - 只处理同源 GET
 */
-const VERSION = 'v3.56.0';
+const VERSION = 'v3.57.0';
 const CACHE = 'kt-' + VERSION;
 
 /* 首屏外壳：装 SW 时就抓下来 */
@@ -15,6 +15,8 @@ const PRECACHE = [
   '404.html',
   'assets/style.css',
   'assets/board.css',
+  'assets/theme.js',
+  'assets/theme.css',
   'assets/favicon.svg',
   'manifest.webmanifest',
   'tianzige/index.html',

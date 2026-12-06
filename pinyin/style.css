@@ -404,29 +404,29 @@ select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 }
 
 /* ---------------- 深色模式：只改外壳，纸 .page 永远白底黑字 ---------------- */
-@media (prefers-color-scheme: dark){
-  :root{
+
+  :root[data-theme="dark"]{
     --bg:#0e1217; --card:#171d24; --fg:#e7ecf2; --muted:#9aa7b4; --line:#2b3440;
     --accent:#8ab4ff; --accent-soft:#1c2a42; --red:#f2776f; --green:#54c98a; --amber:#e0a458;
   }
-  body{background:var(--bg)}
-  .bar,.modebar,.panel{background:var(--card)}
-  .btn{background:var(--card);color:var(--fg)}
-  .btn:hover{border-color:#3a4654}
-  .btn.primary{background:#2f6df6;border-color:#2f6df6;color:#fff}
-  .seg{background:var(--card)}
-  .seg button{color:var(--fg)}
-  .seg button:hover:not(.on){background:var(--accent-soft)}
-  .seg button.on{background:#2f6df6;color:#fff}
-  .chip{background:var(--card);color:var(--fg)}
-  .chip:hover{border-color:#3a4654}
-  .chip.on{background:#2f6df6;border-color:#2f6df6;color:#fff}
-  input[type=text]{background:var(--bg);color:var(--fg)}
-  input[type=text]::placeholder{color:#8b98a6}
-  .empty{background:var(--card)}
+  :root[data-theme="dark"] body{background:var(--bg)}
+  :root[data-theme="dark"] .bar,:root[data-theme="dark"] .modebar,:root[data-theme="dark"] .panel{background:var(--card)}
+  :root[data-theme="dark"] .btn{background:var(--card);color:var(--fg)}
+  :root[data-theme="dark"] .btn:hover{border-color:#3a4654}
+  :root[data-theme="dark"] .btn.primary{background:#2f6df6;border-color:#2f6df6;color:#fff}
+  :root[data-theme="dark"] .seg{background:var(--card)}
+  :root[data-theme="dark"] .seg button{color:var(--fg)}
+  :root[data-theme="dark"] .seg button:hover:not(.on){background:var(--accent-soft)}
+  :root[data-theme="dark"] .seg button.on{background:#2f6df6;color:#fff}
+  :root[data-theme="dark"] .chip{background:var(--card);color:var(--fg)}
+  :root[data-theme="dark"] .chip:hover{border-color:#3a4654}
+  :root[data-theme="dark"] .chip.on{background:#2f6df6;border-color:#2f6df6;color:#fff}
+  :root[data-theme="dark"] input[type=text]{background:var(--bg);color:var(--fg)}
+  :root[data-theme="dark"] input[type=text]::placeholder{color:#8b98a6}
+  :root[data-theme="dark"] .empty{background:var(--card)}
   /* 纸不打折：永远是白纸黑字（这是要打印的） */
-  .page{background:#fff;color:var(--p-ink)}
-}
+  :root[data-theme="dark"] .page{background:#fff;color:var(--p-ink)}
+
 
 /* ---------------- 打印：A4 纵向，页边 12mm；预览几页，打出来就几页 ---------------- */
 @page{size:A4 portrait;margin:12mm}

@@ -180,20 +180,20 @@ button{font:inherit}
 }
 
 /* ---------------- 深色模式 ---------------- */
-@media (prefers-color-scheme: dark){
-  :root{
+
+  :root[data-theme="dark"]{
     color-scheme:dark;
     --bg:#12161b; --card:#1b2026; --fg:#e7ecf2; --muted:#9aa6b2; --line:#2c343d;
     --accent:#6b96ff; --accent-soft:#1d2a46; --on-accent:#0d1220;
     --shadow:0 1px 3px rgba(0,0,0,.5),0 12px 30px -16px rgba(0,0,0,.8);
   }
-  body{background:var(--bg)}
-  .bar{background:var(--card)}
-  .btn{background:var(--card); color:var(--fg)}
-  .btn.primary{background:var(--accent); border-color:var(--accent); color:var(--on-accent)}
-  .seg button{background:var(--card)}
-  .seg button.on{background:var(--accent); color:var(--on-accent)}
-}
+  :root[data-theme="dark"] body{background:var(--bg)}
+  :root[data-theme="dark"] .bar{background:var(--card)}
+  :root[data-theme="dark"] .btn{background:var(--card); color:var(--fg)}
+  :root[data-theme="dark"] .btn.primary{background:var(--accent); border-color:var(--accent); color:var(--on-accent)}
+  :root[data-theme="dark"] .seg button{background:var(--card)}
+  :root[data-theme="dark"] .seg button.on{background:var(--accent); color:var(--on-accent)}
+
 
 @media (prefers-reduced-motion: reduce){
   *, *::before, *::after{

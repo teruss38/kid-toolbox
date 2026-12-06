@@ -2,6 +2,8 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/theme.css">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>英语单词卡 · 音标 / 拆音节 / 朗读（可打印）</title>
 <meta name="description" content="粘贴课本词表，生成英语单词卡、默写纸、听写表：英式音标、拆音节、中文释义、例句，点一下就能朗读；还有练习模式和生词本，打印裁剪就能用。">
@@ -183,38 +185,38 @@
   }
 
   /* ---------- 深色模式：只改「外壳」，纸张 .sheet 保持白底黑字 ---------- */
-  @media (prefers-color-scheme: dark){
-    :root{
+  
+    :root[data-theme="dark"]{
       --bg:#0e1217; --card:#171d24; --fg:#e7ecf2; --muted:#9aa7b4; --line:#2b3440;
       --accent:#8ab4ff; --accent-soft:#1c2a42; --red:#f2776f; --green:#54c98a; --amber:#e0a458;
     }
-    body{background:var(--bg)}
-    .bar,.panel{background:var(--card)}
-    .btn{background:var(--card);color:var(--fg)}
-    .btn:hover{border-color:#3a4654}
-    .btn.primary{background:#2f6df6;border-color:#2f6df6;color:#fff}
-    .btn.ok{border-color:#54c98a;color:#54c98a}
-    .seg button{background:var(--card);color:var(--fg)}
-    .seg button.on{background:#2f6df6;color:#fff}
-    .ctl>label,.checks label{color:var(--fg)}
-    .ctlx{color:var(--muted)}
-    textarea,select{background:var(--bg);color:var(--fg)}
-    textarea::placeholder{color:#8b98a6}
+    :root[data-theme="dark"] body{background:var(--bg)}
+    :root[data-theme="dark"] .bar,:root[data-theme="dark"] .panel{background:var(--card)}
+    :root[data-theme="dark"] .btn{background:var(--card);color:var(--fg)}
+    :root[data-theme="dark"] .btn:hover{border-color:#3a4654}
+    :root[data-theme="dark"] .btn.primary{background:#2f6df6;border-color:#2f6df6;color:#fff}
+    :root[data-theme="dark"] .btn.ok{border-color:#54c98a;color:#54c98a}
+    :root[data-theme="dark"] .seg button{background:var(--card);color:var(--fg)}
+    :root[data-theme="dark"] .seg button.on{background:#2f6df6;color:#fff}
+    :root[data-theme="dark"] .ctl>label,:root[data-theme="dark"] .checks label{color:var(--fg)}
+    :root[data-theme="dark"] .ctlx{color:var(--muted)}
+    :root[data-theme="dark"] textarea,:root[data-theme="dark"] select{background:var(--bg);color:var(--fg)}
+    :root[data-theme="dark"] textarea::placeholder{color:#8b98a6}
     /* 纸张永远是白纸黑字（这是要打印的） */
-    .sheet{background:#fff;color:#1c2024}
+    :root[data-theme="dark"] .sheet{background:#fff;color:#1c2024}
     /* 练习模式（只在屏幕上）也跟着暗下来 */
-    .quiz{background:var(--card)}
-    .qprog,.qhint{color:var(--muted)}
-    .qans{border-top-color:var(--line);color:var(--fg)}
-    .qans .qen{color:var(--fg)}
-    .qans .qcn{color:var(--muted)}
-    .qans .qipa{color:#8ab4ff}
-    .qsyl{color:var(--amber)}
-    .qmask{border-top-color:var(--line);color:var(--muted)}
-    .qdone .qstat{color:var(--muted)}
-    .backdrop{background:rgba(0,0,0,.62)}
-    .empty{color:var(--muted)}
-  }
+    :root[data-theme="dark"] .quiz{background:var(--card)}
+    :root[data-theme="dark"] .qprog,:root[data-theme="dark"] .qhint{color:var(--muted)}
+    :root[data-theme="dark"] .qans{border-top-color:var(--line);color:var(--fg)}
+    :root[data-theme="dark"] .qans .qen{color:var(--fg)}
+    :root[data-theme="dark"] .qans .qcn{color:var(--muted)}
+    :root[data-theme="dark"] .qans .qipa{color:#8ab4ff}
+    :root[data-theme="dark"] .qsyl{color:var(--amber)}
+    :root[data-theme="dark"] .qmask{border-top-color:var(--line);color:var(--muted)}
+    :root[data-theme="dark"] .qdone .qstat{color:var(--muted)}
+    :root[data-theme="dark"] .backdrop{background:rgba(0,0,0,.62)}
+    :root[data-theme="dark"] .empty{color:var(--muted)}
+  
 
   /* 打印兜底：深色模式下打印仍是白底黑字；不改动上面既有的 @media print 规则 */
   @media print{

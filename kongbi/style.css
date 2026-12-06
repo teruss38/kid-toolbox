@@ -251,24 +251,24 @@ a:focus-visible,button:focus-visible{
 }
 
 /* ---------------- 深色模式：只暗外壳 ---------------- */
-@media (prefers-color-scheme: dark){
-  :root{
+
+  :root[data-theme="dark"]{
     --bg:#0f1216; --card:#171c23; --fg:#e7ebf0; --muted:#98a3b0;
     --line:#28313b; --accent:#8ab4ff; --accent-soft:#1c2a42;
     --solid:#2f6df6; --solid-fg:#fff;
   }
-  body{background:var(--bg);color:var(--fg)}
-  .bar,.panel{background:var(--card)}
-  .btn,.type-btn,.seg,.seg button{background:var(--card);color:var(--fg)}
-  .btn:hover,.type-btn:hover{border-color:var(--muted)}
-  .type-btn:hover,.seg button:hover{background:var(--accent-soft)}
-  .type-btn[aria-pressed="true"],.seg button[aria-pressed="true"],.btn.primary{
+  :root[data-theme="dark"] body{background:var(--bg);color:var(--fg)}
+  :root[data-theme="dark"] .bar,:root[data-theme="dark"] .panel{background:var(--card)}
+  :root[data-theme="dark"] .btn,:root[data-theme="dark"] .type-btn,:root[data-theme="dark"] .seg,:root[data-theme="dark"] .seg button{background:var(--card);color:var(--fg)}
+  :root[data-theme="dark"] .btn:hover,:root[data-theme="dark"] .type-btn:hover{border-color:var(--muted)}
+  :root[data-theme="dark"] .type-btn:hover,:root[data-theme="dark"] .seg button:hover{background:var(--accent-soft)}
+  :root[data-theme="dark"] .type-btn[aria-pressed="true"],:root[data-theme="dark"] .seg button[aria-pressed="true"],:root[data-theme="dark"] .btn.primary{
     background:var(--solid);color:var(--solid-fg);border-color:var(--solid);
   }
-  .panel-count{background:var(--accent-soft)}
-  .site-foot{background:var(--bg)}
+  :root[data-theme="dark"] .panel-count{background:var(--accent-soft)}
+  :root[data-theme="dark"] .site-foot{background:var(--bg)}
   /* 纸永远是白纸，不跟随暗色：颜色写在 .sheet 自己的变量里 */
-}
+
 
 /* ---------------- 减少动态效果 ---------------- */
 @media (prefers-reduced-motion: reduce){

@@ -19,8 +19,8 @@
   --focus: #2f6df6;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
+
+  :root[data-theme="dark"] {
     --bg: #141824;
     --card: #1e2434;
     --ink: #eef1f8;
@@ -36,7 +36,7 @@
     --ruby: #ff8a80;
     --focus: #8ab0ff;
   }
-}
+
 
 * { box-sizing: border-box; }
 
@@ -568,12 +568,10 @@ ruby rt {
 }
 
 /* 深色模式下，SVG 图形的 #111 描边 / 实心换成浅色 */
-@media (prefers-color-scheme: dark) {
-  .fig-area svg g[stroke],
-  .opt svg g[stroke] { stroke: #e8ecf5; }
-  .fig-area svg .solid,
-  .opt svg .solid { fill: #e8ecf5; }
-}
+
+  :root[data-theme="dark"] .fig-area svg g[stroke],:root[data-theme="dark"] .opt svg g[stroke] { stroke: #e8ecf5; }
+  :root[data-theme="dark"] .fig-area svg .solid,:root[data-theme="dark"] .opt svg .solid { fill: #e8ecf5; }
+
 
 /* 减少动态效果：只留颜色提示 */
 @media (prefers-reduced-motion: reduce) {

@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="zh-CN">
 <meta charset="utf-8">
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/theme.css">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>专注力打卡表 · 4 周好习惯打卡（可打印）</title>
 <meta name="description" content="免费的习惯打卡表：坐姿、站姿、练字、阅读，4 周 × 7 天一页，点格子打卡、自动算完成率和连续天数，A4 打印贴冰箱。">
@@ -223,17 +225,17 @@
   }
 
   /* ---------- 深色模式：只换界面，纸张始终白底黑字 ---------- */
-  @media (prefers-color-scheme: dark){
-    :root{
+  
+    :root[data-theme="dark"]{
       color-scheme:dark;
       --bg:#12161b; --card:#1b2026; --fg:#e7ecf2; --muted:#9aa6b2; --line:#2c343d;
       --accent:#6b96ff; --accent-soft:#1d2a46; --on-accent:#0d1220;
       --hover:#3a4552;
       --shadow:0 1px 3px rgba(0,0,0,.5),0 12px 30px -16px rgba(0,0,0,.8);
     }
-    .sum-chip{background:var(--bg)}
-    .page{box-shadow:var(--shadow)}
-  }
+    :root[data-theme="dark"] .sum-chip{background:var(--bg)}
+    :root[data-theme="dark"] .page{box-shadow:var(--shadow)}
+  
   @media (prefers-reduced-motion: reduce){
     *, *::before, *::after{transition:none !important; animation:none !important}
   }

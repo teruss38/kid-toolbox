@@ -330,8 +330,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 }
 
 /* ---------------- 深色模式：只改外壳 ---------------- */
-@media (prefers-color-scheme: dark){
-  :root{
+
+  :root[data-theme="dark"]{
     --bg:#0e1217;
     --card:#171d24;
     --fg:#e7ecf2;
@@ -345,23 +345,23 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
     --red-soft:#3a1c1a;
     --shadow:0 1px 3px rgba(0,0,0,.35),0 12px 28px -18px rgba(0,0,0,.7);
   }
-  body{background:var(--bg)}
-  .bar,.modebar,.readbar{background:var(--card)}
-  .btn.primary{background:#2f6df6;border-color:#2f6df6;color:#fff}
-  .seg button.on{background:#2f6df6;color:#fff}
-  .family-chip.on{background:#2f6df6;border-color:#2f6df6;color:#fff}
-  .blend{background:#1c2a42;border-color:#6b9bff}
-  .blend:hover{background:#24365a}
-  .ph-field select{background:#111820;color:var(--fg)}
-  .ph-blend{background:#1c2a42;border-color:#6b9bff}
-  .ph-blend:hover{background:#24365a}
-  .ph-card.other{background:#111820}
-  .ph-tag.sight{background:#1c2a42;border-color:#6b9bff}
-  .sight-hint{color:#e0a458}
-  .option{background:#111820}
-  .option.right{background:#123122;border-color:#54c98a;color:#54c98a}
-  .option.wrong{background:#3a1c1a;border-color:#f2776f;color:#f2776f}
-}
+  :root[data-theme="dark"] body{background:var(--bg)}
+  :root[data-theme="dark"] .bar,:root[data-theme="dark"] .modebar,:root[data-theme="dark"] .readbar{background:var(--card)}
+  :root[data-theme="dark"] .btn.primary{background:#2f6df6;border-color:#2f6df6;color:#fff}
+  :root[data-theme="dark"] .seg button.on{background:#2f6df6;color:#fff}
+  :root[data-theme="dark"] .family-chip.on{background:#2f6df6;border-color:#2f6df6;color:#fff}
+  :root[data-theme="dark"] .blend{background:#1c2a42;border-color:#6b9bff}
+  :root[data-theme="dark"] .blend:hover{background:#24365a}
+  :root[data-theme="dark"] .ph-field select{background:#111820;color:var(--fg)}
+  :root[data-theme="dark"] .ph-blend{background:#1c2a42;border-color:#6b9bff}
+  :root[data-theme="dark"] .ph-blend:hover{background:#24365a}
+  :root[data-theme="dark"] .ph-card.other{background:#111820}
+  :root[data-theme="dark"] .ph-tag.sight{background:#1c2a42;border-color:#6b9bff}
+  :root[data-theme="dark"] .sight-hint{color:#e0a458}
+  :root[data-theme="dark"] .option{background:#111820}
+  :root[data-theme="dark"] .option.right{background:#123122;border-color:#54c98a;color:#54c98a}
+  :root[data-theme="dark"] .option.wrong{background:#3a1c1a;border-color:#f2776f;color:#f2776f}
+
 
 /* ---------------- 打印：只打印词族表，A4 一页 ---------------- */
 .print-sheet{display:none}

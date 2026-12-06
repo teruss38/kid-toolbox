@@ -242,24 +242,24 @@ a{color:inherit;text-decoration:none}
 .trace-actions{width:100%;max-width:var(--board-max);display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:12px}
 
 /* ---------------- 深色模式：只暗外壳 ---------------- */
-@media (prefers-color-scheme: dark){
-  :root{
+
+  :root[data-theme="dark"]{
     --bg:#0e1217;--card:#171d24;--fg:#e7ecf2;--muted:#9aa7b4;--line:#2b3440;
     --accent:#8ab4ff;--accent-soft:#1c2a42;--red:#f2776f;--green:#54c98a;--amber:#e0a458;
     --notice-bg:#2a2114;--notice-line:#5b4724;--notice-fg:#f0cf97;
   }
-  body{background:var(--bg)}
-  .bar,.picker,.panel,.done-panel{background:var(--card)}
-  .btn{background:var(--card);color:var(--fg)}
-  .btn.primary{background:#2f6df6;border-color:#2f6df6;color:#fff}
-  .char-chip{background:var(--bg);color:var(--fg)}
-  .char-chip[aria-pressed="true"]{background:#2f6df6;border-color:#2f6df6;color:#fff}
-  #charInput,.seg-opt span{background:var(--bg);color:var(--fg)}
-  .seg-opt input:checked+span{background:#2f6df6;border-color:#2f6df6;color:#fff}
-  .board{background:#fff}
-  .paper{background:#fff;color:#111}
-  .print-preview{background:var(--bg)}
-}
+  :root[data-theme="dark"] body{background:var(--bg)}
+  :root[data-theme="dark"] .bar,:root[data-theme="dark"] .picker,:root[data-theme="dark"] .panel,:root[data-theme="dark"] .done-panel{background:var(--card)}
+  :root[data-theme="dark"] .btn{background:var(--card);color:var(--fg)}
+  :root[data-theme="dark"] .btn.primary{background:#2f6df6;border-color:#2f6df6;color:#fff}
+  :root[data-theme="dark"] .char-chip{background:var(--bg);color:var(--fg)}
+  :root[data-theme="dark"] .char-chip[aria-pressed="true"]{background:#2f6df6;border-color:#2f6df6;color:#fff}
+  :root[data-theme="dark"] #charInput,:root[data-theme="dark"] .seg-opt span{background:var(--bg);color:var(--fg)}
+  :root[data-theme="dark"] .seg-opt input:checked+span{background:#2f6df6;border-color:#2f6df6;color:#fff}
+  :root[data-theme="dark"] .board{background:#fff}
+  :root[data-theme="dark"] .paper{background:#fff;color:#111}
+  :root[data-theme="dark"] .print-preview{background:var(--bg)}
+
 
 /* ---------------- A4 打印预览 ---------------- */
 .print-preview{

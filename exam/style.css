@@ -195,17 +195,17 @@ select:disabled{opacity:.62;cursor:not-allowed}
 .site-foot p{margin:3px 0}
 
 /* ---------------- 深色：只暗外壳，纸保持白底黑字 ---------------- */
-@media (prefers-color-scheme: dark){
-  :root{--bg:#0f1216;--card:#171c23;--fg:#e7ebf0;--muted:#97a2af;--line:#28303a;
+
+  :root[data-theme="dark"]{--bg:#0f1216;--card:#171c23;--fg:#e7ebf0;--muted:#97a2af;--line:#28303a;
         --accent:#6b93ff;--accent-soft:#1c2739}
-  body{background:var(--bg)}
-  .bar,.panel{background:var(--card)}
-  .btn,.seg{background:var(--card)}
-  .seg button{background:var(--card);color:var(--fg)}
-  .seg button.on{background:var(--accent);color:#fff}
-  select{background:var(--bg);color:var(--fg)}
-  .page{background:#fff;color:#161b21}
-}
+  :root[data-theme="dark"] body{background:var(--bg)}
+  :root[data-theme="dark"] .bar,:root[data-theme="dark"] .panel{background:var(--card)}
+  :root[data-theme="dark"] .btn,:root[data-theme="dark"] .seg{background:var(--card)}
+  :root[data-theme="dark"] .seg button{background:var(--card);color:var(--fg)}
+  :root[data-theme="dark"] .seg button.on{background:var(--accent);color:#fff}
+  :root[data-theme="dark"] select{background:var(--bg);color:var(--fg)}
+  :root[data-theme="dark"] .page{background:#fff;color:#161b21}
+
 
 /* ---------------- 窄屏（360px 也放得下） ---------------- */
 @media (max-width:900px){
