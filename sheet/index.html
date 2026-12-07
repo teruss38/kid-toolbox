@@ -212,7 +212,7 @@
       单词满 <span id="rowhint">20</span> 行一页、不足补空白行；句子每句浅色例句（库里有或句后自己带中文就上翻译），
       下面抄 4 遍空白格，排不下自动续页。<br>
       单词和句子混着写就混排在同一张纸上；单词另有集中默写页附在后面。专有名词保留大写（China）。<br>
-      占位词 [item]/(item)/____ 当变量用：例句和描红自动换成一个恰当的词（如 ruler），书写行孩子可自由替换成自己要写的词；一行写多句也不拆块，翻译逐句拼好。
+      占位词 [item]/(item)/____ 当变量用：例句和描红自动换成一个恰当的词（如 ruler），书写行孩子可自由替换成自己要写的词；一行写多句也不拆块，翻译逐句拼好。变量名认 item/color/animal/name/food，别的括号词原样印出来提醒改输入。
     </p>
     <p class="hint" id="hintTip">
       课本常见的词会自动带上<b>记忆点</b>和<b>分级</b>；其他单词先显示音标和中文。
@@ -742,19 +742,20 @@ const KID_VAR = {
   color: ['red','blue','green','yellow','pink','orange','black','white','brown'],
   animal: ['cat','dog','panda','duck','fish','lion','elephant','monkey','rabbit','bird','bear','pig'],
   name: ['Sam','Tom','Amy','Lily','Ben','Zoom','Vicky'],
-  food: ['apple','egg','milk','bread','cake','rice','noodle','banana','pear','juice'],
-  _: ['thing','one','two','three','red','blue','cat','dog','book','pen','apple','ball']
+  food: ['apple','egg','milk','bread','cake','rice','noodle','banana','pear','juice']
 };
 function pickVar(key, seed){
-  const bank = KID_VAR[key] || KID_VAR._;
+  const bank = KID_VAR[key];
   let h = 0;
   for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
   return bank[h % bank.length];
 }
-/* 占位 → 词：[item]/(item)/[color]/… 全当变量；sub 记录映射供翻译回填 */
+/* 占位 → 词：已知变量（item/color/animal/name/food）换课程词，sub 记录映射供翻译回填；
+   未知变量名原样保留上纸——硬填会造出「a two bag」式 nonsense，原样反而是提醒改输入 */
 function subVars(text, sub){
   return text.replace(/[\[(]([A-Za-z]+)[\])]/g, function (all, name){
     const key = name.toLowerCase();
+    if (!(key in KID_VAR)) return all;
     if (!(key in sub)) sub[key] = pickVar(key, text + '|' + key);
     return sub[key];
   });
