@@ -78,27 +78,26 @@
       </div>
     </div>
 
+    <div class="grp" id="schoolGrp">
+      <h2>学校作业（分学科）</h2>
+      <p class="hint">学校按学科布置作业（语文 / 数学 / 英语…）就一行一个：学科 + 几分钟，排表会按顺序排进每天的作业空档。留空就排一整块「学校作业」，时长按上面选。</p>
+      <div id="schoolRows"></div>
+      <div class="rowbtn">
+        <button class="btn" id="schoolAdd" type="button">加一个学科</button>
+      </div>
+    </div>
+
     <div class="grp">
       <h2>作业与活动</h2>
+      <label class="checkline"><input type="checkbox" id="hwAuto" checked> 作业时长按年级自动（一/二 30 · 三/四 40 · 五/六 50）</label>
       <div class="fieldrow">
-        <label for="hw">作业时长</label>
-        <select id="hw" aria-label="作业时长">
-          <option value="auto" selected>按年级自动</option>
-          <option value="20">20 分钟</option>
-          <option value="30">30 分钟</option>
-          <option value="40">40 分钟</option>
-          <option value="50">50 分钟</option>
-          <option value="60">60 分钟</option>
-        </select>
+        <label for="hwMin">作业分钟数</label>
+        <input id="hwMin" type="number" min="5" max="120" step="5" value="30" disabled aria-label="作业分钟数">
       </div>
       <p class="hint" id="hwHint"></p>
       <div class="fieldrow">
-        <label for="outdoor">户外活动</label>
-        <select id="outdoor" aria-label="户外活动分钟数">
-          <option value="30">30 分钟</option>
-          <option value="40" selected>40 分钟</option>
-          <option value="60">60 分钟</option>
-        </select>
+        <label for="outdoor">户外活动（分钟）</label>
+        <input id="outdoor" type="number" min="5" max="120" step="5" value="40" aria-label="户外活动分钟数">
       </div>
       <div class="fieldrow">
         <label for="dinner">晚饭时间</label>

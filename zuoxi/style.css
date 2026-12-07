@@ -61,6 +61,16 @@
 .hrow select.hmin{font:inherit;font-size:12px;border:1px solid var(--line);
   background:var(--card);color:var(--fg);border-radius:2mm;padding:1.2mm 1mm}
 .chadd{align-self:flex-start;font-size:12px;min-height:30px;padding:0 10px}
+/* 学校作业学科行 */
+.srow{display:flex;align-items:center;gap:1.5mm;margin-bottom:1.5mm}
+.srow .sname{flex:1 1 20mm;min-width:16mm;font:inherit;font-size:12.5px;
+  border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:2mm;padding:1.3mm 2mm}
+.srow input.smin{flex:0 0 18mm;font:inherit;font-size:12px;border:1px solid var(--line);
+  background:var(--card);color:var(--fg);border-radius:2mm;padding:1.3mm 2mm}
+.srow .cdel{flex:0 0 auto}
+.fieldrow input[type="number"]{font:inherit;font-size:13.5px;border:1px solid var(--line);
+  background:var(--card);color:var(--fg);border-radius:2mm;padding:1.6mm 2mm}
+.fieldrow input[type="number"]:disabled{opacity:.5}
 
 /* 纸张表格 */
 .sheets{display:flex;flex-direction:column;gap:6mm;align-items:center}

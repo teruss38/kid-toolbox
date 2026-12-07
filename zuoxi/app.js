@@ -32,9 +32,9 @@
   function defaultCfg() {
     return {
       grade: 1, dismiss: '16:30', travel: 30, bed: '21:00',
-      dinner: '18:30', hw: 'auto', outdoor: 40,
+      dinner: '18:30', hw: 'auto', hwCustom: 30, outdoor: 40,
       wkOn: 1, wkStart: '09:00',
-      classes: []
+      classes: [], school: []
     };
   }
   function loadCfg() {
@@ -64,10 +64,20 @@
   /* 每天没塞进去的机构作业（渲染时读，报给家长） */
   var missByDay = {};
 
-  /* 作业时长：auto 按年级（一/二 30、三/四 40、五/六 50） */
+  /* 作业时长：auto 按年级（一/二 30、三/四 40、五/六 50）；custom 家长任意填 */
   function hwMin() {
-    if (cfg.hw !== 'auto') return parseInt(cfg.hw, 10);
+    if (cfg.hw !== 'auto') return cfg.hwCustom || 30;
     return cfg.grade <= 2 ? 30 : (cfg.grade <= 4 ? 40 : 50);
+  }
+  /* 学校作业分学科：排了学科就按学科排（按填写顺序），没排就一整块 */
+  function schoolBlocks() {
+    var out = [];
+    (cfg.school || []).forEach(function (s) {
+      if (!s.name || !s.min) return;
+      out.push({ need: s.min, label: s.name, cls: 'hw' });
+    });
+    if (!out.length) out = [{ need: hwMin(), label: '学校作业', cls: 'hw' }];
+    return out;
   }
   function bedDefault(g) { return g <= 2 ? '21:00' : '21:30'; }
 
@@ -76,7 +86,8 @@
    * 固定块（兴趣班 / 晚饭 / 阅读洗漱 / 午饭）先占位，
    * 作业、户外按优先级往空档里塞，剩下的空档留「自由安排」。
    * ------------------------------------------------------------------ */
-  function gapsOf(fixed, from, to) {
+  function gapsOf(fixed, from, to, minLen) {
+    if (minLen == null) minLen = 30;      /* 自由填格用 30 门槛；塞块用实际分钟 */
     var out = [], t = from;
     var sorted = fixed.slice().sort(function (a, b) { return a.s - b.s; });
     for (var i = 0; i < sorted.length; i++) {
@@ -85,7 +96,7 @@
       t = Math.max(t, f.e);
     }
     if (t < to) out.push({ s: t, e: to });
-    return out.filter(function (g) { return g.e - g.s >= 30; });
+    return out.filter(function (g) { return g.e - g.s >= minLen; });
   }
   /* 机构布置的周作业（英孚 app 练习、阅读作业之类）：挂在下课后，按天塞空档 */
   function instIvs(day) {
@@ -102,7 +113,7 @@
   function fitBlocks(fixed, from, to, blocks, miss) {
     /* blocks: [{need, label, cls}] 按优先级依次塞；塞不进就跳过并进 miss 报行 */
     var out = fixed.slice();
-    var gaps = gapsOf(out, from, to);
+    var gaps = gapsOf(out, from, to, 5);
     for (var b = 0; b < blocks.length; b++) {
       var hit = null;
       for (var i = 0; i < gaps.length && !hit; i++) {
@@ -114,7 +125,7 @@
       var iv = { s: hit.g.s, e: hit.g.s + blocks[b].need, label: blocks[b].label, cls: blocks[b].cls };
       out.push(iv);
       /* 空档被切断：重算 */
-      gaps = gapsOf(out, from, to);
+      gaps = gapsOf(out, from, to, 5);
     }
     /* 剩下的大空档填「自由安排」 */
     gaps = gapsOf(out, from, to);
@@ -137,7 +148,8 @@
     var dis = toMin(cfg.dismiss), bed = floor30(toMin(cfg.bed));
     var dn = floor30(toMin(cfg.dinner));
     var home = floor30(toMin(cfg.dismiss) + cfg.travel);
-    var fixed = [{ s: dis, e: home, label: '放学后 · 在路上', cls: 'free' }];
+    var fixed = [];
+    if (home > dis) fixed.push({ s: dis, e: home, label: '放学后 · 在路上', cls: 'free' });
     fixed.push({ s: home, e: home + 30, label: '到家 · 点心休息', cls: 'free' });
     var civs = classIvs(day);
     fixed = fixed.concat(civs);
@@ -148,9 +160,7 @@
     fixed.push({ s: dn, e: dn + 60, label: '晚饭', cls: 'meal' });
     fixed.push({ s: bed - 30, e: bed, label: '阅读 · 洗漱', cls: 'read' });
     var miss = [];
-    var ivs = fitBlocks(fixed, home, bed, [
-      { need: hwMin(), label: '学校作业', cls: 'hw' }
-    ].concat(instIvs(day), [
+    var ivs = fitBlocks(fixed, home, bed, schoolBlocks().concat(instIvs(day), [
       { need: cfg.outdoor, label: '户外活动', cls: '' }
     ]), miss);
     missByDay[day] = miss;
@@ -170,9 +180,7 @@
     fixed.push({ s: dn, e: dn + 60, label: '晚饭', cls: 'meal' });
     fixed.push({ s: bed - 30, e: bed, label: '阅读 · 洗漱', cls: 'read' });
     var miss = [];
-    var ivs = fitBlocks(fixed, start, bed, [
-      { need: hwMin(), label: '学校作业', cls: 'hw' }
-    ].concat(instIvs(day), [
+    var ivs = fitBlocks(fixed, start, bed, schoolBlocks().concat(instIvs(day), [
       { need: cfg.outdoor, label: '户外活动', cls: '' }
     ]), miss);
     missByDay[day] = miss;
@@ -293,7 +301,8 @@
     cfg.travel = parseInt($('#travel').value, 10) || 30;
     cfg.bed = $('#bed').value || '21:00';
     cfg.dinner = $('#dinner').value || '18:30';
-    cfg.hw = $('#hw').value;
+    cfg.hw = $('#hwAuto').checked ? 'auto' : 'custom';
+    cfg.hwCustom = parseInt($('#hwMin').value, 10) || 30;
     cfg.outdoor = parseInt($('#outdoor').value, 10) || 40;
     cfg.wkOn = $('#wkOn').checked ? 1 : 0;
     cfg.wkStart = $('#wkStart').value || '09:00';
@@ -313,7 +322,7 @@
         Array.prototype.forEach.call(hr.querySelectorAll('.hdays input:checked'), function (cb) {
           hd.push(parseInt(cb.value, 10));
         });
-        var min = parseInt(hr.querySelector('.hmin').value, 10) || 20;
+        var min = Math.min(120, Math.max(5, parseInt(hr.querySelector('.hmin').value, 10) || 20));
         if (!task || !hd.length) return;
         home.push({ task: task, days: hd, min: min });
       });
@@ -324,6 +333,14 @@
       }
       cfg.classes.push({ name: name || '兴趣班', days: days, start: s, end: e, home: home });
     });
+    /* 学校作业分学科 */
+    cfg.school = [];
+    Array.prototype.forEach.call(document.querySelectorAll('#schoolRows .srow'), function (row) {
+      var name = row.querySelector('.sname').value.trim();
+      var min = parseInt(row.querySelector('.smin').value, 10) || 0;
+      if (!name || !min) return;
+      cfg.school.push({ name: name, min: min });
+    });
   }
   function syncHints() {
     var bh = $('#bedHint');
@@ -331,7 +348,11 @@
       ? '一、二年级建议 21:00 前睡（睡足 10 小时）。'
       : '三到六年级建议 21:30 前睡（睡足 10 小时）。';
     var hh = $('#hwHint');
-    if (hh) hh.textContent = '按年级自动：一/二年级 30 分钟，三/四年级 40 分钟，五/六年级 50 分钟。';
+    if (hh) hh.textContent = cfg.hw === 'auto'
+      ? '现在按年级自动：一/二年级 30 分钟，三/四年级 40 分钟，五/六年级 50 分钟；想自定义取消勾上面的勾。'
+      : '现在自定义：' + hwMin() + ' 分钟 / 天（没排学科时一整天学校作业就这么长）。';
+    var hm = $('#hwMin');
+    if (hm) hm.disabled = cfg.hw === 'auto';
     var wr = $('#wkStartRow');
     if (wr) wr.style.opacity = cfg.wkOn ? '1' : '0.45';
   }
@@ -388,6 +409,33 @@
     ce.addEventListener('change', onChange);
     $('#clsRows').appendChild(row);
   }
+  function addSchoolRow(s) {
+    s = s || { name: '', min: 20 };
+    var row = el('div', 'srow');
+    var name = el('input', 'sname');
+    name.type = 'text';
+    name.value = s.name;
+    name.placeholder = '学科，如语文 / 数学 / 英语';
+    name.setAttribute('aria-label', '学科名字');
+    row.appendChild(name);
+    var min = el('input', 'smin');
+    min.type = 'number';
+    min.min = '5'; min.max = '120'; min.step = '5';
+    min.value = String(s.min || 20);
+    min.setAttribute('aria-label', '学科作业分钟数');
+    row.appendChild(min);
+    var del = el('button', 'cdel', '删');
+    del.type = 'button';
+    del.setAttribute('aria-label', '删除这个学科');
+    del.addEventListener('click', function () {
+      row.parentNode.removeChild(row);
+      onChange();
+    });
+    row.appendChild(del);
+    name.addEventListener('change', onChange);
+    min.addEventListener('change', onChange);
+    $('#schoolRows').appendChild(row);
+  }
   function addHomRow(chom, h) {
     h = h || { task: '', days: [], min: 20 };
     var hr = el('div', 'hrow');
@@ -409,14 +457,11 @@
       hd.appendChild(lb);
     }
     hr.appendChild(hd);
-    var sel = el('select', 'hmin');
+    var sel = el('input', 'hmin');
+    sel.type = 'number';
+    sel.min = '5'; sel.max = '120'; sel.step = '5';
+    sel.value = String(h.min || 20);
     sel.setAttribute('aria-label', '机构作业分钟数');
-    [15, 20, 30, 45, 60].forEach(function (m) {
-      var o = el('option', '', m + ' 分');
-      o.value = String(m);
-      if (m === h.min) o.selected = true;
-      sel.appendChild(o);
-    });
     hr.appendChild(sel);
     var del = el('button', 'cdel', '删');
     del.type = 'button';
@@ -440,7 +485,7 @@
     render();
   }
   function bind() {
-    ['#grade', '#dismiss', '#travel', '#bed', '#dinner', '#hw', '#outdoor', '#wkStart'].forEach(function (s) {
+    ['#grade', '#dismiss', '#travel', '#bed', '#dinner', '#hwAuto', '#hwMin', '#outdoor', '#wkStart'].forEach(function (s) {
       var n = $(s);
       if (n) n.addEventListener('change', function () {
         if (s === '#grade' && !bedTouched) {
@@ -456,6 +501,10 @@
       addClassRow();
       onChange();
     });
+    $('#schoolAdd').addEventListener('click', function () {
+      addSchoolRow();
+      onChange();
+    });
     $('#clearOv').addEventListener('click', function () {
       ovr = {};
       saveOvr();
@@ -469,12 +518,16 @@
     $('#travel').value = String(cfg.travel);
     $('#bed').value = cfg.bed;
     $('#dinner').value = cfg.dinner;
-    $('#hw').value = cfg.hw;
+    $('#hwAuto').checked = cfg.hw === 'auto';
+    $('#hwMin').value = String(cfg.hwCustom || 30);
+    $('#hwMin').disabled = cfg.hw === 'auto';
     $('#outdoor').value = String(cfg.outdoor);
     $('#wkOn').checked = !!cfg.wkOn;
     $('#wkStart').value = cfg.wkStart;
     (cfg.classes || []).forEach(function (c) { addClassRow(c); });
     if (!(cfg.classes || []).length) addClassRow(null);   /* 空着一行给家长起手 */
+    (cfg.school || []).forEach(function (s) { addSchoolRow(s); });
+    if (!(cfg.school || []).length) addSchoolRow(null);  /* 空着一行给家长起手 */
   }
 
   /* node 里能直接测排表纯函数 */
