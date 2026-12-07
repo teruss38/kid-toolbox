@@ -72,10 +72,12 @@
   background:var(--card);color:var(--fg);border-radius:2mm;padding:1.6mm 2mm}
 .fieldrow input[type="number"]:disabled{opacity:.5}
 
-/* 纸张表格 */
-.sheets{display:flex;flex-direction:column;gap:6mm;align-items:center}
+/* 纸张表格：屏幕按容器缩放（--fit），打印还原 */
+.sheets{width:100%;display:flex;flex-direction:column;gap:0;align-items:center}
+.sheet-wrap{width:calc(210mm * var(--fit,1));margin:0 auto 14px;overflow:hidden}
 .zsheet{background:#fff;color:#111;width:210mm;min-height:297mm;box-sizing:border-box;
-  padding:12mm;box-shadow:0 1mm 4mm rgba(0,0,0,.18)}
+  padding:12mm;box-shadow:0 1mm 4mm rgba(0,0,0,.18);
+  transform:scale(var(--fit,1));transform-origin:top left}
 .zsheet h2{font-size:17pt;margin:0 0 2mm}
 .zmeta{font-size:9.5pt;color:#444;margin-bottom:4mm;display:flex;gap:6mm;flex-wrap:wrap}
 table.zt{border-collapse:collapse;width:100%;table-layout:fixed}
@@ -94,13 +96,32 @@ table.zt{border-collapse:collapse;width:100%;table-layout:fixed}
 .zlegend{display:flex;gap:4mm;flex-wrap:wrap;font-size:9pt;color:#333;margin-top:3mm}
 .zlegend i{display:inline-block;width:4mm;height:3mm;border:1px solid #999;margin-right:1mm;vertical-align:-0.5mm}
 
+/* ---------------- 窄屏（手机/平板竖屏） ---------------- */
+@media (max-width:900px){
+  .layout{display:block}
+  .panel{width:auto;flex:none;position:static;max-height:none;
+         border-right:0;border-bottom:1px solid var(--line)}
+  .stage{padding:12px 10px 48px}
+  .bar{padding:8px 12px;gap:8px}
+  .bar .sub{display:none}
+  .bar h1{font-size:15px}
+  .fieldrow label{flex:0 0 20mm}
+}
+@media (max-width:460px){
+  .bar .btn{padding:0 10px;font-size:13px;white-space:nowrap}
+  .clsrow input[type="time"]{width:20mm}
+  .zt th,.zt td{padding:0.8mm 1mm;font-size:8.5pt}
+  .zlegend{gap:2.5mm}
+}
+
 @media print{
   html,body{background:#fff !important;color:#000 !important}
   .bar,.panel,.site-foot,.no-print{display:none !important}
   .layout{display:block}
   .stage{padding:0;display:block}
   .sheets{display:block}
-  .zsheet{width:auto;min-height:0;box-shadow:none;padding:0;margin:0;
+  .sheet-wrap{width:auto;height:auto !important;overflow:visible}
+  .zsheet{width:auto;min-height:0;box-shadow:none;padding:0;margin:0;transform:none;
     break-inside:avoid;page-break-inside:avoid;break-after:page;page-break-after:always}
   .zsheet:last-child{break-after:auto;page-break-after:auto}
   .zt td[contenteditable]:focus{box-shadow:none}

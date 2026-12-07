@@ -253,6 +253,18 @@
     wrap.appendChild(lg);
     return wrap;
   }
+  /* 纸上屏幕：210mm 宽按容器缩放（--fit），打印时还原原尺寸 */
+  function fit() {
+    var stage = $('#sheets');
+    var w = stage.clientWidth;
+    if (!w) return;
+    var s = Math.min(1, (w - 8) / 794);   /* 210mm ≈ 794px */
+    document.documentElement.style.setProperty('--fit', String(Math.round(s * 1000) / 1000));
+    Array.prototype.forEach.call(document.querySelectorAll('.sheet-wrap'), function (wr) {
+      var sh = wr.firstChild;
+      if (sh) wr.style.height = Math.ceil(sh.offsetHeight * s) + 'px';
+    });
+  }
   function render() {
     var host = $('#sheets');
     while (host.firstChild) host.removeChild(host.firstChild);
@@ -263,16 +275,22 @@
     var ivs = {};
     for (var d = 0; d < 7; d++) ivs[d] = dayIvs(d);
 
-    host.appendChild(buildSheet('d', [0, 1, 2, 3, 4], dis, bed, ivs,
+    function put(sheetEl) {
+      var wrap = el('div', 'sheet-wrap');
+      wrap.appendChild(sheetEl);
+      host.appendChild(wrap);
+    }
+    put(buildSheet('d', [0, 1, 2, 3, 4], dis, bed, ivs,
       '放学后作息表（周一 ~ 周五）',
       ['' + cfg.grade + ' 年级', '放学 ' + cfg.dismiss, '就寝 ' + fmtMin(bed),
        '作业 ' + hwMin() + ' 分钟', '兴趣班 ' + (cfg.classes || []).length + ' 个']));
     if (cfg.wkOn) {
-      host.appendChild(buildSheet('w', wkDays, wstart, bed, ivs,
+      put(buildSheet('w', wkDays, wstart, bed, ivs,
         '放学后作息表（周六 · 周日）',
         ['' + cfg.grade + ' 年级', '早上 ' + cfg.wkStart + ' 开始', '就寝 ' + fmtMin(bed)]));
     }
     bindCells(host);
+    fit();
     var misses = [];
     for (var d2 = 0; d2 < 7; d2++) {
       (missByDay[d2] || []).forEach(function (lb) { misses.push(DAY_NAMES[d2] + '·' + lb); });
@@ -514,6 +532,7 @@
       render();
     });
     $('#print').addEventListener('click', function () { window.print(); });
+    window.addEventListener('resize', fit);
   }
   function fillControls() {
     $('#grade').value = String(cfg.grade);
