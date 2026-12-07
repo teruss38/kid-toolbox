@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="../assets/theme.css">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>数学练习纸 · 一年级口算 / 分解 / 看图列式（可打印，带拼音）</title>
-<meta name="description" content="免费数学练习纸生成器：照学校练习卷的样子一页 A4 出齐口算、数的分解、看图列式、比大小和思维题，所有中文带拼音，可打印、可附答案页，10 以内 / 20 以内可选。">
+<meta name="description" content="免费数学练习纸生成器：照学校练习卷的样子一页 A4 出齐口算、数的分解、看图列式、比大小、连加连减、按规律填数和思维题，所有中文带拼音，可打印、可附答案页，10 以内 / 20 以内可选，链接能固定同一套题。">
 <link rel="canonical" href="https://teruss38.github.io/kid-toolbox/mathpaper/">
 <meta name="theme-color" content="#2f6df6">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
@@ -26,6 +26,7 @@
   <h1>数学练习纸</h1>
   <span class="sub">知识巩固 + 思维空间 · A4 可多页 · 带拼音</span>
   <span class="spacer"></span>
+  <button class="btn" id="copyLink" type="button">复制链接</button>
   <button class="btn" id="regen" type="button">换一批</button>
   <button class="btn primary" id="print" type="button">打印 / 存 PDF</button>
   <p class="regen-hint" id="regenHint" role="note"></p>
@@ -48,9 +49,12 @@
         <label><input type="checkbox" data-type="fc" checked> 数的分解（照样子填一填）</label>
         <label><input type="checkbox" data-type="tu" checked> 看图列式（□○□=□）</label>
         <label><input type="checkbox" data-type="bj" checked> 比大小（○ 填 &gt; ＜ =）</label>
+        <label><input type="checkbox" data-type="lh"> 连加连减 / 加减混合</label>
+        <label><input type="checkbox" data-type="gl"> 按规律填数</label>
+        <label><input type="checkbox" data-type="ll"> 填出相邻的数</label>
         <label><input type="checkbox" data-type="sw" checked> 思维题（想一想填一填）</label>
       </div>
-      <p class="hint">减法不出负数，加法不越界；去掉某种题型后，后面的题号自动往前排。</p>
+      <p class="hint">减法不出负数，加法不越界；去掉某种题型后，后面的题号自动往前排。连加连减、按规律填数、相邻的数是期末常考题，默认不勾；勾上各加一个大题，一页排不下会自动收紧并提示。</p>
     </div>
 
     <div class="grp">

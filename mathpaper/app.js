@@ -53,14 +53,15 @@
   var SEED_KEY = 'kt.mathpaper.seed';
   var cfg = {
     range: 10,
-    types: { ks: true, fc: true, tu: true, bj: true, sw: true },
+    types: { ks: true, fc: true, tu: true, bj: true, lh: false, gl: false, ll: false, sw: true },
     count: 20,
     answers: true,
     pinyin: true,
     pages: 1,
     daily: true,
     color: true,
-    useAssets: false
+    useAssets: false,
+    pin: null   /* 分享链接固定的一套题的种子串；null = 不固定 */
   };
 
   function loadCfg() {
@@ -84,7 +85,14 @@
     } catch (e) { /* 隐私模式 / 数据坏了：用默认 */ }
   }
   function saveCfg() {
-    try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); } catch (e) { /* 就算了 */ }
+    try {
+      /* pin 是「这条链接」的事，不存本机：否则下次正常打开还被锁在那一套题上 */
+      var o = {};
+      for (var k in cfg) {
+        if (Object.prototype.hasOwnProperty.call(cfg, k) && k !== 'pin') o[k] = cfg[k];
+      }
+      localStorage.setItem(CFG_KEY, JSON.stringify(o));
+    } catch (e) { /* 就算了 */ }
   }
 
   /* ===== 日期联动：每天一批新题，同一天内刷新不变 ===== */
@@ -105,6 +113,8 @@
   /* 基础种子串：开着「每天自动换一批」= 今天日期|手动换的次数（当天内稳定，隔天自动变）；
      关掉 = 每次都随机（刷新即换）。 */
   function baseSeedStr() {
+    /* 分享链接带 z= 时固定用链接里的种子串：谁打开、哪天打开都是同一套题 */
+    if (cfg.pin) return cfg.pin;
     if (!cfg.daily) return 'rand|' + Date.now() + '|' + Math.floor(Math.random() * 1000000000);
     var today = todayStr(), st = loadSeed();
     if (!st || st.date !== today) { st = { date: today, salt: 0 }; saveSeed(st); }
@@ -116,6 +126,62 @@
     if (!st || st.date !== today) st = { date: today, salt: 0 };
     st.salt = (st.salt || 0) + 1;
     saveSeed(st);
+  }
+
+  /* ===== 分享链接 =====
+     ?t=ks,fc,tu,bj&c=30&p=2&r=20&z=2026-12-07%7C3
+     t 题型（默认全选时也要写，接收方才知道勾了哪些）· c 口算题量（20 省略）
+     p 页数（1 省略）· r 范围（10 省略）· z 固定的种子串（有 z 就锁死这一套题）
+     和口算练习纸一个路子：地址栏始终同步当前配置，「复制链接」复制 location.href。 */
+  function enabledKeys() {
+    var out = [];
+    SECTIONS.forEach(function (s) { if (cfg.types[s.key]) out.push(s.key); });
+    return out;
+  }
+  function readURL() {
+    var q = null;
+    try { q = new URLSearchParams(location.search); } catch (e) { q = null; }
+    if (!q) return;
+    if (q.has('r')) {
+      var r = parseInt(q.get('r'), 10);
+      if (r === 10 || r === 20) cfg.range = r;
+    }
+    if (q.has('t')) {
+      var raw = String(q.get('t') || '').split(',');
+      var any = false;
+      for (var i = 0; i < SECTIONS.length; i++) if (raw.indexOf(SECTIONS[i].key) >= 0) any = true;
+      if (any) {
+        var nt = {};
+        for (var k in cfg.types) {
+          if (Object.prototype.hasOwnProperty.call(cfg.types, k)) nt[k] = raw.indexOf(k) >= 0;
+        }
+        cfg.types = nt;
+      }
+    }
+    if (q.has('c')) {
+      var c = parseInt(q.get('c'), 10);
+      if (c >= 5 && c <= 60) cfg.count = c;
+    }
+    if (q.has('p')) {
+      var p = parseInt(q.get('p'), 10);
+      if (p >= 1 && p <= 4) cfg.pages = p;
+    }
+    if (q.has('z')) {
+      var z = String(q.get('z') || '');
+      if (/^[0-9a-zA-Z.\-|]{1,48}$/.test(z)) cfg.pin = z;
+    }
+  }
+  function writeURL() {
+    var parts = ['t=' + enabledKeys().join(',')];
+    if (cfg.range !== 10) parts.push('r=' + cfg.range);
+    if (cfg.count !== 20) parts.push('c=' + cfg.count);
+    if (cfg.pages !== 1) parts.push('p=' + cfg.pages);
+    if (cfg.pin) parts.push('z=' + encodeURIComponent(cfg.pin));
+    try {
+      history.replaceState(null, '', location.pathname + '?' + parts.join('&'));
+    } catch (e) {
+      /* file:// 下个别浏览器不让改地址栏，忽略即可，工具照常能用 */
+    }
   }
 
   /* ===== 我的素材（用户上传的图片，给「看图列式」当计数对象） =====
@@ -556,6 +622,63 @@
     };
   }
 
+  /* 6b. 连加连减 / 加减混合：8 题，四种形态；中间量和结果都落在 0~max，不出负数 */
+  function genLian(max) {
+    var out = [], seen = {}, guard = 0;
+    var forms = ['abc', 'bbc', 'asc', 'bsc'];
+    while (out.length < 8 && guard++ < 600) {
+      var f = pick(forms), a, b, c, expr, ans;
+      if (f === 'abc') {                 /* a + b + c，和不超过 max */
+        a = ri(1, max); b = ri(1, max - a); c = ri(1, max - a - b);
+        expr = a + ' + ' + b + ' + ' + c; ans = a + b + c;
+      } else if (f === 'bbc') {          /* a - b - c，够减 */
+        a = ri(2, max); b = ri(1, a - 1); c = ri(1, a - b);
+        expr = a + ' - ' + b + ' - ' + c; ans = a - b - c;
+      } else if (f === 'asc') {          /* a + b - c，差不为负 */
+        a = ri(1, max); b = ri(1, max - a); c = ri(0, a + b);
+        expr = a + ' + ' + b + ' - ' + c; ans = a + b - c;
+      } else {                           /* a - b + c，和不超界 */
+        a = ri(1, max); b = ri(1, a); c = ri(0, max - (a - b));
+        expr = a + ' - ' + b + ' + ' + c; ans = a - b + c;
+      }
+      if (ans < 0 || ans > max) continue;
+      if (seen[expr]) continue;
+      seen[expr] = 1;
+      out.push({ expr: expr, ans: ans });
+    }
+    return out;
+  }
+
+  /* 6c. 按规律填数：2 行，每行 6 格、空 1~2 格；步长受范围限制（5 步长之内放得下 6 格） */
+  function genGuilv(max) {
+    var cand = max >= 20 ? [1, 2, 3, 4] : [1, 2];
+    var out = [];
+    for (var r = 0; r < 2; r++) {
+      var s = pick(cand), dir = rand() < 0.5 ? 1 : -1, x, seq = [], i;
+      if (dir === 1) x = ri(0, max - 5 * s);
+      else x = ri(5 * s, max);
+      for (i = 0; i < 6; i++) seq.push(dir === 1 ? x + i * s : x - i * s);
+      /* 空位：随机 1~2 格（含首尾），不重复 */
+      var idx = [0, 1, 2, 3, 4, 5];
+      shuffle(idx);
+      var blanks = idx.slice(0, ri(1, 2)).sort(function (p, q) { return p - q; });
+      out.push({ seq: seq, blanks: blanks, step: dir * s });
+    }
+    return out;
+  }
+
+  /* 6d. 相邻的数：8 组（（ ）n（ ）），n 取 2~max-1，两边邻居都在范围内、不重复 */
+  function genLinju(max) {
+    var out = [], used = {}, guard = 0;
+    while (out.length < 8 && guard++ < 200) {
+      var n = ri(2, max - 1);
+      if (used[n]) continue;
+      used[n] = 1;
+      out.push({ n: n, before: n - 1, after: n + 1 });
+    }
+    return out;
+  }
+
   /* ===== 版面部件 ===== */
 
   var SECTIONS = [
@@ -563,6 +686,9 @@
     { key: 'fc', basic: true, title: '照样子，填一填。' },
     { key: 'tu', basic: true, title: '看图列式计算。' },
     { key: 'bj', basic: true, title: '在○里填上「>」「<」或「=」。' },
+    { key: 'lh', basic: true, title: '连加、连减和加减混合。' },
+    { key: 'gl', basic: true, title: '按规律填数。' },
+    { key: 'll', basic: true, title: '填出相邻的数。' },
     { key: 'sw', basic: false, title: '想一想，填一填。' }
   ];
 
@@ -744,7 +870,60 @@
     q.appendChild(wrap);
   }
 
-  var BODIES = { ks: bodyKousuan, fc: bodyDecom, tu: bodyPicture, bj: bodyCompare, sw: bodyThink };
+  /* 6b 连加连减 / 加减混合：4 列一排，格子比口算宽一点 */
+  function bodyLian(q, data) {
+    var grid = mk('div', 'kgrid k4');
+    grid.style.setProperty('--ksrow-h', (data.length <= 12 ? 7.6 : 6.6) + 'mm');
+    data.forEach(function (it) {
+      var cell = mk('div', 'kcell');
+      cell.appendChild(mk('span', null, it.expr + ' ='));
+      cell.appendChild(mk('span', 'al'));
+      grid.appendChild(cell);
+    });
+    q.appendChild(grid);
+  }
+
+  /* 6c 按规律填数：一行一串，空里画方框。逗号跟在「前一格后面」写进后一格开头，
+     这样空格后面也有逗号（3，4，□，6，7，8），且逗号不另占 flex 间距 */
+  function bodyGuilv(q, data) {
+    data.forEach(function (it) {
+      var blank = {};
+      it.blanks.forEach(function (bi) { blank[bi] = 1; });
+      var row = mk('div', 'seqrow');
+      it.seq.forEach(function (v, i) {
+        var pre = i > 0 ? '，' : '';
+        if (blank[i]) {
+          var w = mk('span', 'seqcell');
+          if (pre) w.appendChild(document.createTextNode(pre));
+          w.appendChild(mk('span', 'bx'));
+          row.appendChild(w);
+        } else {
+          row.appendChild(mk('span', null, pre + String(v)));
+        }
+      });
+      q.appendChild(row);
+    });
+  }
+
+  /* 6d 相邻的数：一行 4 组（ ）n（ ），括号里留空 */
+  function bodyLinju(q, data) {
+    for (var r = 0; r < data.length; r += 4) {
+      var row = mk('div', 'nbrrow');
+      data.slice(r, r + 4).forEach(function (it) {
+        var g = mk('span', 'nbrg');
+        g.appendChild(mk('span', null, '（　）'));
+        g.appendChild(mk('span', null, String(it.n)));
+        g.appendChild(mk('span', null, '（　）'));
+        row.appendChild(g);
+      });
+      q.appendChild(row);
+    }
+  }
+
+  var BODIES = {
+    ks: bodyKousuan, fc: bodyDecom, tu: bodyPicture, bj: bodyCompare,
+    lh: bodyLian, gl: bodyGuilv, ll: bodyLinju, sw: bodyThink
+  };
 
   /* ===== 答案页（覆盖所有练习页，按「第X页 · 题号」标注） ===== */
 
@@ -808,6 +987,40 @@
         s4.appendChild(g4);
         cols.appendChild(s4);
       }
+      if (paper.lh) {
+        var s4b = aSec(nums.lh, '连加、连减和加减混合。', prefix);
+        var g4b = mk('div', 'kline');
+        paper.lh.forEach(function (it) {
+          g4b.appendChild(mk('p', null, it.expr + ' = ' + it.ans));
+        });
+        s4b.appendChild(g4b);
+        cols.appendChild(s4b);
+      }
+      if (paper.gl) {
+        var s4c = aSec(nums.gl, '按规律填数。', prefix);
+        paper.gl.forEach(function (it) {
+          var p = mk('p');
+          var full = it.seq.join('、');
+          var miss = it.blanks.map(function (bi) { return it.seq[bi]; }).join('、');
+          p.textContent = full + '（空里填 ' + miss + '）';
+          s4c.appendChild(p);
+        });
+        cols.appendChild(s4c);
+      }
+      if (paper.ll) {
+        var s4d = aSec(nums.ll, '填出相邻的数。', prefix);
+        paper.ll.forEach(function (it, i) {
+          if (i % 4 === 0) {
+            var p = mk('p');
+            p.appendChild(mk('span', null, '(' + it.before + ')' + it.n + '(' + it.after + ')'));
+            s4d.appendChild(p);
+          } else {
+            var last = s4d.lastChild;
+            last.appendChild(document.createTextNode('  (' + it.before + ')' + it.n + '(' + it.after + ')'));
+          }
+        });
+        cols.appendChild(s4d);
+      }
       if (paper.sw || paper.chain) {
         var s5 = aSec(nums.sw, '想一想，填一填。', prefix);
         if (paper.sw) {
@@ -841,6 +1054,9 @@
     if (cfg.types.fc) p.fc = genDecom(cfg.range);
     if (cfg.types.tu) p.tu = genPicture(cfg.range);
     if (cfg.types.bj) p.bj = genCompare(cfg.range);
+    if (cfg.types.lh) p.lh = genLian(cfg.range);
+    if (cfg.types.gl) p.gl = genGuilv(cfg.range);
+    if (cfg.types.ll) p.ll = genLinju(cfg.range);
     if (cfg.types.sw) {
       /* 思维空间只出 1 小题：随机二选一 —— 符号等式 或 等差填数，
          两种题型都有机会出现，但一页只出一种、只出一道。 */
@@ -942,7 +1158,8 @@
         }
       }
     }
-    if (tight) note.textContent = '题量偏多，这一页可能排不下了，请减少口算题量或题型。';
+    if (tight) note.textContent = '题量偏多，这一页可能排不下了：减少口算题量、少勾几种题型，或改成 2 页（每页一套完整题）都会宽松些。';
+    writeURL();
     fit();
   }
 
@@ -977,6 +1194,10 @@
   function syncRegenHint() {
     var rh = $('regenHint');
     if (!rh) return;
+    if (cfg.pin) {
+      rh.textContent = '这个链接固定了一套题，谁打开、哪天打开都是它；点「换一批」解除固定，回到每天自动换。';
+      return;
+    }
     rh.textContent = cfg.daily
       ? '同一天题目固定，明天自动换新的；想现在换一批，点右上角「换一批」。'
       : '现在每次打开或点「换一批」，都会随机换新一批题目。';
@@ -1032,16 +1253,32 @@
       saveCfg(); render();
     });
     $('regen').addEventListener('click', function () {
+      /* 分享链接固定的一套题：点「换一批」先解除固定，再走正常的换题逻辑 */
+      if (cfg.pin) { cfg.pin = null; syncRegenHint(); }
       /* 开着「每天自动换一批」时：当天内临时换一批（盐 +1，明天又自动换）；
          关着时：每次渲染都用随机种子，随时手动换。 */
       if (cfg.daily) bumpSalt();
       render();
+    });
+    $('copyLink').addEventListener('click', function () {
+      var btn = this;
+      var fallback = function () { window.prompt('复制这个链接：', location.href); };
+      var done = function () {
+        btn.textContent = '✓ 已复制';
+        setTimeout(function () { btn.textContent = '复制链接'; }, 1500);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(location.href).then(done, fallback);
+      } else {
+        fallback();
+      }
     });
     $('print').addEventListener('click', function () { window.print(); });
     window.addEventListener('resize', fit);
   }
 
   loadCfg();
+  readURL();   /* 链接里的配置盖过本机存的配置；带 z= 就锁死这一套题 */
   loadAssets();
   if (cfg.useAssets && !assets.length) { cfg.useAssets = false; saveCfg(); }
   syncUI();

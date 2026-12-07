@@ -123,6 +123,21 @@ body{margin:0;background:var(--bg);color:var(--fg);
 .ccell{display:flex;align-items:center;justify-content:center;gap:2.2mm;font-size:11.5pt;
        font-family:"Cambria Math","Times New Roman",serif;white-space:nowrap;}
 
+/* 4b. 连加连减 / 加减混合：4 列一排 */
+.kgrid.k4{grid-template-columns:repeat(4,1fr);}
+.kgrid.k4 .kcell{font-size:11.5pt;}
+
+/* 4c. 按规律填数：一串数字、空里画方框；一格 = 一个数字或「逗号+方框」 */
+.seqrow{display:flex;align-items:center;flex-wrap:wrap;gap:1.8mm;margin:0 0 2.4mm;
+  font-size:12pt;line-height:1.2;font-family:"Cambria Math","Times New Roman",serif;}
+.seqrow .seqcell{display:inline-flex;align-items:center;gap:.4mm;}
+.seqrow .bx{width:8mm;height:8mm;}
+
+/* 4d. 相邻的数：一行 4 组（ ）n（ ） */
+.nbrrow{display:flex;align-items:center;flex-wrap:wrap;gap:2.4mm 7mm;margin:0 0 2.4mm;}
+.nbrrow .nbrg{display:inline-flex;align-items:center;gap:1.6mm;font-size:12pt;line-height:1.2;
+  font-family:"Cambria Math","Times New Roman",serif;}
+
 /* 5. 思维题 */
 .tline{font-size:11.5pt;font-family:"Cambria Math","Times New Roman",serif;
        margin:0 0 2.4mm;display:flex;align-items:center;gap:1.6mm;flex-wrap:wrap;}
