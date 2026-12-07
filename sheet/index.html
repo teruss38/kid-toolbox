@@ -25,6 +25,17 @@
         border:1px solid var(--line); background:#fff; cursor:pointer; }
   .btn:hover{ border-color:#cfd6de; }
   .btn.primary{ background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+  /* 深色模式：本页骨架色是写死的，theme.js 只切 color-scheme——UA 会把 <button> 字色变浅，
+     不接住就是白字白底（栏内按钮是 <a> 逃过一劫，面板按钮全是 <button>） */
+  :root[data-theme="dark"]{ --bg:#14171b; --card:#1b2027; --fg:#e7ecf2; --muted:#9aa7b4; --line:#2a313b; }
+  :root[data-theme="dark"] body{ background:#14171b; }
+  :root[data-theme="dark"] .bar{ background:#1b2027; }
+  :root[data-theme="dark"] .panel{ background:#1b2027; }
+  :root[data-theme="dark"] .btn{ background:#262d37; color:#e7ecf2; }
+  :root[data-theme="dark"] .btn:hover{ border-color:#4a5563; }
+  :root[data-theme="dark"] .btn.primary{ background:var(--accent); border-color:var(--accent); color:#fff; }
+  :root[data-theme="dark"] .panel textarea{ background:#262d37; color:#e7ecf2; }
+  :root[data-theme="dark"] .dicline{ color:#9aa7b4; }
 
   .layout{ display:flex; align-items:flex-start; }
   .panel{ width:330px; flex:0 0 330px; background:#fff; border-right:1px solid var(--line);
@@ -34,6 +45,9 @@
                    padding:10px; font:inherit; font-size:14px; line-height:1.7; resize:vertical; outline:none; }
   .panel textarea:focus{ border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft); }
   .hint{ font-size:12px; color:var(--muted); margin-top:8px; line-height:1.6; }
+  .dicline{ display:flex; gap:7px; align-items:flex-start; font-size:12.5px; color:var(--muted);
+            margin:10px 0 4px; line-height:1.5; cursor:pointer; }
+  .dicline input{ margin-top:2px; flex:0 0 auto; }
   .rowbtn{ display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
   .rowbtn .btn{ flex:1; font-size:13px; min-height:34px; padding:0 8px; }
   /* 教材词表 */
@@ -49,7 +63,8 @@
   .page-slot{ margin-bottom:16px; }
 
   /* ---------- A4 页 ---------- */
-  .page{ width:210mm; height:297mm; background:#fff; padding:9mm 11mm 8mm;
+  /* 纸页文字钉死深色：不跟主题走，不然深色模式下标题会浅字印在白纸页上 */
+  .page{ width:210mm; height:297mm; background:#fff; color:#1c2024; padding:9mm 11mm 8mm;
          position:relative; overflow:hidden; box-shadow:0 1px 3px rgba(16,24,40,.1),0 10px 30px -14px rgba(16,24,40,.25); }
   .head{ display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:end;
          gap:6mm; border-bottom:1.2px solid #d8dfe6; padding-bottom:2mm; margin-bottom:1.8mm; }
@@ -172,6 +187,8 @@
       <p class="hint" id="tbNote"></p>
     </div>
     <h2 id="inputHead">单词 · 句子（混排）</h2>
+    <label class="dicline"><input type="checkbox" id="dicOpt" checked>
+      <span>附默写页（单词行看中文写英文）<br>一、二年级只要求认读的话可以关掉</span></label>
     <textarea id="words" spellcheck="false"></textarea>
     <div class="rowbtn">
       <button class="btn" id="demo">填入示例</button>
@@ -193,7 +210,8 @@
   <h2>这张纸怎么用</h2>
   <p><b>混排</b>：一行一项，单词和句子写进同一列——纯词行（逗号、空格分隔）按单词排进四线三格（第一格范字、后面临写）；
   带句读或成句的行按句子排：先一遍浅色例句，下面跟同样行数的空白四线格。两者按输入顺序上同一张纸，排不下自动续页。</p>
-  <p><b>默写</b>：单词行会额外集中出一页默写（看中文写英文，写完看右边的重点音标），附在抄写页后面；句子抄写页本身也够默写用。长句建议用「横向宽版」，一行放得下更多词。</p>
+  <p><b>默写</b>：单词行会额外集中出一页默写（看中文写英文，写完看右边的重点音标），附在抄写页后面；句子抄写页本身也够默写用。
+  一、二年级只要求认读的话，左侧勾选框可以关掉默写页（选择会记住）。长句建议用「横向宽版」，一行放得下更多词。</p>
   <p>四线三格总高 9mm，和中国小学英语练习本一致。字母 <code>a c e o m n</code> 的高度正好等于中间一格，
   头顶贴第 2 条线、底坐第 3 条线（基线）；<code>g p y</code> 的下伸落在第 4 条线以上。</p>
 
@@ -253,6 +271,15 @@
 <script src="../data/en-zh.js"></script>
 <script src="../data/sheet-data.js"></script>
 <script src="../data/textbook.js"></script>
+<script>
+/* 本机私有教材（英孚 HF）：只在 localhost / file:// 下加载，线上不请求、不进仓库 */
+(function () {
+  var h = location.hostname;
+  if (h === '127.0.0.1' || h === 'localhost' || location.protocol === 'file:') {
+    document.write('<script src="../data/textbook-hf.local.js"><\/script>');
+  }
+})();
+</script>
 <script src="../assets/textbook-ui.js"></script>
 <script>
 'use strict';
@@ -640,8 +667,8 @@ function renderMixed(itemsIn){
   r.chunks.forEach(chunk => {
     html += '<div class="page-slot"><div class="scaler">' + mixedPage(chunk, land, L, lm, r.gridW) + '</div></div>';
   });
-  /* 默写照旧：单词行集中在抄写页之后（看中文写英文），行号与抄写页的单词行一致 */
-  if (hasW){
+  /* 默写照旧：单词行集中在抄写页之后（看中文写英文），行号与抄写页的单词行一致；可关 */
+  if (hasW && dicOn){
     const per = land ? LAND.ROWS : ROWS;
     for (let i = 0; i < wordItems.length; i += per){
       const rows = wordItems.slice(i, i + per).map((it, k) => Object.assign({}, it, { n: i + k + 1 }));
@@ -683,6 +710,10 @@ const SENT_DEMO = 'I like to play.\nMy name is Sam.\nI go to school by bus every
 const MIX_DEMO = 'mix, mural, ocean, sand, seaweed\nI like to play.\nMy name is Sam.\n' +
   'seashell, jellyfish, starfish\nLook at the blackboard, please.\nI go to school by bus every day.';
 
+/* ===== 默写页开关：一、二年级只要求认读，可关；记住选择 ===== */
+var dicOn = true;
+try { dicOn = localStorage.getItem('kt.sheet.dic') !== '0'; } catch (e) { /* 隐私模式 */ }
+
 /* ===== 主流程 ===== */
 function render(){
   const raw = document.getElementById('words').value;
@@ -705,8 +736,9 @@ function render(){
     const rows = chunk.map((it, i) => Object.assign({}, it, { n: i + 1 }));
     while (rows.length < per) rows.push({ n: rows.length + 1, blank: true });
     const L = land ? chooseLayoutLand(rows) : chooseLayout(rows);
-    html += '<div class="page-slot"><div class="scaler">' + (land ? page1Land(rows, L) : page1(rows, L)) + '</div></div>' +
-            '<div class="page-slot"><div class="scaler">' + (land ? page2Land(rows, L) : page2(rows, L)) + '</div></div>';
+    html += '<div class="page-slot"><div class="scaler">' + (land ? page1Land(rows, L) : page1(rows, L)) + '</div></div>';
+    /* 默写页可选：一、二年级只要求认读，关掉就只出抄写页 */
+    if (dicOn) html += '<div class="page-slot"><div class="scaler">' + (land ? page2Land(rows, L) : page2(rows, L)) + '</div></div>';
   });
   pages.innerHTML = html;
   fit();
@@ -739,6 +771,16 @@ window.addEventListener('resize', fit);
   var saved = 'port';
   try { saved = localStorage.getItem('kt.sheet.orient') || 'port'; } catch (e) { /* 隐私模式 */ }
   setOrient(urlLand ? 'land' : (saved === 'land' ? 'land' : 'port'), false);
+})();
+(function(){
+  var el = document.getElementById('dicOpt');
+  if (!el) return;
+  el.checked = dicOn;
+  el.addEventListener('change', function(){
+    dicOn = el.checked;
+    try { localStorage.setItem('kt.sheet.dic', dicOn ? '1' : '0'); } catch (e) { /* 隐私模式 */ }
+    render();
+  });
 })();
 
 /* ===== 教材词表：公用控件（assets/textbook-ui.js） ===== */
