@@ -215,7 +215,7 @@
       单词满 <span id="rowhint">20</span> 行一页、不足补空白行；句子每句浅色例句（库里有或句后自己带中文就上翻译），
       下面抄 4 遍空白格，排不下自动续页。<br>
       单词和句子混着写就混排在同一张纸上；单词另有集中默写页附在后面。专有名词保留大写（China）。<br>
-      占位词 [item]/(item)/____ 当变量用：例句和描红自动换成一个恰当的词（如 ruler），书写行孩子可自由替换成自己要写的词；一行写多句也不拆块，翻译逐句拼好。变量名认 item/color/animal/name/food，别的括号词原样印出来提醒改输入。
+      占位词 [item]/(item)/____ 当变量用：例句和描红自动换成一个恰当的词（如 ruler），书写行孩子可自由替换成自己要写的词；一行写多句也不拆块，翻译逐句拼好。变量名认 item/family/color/animal/name/food，别的括号词原样印出来提醒改输入；译文里的变量翻成中文。
     </p>
     <p class="hint" id="hintTip">
       课本常见的词会自动带上<b>记忆点</b>和<b>分级</b>；其他单词先显示音标和中文。
@@ -657,7 +657,11 @@ const KID_SENT_PAT = [
 function transOf(text, manualZh, sub){
   if (manualZh) return manualZh;
   const fill = function (s){
-    return sub ? s.replace(/[\[(]([A-Za-z]+)[\])]/g, function (a, n){ return sub[n.toLowerCase()] || a; }) : s;
+    /* 译文里的占位回填中文词（sister→姐妹），不搬英文 */
+    return sub ? s.replace(/[\[(]([A-Za-z]+)[\])]/g, function (a, n){
+      const p = sub[n.toLowerCase()];
+      return p ? p[1] : a;
+    }) : s;
   };
   const hit = KID_SENT_N[normSent(text)];
   if (hit) return hit;
@@ -739,15 +743,21 @@ function splitSentences(t){
 }
 /* 变量词库：[item]/(item) 这类占位上纸时换成一个恰当的词（按句内容哈希选，
    同一句每次渲染同一个词，改句才换——打字时不会跳来跳去） */
-/* item 池 = 课程名词（教室物品/文具/家人/朋友老师这类一年级课本高频词）——
-   家长反馈：dog 这种动物课的词放在 This is my ___ 里不恰当 */
+/* 变量词库：[en, 中文] 对——例句/描红用 en，译文回填用中文（家长：变量也要翻译，别搬英文）。
+   item 池只放物品（家长：sister 是人不是物品）；家人/朋友/老师拆到 family 池 */
 const KID_VAR = {
-  item: ['ruler','book','pen','pencil','bag','eraser','crayon','desk','chair','blackboard',
-         'mother','father','grandma','grandpa','sister','brother','friend','teacher','aunt','uncle'],
-  color: ['red','blue','green','yellow','pink','orange','black','white','brown'],
-  animal: ['cat','dog','panda','duck','fish','lion','elephant','monkey','rabbit','bird','bear','pig'],
-  name: ['Sam','Tom','Amy','Lily','Ben','Zoom','Vicky'],
-  food: ['apple','egg','milk','bread','cake','rice','noodle','banana','pear','juice']
+  item: [['ruler','尺子'],['book','书'],['pen','钢笔'],['pencil','铅笔'],['bag','包'],
+         ['eraser','橡皮'],['crayon','蜡笔'],['desk','课桌'],['chair','椅子'],['blackboard','黑板']],
+  family: [['mother','妈妈'],['father','爸爸'],['grandma','奶奶'],['grandpa','爷爷'],
+           ['sister','姐妹'],['brother','兄弟'],['friend','朋友'],['teacher','老师'],
+           ['aunt','阿姨'],['uncle','叔叔']],
+  color: [['red','红色'],['blue','蓝色'],['green','绿色'],['yellow','黄色'],['pink','粉色'],
+          ['orange','橙色'],['black','黑色'],['white','白色'],['brown','棕色']],
+  animal: [['cat','猫'],['dog','狗'],['panda','熊猫'],['duck','鸭子'],['fish','鱼'],['lion','狮子'],
+           ['elephant','大象'],['monkey','猴子'],['rabbit','兔子'],['bird','鸟'],['bear','熊'],['pig','猪']],
+  name: [['Sam','萨姆'],['Tom','汤姆'],['Amy','艾米'],['Lily','莉莉'],['Ben','本'],['Zoom','祖姆'],['Vicky','薇姬']],
+  food: [['apple','苹果'],['egg','蛋'],['milk','牛奶'],['bread','面包'],['cake','蛋糕'],
+         ['rice','米饭'],['noodle','面条'],['banana','香蕉'],['pear','梨'],['juice','果汁']]
 };
 function pickVar(key, seed){
   const bank = KID_VAR[key];
@@ -755,14 +765,14 @@ function pickVar(key, seed){
   for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
   return bank[h % bank.length];
 }
-/* 占位 → 词：已知变量（item/color/animal/name/food）换课程词，sub 记录映射供翻译回填；
+/* 占位 → 词：已知变量换课程词（[en,中] 对），sub 记录映射：上纸用 en、译文回填用中文；
    未知变量名原样保留上纸——硬填会造出「a two bag」式 nonsense，原样反而是提醒改输入 */
 function subVars(text, sub){
   return text.replace(/[\[(]([A-Za-z]+)[\])]/g, function (all, name){
     const key = name.toLowerCase();
     if (!(key in KID_VAR)) return all;
     if (!(key in sub)) sub[key] = pickVar(key, text + '|' + key);
-    return sub[key];
+    return sub[key][0];
   });
 }
 function parseItems(raw){
