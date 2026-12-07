@@ -539,4 +539,430 @@ window.TEXTBOOKS = [
       }
     ]
   }
+,
+  {
+    "id": "hj-sz-1b",
+    "grade": 1,
+    "term": "下",
+    "publisher": "沪教版（深圳）",
+    "group": "学校教材",
+    "name": "沪教版（深圳）一年级下册",
+    "note": "2026 新版 · 6 个单元 · 41 个词 + 6 句单元句式（按公开教辅与课本 Word list 整理，和课本有出入以课本为准；例句为自拟简单句）",
+    "units": [
+      {
+        "no": 1,
+        "title": "What food do you like?",
+        "cn": "你喜欢什么食物？",
+        "words": [
+          {
+            "w": "noodles",
+            "zh": "（复数）面条",
+            "ipa": "ˈnuːdlz",
+            "pos": "名词",
+            "en": "I like noodles.",
+            "cn": "我喜欢面条。"
+          },
+          {
+            "w": "baozi",
+            "zh": "包子",
+            "ipa": "ˈbaʊzi",
+            "pos": "名词",
+            "en": "Baozi is yummy.",
+            "cn": "包子很好吃。"
+          },
+          {
+            "w": "rice",
+            "zh": "米饭",
+            "ipa": "raɪs",
+            "pos": "名词",
+            "en": "I eat rice every day.",
+            "cn": "我每天吃米饭。"
+          },
+          {
+            "w": "carrot",
+            "zh": "胡萝卜",
+            "ipa": "ˈkærət",
+            "pos": "名词",
+            "en": "Rabbits like carrots.",
+            "cn": "兔子喜欢胡萝卜。"
+          },
+          {
+            "w": "tomato",
+            "zh": "西红柿",
+            "ipa": "təˈmɑːtəʊ",
+            "pos": "名词",
+            "en": "The tomato is red.",
+            "cn": "这个西红柿是红的。",
+            "syl": "to·ma·to"
+          },
+          {
+            "w": "bread",
+            "zh": "面包",
+            "ipa": "bred",
+            "pos": "名词",
+            "en": "I have bread for breakfast.",
+            "cn": "我早饭吃面包。"
+          },
+          {
+            "w": "egg",
+            "zh": "鸡蛋",
+            "ipa": "eɡ",
+            "pos": "名词",
+            "en": "I have an egg every day.",
+            "cn": "我每天吃一个鸡蛋。"
+          },
+          {
+            "w": "milk",
+            "zh": "牛奶",
+            "ipa": "mɪlk",
+            "pos": "名词",
+            "en": "Milk is good for you.",
+            "cn": "喝牛奶对身体好。"
+          }
+        ]
+      },
+      {
+        "no": 2,
+        "title": "What do we do in the classroom?",
+        "cn": "我们在教室里做什么？",
+        "words": [
+          {
+            "w": "window",
+            "zh": "窗户",
+            "ipa": "ˈwɪndəʊ",
+            "pos": "名词",
+            "en": "Open the window, please.",
+            "cn": "请打开窗户。",
+            "syl": "win·dow"
+          },
+          {
+            "w": "blackboard",
+            "zh": "黑板",
+            "ipa": "ˈblækbɔːd",
+            "pos": "名词",
+            "en": "Look at the blackboard.",
+            "cn": "看黑板。"
+          },
+          {
+            "w": "door",
+            "zh": "门",
+            "ipa": "dɔː(r)",
+            "pos": "名词",
+            "en": "Close the door, please.",
+            "cn": "请关上门。"
+          },
+          {
+            "w": "desk",
+            "zh": "书桌",
+            "ipa": "desk",
+            "pos": "名词",
+            "en": "My desk is clean.",
+            "cn": "我的书桌很干净。"
+          },
+          {
+            "w": "chair",
+            "zh": "椅子",
+            "ipa": "tʃeə(r)",
+            "pos": "名词",
+            "en": "Sit on the chair.",
+            "cn": "请坐在椅子上。"
+          },
+          {
+            "w": "schoolbag",
+            "zh": "书包",
+            "ipa": "ˈskuːlbæɡ",
+            "pos": "名词",
+            "en": "My schoolbag is heavy.",
+            "cn": "我的书包很重。",
+            "syl": "school·bag"
+          }
+        ]
+      },
+      {
+        "no": 3,
+        "title": "How do we play?",
+        "cn": "我们怎么玩？",
+        "words": [
+          {
+            "w": "ride a bike",
+            "zh": "骑自行车",
+            "ipa": "raɪd ə baɪk",
+            "pos": "动词短语",
+            "en": "I ride a bike to school.",
+            "cn": "我骑自行车上学。"
+          },
+          {
+            "w": "ride a scooter",
+            "zh": "骑滑板车",
+            "ipa": "raɪd ə ˈskuːtə(r)",
+            "pos": "动词短语",
+            "en": "He rides a scooter in the park.",
+            "cn": "他在公园里骑滑板车。"
+          },
+          {
+            "w": "rollerblade",
+            "zh": "滑轮滑",
+            "ipa": "ˈrəʊləbleɪd",
+            "pos": "动词",
+            "en": "I can rollerblade fast.",
+            "cn": "我滑轮滑滑得很快。",
+            "syl": "rol·ler·blade"
+          },
+          {
+            "w": "play football",
+            "zh": "踢足球",
+            "ipa": "pleɪ ˈfʊtbɔːl",
+            "pos": "动词短语",
+            "en": "We play football after school.",
+            "cn": "我们放学后踢足球。"
+          },
+          {
+            "w": "skateboard",
+            "zh": "滑滑板",
+            "ipa": "ˈskeɪtbɔːd",
+            "pos": "动词",
+            "en": "She can skateboard.",
+            "cn": "她会滑滑板。",
+            "syl": "skate·board"
+          }
+        ]
+      },
+      {
+        "no": 4,
+        "title": "Which season do you like?",
+        "cn": "你喜欢哪个季节？",
+        "words": [
+          {
+            "w": "spring",
+            "zh": "春天",
+            "ipa": "sprɪŋ",
+            "pos": "名词",
+            "en": "I like spring.",
+            "cn": "我喜欢春天。"
+          },
+          {
+            "w": "warm",
+            "zh": "暖和的",
+            "ipa": "wɔːm",
+            "pos": "形容词",
+            "en": "Spring is warm.",
+            "cn": "春天很暖和。"
+          },
+          {
+            "w": "summer",
+            "zh": "夏天",
+            "ipa": "ˈsʌmə(r)",
+            "pos": "名词",
+            "en": "Summer is hot.",
+            "cn": "夏天很热。",
+            "syl": "sum·mer"
+          },
+          {
+            "w": "hot",
+            "zh": "炎热的",
+            "ipa": "hɒt",
+            "pos": "形容词",
+            "en": "It is hot in summer.",
+            "cn": "夏天很热。"
+          },
+          {
+            "w": "autumn",
+            "zh": "秋天",
+            "ipa": "ˈɔːtəm",
+            "pos": "名词",
+            "en": "Autumn is cool.",
+            "cn": "秋天凉爽舒服。",
+            "syl": "au·tumn"
+          },
+          {
+            "w": "cool",
+            "zh": "凉爽的",
+            "ipa": "kuːl",
+            "pos": "形容词",
+            "en": "The wind is cool.",
+            "cn": "风很凉爽。"
+          },
+          {
+            "w": "winter",
+            "zh": "冬天",
+            "ipa": "ˈwɪntə(r)",
+            "pos": "名词",
+            "en": "Winter is cold.",
+            "cn": "冬天很冷。",
+            "syl": "win·ter"
+          },
+          {
+            "w": "cold",
+            "zh": "寒冷的",
+            "ipa": "kəʊld",
+            "pos": "形容词",
+            "en": "I am cold today.",
+            "cn": "我今天很冷。"
+          }
+        ]
+      },
+      {
+        "no": 5,
+        "title": "What do you know about fruit?",
+        "cn": "关于水果你知道什么？",
+        "words": [
+          {
+            "w": "lemon",
+            "zh": "柠檬",
+            "ipa": "ˈlemən",
+            "pos": "名词",
+            "en": "The lemon is sour.",
+            "cn": "柠檬是酸的。",
+            "syl": "le·mon"
+          },
+          {
+            "w": "banana",
+            "zh": "香蕉",
+            "ipa": "bəˈnɑːnə",
+            "pos": "名词",
+            "en": "Monkeys like bananas.",
+            "cn": "猴子喜欢香蕉。",
+            "syl": "ba·na·na"
+          },
+          {
+            "w": "apple",
+            "zh": "苹果",
+            "ipa": "ˈæpl",
+            "pos": "名词",
+            "en": "An apple a day.",
+            "cn": "一天一个苹果。",
+            "syl": "ap·ple"
+          },
+          {
+            "w": "watermelon",
+            "zh": "西瓜",
+            "ipa": "ˈwɔːtəmelən",
+            "pos": "名词",
+            "en": "Watermelon is sweet.",
+            "cn": "西瓜很甜。",
+            "syl": "wa·ter·me·lon"
+          },
+          {
+            "w": "pear",
+            "zh": "梨",
+            "ipa": "peə(r)",
+            "pos": "名词",
+            "en": "The pear is juicy.",
+            "cn": "这个梨很多汁。"
+          },
+          {
+            "w": "pineapple",
+            "zh": "菠萝",
+            "ipa": "ˈpaɪnæpl",
+            "pos": "名词",
+            "en": "I like pineapple.",
+            "cn": "我喜欢菠萝。",
+            "syl": "pine·ap·ple"
+          },
+          {
+            "w": "peach",
+            "zh": "桃子",
+            "ipa": "piːtʃ",
+            "pos": "名词",
+            "en": "The peach is pink.",
+            "cn": "这个桃子是粉的。"
+          },
+          {
+            "w": "orange",
+            "zh": "橙子；柑橘",
+            "ipa": "ˈɒrɪndʒ",
+            "pos": "名词",
+            "en": "I have an orange.",
+            "cn": "我有一个橙子。",
+            "syl": "or·ange"
+          }
+        ]
+      },
+      {
+        "no": 6,
+        "title": "How do animals grow?",
+        "cn": "动物是怎么长大的？",
+        "words": [
+          {
+            "w": "tadpole",
+            "zh": "蝌蚪",
+            "ipa": "ˈtædpəʊl",
+            "pos": "名词",
+            "en": "The tadpole grows into a frog.",
+            "cn": "蝌蚪长成青蛙。",
+            "syl": "tad·pole"
+          },
+          {
+            "w": "frog",
+            "zh": "青蛙",
+            "ipa": "frɒɡ",
+            "pos": "名词",
+            "en": "The frog jumps.",
+            "cn": "青蛙会跳。"
+          },
+          {
+            "w": "butterfly",
+            "zh": "蝴蝶",
+            "ipa": "ˈbʌtəflaɪ",
+            "pos": "名词",
+            "en": "The butterfly is beautiful.",
+            "cn": "蝴蝶很漂亮。",
+            "syl": "but·ter·fly"
+          },
+          {
+            "w": "goldfish",
+            "zh": "金鱼",
+            "ipa": "ˈɡəʊldfɪʃ",
+            "pos": "名词",
+            "en": "The goldfish swims.",
+            "cn": "金鱼在水里游。",
+            "syl": "gold·fish"
+          },
+          {
+            "w": "duck",
+            "zh": "鸭子",
+            "ipa": "dʌk",
+            "pos": "名词",
+            "en": "The duck can swim.",
+            "cn": "鸭子会游泳。"
+          },
+          {
+            "w": "tortoise",
+            "zh": "龟",
+            "ipa": "ˈtɔːtəs",
+            "pos": "名词",
+            "en": "The tortoise walks slowly.",
+            "cn": "乌龟走得很慢。",
+            "syl": "tor·toise"
+          }
+        ]
+      }
+    ],
+    "expressions": [
+      {
+        "en": "What food do you like?",
+        "cn": "你喜欢什么食物？"
+      },
+      {
+        "en": "What do we do in the classroom?",
+        "cn": "我们在教室里做什么？"
+      },
+      {
+        "en": "How do we play?",
+        "cn": "我们怎么玩？"
+      },
+      {
+        "en": "Which season do you like?",
+        "cn": "你喜欢哪个季节？"
+      },
+      {
+        "en": "What do you know about fruit?",
+        "cn": "关于水果你知道什么？"
+      },
+      {
+        "en": "How do animals grow?",
+        "cn": "动物是怎么长大的？"
+      }
+    ]
+  }
 ];
