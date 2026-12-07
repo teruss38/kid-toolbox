@@ -524,9 +524,11 @@ function sentBlockHTML(b, gridW, leftMm, land, lm){
   const lineH = sp * 3;
   const gap = land ? Math.max(1.5, LAND.ROW_H - lineH) : 4.1;
   const hs = ' style="height:' + lineH.toFixed(2) + 'mm"';
-  /* 描红模式：例句改淡灰可描（例句=第一处描红），书写线 = traceN+1 条——
-     单句句块 = 例句+描红+留白 = 4 行；非描红：黑例句 + SENT_REPS 条书写线 */
-  const reps = traceOn ? traceN + 1 : SENT_REPS;
+  /* 描红模式：例句改淡灰可描（例句=第一处描红）；**线数固定**：例句 + 3 条书写线 = 4 行，
+     traceN 只管几处铺淡灰（不再联动线数——家长设 1 处时曾缩成 3 行被投诉）；
+     非描红：黑例句 + SENT_REPS 条书写线 */
+  const reps = traceOn ? 3 : SENT_REPS;
+  const trMax = Math.min(traceN - 1, reps);
   const ex = b.lines.map((ln, k) =>
     '<div class="sline"' + hs + '><span class="sno" style="flex:0 0 ' + gut + 'mm">' + (k === 0 ? b.n : '') + '</span>' +
     '<div class="sgridwrap">' + sentSVG(gridW, ln, true, traceOn ? { faint: true } : null, sp, fs) + '</div></div>').join('');
@@ -535,9 +537,9 @@ function sentBlockHTML(b, gridW, leftMm, land, lm){
   let bl = '';
   for (let r = 0; r < reps; r++){
     bl += b.lines.map(ln => {
-      /* 描红 = 例句之外再铺前 traceN-1 条线（连例句共 traceN 处），后面留白自由写；
+      /* 描红 = 例句之外再铺前 trMax 条线（连例句共 traceN 处），后面留白自由写；
          margin-top 兼作例句→首书写线的气口（不再单独 .sgap），全块同节奏 */
-      const tr = (traceOn && r < traceN - 1) ? ln : null;
+      const tr = (traceOn && r < trMax) ? ln : null;
       return '<div class="sline" style="height:' + lineH.toFixed(2) + 'mm;margin-top:' + gap.toFixed(2) + 'mm">' +
         '<span class="sno" style="flex:0 0 ' + gut + 'mm"></span>' +
         '<div class="sgridwrap">' + sentSVG(gridW, null, false, { band: true, traceText: tr }, sp, fs) + '</div></div>';
@@ -841,8 +843,8 @@ function mixedChunks(itemsIn, land, leftMm, gwWord, lm){
       const lines = wrapSentence(it.text, maxW, fs);
       const zh = transOf(it.orig || it.text, it.zh, it.sub);
       /* 高 = 每条线 lineH（纵 9 / 横 3×lm.sp）+ 线间气口 gap（纵 4.1 / 横 ROW_H-lineH）+ 块间隙6；
-         描红模式线数 = 例句线 + traceN+1（单句=4 行），非描红 = 例句×(1+REPS) */
-      const nSl = traceOn ? lines.length + traceN + 1 : lines.length * (1 + SENT_REPS);
+         描红模式线数固定 = 例句线 + 3 书写线（单句=4 行，traceN 不联动线数），非描红 = 例句×(1+REPS) */
+      const nSl = traceOn ? lines.length + 3 : lines.length * (1 + SENT_REPS);
       items.push({ t: 's', lines: lines, n: sn, zh: zh,
         h: nSl * lineH + (nSl - 1) * gap + SENT.GAP_BLK });
     }
