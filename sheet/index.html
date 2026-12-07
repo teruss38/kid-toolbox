@@ -124,7 +124,10 @@
   /* ---------- 句子排版 ---------- */
   .sblock{ margin-bottom:6mm; }
   .sgap{ height:3mm; }
-  .stzh{ font-size:10pt; color:#55606c; margin:0.8mm 0 0 9mm; line-height:1.4; }
+  /* 例句区横排：左 = 句号栏+格线列，右 = 译文列（像单词行的中文列）；译文垂直居中、长了换行 */
+  .sexrow{ display:flex; align-items:stretch; }
+  .sexlines{ flex:0 0 auto; }
+  .szh{ flex:1 1 auto; align-self:center; min-width:0; padding-left:5mm; font-size:10pt; color:#55606c; line-height:1.4; }
   /* 格高 = 顶空1.2 + 线距3.3×3 = 11.1mm；书写行之间留 2.6mm 气口；分组靠 sentSVG 细外框（白底，黑笔/描红最干净） */
   .sline{ display:flex; align-items:center; height:11.1mm; }
   .sline + .sline{ margin-top:2.6mm; }
@@ -515,7 +518,8 @@ function sentBlockHTML(b, gridW, leftMm){
   const ex = b.lines.map((ln, k) =>
     '<div class="sline"><span class="sno" style="flex:0 0 ' + gut + 'mm">' + (k === 0 ? b.n : '') + '</span>' +
     '<div class="sgridwrap">' + sentSVG(lw(ln), ln, true) + '</div></div>').join('');
-  const zh = b.zh ? '<div class="stzh" style="margin-left:' + gut + 'mm">' + esc(b.zh) + '</div>' : '';
+  /* 译文放例句四线右边（单词行中文列的意思），不再例句下面单独占一行 */
+  const zh = b.zh ? '<div class="szh">' + esc(b.zh) + '</div>' : '';
   let bl = '';
   for (let r = 0; r < SENT_REPS; r++){
     bl += b.lines.map((ln, li) => {
@@ -526,7 +530,8 @@ function sentBlockHTML(b, gridW, leftMm){
         '<div class="sgridwrap">' + sentSVG(lw(ln), null, false, { band: true, traceText: tr }) + '</div></div>';
     }).join('');
   }
-  return '<div class="sblock">' + ex + zh + '<div class="sgap"></div>' + bl + '</div>';
+  return '<div class="sblock"><div class="sexrow"><div class="sexlines">' + ex + '</div>' + zh + '</div>' +
+    '<div class="sgap"></div>' + bl + '</div>';
 }
 function page1(rows, L){
   const body = rows.map(it => wordRowHTML(it, L, false, null)).join('');
@@ -801,10 +806,10 @@ function mixedChunks(itemsIn, land, leftMm){
       sn++;
       const lines = wrapSentence(it.text, maxW, SENT.FS);
       const zh = transOf(it.orig || it.text, it.zh, it.sub);
-      /* 高 = 每条书写线 11.1 + 线间气口 2.6 + 翻译行6（有翻译时）+ 间隙3 + 块间隙6 */
+      /* 高 = 每条书写线 11.1 + 线间气口 2.6 + 间隙3 + 块间隙6（译文在例句右边，不占竖向高度） */
       const nSl = lines.length * (1 + SENT_REPS);
       items.push({ t: 's', lines: lines, n: sn, zh: zh,
-        h: nSl * 11.1 + (nSl - 1) * 2.6 + (zh ? 6 : 0) + SENT.GAP_EX + SENT.GAP_BLK });
+        h: nSl * 11.1 + (nSl - 1) * 2.6 + SENT.GAP_EX + SENT.GAP_BLK });
     }
   });
   const chunks = []; let cur = [], used = 0;
