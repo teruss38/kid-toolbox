@@ -66,13 +66,17 @@
   /* 纸页文字钉死深色：不跟主题走，不然深色模式下标题会浅字印在白纸页上 */
   .page{ width:210mm; height:297mm; background:#fff; color:#1c2024; padding:9mm 11mm 8mm;
          position:relative; overflow:hidden; box-shadow:0 1px 3px rgba(16,24,40,.1),0 10px 30px -14px rgba(16,24,40,.25); }
+  /* 页头做窄（家长要求省竖向空间）：标题 13pt、提示单行 7.5pt、内边距收紧 */
   .head{ display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:end;
-         gap:6mm; border-bottom:1.2px solid #d8dfe6; padding-bottom:2mm; margin-bottom:1.8mm; }
-  .head h1{ justify-self:start; font-size:15pt; font-weight:700; margin:0; letter-spacing:.4px; }
+         gap:6mm; border-bottom:1.2px solid #d8dfe6; padding-bottom:1.2mm; margin-bottom:1.4mm; }
+  .head h1{ justify-self:start; font-size:13pt; font-weight:700; margin:0; letter-spacing:.4px; }
   .meta{ display:flex; gap:7mm; font-size:8.6pt; color:#55606c; }
   .meta span{ display:inline-flex; align-items:flex-end; gap:1.6mm; }
   .meta i{ display:inline-block; width:18mm; border-bottom:.9px solid #8fa3b8; height:3.4mm; }
-  .tips{ justify-self:end; font-size:8pt; color:#7b8794; text-align:right; line-height:1.5; }
+  .tips{ justify-self:end; font-size:7.5pt; color:#7b8794; text-align:right; line-height:1.4; }
+  /* 同页默写区的小分隔头 */
+  .dsub{ margin:2.4mm 0 1mm; padding-top:1.6mm; border-top:1px solid #d8dfe6;
+         font-size:11pt; font-weight:700; color:#1c2024; }
 
   .row{ display:grid; align-items:center; height:13.1mm; }
   .lab{ line-height:1.2; }
@@ -533,15 +537,31 @@ function sentBlockHTML(b, gridW, leftMm){
   return '<div class="sblock"><div class="sexrow"><div class="sexlines">' + ex + '</div>' + zh + '</div>' +
     '<div class="sgap"></div>' + bl + '</div>';
 }
-function page1(rows, L){
+/* extra：同页合并的默写区（小分隔头 + 默写行），插在 body 和页脚之间 */
+function page1(rows, L, extra){
   const body = rows.map(it => wordRowHTML(it, L, false, null)).join('');
-  return '<div class="page">' + headHTML('抄写练习', '字母小写，顶线不过头，基线不飘<br>专有名词（China）首字母大写') +
-    body + '<div class="foot"><span>共 ' + rows.length + ' 行</span><span>小朋友工具箱 · 四线三格</span></div></div>';
+  return '<div class="page">' + headHTML('抄写练习', '字母小写，顶线不过头，基线不飘') +
+    body + (extra || '') + '<div class="foot"><span>共 ' + rows.length + ' 行</span><span>小朋友工具箱 · 四线三格</span></div></div>';
 }
-function page2(rows, L){
+/* 默写行构造器：page2 / page2Land / 同页合并共用 */
+function dicRowsHTML(rows, L, land){
   const gw = L.nb * L.cell;
+  if (land){
+    const lm = landMetrics(rows);
+    const cols = L.left.toFixed(2) + 'mm ' + L.zhW.toFixed(2) + 'mm ' + L.ipaW.toFixed(2) + 'mm ' +
+      gw.toFixed(2) + 'mm minmax(0,1fr)';
+    return rows.map((it, i) => {
+      if (it.blank) return '<div class="row land drow" style="grid-template-columns:' + cols + '"><span class="dno">' +
+        it.n + '</span><span class="dzh"></span><span class="dipa"></span><div class="gridwrap">' +
+        gridSVG(gw, L.nb, L.cell, null, null, false, false, null, lm.sp) + '</div><span class="dhint"></span></div>';
+      return '<div class="row land drow" style="grid-template-columns:' + cols + '"><span class="dno">' +
+        it.n + '</span><span class="dzh">' + (it.zh || '') + '</span><span class="dipa">/' + (it.ipa || '') +
+        '/</span><div class="gridwrap">' + gridSVG(gw, L.nb, L.cell, null, null, false, false, null, lm.sp) +
+        '</div><span class="dhint">' + L.hints[i] + '</span></div>';
+    }).join('');
+  }
   const cols = '5mm ' + L.zhW.toFixed(2) + 'mm ' + L.ipaW.toFixed(2) + 'mm ' + gw.toFixed(2) + 'mm ' + L.hintW.toFixed(2) + 'mm';
-  const body = rows.map((it, i) => {
+  return rows.map((it, i) => {
     if (it.blank) return '<div class="row drow" style="grid-template-columns:' + cols + ';height:13.1mm"><span class="dno">' +
       it.n + '</span><span class="dzh"></span><span class="dipa"></span><div class="gridwrap">' +
       gridSVG(gw, L.nb, L.cell) + '</div><span class="dhint"></span></div>';
@@ -550,8 +570,12 @@ function page2(rows, L){
       '/</span><div class="gridwrap">' + gridSVG(gw, L.nb, L.cell) + '</div><span class="dhint">' +
       L.hints[i] + '</span></div>';
   }).join('');
-  return '<div class="page">' + headHTML('默写练习', '看中文写英文，写完再看右边的重点音标<br>写不出来的先空着，最后再对照课本补') +
-    body + '<div class="foot"><span>共 ' + rows.length + ' 行</span><span>得分 ______ / ' + rows.length + '</span></div></div>';
+}
+const DIC_SUB = '<div class="dsub">默写练习 · 看中文写英文，写不出先空着</div>';
+function page2(rows, L){
+  return '<div class="page">' + headHTML('默写练习', '看中文写英文，写完对照右边的重点音标') +
+    dicRowsHTML(rows, L, false) +
+    '<div class="foot"><span>共 ' + rows.length + ' 行</span><span>得分 ______ / ' + rows.length + '</span></div></div>';
 }
 
 /* ===== 横向宽版（A4 landscape，内容宽 275mm） ===== */
@@ -560,7 +584,7 @@ const LAND = {
   NUM_W: 4,                     /* 行号栏 */
   CELL: 45, NB: 4,              /* 1 范例 + 4 空格，5 格 = 225mm */
   ROW_H: 17, INFO_W: 46,        /* 右侧信息列 */
-  PAGE_H: 210, PAD_T: 9, PAD_B: 8, HEAD_H: 13, FOOT_GAP: 6
+  PAGE_H: 210, PAD_T: 9, PAD_B: 8, HEAD_H: 11, FOOT_GAP: 6
 };
 LAND.GRID_W = (LAND.NB + 1) * LAND.CELL;
 /* 行数按高度自动算：可用高度 = 页高 - 上下边距 - 页眉 - 页脚预留；夹在 10~12 行 */
@@ -588,36 +612,24 @@ function landMetrics(rows){
   const fs = Math.min(10, (LAND.CELL - 6) / maxEw);
   return { fs: fs, sp: fs / 2 };
 }
-function page1Land(rows, L){
+function page1Land(rows, L, extra){
   const lm = landMetrics(rows);
   const body = rows.map(it => wordRowHTML(it, L, true, lm)).join('');
-  return '<div class="page land">' + headHTML('抄写练习', '字母小写，顶线不过头，基线不飘<br>专有名词（China）首字母大写') +
-    body + '<div class="foot"><span>共 ' + rows.length + ' 行</span><span>小朋友工具箱 · 四线三格</span></div></div>';
+  return '<div class="page land">' + headHTML('抄写练习', '字母小写，顶线不过头，基线不飘') +
+    body + (extra || '') + '<div class="foot"><span>共 ' + rows.length + ' 行</span><span>小朋友工具箱 · 四线三格</span></div></div>';
 }
 
 function page2Land(rows, L){
-  const gw = L.nb * L.cell;
-  const lm = landMetrics(rows);
-  const cols = L.left.toFixed(2) + 'mm ' + L.zhW.toFixed(2) + 'mm ' + L.ipaW.toFixed(2) + 'mm ' +
-    gw.toFixed(2) + 'mm minmax(0,1fr)';
-  const body = rows.map((it, i) => {
-    if (it.blank) return '<div class="row land drow" style="grid-template-columns:' + cols + '"><span class="dno">' +
-      it.n + '</span><span class="dzh"></span><span class="dipa"></span><div class="gridwrap">' +
-      gridSVG(gw, L.nb, L.cell, null, null, false, false, null, lm.sp) + '</div><span class="dhint"></span></div>';
-    return '<div class="row land drow" style="grid-template-columns:' + cols + '"><span class="dno">' +
-      it.n + '</span><span class="dzh">' + (it.zh || '') + '</span><span class="dipa">/' + (it.ipa || '') +
-      '/</span><div class="gridwrap">' + gridSVG(gw, L.nb, L.cell, null, null, false, false, null, lm.sp) + '</div><span class="dhint">' +
-      L.hints[i] + '</span></div>';
-  }).join('');
-  return '<div class="page land">' + headHTML('默写练习', '看中文写英文，写完再看右边的重点音标<br>写不出来的先空着，最后再对照课本补') +
-    body + '<div class="foot"><span>共 ' + rows.length + ' 行</span><span>得分 ______ / ' + rows.length + '</span></div></div>';
+  return '<div class="page land">' + headHTML('默写练习', '看中文写英文，写完对照右边的重点音标') +
+    dicRowsHTML(rows, L, true) +
+    '<div class="foot"><span>共 ' + rows.length + ' 行</span><span>得分 ______ / ' + rows.length + '</span></div></div>';
 }
 
 /* ===== 句子模式：整句书写线（示例句 + 空白四线格） ===== */
 const SENT = {
   FS: 3.6 / 0.498, /* 句子字号：x 高 3.6mm（比原来大一档）、四线三格总高 9mm，适合儿童手写 */
   SP: 3.3, NO_W: 9, /* 四线格线距（mm）；格高 11.1 = 顶空1.2 + 3.3×3（sentSVG）、句号栏宽（mm） */
-  GAP_EX: 3, GAP_BLK: 6, HEAD: 15, FOOT: 7
+  GAP_EX: 3, GAP_BLK: 6, HEAD: 11, FOOT: 7
 };
 function esc(s){ return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 /* ===== 句子翻译：内置常见儿童句库（精确匹配）；输入行自带中文时以手输为准 ===== */
@@ -830,13 +842,13 @@ function mixedChunks(itemsIn, land, leftMm){
   if (cur.length) chunks.push(cur);
   return { chunks: chunks, gridW: gridW };
 }
-function mixedPage(blocks, land, L, lm, gridW, leftMm){
+function mixedPage(blocks, land, L, lm, gridW, leftMm, extra){
   const body = blocks.map(b => b.t === 'w'
     ? wordRowHTML(Object.assign(lookup(b.w), { n: b.n }), L, land, lm)
     : sentBlockHTML(b, gridW, leftMm)).join('');
   return '<div class="page' + (land ? ' land' : '') + '">' +
-    headHTML('抄写练习', '单词照四线三格抄，句子照浅色例句抄<br>注意大写和标点，写完一句读一遍') +
-    body + '<div class="foot"><span>本页 ' + blocks.length + ' 项</span><span>小朋友工具箱 · 四线三格</span></div></div>';
+    headHTML('抄写练习', '单词照四线三格抄，句子照浅色例句抄') +
+    body + (extra || '') + '<div class="foot"><span>本页 ' + blocks.length + ' 项</span><span>小朋友工具箱 · 四线三格</span></div></div>';
 }
 function renderMixed(itemsIn){
   const pages = document.getElementById('pages');
@@ -848,12 +860,27 @@ function renderMixed(itemsIn){
   const lm = (hasW && land) ? landMetrics(wordItems) : null;
   const sentLeft = L ? L.left : SENT.NO_W;
   const r = mixedChunks(itemsIn, land, sentLeft);
-  let html = '';
-  r.chunks.forEach(chunk => {
-    html += '<div class="page-slot"><div class="scaler">' + mixedPage(chunk, land, L, lm, r.gridW, sentLeft) + '</div></div>';
-  });
-  /* 默写照旧：单词行集中在抄写页之后（看中文写英文），行号与抄写页的单词行一致；可关 */
+  /* 最后一页抄写放得下就把默写接同一页（窄页头 + 默写行按词数算），省一张纸；
+     放不下才另起一页（大输入不受影响） */
+  let mergeAt = -1, drows = null;
   if (hasW && dicOn){
+    const availH = (land ? LAND.PAGE_H : 297) - 9 - 8 - (land ? LAND.HEAD_H : SENT.HEAD) - (land ? LAND.FOOT_GAP : SENT.FOOT);
+    const rowHH = land ? LAND.ROW_H : 13.1;
+    const dictH = wordItems.length * rowHH + 9;
+    const last = r.chunks[r.chunks.length - 1];
+    const lastUsed = last.reduce(function (s, b){ return s + b.h; }, 0);
+    if (lastUsed + dictH <= availH){
+      mergeAt = r.chunks.length - 1;
+      drows = wordItems.map(function (it, i){ return Object.assign({}, it, { n: i + 1 }); });
+    }
+  }
+  let html = '';
+  r.chunks.forEach((chunk, ci) => {
+    const extra = ci === mergeAt ? DIC_SUB + dicRowsHTML(drows, L, land) : '';
+    html += '<div class="page-slot"><div class="scaler">' + mixedPage(chunk, land, L, lm, r.gridW, sentLeft, extra) + '</div></div>';
+  });
+  /* 没合并时默写另起页：单词行集中在抄写页之后（看中文写英文），行号与抄写页的单词行一致；可关 */
+  if (hasW && dicOn && mergeAt < 0){
     const per = land ? LAND.ROWS : ROWS;
     for (let i = 0; i < wordItems.length; i += per){
       const rows = wordItems.slice(i, i + per).map((it, k) => Object.assign({}, it, { n: i + k + 1 }));
@@ -922,14 +949,27 @@ function render(){
   for (let i = 0; i < items.length; i += per) chunks.push(items.slice(i, i + per));
   if (!chunks.length) chunks.push([]);
 
+  /* 单页且默写同页放得下：不垫空白行，抄写后接默写行，省一张纸 */
+  let mergeAt = -1;
+  if (dicOn && chunks.length === 1){
+    const availH = (land ? LAND.PAGE_H : 297) - 9 - 8 - (land ? LAND.HEAD_H : SENT.HEAD) - (land ? LAND.FOOT_GAP : SENT.FOOT);
+    const rowHH = land ? LAND.ROW_H : 13.1;
+    if (items.length * rowHH * 2 + 9 <= availH) mergeAt = 0;
+  }
   let html = '';
-  chunks.forEach(chunk => {
+  chunks.forEach((chunk, ci) => {
     const rows = chunk.map((it, i) => Object.assign({}, it, { n: i + 1 }));
-    while (rows.length < per) rows.push({ n: rows.length + 1, blank: true });
+    let extra = '';
+    if (ci === mergeAt){
+      const Ld = land ? chooseLayoutLand(rows) : chooseLayout(rows);
+      extra = DIC_SUB + dicRowsHTML(rows, Ld, land);
+    } else {
+      while (rows.length < per) rows.push({ n: rows.length + 1, blank: true });
+    }
     const L = land ? chooseLayoutLand(rows) : chooseLayout(rows);
-    html += '<div class="page-slot"><div class="scaler">' + (land ? page1Land(rows, L) : page1(rows, L)) + '</div></div>';
-    /* 默写页可选：一、二年级只要求认读，关掉就只出抄写页 */
-    if (dicOn) html += '<div class="page-slot"><div class="scaler">' + (land ? page2Land(rows, L) : page2(rows, L)) + '</div></div>';
+    html += '<div class="page-slot"><div class="scaler">' + (land ? page1Land(rows, L, extra) : page1(rows, L, extra)) + '</div></div>';
+    /* 默写页可选：合并同页时不再另加；一、二年级只要求认读，关掉就只出抄写页 */
+    if (dicOn && ci !== mergeAt) html += '<div class="page-slot"><div class="scaler">' + (land ? page2Land(rows, L) : page2(rows, L)) + '</div></div>';
   });
   pages.innerHTML = html;
   fit();
