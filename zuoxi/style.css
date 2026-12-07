@@ -124,19 +124,27 @@ table.zt{border-collapse:collapse;width:100%;table-layout:fixed}
   .zlegend{gap:2.5mm}
 }
 
-/* 七天横版：屏幕藏，打印勾了才出（@page 横版靠 #pagesize 重写） */
-.zsheet.all7,.sheet-wrap.wrap-all7{display:none}
+/* 七天横版：选「横向宽版」后屏幕直接显示横版预览（所见即所打）；
+   @page 横版靠 #pagesize 重写。宽屏按 297mm 排版，打印压到 277mm 一页放下 */
+.zsheet.all7{width:297mm}
+body:not(.print7) .sheet-wrap.wrap-all7{display:none}
+body.print7 .sheet-wrap:not(.wrap-all7){display:none}
 
 @media print{
   body.print7 .zsheet:not(.all7){display:none !important}
   body.print7 .sheet-wrap.wrap-all7{display:block}
   .zsheet.all7{display:block;width:277mm;min-height:0}
+  /* 横版压进一张 A4 横向：行高压到最小 */
+  .zsheet.all7 .ztitle{font-size:14pt;margin:0 0 2mm}
+  .zsheet.all7 .zmeta{font-size:8pt;margin-bottom:2mm}
+  .zsheet.all7 .zt th,.zsheet.all7 .zt td{padding:2px 4px;font-size:7.5pt;line-height:1.3}
+  .zsheet.all7 .zt td.act{height:5.5mm}   /* 行高 9mm 会把横版顶成两页 */
   html,body{background:#fff !important;color:#000 !important}
   .bar,.panel,.site-foot,.no-print{display:none !important}
   .layout{display:block}
   .stage{padding:0;display:block}
   .sheets{display:block}
-  .sheet-wrap{width:auto;height:auto !important;overflow:visible}
+  .sheet-wrap{width:auto !important;height:auto !important;overflow:visible}
   .zsheet{width:auto;min-height:0;box-shadow:none;padding:0;margin:0;transform:none;
     break-inside:avoid;page-break-inside:avoid;break-after:page;page-break-after:always}
   .zsheet:last-child{break-after:auto;page-break-after:auto}

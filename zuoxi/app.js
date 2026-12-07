@@ -290,13 +290,16 @@
     var stage = $('#sheets');
     var w = stage.clientWidth;
     if (!w) return;
-    /* 窄屏不缩放（CSS 里改成横向滑动的可读宽表），宽屏才按容器缩 */
+    /* 窄屏不缩放（CSS 里改成横向滑动的可读宽表），宽屏才按容器缩；
+       每张表按自己的宽度算（横版 297mm 比竖版 210mm 宽） */
     var narrow = !!(window.matchMedia && window.matchMedia('(max-width:900px)').matches);
-    var s = narrow ? 1 : Math.min(1, (w - 8) / 794);   /* 210mm ≈ 794px */
-    document.documentElement.style.setProperty('--fit', String(Math.round(s * 1000) / 1000));
     Array.prototype.forEach.call(document.querySelectorAll('.sheet-wrap'), function (wr) {
       var sh = wr.firstChild;
       if (!sh) return;
+      var s = narrow ? 1 : Math.min(1, (w - 8) / (sh.offsetWidth || 794));
+      wr.style.setProperty('--fit', String(Math.round(s * 1000) / 1000));
+      /* 宽度按每张表自己的纸宽（竖 210mm / 横 297mm）；窄屏交回 CSS 横滑 */
+      wr.style.width = narrow ? '' : Math.ceil(sh.offsetWidth * s) + 'px';
       wr.style.height = narrow ? '' : Math.ceil(sh.offsetHeight * s) + 'px';
     });
   }
@@ -330,7 +333,7 @@
         ['' + cfg.grade + ' 年级', '早上 ' + cfg.wkStart + ' 开始', '就寝 ' + fmtMin(bed)], step));
     }
     /* 七天一张横版：屏幕上藏着，打印勾了「七天横版」才露出来 */
-    put(buildSheet('a', [0, 1, 2, 3, 4, 5, 6], Math.min(dstart, wstart), bed, ivs,
+    put(buildSheet('a', [0, 1, 2, 3, 4, 5, 6], cfg.wide7 ? floor30(8 * 60) : Math.min(dstart, wstart), bed, ivs,
       '放学后作息表（周一 ~ 周日）', metaW, step, 'all7'));
     document.body.classList.toggle('print7', !!cfg.wide7);
     var pg = $('#pagesize');
