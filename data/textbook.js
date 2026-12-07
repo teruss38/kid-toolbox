@@ -9605,4 +9605,2224 @@ window.TEXTBOOKS = [
       }
     ]
   }
+,
+  {
+    "id": "hj-sz-6a",
+    "grade": 6,
+    "term": "上",
+    "publisher": "沪教版（深圳）",
+    "group": "学校教材",
+    "name": "沪教版（深圳）六年级上册",
+    "note": "6个单元·93个词条（含短语及1个句子条目I'm so excited!）。依据2026年9月起深圳全域启用的沪教牛津新版教材（单元标题为疑问句主题式，非旧版Module分组）整理：主词表来源为英语朗读宝/粟氧教育2026沪教版（深圳）六年级上册逐单元单词表（yy.suyang123.com 与 yyld.51jiaoxi.com，同一运营方，计为一个来源），并与21世纪教育网『沪教版（深圳1-6年级）（新教材）』课件学案、预课英语公众号『牛津英语新六上趣味记单词』系列、搜文档《2026-2027学年沪教版（新教材）英语六年级上册每课知识点清单》互核单元标题与词条，均一致。旧版词表（Unit 1 month/cute、Unit 3 healthy 等九/十单元制）已按约束排除。中文释义按来源原文；音标按标准英式词典规范化并补重音符（来源站个别音标有笔误如 spiːd、sel、skiː）；例句为自拟六年级水平简单句（5-10词）。拿不准的点：①来源页出版社栏误标『辽沈用』且页面SEO简介混入旧版单元内容（growing up/animals in danger/e-friends），词条部分经独立来源核对后采用；②U6学案另列 along/important/reason/population/famous 为核心词汇，但主词表U6未收，疑为阅读课拓展词非Word list要求词，未收录；③U5末尾『push down』依来源保留，是否属Word list存疑；④U1『I'm so excited!』为来源词表中的句子条目，依来源保留。按公开教辅整理，和课本有出入以课本为准；例句自拟。",
+    "units": [
+      {
+        "no": 1,
+        "title": "Why do people move to new places?",
+        "cn": "人们为什么搬到新地方？",
+        "words": [
+          {
+            "w": "meet the neighbours",
+            "zh": "结识邻居",
+            "ipa": "miːt ðə ˈneɪbəz",
+            "pos": "短语",
+            "en": "We met the neighbours on our first day.",
+            "cn": "我们在第一天就结识了邻居。",
+            "syl": ""
+          },
+          {
+            "w": "make new friends",
+            "zh": "交新朋友",
+            "ipa": "meɪk njuː frendz",
+            "pos": "短语",
+            "en": "I want to make new friends at school.",
+            "cn": "我想在学校交新朋友。",
+            "syl": ""
+          },
+          {
+            "w": "go ice skating",
+            "zh": "去滑冰",
+            "ipa": "ɡəʊ aɪs ˈskeɪtɪŋ",
+            "pos": "短语",
+            "en": "Let's go ice skating this winter.",
+            "cn": "今年冬天我们去滑冰吧。",
+            "syl": ""
+          },
+          {
+            "w": "throw snowballs",
+            "zh": "扔雪球",
+            "ipa": "θrəʊ ˈsnəʊbɔːlz",
+            "pos": "短语",
+            "en": "The children like to throw snowballs.",
+            "cn": "孩子们喜欢扔雪球。",
+            "syl": ""
+          },
+          {
+            "w": "ago",
+            "zh": "以前",
+            "ipa": "əˈɡəʊ",
+            "pos": "副词",
+            "en": "I moved here two years ago.",
+            "cn": "我两年前搬到这里。",
+            "syl": "a·go"
+          },
+          {
+            "w": "postcard",
+            "zh": "明信片",
+            "ipa": "ˈpəʊstkɑːd",
+            "pos": "名词",
+            "en": "I sent a postcard to my grandma.",
+            "cn": "我给奶奶寄了一张明信片。",
+            "syl": "post·card"
+          },
+          {
+            "w": "lonely",
+            "zh": "孤独的",
+            "ipa": "ˈləʊnli",
+            "pos": "形容词",
+            "en": "I feel lonely in the new city.",
+            "cn": "在新城市我感到孤独。",
+            "syl": "lone·ly"
+          },
+          {
+            "w": "miss",
+            "zh": "想念",
+            "ipa": "mɪs",
+            "pos": "动词",
+            "en": "I miss my old friends very much.",
+            "cn": "我很想念我的老朋友。",
+            "syl": ""
+          },
+          {
+            "w": "PS",
+            "zh": "附言",
+            "ipa": "ˌpiː ˈes",
+            "pos": "名词",
+            "en": "Dad added a PS to his letter.",
+            "cn": "爸爸在信末加了附言。",
+            "syl": ""
+          },
+          {
+            "w": "homeless",
+            "zh": "无家可归的",
+            "ipa": "ˈhəʊmləs",
+            "pos": "形容词",
+            "en": "The homeless man needs our help.",
+            "cn": "那位无家可归的人需要我们的帮助。",
+            "syl": "home·less"
+          },
+          {
+            "w": "ski",
+            "zh": "滑雪",
+            "ipa": "skiː",
+            "pos": "动词/名词",
+            "en": "We can ski on the big hill.",
+            "cn": "我们可以在大山上滑雪。",
+            "syl": ""
+          },
+          {
+            "w": "raise money",
+            "zh": "募捐钱",
+            "ipa": "reɪz ˈmʌni",
+            "pos": "短语",
+            "en": "Students raise money for the sick kids.",
+            "cn": "学生们为生病的孩子募捐。",
+            "syl": ""
+          },
+          {
+            "w": "I'm so excited!",
+            "zh": "我太激动了！",
+            "ipa": "aɪm səʊ ɪkˈsaɪtɪd",
+            "pos": "句子",
+            "en": "I'm so excited about the trip!",
+            "cn": "我对这次旅行太激动了！",
+            "syl": "ex·cit·ed"
+          }
+        ]
+      },
+      {
+        "no": 2,
+        "title": "Why do we make art?",
+        "cn": "我们为什么创作艺术？",
+        "words": [
+          {
+            "w": "ink painting",
+            "zh": "水墨画",
+            "ipa": "ˈɪŋk ˈpeɪntɪŋ",
+            "pos": "短语",
+            "en": "My grandpa likes ink painting.",
+            "cn": "我爷爷喜欢水墨画。",
+            "syl": "paint·ing"
+          },
+          {
+            "w": "oil painting",
+            "zh": "油画",
+            "ipa": "ˈɔɪl ˈpeɪntɪŋ",
+            "pos": "短语",
+            "en": "She is painting an oil painting.",
+            "cn": "她正在画一幅油画。",
+            "syl": "paint·ing"
+          },
+          {
+            "w": "artist",
+            "zh": "艺术家",
+            "ipa": "ˈɑːtɪst",
+            "pos": "名词",
+            "en": "The artist draws beautiful pictures.",
+            "cn": "这位艺术家画很漂亮。",
+            "syl": "art·ist"
+          },
+          {
+            "w": "paintbrush",
+            "zh": "画笔",
+            "ipa": "ˈpeɪntbrʌʃ",
+            "pos": "名词",
+            "en": "I need a big paintbrush.",
+            "cn": "我需要一支大画笔。",
+            "syl": "paint·brush"
+          },
+          {
+            "w": "powerful",
+            "zh": "有力量的",
+            "ipa": "ˈpaʊəfl",
+            "pos": "形容词",
+            "en": "Art can be very powerful.",
+            "cn": "艺术可以很有力量。",
+            "syl": "pow·er·ful"
+          },
+          {
+            "w": "express",
+            "zh": "表达",
+            "ipa": "ɪkˈspres",
+            "pos": "动词",
+            "en": "Pictures help us express our feelings.",
+            "cn": "图画帮助我们表达情感。",
+            "syl": "ex·press"
+          },
+          {
+            "w": "painter",
+            "zh": "画家",
+            "ipa": "ˈpeɪntə(r)",
+            "pos": "名词",
+            "en": "The painter works in the garden.",
+            "cn": "这位画家在花园里作画。",
+            "syl": "paint·er"
+          },
+          {
+            "w": "own",
+            "zh": "自己的",
+            "ipa": "əʊn",
+            "pos": "形容词",
+            "en": "Everyone has their own favourite colour.",
+            "cn": "每个人都有自己最喜欢的颜色。",
+            "syl": ""
+          },
+          {
+            "w": "anyone",
+            "zh": "任何人",
+            "ipa": "ˈeniwʌn",
+            "pos": "代词",
+            "en": "Anyone can enjoy great art.",
+            "cn": "任何人都能欣赏伟大的艺术。",
+            "syl": "an·y·one"
+          },
+          {
+            "w": "share",
+            "zh": "分享",
+            "ipa": "ʃeə(r)",
+            "pos": "动词",
+            "en": "I share my drawings with friends.",
+            "cn": "我和朋友们分享我的画。",
+            "syl": ""
+          },
+          {
+            "w": "touch one's heart",
+            "zh": "打动某人的心",
+            "ipa": "tʌtʃ wʌnz hɑːt",
+            "pos": "短语",
+            "en": "Her song touched many people's hearts.",
+            "cn": "她的歌打动了许多人的心。",
+            "syl": ""
+          },
+          {
+            "w": "show one's feelings",
+            "zh": "表现某人的情感",
+            "ipa": "ʃəʊ wʌnz ˈfiːlɪŋz",
+            "pos": "短语",
+            "en": "Art can show our true feelings.",
+            "cn": "艺术能展现我们真实的情感。",
+            "syl": "feel·ings"
+          },
+          {
+            "w": "be famous for",
+            "zh": "因……而出名",
+            "ipa": "biː ˈfeɪməs fɔː(r)",
+            "pos": "短语",
+            "en": "Hangzhou is famous for the West Lake.",
+            "cn": "杭州因西湖而闻名。",
+            "syl": "fa·mous"
+          }
+        ]
+      },
+      {
+        "no": 3,
+        "title": "How should we protect ourselves?",
+        "cn": "我们该如何保护自己？",
+        "words": [
+          {
+            "w": "protect",
+            "zh": "保护",
+            "ipa": "prəˈtekt",
+            "pos": "动词",
+            "en": "Helmets protect our heads well.",
+            "cn": "头盔很好地保护我们的头。",
+            "syl": "pro·tect"
+          },
+          {
+            "w": "warm up",
+            "zh": "热身",
+            "ipa": "wɔːm ʌp",
+            "pos": "短语",
+            "en": "We warm up before running.",
+            "cn": "跑步前我们要热身。",
+            "syl": ""
+          },
+          {
+            "w": "get hurt",
+            "zh": "受伤",
+            "ipa": "ɡet hɜːt",
+            "pos": "短语",
+            "en": "Wear pads so you don't get hurt.",
+            "cn": "戴上护垫你就不会受伤。",
+            "syl": ""
+          },
+          {
+            "w": "call for help",
+            "zh": "呼叫救援",
+            "ipa": "kɔːl fɔː(r) help",
+            "pos": "短语",
+            "en": "If in danger, call for help.",
+            "cn": "遇到危险就呼救。",
+            "syl": ""
+          },
+          {
+            "w": "break",
+            "zh": "（使）破，裂，碎",
+            "ipa": "breɪk",
+            "pos": "动词",
+            "en": "Be careful not to break the glass.",
+            "cn": "小心别把玻璃打碎了。",
+            "syl": ""
+          },
+          {
+            "w": "arm",
+            "zh": "手臂",
+            "ipa": "ɑːm",
+            "pos": "名词",
+            "en": "He hurt his left arm playing.",
+            "cn": "他玩耍时伤了左臂。",
+            "syl": ""
+          },
+          {
+            "w": "skatepark",
+            "zh": "滑板运动场",
+            "ipa": "ˈskeɪtpɑːk",
+            "pos": "名词",
+            "en": "We ride bikes at the skatepark.",
+            "cn": "我们在滑板场骑车。",
+            "syl": "skate·park"
+          },
+          {
+            "w": "luckily",
+            "zh": "幸好",
+            "ipa": "ˈlʌkɪli",
+            "pos": "副词",
+            "en": "Luckily, no one was hurt.",
+            "cn": "幸好没有人受伤。",
+            "syl": "luck·i·ly"
+          },
+          {
+            "w": "helmet",
+            "zh": "头盔",
+            "ipa": "ˈhelmɪt",
+            "pos": "名词",
+            "en": "Always wear a helmet when skating.",
+            "cn": "滑冰时一定戴头盔。",
+            "syl": "hel·met"
+          },
+          {
+            "w": "pad",
+            "zh": "防护垫",
+            "ipa": "pæd",
+            "pos": "名词",
+            "en": "Knee pads keep you safe.",
+            "cn": "护膝保护你的安全。",
+            "syl": ""
+          },
+          {
+            "w": "call an ambulance",
+            "zh": "叫救护车",
+            "ipa": "kɔːl ən ˈæmbjələns",
+            "pos": "短语",
+            "en": "Call an ambulance if he is badly hurt.",
+            "cn": "如果他伤得很重就叫救护车。",
+            "syl": "am·bu·lance"
+          },
+          {
+            "w": "check injuries",
+            "zh": "检查受伤情况",
+            "ipa": "tʃek ˈɪndʒəriz",
+            "pos": "短语",
+            "en": "The doctor checked his injuries carefully.",
+            "cn": "医生仔细检查了他的伤。",
+            "syl": "in·ju·ries"
+          },
+          {
+            "w": "emergency worker",
+            "zh": "应急工作人员",
+            "ipa": "ɪˈmɜːdʒənsi ˈwɜːkə(r)",
+            "pos": "短语",
+            "en": "Firefighters are emergency workers.",
+            "cn": "消防员是应急工作人员。",
+            "syl": "e·mer·gen·cy work·er"
+          },
+          {
+            "w": "X-ray",
+            "zh": "X光检查",
+            "ipa": "ˈeks reɪ",
+            "pos": "名词",
+            "en": "The doctor took an X-ray of my arm.",
+            "cn": "医生给我的手臂拍了X光。",
+            "syl": ""
+          },
+          {
+            "w": "choose",
+            "zh": "选择",
+            "ipa": "tʃuːz",
+            "pos": "动词",
+            "en": "Choose the safe way home.",
+            "cn": "选择安全的路回家。",
+            "syl": ""
+          },
+          {
+            "w": "lost",
+            "zh": "迷路的",
+            "ipa": "lɒst",
+            "pos": "形容词",
+            "en": "The lost dog found its way home.",
+            "cn": "迷路的狗找到了回家的路。",
+            "syl": ""
+          }
+        ]
+      },
+      {
+        "no": 4,
+        "title": "What makes things move?",
+        "cn": "什么让物体运动？",
+        "words": [
+          {
+            "w": "push",
+            "zh": "推",
+            "ipa": "pʊʃ",
+            "pos": "动词",
+            "en": "Push the door to open it.",
+            "cn": "推门就能打开。",
+            "syl": ""
+          },
+          {
+            "w": "pull",
+            "zh": "拉",
+            "ipa": "pʊl",
+            "pos": "动词",
+            "en": "Pull the rope to move the box.",
+            "cn": "拉动绳子移动箱子。",
+            "syl": ""
+          },
+          {
+            "w": "heavy",
+            "zh": "重的",
+            "ipa": "ˈhevi",
+            "pos": "形容词",
+            "en": "This box is very heavy.",
+            "cn": "这个箱子很重。",
+            "syl": "hev·y"
+          },
+          {
+            "w": "light",
+            "zh": "轻的",
+            "ipa": "laɪt",
+            "pos": "形容词",
+            "en": "The bag is light and small.",
+            "cn": "这个包又轻又小。",
+            "syl": ""
+          },
+          {
+            "w": "easy",
+            "zh": "容易的",
+            "ipa": "ˈiːzi",
+            "pos": "形容词",
+            "en": "This game is easy for me.",
+            "cn": "这个游戏对我来说很容易。",
+            "syl": "ea·sy"
+          },
+          {
+            "w": "difficult",
+            "zh": "难的",
+            "ipa": "ˈdɪfɪkəlt",
+            "pos": "形容词",
+            "en": "The puzzle is not difficult.",
+            "cn": "这个谜题不难。",
+            "syl": "dif·fi·cult"
+          },
+          {
+            "w": "win",
+            "zh": "获胜",
+            "ipa": "wɪn",
+            "pos": "动词",
+            "en": "Our team wants to win the game.",
+            "cn": "我们队想赢得比赛。",
+            "syl": ""
+          },
+          {
+            "w": "force",
+            "zh": "力",
+            "ipa": "fɔːs",
+            "pos": "名词",
+            "en": "You need more force to move it.",
+            "cn": "你需要更大的力气移动它。",
+            "syl": ""
+          },
+          {
+            "w": "movement",
+            "zh": "移动",
+            "ipa": "ˈmuːvmənt",
+            "pos": "名词",
+            "en": "Slow movement helps the turtle.",
+            "cn": "缓慢的移动适合乌龟。",
+            "syl": "move·ment"
+          },
+          {
+            "w": "towards",
+            "zh": "向；朝",
+            "ipa": "təˈwɔːdz",
+            "pos": "介词",
+            "en": "He walked towards the big gate.",
+            "cn": "他朝大门走去。",
+            "syl": "to·wards"
+          },
+          {
+            "w": "cause",
+            "zh": "起因；引起",
+            "ipa": "kɔːz",
+            "pos": "名词/动词",
+            "en": "What causes the ball to move?",
+            "cn": "什么导致球运动？",
+            "syl": ""
+          },
+          {
+            "w": "speed",
+            "zh": "速度",
+            "ipa": "spiːd",
+            "pos": "名词",
+            "en": "The car moves at high speed.",
+            "cn": "这辆车高速行驶。",
+            "syl": ""
+          },
+          {
+            "w": "tortoise",
+            "zh": "陆龟；龟",
+            "ipa": "ˈtɔːtəs",
+            "pos": "名词",
+            "en": "The tortoise moves very slowly.",
+            "cn": "这只乌龟爬得很慢。",
+            "syl": "tor·toise"
+          },
+          {
+            "w": "yourself",
+            "zh": "你自己",
+            "ipa": "jɔːˈself",
+            "pos": "代词",
+            "en": "You can test it yourself.",
+            "cn": "你可以亲自测试它。",
+            "syl": "your·self"
+          }
+        ]
+      },
+      {
+        "no": 5,
+        "title": "How do inventions change our lives?",
+        "cn": "发明如何改变我们的生活？",
+        "words": [
+          {
+            "w": "invention",
+            "zh": "发明",
+            "ipa": "ɪnˈvenʃn",
+            "pos": "名词",
+            "en": "The wheel is a great invention.",
+            "cn": "轮子是一项伟大的发明。",
+            "syl": "in·ven·tion"
+          },
+          {
+            "w": "slide",
+            "zh": "滑梯",
+            "ipa": "slaɪd",
+            "pos": "名词",
+            "en": "Kids love the slide in the park.",
+            "cn": "孩子们喜欢公园里的滑梯。",
+            "syl": ""
+          },
+          {
+            "w": "seesaw",
+            "zh": "跷跷板",
+            "ipa": "ˈsiːsɔː",
+            "pos": "名词",
+            "en": "We play on the seesaw together.",
+            "cn": "我们一起玩跷跷板。",
+            "syl": "see·saw"
+          },
+          {
+            "w": "watch",
+            "zh": "手表",
+            "ipa": "wɒtʃ",
+            "pos": "名词",
+            "en": "My watch says two o'clock.",
+            "cn": "我的手表显示两点钟。",
+            "syl": ""
+          },
+          {
+            "w": "lever",
+            "zh": "杠杆",
+            "ipa": "ˈliːvə(r)",
+            "pos": "名词",
+            "en": "The lever helps me lift the box.",
+            "cn": "杠杆帮我抬起箱子。",
+            "syl": "lev·er"
+          },
+          {
+            "w": "wheel",
+            "zh": "轮子",
+            "ipa": "wiːl",
+            "pos": "名词",
+            "en": "Buses have four big wheels.",
+            "cn": "公共汽车有四个大轮子。",
+            "syl": ""
+          },
+          {
+            "w": "simple",
+            "zh": "简单的",
+            "ipa": "ˈsɪmpl",
+            "pos": "形容词",
+            "en": "The machine is simple to use.",
+            "cn": "这台机器操作简单。",
+            "syl": "sim·ple"
+          },
+          {
+            "w": "machine",
+            "zh": "机器",
+            "ipa": "məˈʃiːn",
+            "pos": "名词",
+            "en": "This machine can move heavy things.",
+            "cn": "这台机器能移动重物。",
+            "syl": "ma·chine"
+          },
+          {
+            "w": "basic",
+            "zh": "基本的；基础的",
+            "ipa": "ˈbeɪsɪk",
+            "pos": "形容词",
+            "en": "The wheel is a basic machine part.",
+            "cn": "轮子是基本的机器部件。",
+            "syl": "ba·sic"
+          },
+          {
+            "w": "everyday",
+            "zh": "每天的",
+            "ipa": "ˈevrideɪ",
+            "pos": "形容词",
+            "en": "These are everyday inventions.",
+            "cn": "这些都是日常发明。",
+            "syl": "ev·ery·day"
+          },
+          {
+            "w": "playground",
+            "zh": "游乐场",
+            "ipa": "ˈpleɪɡraʊnd",
+            "pos": "名词",
+            "en": "The seesaw is on the playground.",
+            "cn": "跷跷板在游乐场里。",
+            "syl": "play·ground"
+          },
+          {
+            "w": "point",
+            "zh": "尖端；点",
+            "ipa": "pɔɪnt",
+            "pos": "名词",
+            "en": "Be careful of the point of the nail.",
+            "cn": "小心钉子的尖端。",
+            "syl": ""
+          },
+          {
+            "w": "truck",
+            "zh": "卡车",
+            "ipa": "trʌk",
+            "pos": "名词",
+            "en": "The truck carries heavy stones.",
+            "cn": "卡车运送沉重的石头。",
+            "syl": ""
+          },
+          {
+            "w": "inside",
+            "zh": "在……里",
+            "ipa": "ˌɪnˈsaɪd",
+            "pos": "介词/副词",
+            "en": "The ball rolled inside the house.",
+            "cn": "球滚到了屋子里面。",
+            "syl": "in·side"
+          },
+          {
+            "w": "tiny",
+            "zh": "极小的",
+            "ipa": "ˈtaɪni",
+            "pos": "形容词",
+            "en": "A tiny wheel can move a cart.",
+            "cn": "小轮子也能推动手推车。",
+            "syl": "ti·ny"
+          },
+          {
+            "w": "ramp",
+            "zh": "斜坡；坡道",
+            "ipa": "ræmp",
+            "pos": "名词",
+            "en": "Wheelchairs use ramps to enter buildings.",
+            "cn": "轮椅借助坡道进入大楼。",
+            "syl": ""
+          },
+          {
+            "w": "wheelchair",
+            "zh": "轮椅",
+            "ipa": "ˈwiːltʃeə(r)",
+            "pos": "名词",
+            "en": "The ramp is for wheelchairs.",
+            "cn": "这个坡道是给轮椅用的。",
+            "syl": "wheel·chair"
+          },
+          {
+            "w": "hill",
+            "zh": "山丘；小山",
+            "ipa": "hɪl",
+            "pos": "名词",
+            "en": "Hills are like ramps in nature.",
+            "cn": "山丘就像大自然中的坡道。",
+            "syl": ""
+          },
+          {
+            "w": "nature",
+            "zh": "自然界；大自然",
+            "ipa": "ˈneɪtʃə(r)",
+            "pos": "名词",
+            "en": "We can learn many things from nature.",
+            "cn": "我们能从大自然学到很多。",
+            "syl": "na·ture"
+          },
+          {
+            "w": "board",
+            "zh": "木板",
+            "ipa": "bɔːd",
+            "pos": "名词",
+            "en": "They built the tree house with boards.",
+            "cn": "他们用木板搭了树屋。",
+            "syl": ""
+          },
+          {
+            "w": "push down",
+            "zh": "向下按压",
+            "ipa": "pʊʃ daʊn",
+            "pos": "短语",
+            "en": "Push down the handle to start it.",
+            "cn": "向下按压手柄启动它。",
+            "syl": ""
+          }
+        ]
+      },
+      {
+        "no": 6,
+        "title": "What is a city?",
+        "cn": "城市是什么？",
+        "words": [
+          {
+            "w": "shopping centre",
+            "zh": "购物中心",
+            "ipa": "ˈʃɒpɪŋ ˈsentə(r)",
+            "pos": "短语",
+            "en": "There is a big shopping centre near home.",
+            "cn": "我家附近有个大购物中心。",
+            "syl": "shop·ping cen·tre"
+          },
+          {
+            "w": "art gallery",
+            "zh": "美术馆",
+            "ipa": "ɑːt ˈɡæləri",
+            "pos": "短语",
+            "en": "We visited the art gallery on Sunday.",
+            "cn": "我们周日参观了美术馆。",
+            "syl": "gal·le·ry"
+          },
+          {
+            "w": "amusement park",
+            "zh": "游乐园",
+            "ipa": "əˈmjuːzmənt pɑːk",
+            "pos": "短语",
+            "en": "The amusement park opens at nine.",
+            "cn": "游乐园九点开门。",
+            "syl": "a·muse·ment"
+          },
+          {
+            "w": "historic building",
+            "zh": "历史建筑",
+            "ipa": "hɪˈstɒrɪk ˈbɪldɪŋ",
+            "pos": "短语",
+            "en": "This historic building is very old.",
+            "cn": "这座历史建筑很古老。",
+            "syl": "his·tor·ic build·ing"
+          },
+          {
+            "w": "modern building",
+            "zh": "现代建筑",
+            "ipa": "ˈmɒdn ˈbɪldɪŋ",
+            "pos": "短语",
+            "en": "The city has many modern buildings.",
+            "cn": "这座城市有许多现代建筑。",
+            "syl": "mod·ern build·ing"
+          },
+          {
+            "w": "snapshot",
+            "zh": "快照；简介",
+            "ipa": "ˈsnæpʃɒt",
+            "pos": "名词",
+            "en": "I took a snapshot of the tower.",
+            "cn": "我给那座塔拍了张快照。",
+            "syl": "snap·shot"
+          },
+          {
+            "w": "nobody",
+            "zh": "无人",
+            "ipa": "ˈnəʊbədi",
+            "pos": "代词",
+            "en": "Nobody knows the answer to this.",
+            "cn": "没人知道这个问题的答案。",
+            "syl": "no·bo·dy"
+          },
+          {
+            "w": "bored",
+            "zh": "厌倦的",
+            "ipa": "bɔːd",
+            "pos": "形容词",
+            "en": "I never feel bored at home.",
+            "cn": "我在家从不觉得无聊。",
+            "syl": ""
+          },
+          {
+            "w": "emperor",
+            "zh": "皇帝",
+            "ipa": "ˈempərə(r)",
+            "pos": "名词",
+            "en": "The emperor lived in this palace.",
+            "cn": "皇帝曾住在这座宫殿里。",
+            "syl": "em·per·or"
+          },
+          {
+            "w": "once",
+            "zh": "曾经",
+            "ipa": "wʌns",
+            "pos": "副词",
+            "en": "Once there was a king here.",
+            "cn": "从前这里有一位国王。",
+            "syl": ""
+          },
+          {
+            "w": "opera",
+            "zh": "歌剧",
+            "ipa": "ˈɒprə",
+            "pos": "名词",
+            "en": "She likes to sing opera.",
+            "cn": "她喜欢唱歌剧。",
+            "syl": "op·er·a"
+          },
+          {
+            "w": "sell",
+            "zh": "出售",
+            "ipa": "sel",
+            "pos": "动词",
+            "en": "They sell tickets at the gate.",
+            "cn": "他们在门口售票。",
+            "syl": ""
+          },
+          {
+            "w": "a mix of",
+            "zh": "……的混合",
+            "ipa": "ə mɪks əv",
+            "pos": "短语",
+            "en": "The city is a mix of old and new.",
+            "cn": "这座城市新旧交融。",
+            "syl": ""
+          },
+          {
+            "w": "thousands of",
+            "zh": "成千上万的",
+            "ipa": "ˈθaʊzndz əv",
+            "pos": "短语",
+            "en": "Thousands of people visit the city.",
+            "cn": "成千上万的人来这座城市。",
+            "syl": "thou·sands"
+          },
+          {
+            "w": "take a trip",
+            "zh": "去旅行",
+            "ipa": "teɪk ə trɪp",
+            "pos": "短语",
+            "en": "We will take a trip this summer.",
+            "cn": "今年夏天我们要去旅行。",
+            "syl": ""
+          },
+          {
+            "w": "a drop of",
+            "zh": "一滴",
+            "ipa": "ə drɒp əv",
+            "pos": "短语",
+            "en": "Add a drop of water, please.",
+            "cn": "请加一滴水。",
+            "syl": ""
+          }
+        ]
+      }
+    ]
+  }
+,
+  {
+    "id": "hj-sz-6b",
+    "grade": 6,
+    "term": "下",
+    "publisher": "沪教版（深圳）",
+    "group": "学校教材",
+    "name": "沪教版（深圳）六年级下册",
+    "note": "共12个单元、137条词条（含短语）。词表来源：教习网·英语朗读宝『2026沪教版（深圳）六年级下册英语单词表汇总』(https://yyld.51jiaoxi.com/liuxia/hjbsz_danci.html) 与粟氧教育·英语朗读宝各单元单词页 (https://yy.suyang123.com/xiaoxue/liunianji/hjbsz_xiace_words1.html 等，Unit1/5/7/8/10/12已逐单元核对一致)，并以学科网『沪教牛津版（深圳用）六年级下册』资料目录互核单元标题（Unit1 You and me … Unit12 The five peas，新版不再按Module分组）。按公开教辅整理，和课本有出入以课本为准；例句自拟。免责与存疑：①两个词表站点页面『出版社』栏均误标为『上海教育出版社（辽沈用）』，与深圳版标签矛盾，疑为站点模板错误；②两站词条与图片CDN同源，互核独立性有限；③本套单元标题与2015审核旧版（Module 1-4分组）完全相同，未找到2026审定版的独立官方词表可逐词比对，词条大概率沿用旧版，请以2026新课本为准；④Unit1的centimeter为美式拼写（组卷网词表作 centimeter/centimetre 两种拼法并存）；⑤来源音标存在字符缺损（如 tape 误作 tep、sweep 误作 swip），ipa 已按标准英式音标并补重音符修正；⑥单元中文标题为自拟翻译，来源未提供；⑦Unit1 词条『get…in』按『get in』收录；⑧Unit7（6条）、Unit11（5条）词条数明显偏少，可能未覆盖课本Word list全部内容。",
+    "units": [
+      {
+        "no": 1,
+        "title": "You and me",
+        "cn": "你和我",
+        "words": [
+          {
+            "w": "weigh",
+            "zh": "有……重；重",
+            "ipa": "weɪ",
+            "pos": "动词",
+            "en": "I weigh forty-five kilograms now.",
+            "cn": "我现在体重45公斤。",
+            "syl": ""
+          },
+          {
+            "w": "kilogram",
+            "zh": "千克；公斤（缩略形式kg）",
+            "ipa": "ˈkɪləɡræm",
+            "pos": "名词",
+            "en": "A watermelon weighs one kilogram.",
+            "cn": "一个西瓜重一公斤。",
+            "syl": "ki·lo·gram"
+          },
+          {
+            "w": "centimeter",
+            "zh": "厘米（缩略形式cm）",
+            "ipa": "ˈsentɪmiːtə(r)",
+            "pos": "名词",
+            "en": "My ruler is thirty centimeters long.",
+            "cn": "我的尺子长30厘米。",
+            "syl": "cen·ti·me·ter"
+          },
+          {
+            "w": "taller",
+            "zh": "更高的",
+            "ipa": "ˈtɔːlə(r)",
+            "pos": "形容词",
+            "en": "Tom is taller than his brother.",
+            "cn": "汤姆比他哥哥高。",
+            "syl": "tal·ler"
+          },
+          {
+            "w": "fan",
+            "zh": "（足球、电影等）迷；爱好者",
+            "ipa": "fæn",
+            "pos": "名词",
+            "en": "He is a big football fan.",
+            "cn": "他是个超级足球迷。",
+            "syl": ""
+          },
+          {
+            "w": "fantastic",
+            "zh": "极好的",
+            "ipa": "fænˈtæstɪk",
+            "pos": "形容词",
+            "en": "We had a fantastic time at the park.",
+            "cn": "我们在公园玩得很开心。",
+            "syl": "fan·tas·tic"
+          },
+          {
+            "w": "themselves",
+            "zh": "他们自己；她们自己；它们自己",
+            "ipa": "ðəmˈselvz",
+            "pos": "代词",
+            "en": "The children dressed themselves quickly.",
+            "cn": "孩子们很快自己穿好了衣服。",
+            "syl": "them·selves"
+          },
+          {
+            "w": "theatre",
+            "zh": "剧院",
+            "ipa": "ˈθɪətə(r)",
+            "pos": "名词",
+            "en": "We watched a play at the theatre.",
+            "cn": "我们在剧院看了一场戏。",
+            "syl": "the·a·tre"
+          },
+          {
+            "w": "go fishing",
+            "zh": "去钓鱼",
+            "ipa": "ɡəʊ ˈfɪʃɪŋ",
+            "pos": "动词短语",
+            "en": "My dad likes to go fishing on Sundays.",
+            "cn": "我爸爸喜欢周日去钓鱼。",
+            "syl": ""
+          },
+          {
+            "w": "enjoy oneself",
+            "zh": "玩得愉快；得到乐趣",
+            "ipa": "ɪnˈdʒɔɪ wʌnˈself",
+            "pos": "动词短语",
+            "en": "Did you enjoy yourself at the party?",
+            "cn": "你在聚会上玩得开心吗？",
+            "syl": ""
+          },
+          {
+            "w": "get in",
+            "zh": "收割",
+            "ipa": "ɡet ɪn",
+            "pos": "动词短语",
+            "en": "Farmers get in the rice in autumn.",
+            "cn": "农民在秋天收割水稻。",
+            "syl": ""
+          }
+        ]
+      },
+      {
+        "no": 2,
+        "title": "Changes in our lives",
+        "cn": "我们生活的变化",
+        "words": [
+          {
+            "w": "life",
+            "zh": "生活",
+            "ipa": "laɪf",
+            "pos": "名词",
+            "en": "Life in the village is changing fast.",
+            "cn": "村里的生活变化很快。",
+            "syl": ""
+          },
+          {
+            "w": "writer",
+            "zh": "作家",
+            "ipa": "ˈraɪtə(r)",
+            "pos": "名词",
+            "en": "Lu Xun is a famous Chinese writer.",
+            "cn": "鲁迅是著名的中国作家。",
+            "syl": "wri·ter"
+          },
+          {
+            "w": "photographer",
+            "zh": "摄影师",
+            "ipa": "fəˈtɒɡrəfə(r)",
+            "pos": "名词",
+            "en": "The photographer took many beautiful pictures.",
+            "cn": "摄影师拍了许多漂亮的照片。",
+            "syl": "pho·tog·ra·pher"
+          },
+          {
+            "w": "film",
+            "zh": "胶卷",
+            "ipa": "fɪlm",
+            "pos": "名词",
+            "en": "We put the film in the camera.",
+            "cn": "我们把胶卷装进相机。",
+            "syl": ""
+          },
+          {
+            "w": "digital",
+            "zh": "数码的",
+            "ipa": "ˈdɪdʒɪtl",
+            "pos": "形容词",
+            "en": "I took a digital photo of the bird.",
+            "cn": "我给那只鸟拍了张数码照片。",
+            "syl": "di·gi·tal"
+          },
+          {
+            "w": "street cleaner",
+            "zh": "环卫工人",
+            "ipa": "striːt ˈkliːnə(r)",
+            "pos": "名词短语",
+            "en": "The street cleaner gets up early every day.",
+            "cn": "环卫工人每天很早起床。",
+            "syl": ""
+          },
+          {
+            "w": "sweep",
+            "zh": "扫地",
+            "ipa": "swiːp",
+            "pos": "动词",
+            "en": "She sweeps the floor every morning.",
+            "cn": "她每天早上扫地。",
+            "syl": ""
+          },
+          {
+            "w": "broom",
+            "zh": "扫帚",
+            "ipa": "bruːm",
+            "pos": "名词",
+            "en": "The broom is under the door.",
+            "cn": "扫帚在门下面。",
+            "syl": ""
+          },
+          {
+            "w": "drive",
+            "zh": "驾驶",
+            "ipa": "draɪv",
+            "pos": "动词",
+            "en": "My father drives to work every day.",
+            "cn": "我爸爸每天开车上班。",
+            "syl": ""
+          },
+          {
+            "w": "street sweeper",
+            "zh": "扫地车",
+            "ipa": "striːt ˈswiːpə(r)",
+            "pos": "名词短语",
+            "en": "The street sweeper cleans the road.",
+            "cn": "扫地车在清洁马路。",
+            "syl": ""
+          },
+          {
+            "w": "wife",
+            "zh": "妻子",
+            "ipa": "waɪf",
+            "pos": "名词",
+            "en": "His wife is a kind teacher.",
+            "cn": "他的妻子是位善良的老师。",
+            "syl": ""
+          },
+          {
+            "w": "poor",
+            "zh": "贫穷的；差的；次的",
+            "ipa": "pɔː(r)",
+            "pos": "形容词",
+            "en": "He helps poor children in the village.",
+            "cn": "他帮助村里的贫困儿童。",
+            "syl": ""
+          },
+          {
+            "w": "fairy",
+            "zh": "仙子；小精灵",
+            "ipa": "ˈfeəri",
+            "pos": "名词",
+            "en": "The little fairy has magic wings.",
+            "cn": "小仙子有魔法翅膀。",
+            "syl": "fai·ry"
+          },
+          {
+            "w": "wish",
+            "zh": "愿望；祝愿",
+            "ipa": "wɪʃ",
+            "pos": "名词/动词",
+            "en": "I make a wish on my birthday.",
+            "cn": "我生日的时候许愿。",
+            "syl": ""
+          },
+          {
+            "w": "by hand",
+            "zh": "用手",
+            "ipa": "baɪ hænd",
+            "pos": "介词短语",
+            "en": "These shoes are made by hand.",
+            "cn": "这些鞋是手工做的。",
+            "syl": ""
+          },
+          {
+            "w": "right away",
+            "zh": "立即；马上",
+            "ipa": "raɪt əˈweɪ",
+            "pos": "副词短语",
+            "en": "I will do my homework right away.",
+            "cn": "我马上去做作业。",
+            "syl": ""
+          },
+          {
+            "w": "in a short time",
+            "zh": "很快",
+            "ipa": "ɪn ə ʃɔːt taɪm",
+            "pos": "介词短语",
+            "en": "In a short time, he finished the puzzle.",
+            "cn": "很快，他就拼完了拼图。",
+            "syl": ""
+          }
+        ]
+      },
+      {
+        "no": 3,
+        "title": "Our school in the future",
+        "cn": "未来的学校",
+        "words": [
+          {
+            "w": "carry",
+            "zh": "背；提；拿",
+            "ipa": "ˈkæri",
+            "pos": "动词",
+            "en": "Let me carry the heavy bag for you.",
+            "cn": "让我帮你提这个重包。",
+            "syl": "car·ry"
+          },
+          {
+            "w": "online",
+            "zh": "在线地；在线的",
+            "ipa": "ˌɒnˈlaɪn",
+            "pos": "形容词/副词",
+            "en": "We can buy books online now.",
+            "cn": "现在我们可以在网上买书。",
+            "syl": "on·line"
+          },
+          {
+            "w": "head teacher",
+            "zh": "校长",
+            "ipa": "ˌhed ˈtiːtʃə(r)",
+            "pos": "名词短语",
+            "en": "Our head teacher is strict but kind.",
+            "cn": "我们校长很严格但很和蔼。",
+            "syl": ""
+          },
+          {
+            "w": "PS",
+            "zh": "附言（用于信末）",
+            "ipa": "ˌpiː ˈes",
+            "pos": "名词",
+            "en": "I wrote a PS at the end of my letter.",
+            "cn": "我在信末写了一句附言。",
+            "syl": ""
+          },
+          {
+            "w": "mountain",
+            "zh": "山；山脉",
+            "ipa": "ˈmaʊntən",
+            "pos": "名词",
+            "en": "We climbed the mountain last weekend.",
+            "cn": "上周末我们爬了山。",
+            "syl": "moun·tain"
+          },
+          {
+            "w": "even",
+            "zh": "甚至",
+            "ipa": "ˈiːvn",
+            "pos": "副词",
+            "en": "Even a child can do it easily.",
+            "cn": "甚至小孩子也能轻松做到。",
+            "syl": "e·ven"
+          },
+          {
+            "w": "space",
+            "zh": "太空",
+            "ipa": "speɪs",
+            "pos": "名词",
+            "en": "Humans have traveled into space before.",
+            "cn": "人类曾经进入过太空。",
+            "syl": ""
+          },
+          {
+            "w": "dinosaur",
+            "zh": "恐龙",
+            "ipa": "ˈdaɪnəsɔː(r)",
+            "pos": "名词",
+            "en": "Some dinosaurs were as big as buses.",
+            "cn": "有些恐龙像公交车那么大。",
+            "syl": "di·no·saur"
+          },
+          {
+            "w": "a piece of",
+            "zh": "一张；一片",
+            "ipa": "ə piːs ɒv",
+            "pos": "短语",
+            "en": "Please give me a piece of paper.",
+            "cn": "请给我一张纸。",
+            "syl": ""
+          },
+          {
+            "w": "have a picnic",
+            "zh": "去野餐",
+            "ipa": "hæv ə ˈpɪknɪk",
+            "pos": "动词短语",
+            "en": "We will have a picnic by the lake.",
+            "cn": "我们要在湖边野餐。",
+            "syl": ""
+          },
+          {
+            "w": "better and better",
+            "zh": "越来越好",
+            "ipa": "ˈbetə(r) ənd ˈbetə(r)",
+            "pos": "短语",
+            "en": "Your English is getting better and better.",
+            "cn": "你的英语越来越好了。",
+            "syl": ""
+          }
+        ]
+      },
+      {
+        "no": 4,
+        "title": "Art",
+        "cn": "艺术",
+        "words": [
+          {
+            "w": "oil",
+            "zh": "油",
+            "ipa": "ɔɪl",
+            "pos": "名词",
+            "en": "The painter works with oil colors.",
+            "cn": "这位画家用油画颜料作画。",
+            "syl": ""
+          },
+          {
+            "w": "oil painting",
+            "zh": "油画",
+            "ipa": "ˈɔɪl ˈpeɪntɪŋ",
+            "pos": "名词短语",
+            "en": "This oil painting is very famous.",
+            "cn": "这幅油画很有名。",
+            "syl": ""
+          },
+          {
+            "w": "powerful",
+            "zh": "强有力的；力量大的",
+            "ipa": "ˈpaʊəfl",
+            "pos": "形容词",
+            "en": "The artist drew strong, powerful lines.",
+            "cn": "这位艺术家画出的线条刚劲有力。",
+            "syl": "pow·er·ful"
+          },
+          {
+            "w": "ink",
+            "zh": "墨水；墨汁",
+            "ipa": "ɪŋk",
+            "pos": "名词",
+            "en": "Chinese ink smells a little strange.",
+            "cn": "中国墨水闻起来有点怪。",
+            "syl": ""
+          },
+          {
+            "w": "Chinese ink painting",
+            "zh": "中国水墨画",
+            "ipa": "ˌtʃaɪˈniːz ɪŋk ˈpeɪntɪŋ",
+            "pos": "名词短语",
+            "en": "Chinese ink painting uses ink and water.",
+            "cn": "中国水墨画用墨和水来画。",
+            "syl": ""
+          },
+          {
+            "w": "brush",
+            "zh": "画笔；刷子",
+            "ipa": "brʌʃ",
+            "pos": "名词",
+            "en": "He painted the flowers with a brush.",
+            "cn": "他用画笔描绘花朵。",
+            "syl": ""
+          },
+          {
+            "w": "paints",
+            "zh": "绘画颜料",
+            "ipa": "peɪnts",
+            "pos": "名词",
+            "en": "She bought some new paints for class.",
+            "cn": "她为上课买了一些新颜料。",
+            "syl": ""
+          },
+          {
+            "w": "artist",
+            "zh": "艺术家；尤指（画家）",
+            "ipa": "ˈɑːtɪst",
+            "pos": "名词",
+            "en": "The artist is painting a big horse.",
+            "cn": "那位艺术家正在画一匹大马。",
+            "syl": "ar·tist"
+          },
+          {
+            "w": "unhappy",
+            "zh": "不高兴的",
+            "ipa": "ʌnˈhæpi",
+            "pos": "形容词",
+            "en": "He was unhappy about the broken cup.",
+            "cn": "他对打碎的杯子不高兴。",
+            "syl": "un·hap·py"
+          },
+          {
+            "w": "carefully",
+            "zh": "仔细地",
+            "ipa": "ˈkeəfəlɪ",
+            "pos": "副词",
+            "en": "Please copy the new words carefully.",
+            "cn": "请仔细抄写这些生词。",
+            "syl": "care·ful·ly"
+          },
+          {
+            "w": "on the left",
+            "zh": "在左边",
+            "ipa": "ɒn ðə left",
+            "pos": "介词短语",
+            "en": "The bank is on the left of the school.",
+            "cn": "银行在学校的左边。",
+            "syl": ""
+          },
+          {
+            "w": "on the right",
+            "zh": "在右边",
+            "ipa": "ɒn ðə raɪt",
+            "pos": "介词短语",
+            "en": "The library is on the right of the gate.",
+            "cn": "图书馆在大门的右边。",
+            "syl": ""
+          },
+          {
+            "w": "all the time",
+            "zh": "一直；始终",
+            "ipa": "ɔːl ðə taɪm",
+            "pos": "副词短语",
+            "en": "She smiles all the time.",
+            "cn": "她总是面带微笑。",
+            "syl": ""
+          }
+        ]
+      },
+      {
+        "no": 5,
+        "title": "Crafts",
+        "cn": "手工工艺",
+        "words": [
+          {
+            "w": "craft",
+            "zh": "手艺；工艺",
+            "ipa": "krɑːft",
+            "pos": "名词",
+            "en": "Paper cutting is a traditional craft.",
+            "cn": "剪纸是一种传统工艺。",
+            "syl": ""
+          },
+          {
+            "w": "crown",
+            "zh": "王冠；皇冠",
+            "ipa": "kraʊn",
+            "pos": "名词",
+            "en": "The king wore a golden crown.",
+            "cn": "国王戴着一顶金王冠。",
+            "syl": ""
+          },
+          {
+            "w": "scissors",
+            "zh": "剪刀",
+            "ipa": "ˈsɪzəz",
+            "pos": "名词",
+            "en": "Cut the paper with these scissors.",
+            "cn": "用这些剪刀剪纸。",
+            "syl": "scis·sors"
+          },
+          {
+            "w": "tape",
+            "zh": "胶带",
+            "ipa": "teɪp",
+            "pos": "名词",
+            "en": "Stick the pictures together with some tape.",
+            "cn": "用胶带把图片粘在一起。",
+            "syl": ""
+          },
+          {
+            "w": "glue",
+            "zh": "胶水",
+            "ipa": "ɡluː",
+            "pos": "名词",
+            "en": "The glue is on that desk.",
+            "cn": "胶水在那张桌子上。",
+            "syl": ""
+          },
+          {
+            "w": "saw",
+            "zh": "锯",
+            "ipa": "sɔː",
+            "pos": "名词",
+            "en": "He cut the wood with a saw.",
+            "cn": "他用锯子锯木头。",
+            "syl": ""
+          },
+          {
+            "w": "craftsman",
+            "zh": "工匠；手艺人（复数craftsmen）",
+            "ipa": "ˈkrɑːftsmən",
+            "pos": "名词",
+            "en": "The craftsman made a wooden bird.",
+            "cn": "工匠做了一只木鸟。",
+            "syl": "crafts·man"
+          },
+          {
+            "w": "tool",
+            "zh": "工具",
+            "ipa": "tuːl",
+            "pos": "名词",
+            "en": "A hammer is a useful tool.",
+            "cn": "锤子是有用的工具。",
+            "syl": ""
+          },
+          {
+            "w": "easily",
+            "zh": "容易地",
+            "ipa": "ˈiːzəli",
+            "pos": "副词",
+            "en": "You can make it easily at home.",
+            "cn": "你在家就能轻松做出来。",
+            "syl": "ea·si·ly"
+          },
+          {
+            "w": "himself",
+            "zh": "他自己",
+            "ipa": "hɪmˈself",
+            "pos": "代词",
+            "en": "The boy made the model all by himself.",
+            "cn": "这个男孩完全自己做了模型。",
+            "syl": "him·self"
+          },
+          {
+            "w": "still",
+            "zh": "仍然",
+            "ipa": "stɪl",
+            "pos": "副词",
+            "en": "The old clock still works well.",
+            "cn": "这个旧钟仍然走得很准。",
+            "syl": ""
+          },
+          {
+            "w": "model house",
+            "zh": "房子模型",
+            "ipa": "ˈmɒdl haʊs",
+            "pos": "名词短语",
+            "en": "He built a model house from boxes.",
+            "cn": "他用盒子做了一个房子模型。",
+            "syl": ""
+          },
+          {
+            "w": "a long time ago",
+            "zh": "很久以前",
+            "ipa": "ə lɒŋ taɪm əˈɡəʊ",
+            "pos": "介词短语",
+            "en": "A long time ago, people made things by hand.",
+            "cn": "很久以前，人们都是手工做事。",
+            "syl": ""
+          },
+          {
+            "w": "at work",
+            "zh": "忙着（做事情）",
+            "ipa": "æt wɜːk",
+            "pos": "介词短语",
+            "en": "My mother is at work in the kitchen.",
+            "cn": "我妈妈正在厨房里忙活。",
+            "syl": ""
+          },
+          {
+            "w": "say to oneself",
+            "zh": "自言自语",
+            "ipa": "seɪ tu wʌnˈself",
+            "pos": "动词短语",
+            "en": "He says to himself before the test.",
+            "cn": "他考试前会自言自语。",
+            "syl": ""
+          }
+        ]
+      },
+      {
+        "no": 6,
+        "title": "PE lessons",
+        "cn": "体育课",
+        "words": [
+          {
+            "w": "long race",
+            "zh": "长跑",
+            "ipa": "lɒŋ reɪs",
+            "pos": "名词短语",
+            "en": "She won the long race at school.",
+            "cn": "她在校运会上赢得了长跑。",
+            "syl": ""
+          },
+          {
+            "w": "short race",
+            "zh": "短跑",
+            "ipa": "ʃɔːt reɪs",
+            "pos": "名词短语",
+            "en": "He runs fast in the short race.",
+            "cn": "他在短跑中跑得很快。",
+            "syl": ""
+          },
+          {
+            "w": "win",
+            "zh": "获胜；赢",
+            "ipa": "wɪn",
+            "pos": "动词",
+            "en": "Our class hopes to win the game.",
+            "cn": "我们班希望赢得这场比赛。",
+            "syl": ""
+          },
+          {
+            "w": "long jump",
+            "zh": "跳远",
+            "ipa": "lɒŋ dʒʌmp",
+            "pos": "名词短语",
+            "en": "In the long jump, he jumped very far.",
+            "cn": "跳远项目中他跳得非常远。",
+            "syl": ""
+          },
+          {
+            "w": "high jump",
+            "zh": "跳高",
+            "ipa": "haɪ dʒʌmp",
+            "pos": "名词短语",
+            "en": "She is the best at the high jump.",
+            "cn": "她是跳高项目中最好的。",
+            "syl": ""
+          },
+          {
+            "w": "swimsuit",
+            "zh": "（尤指女式的）游泳衣",
+            "ipa": "ˈswɪmsuːt",
+            "pos": "名词",
+            "en": "Don't forget your swimsuit for PE class.",
+            "cn": "上体育课别忘了带游泳衣。",
+            "syl": "swim·suit"
+          },
+          {
+            "w": "swimming cap",
+            "zh": "游泳帽",
+            "ipa": "ˈswɪmɪŋ kæp",
+            "pos": "名词短语",
+            "en": "Wear a swimming cap in the pool.",
+            "cn": "在泳池里要戴游泳帽。",
+            "syl": ""
+          },
+          {
+            "w": "swimming pool",
+            "zh": "游泳池",
+            "ipa": "ˈswɪmɪŋ puːl",
+            "pos": "名词短语",
+            "en": "The swimming pool is very clean today.",
+            "cn": "今天游泳池很干净。",
+            "syl": ""
+          },
+          {
+            "w": "warm-up",
+            "zh": "准备活动；热身练习",
+            "ipa": "ˈwɔːm ʌp",
+            "pos": "名词",
+            "en": "Do a warm-up before you run.",
+            "cn": "跑步前先做热身运动。",
+            "syl": "warm·up"
+          },
+          {
+            "w": "fit",
+            "zh": "健壮的",
+            "ipa": "fɪt",
+            "pos": "形容词",
+            "en": "We run every day to stay fit.",
+            "cn": "我们每天跑步来保持健壮。",
+            "syl": ""
+          },
+          {
+            "w": "swimming goggles",
+            "zh": "游泳镜",
+            "ipa": "ˈswɪmɪŋ ˈɡɒɡlz",
+            "pos": "名词短语",
+            "en": "My swimming goggles are on the table.",
+            "cn": "我的游泳镜在桌子上。",
+            "syl": ""
+          }
+        ]
+      },
+      {
+        "no": 7,
+        "title": "Helping others",
+        "cn": "帮助他人",
+        "words": [
+          {
+            "w": "bell",
+            "zh": "铃铛",
+            "ipa": "bel",
+            "pos": "名词",
+            "en": "The bell rings at eight o'clock.",
+            "cn": "铃铛八点钟响。",
+            "syl": ""
+          },
+          {
+            "w": "neck",
+            "zh": "脖子",
+            "ipa": "nek",
+            "pos": "名词",
+            "en": "The giraffe has a very long neck.",
+            "cn": "长颈鹿有一条长长的脖子。",
+            "syl": ""
+          },
+          {
+            "w": "ago",
+            "zh": "以前",
+            "ipa": "əˈɡəʊ",
+            "pos": "副词",
+            "en": "I met him two days ago.",
+            "cn": "我两天以前见过他。",
+            "syl": "a·go"
+          },
+          {
+            "w": "gatekeeper",
+            "zh": "门卫",
+            "ipa": "ˈɡeɪtkiːpə(r)",
+            "pos": "名词",
+            "en": "The gatekeeper opens the school gate every day.",
+            "cn": "门卫每天打开校门。",
+            "syl": "gate·keep·er"
+          },
+          {
+            "w": "praise",
+            "zh": "赞扬；称赞",
+            "ipa": "preɪz",
+            "pos": "动词/名词",
+            "en": "Our teacher praised Tom for his hard work.",
+            "cn": "老师表扬汤姆学习努力。",
+            "syl": ""
+          },
+          {
+            "w": "praise…for…",
+            "zh": "因……而表扬……",
+            "ipa": "preɪz fɔː(r)",
+            "pos": "动词短语",
+            "en": "The coach praised us for winning the match.",
+            "cn": "教练因我们赢了比赛而表扬我们。",
+            "syl": ""
+          }
+        ]
+      },
+      {
+        "no": 8,
+        "title": "Reading signs",
+        "cn": "读标识",
+        "words": [
+          {
+            "w": "sign",
+            "zh": "标识",
+            "ipa": "saɪn",
+            "pos": "名词",
+            "en": "Read the sign before you enter.",
+            "cn": "进入之前先看看标识。",
+            "syl": ""
+          },
+          {
+            "w": "middle",
+            "zh": "中间；中部；中心",
+            "ipa": "ˈmɪdl",
+            "pos": "名词",
+            "en": "A tree stands in the middle of the park.",
+            "cn": "公园中间有一棵树。",
+            "syl": "mid·dle"
+          },
+          {
+            "w": "special",
+            "zh": "特别的",
+            "ipa": "ˈspeʃl",
+            "pos": "形容词",
+            "en": "Today is a special day for us.",
+            "cn": "今天对我们来说是特别的日子。",
+            "syl": "spe·cial"
+          },
+          {
+            "w": "path",
+            "zh": "小路；小径",
+            "ipa": "pɑːθ",
+            "pos": "名词",
+            "en": "A small path leads to the lake.",
+            "cn": "一条小路通向湖边。",
+            "syl": ""
+          },
+          {
+            "w": "may",
+            "zh": "可能；可以",
+            "ipa": "meɪ",
+            "pos": "助动词",
+            "en": "May I use your ruler, please?",
+            "cn": "请问我可以用你的尺子吗？",
+            "syl": ""
+          },
+          {
+            "w": "lost",
+            "zh": "迷路的；迷失的",
+            "ipa": "lɒst",
+            "pos": "形容词",
+            "en": "The lost dog found its way home.",
+            "cn": "迷路的狗找到了回家的路。",
+            "syl": ""
+          },
+          {
+            "w": "worry",
+            "zh": "担心",
+            "ipa": "ˈwʌri",
+            "pos": "动词",
+            "en": "Don't worry about the math test.",
+            "cn": "别为数学考试担心。",
+            "syl": "wor·ry"
+          },
+          {
+            "w": "follow",
+            "zh": "跟随；跟着",
+            "ipa": "ˈfɒləʊ",
+            "pos": "动词",
+            "en": "Follow me to the science lab.",
+            "cn": "跟我去科学实验室。",
+            "syl": "fol·low"
+          },
+          {
+            "w": "in the middle",
+            "zh": "在中间",
+            "ipa": "ɪn ðə ˈmɪdl",
+            "pos": "介词短语",
+            "en": "The table is in the middle of the room.",
+            "cn": "桌子在房间中间。",
+            "syl": ""
+          },
+          {
+            "w": "look out",
+            "zh": "小心；当心",
+            "ipa": "lʊk aʊt",
+            "pos": "动词短语",
+            "en": "Look out! The car is coming!",
+            "cn": "小心！车来了！",
+            "syl": ""
+          },
+          {
+            "w": "no smoking",
+            "zh": "禁止吸烟",
+            "ipa": "ˌnəʊ ˈsməʊkɪŋ",
+            "pos": "短语",
+            "en": "The sign means no smoking here.",
+            "cn": "这个标识表示这里禁止吸烟。",
+            "syl": ""
+          },
+          {
+            "w": "no swimming",
+            "zh": "禁止游泳",
+            "ipa": "ˈnəʊ ˈswɪmɪŋ",
+            "pos": "短语",
+            "en": "Look at the sign: no swimming.",
+            "cn": "看这个标识：禁止游泳。",
+            "syl": ""
+          },
+          {
+            "w": "get lost",
+            "zh": "迷路",
+            "ipa": "ɡet lɒst",
+            "pos": "动词短语",
+            "en": "Don't get lost in the big forest.",
+            "cn": "别在大森林里迷路。",
+            "syl": ""
+          },
+          {
+            "w": "some time",
+            "zh": "一段时间",
+            "ipa": "ˈsʌm taɪm",
+            "pos": "名词短语",
+            "en": "We stayed there for some time.",
+            "cn": "我们在那儿待了一段时间。",
+            "syl": ""
+          },
+          {
+            "w": "on the way",
+            "zh": "在路上",
+            "ipa": "ɒn ðə weɪ",
+            "pos": "介词短语",
+            "en": "I met an old friend on the way.",
+            "cn": "我在路上遇到了一位老朋友。",
+            "syl": ""
+          }
+        ]
+      },
+      {
+        "no": 9,
+        "title": "Reusing things",
+        "cn": "重复利用物品",
+        "words": [
+          {
+            "w": "reuse",
+            "zh": "重新利用",
+            "ipa": "ˌriːˈjuːz",
+            "pos": "动词",
+            "en": "We can reuse old boxes for toys.",
+            "cn": "旧盒子可以用来装玩具。",
+            "syl": "re·use"
+          },
+          {
+            "w": "can",
+            "zh": "金属罐",
+            "ipa": "kæn",
+            "pos": "名词",
+            "en": "She made a lamp from an old can.",
+            "cn": "她用旧金属罐做了一盏灯。",
+            "syl": ""
+          },
+          {
+            "w": "rubber",
+            "zh": "橡皮",
+            "ipa": "ˈrʌbə(r)",
+            "pos": "名词",
+            "en": "Where is my rubber? I can't find it.",
+            "cn": "我的橡皮在哪儿？我找不到了。",
+            "syl": "rub·ber"
+          },
+          {
+            "w": "vase",
+            "zh": "花瓶",
+            "ipa": "vɑːz",
+            "pos": "名词",
+            "en": "There are some flowers in the vase.",
+            "cn": "花瓶里插着一些花。",
+            "syl": ""
+          },
+          {
+            "w": "pen holder",
+            "zh": "笔筒",
+            "ipa": "pen ˈhəʊldə(r)",
+            "pos": "名词短语",
+            "en": "A tin can can be a pen holder.",
+            "cn": "金属罐可以当笔筒。",
+            "syl": ""
+          },
+          {
+            "w": "envelope",
+            "zh": "信封",
+            "ipa": "ˈenvələʊp",
+            "pos": "名词",
+            "en": "Put the letter in the envelope.",
+            "cn": "把信放进信封里。",
+            "syl": "en·ve·lope"
+          },
+          {
+            "w": "plastic",
+            "zh": "塑料制的；塑料的",
+            "ipa": "ˈplæstɪk",
+            "pos": "形容词/名词",
+            "en": "This bag is made of plastic.",
+            "cn": "这个袋子是塑料做的。",
+            "syl": "plas·tic"
+          },
+          {
+            "w": "rubbish bin",
+            "zh": "垃圾桶",
+            "ipa": "ˈrʌbɪʃ bɪn",
+            "pos": "名词短语",
+            "en": "Put the waste in the rubbish bin.",
+            "cn": "把垃圾放进垃圾桶。",
+            "syl": ""
+          },
+          {
+            "w": "truck",
+            "zh": "卡车",
+            "ipa": "trʌk",
+            "pos": "名词",
+            "en": "A big truck is parked outside.",
+            "cn": "一辆大卡车停在外面。",
+            "syl": ""
+          },
+          {
+            "w": "piece",
+            "zh": "碎片；碎块",
+            "ipa": "piːs",
+            "pos": "名词",
+            "en": "Give me a piece of chalk.",
+            "cn": "给我一块粉笔。",
+            "syl": ""
+          },
+          {
+            "w": "cloth",
+            "zh": "布；布料",
+            "ipa": "klɒθ",
+            "pos": "名词",
+            "en": "Wipe the desk with a wet cloth.",
+            "cn": "用湿布擦桌子。",
+            "syl": ""
+          },
+          {
+            "w": "throw away",
+            "zh": "扔掉",
+            "ipa": "θrəʊ əˈweɪ",
+            "pos": "动词短语",
+            "en": "Don't throw away these old books.",
+            "cn": "别扔掉这些旧书。",
+            "syl": ""
+          }
+        ]
+      },
+      {
+        "no": 10,
+        "title": "Great storybooks",
+        "cn": "伟大的故事书",
+        "words": [
+          {
+            "w": "fairy tale",
+            "zh": "童话（故事）",
+            "ipa": "ˈfeəri teɪl",
+            "pos": "名词短语",
+            "en": "The girl read a funny fairy tale.",
+            "cn": "女孩读了一个有趣的童话。",
+            "syl": ""
+          },
+          {
+            "w": "adult",
+            "zh": "成年人",
+            "ipa": "ˈædʌlt",
+            "pos": "名词",
+            "en": "Only adults can watch this film.",
+            "cn": "只有成年人才能看这部电影。",
+            "syl": "a·dult"
+          },
+          {
+            "w": "well-known",
+            "zh": "众所周知的；著名的",
+            "ipa": "ˌwelˈnəʊn",
+            "pos": "形容词",
+            "en": "He is a well-known writer.",
+            "cn": "他是一位著名的作家。",
+            "syl": "well·known"
+          },
+          {
+            "w": "stronger",
+            "zh": "更强大的",
+            "ipa": "ˈstrɒŋɡə(r)",
+            "pos": "形容词",
+            "en": "Iron is stronger than wood.",
+            "cn": "铁比木头更结实。",
+            "syl": "strong·er"
+          },
+          {
+            "w": "than",
+            "zh": "比",
+            "ipa": "ðæn",
+            "pos": "连词",
+            "en": "She runs faster than me.",
+            "cn": "她跑得比我快。",
+            "syl": ""
+          },
+          {
+            "w": "scarf",
+            "zh": "围巾（复数scarves或scarfs）",
+            "ipa": "skɑːf",
+            "pos": "名词",
+            "en": "Mom wore a red scarf yesterday.",
+            "cn": "妈妈昨天戴了一条红围巾。",
+            "syl": ""
+          },
+          {
+            "w": "blow off",
+            "zh": "吹掉",
+            "ipa": "bləʊ ɒf",
+            "pos": "动词短语",
+            "en": "The wind blew off my hat.",
+            "cn": "风把我帽子吹掉了。",
+            "syl": ""
+          },
+          {
+            "w": "take off",
+            "zh": "脱掉",
+            "ipa": "ˈteɪk ɒf",
+            "pos": "动词短语",
+            "en": "Take off your shoes before you enter.",
+            "cn": "进门前把鞋脱掉。",
+            "syl": ""
+          }
+        ]
+      },
+      {
+        "no": 11,
+        "title": "Western festivals",
+        "cn": "西方节日",
+        "words": [
+          {
+            "w": "Western",
+            "zh": "西方的",
+            "ipa": "ˈwestən",
+            "pos": "形容词",
+            "en": "Thanksgiving is a Western festival.",
+            "cn": "感恩节是西方的节日。",
+            "syl": "West·ern"
+          },
+          {
+            "w": "turkey",
+            "zh": "火鸡",
+            "ipa": "ˈtɜːki",
+            "pos": "名词",
+            "en": "We ate a big turkey at Christmas.",
+            "cn": "我们圣诞节吃了一只大火鸡。",
+            "syl": "tur·key"
+          },
+          {
+            "w": "bright",
+            "zh": "明亮的；鲜艳的",
+            "ipa": "braɪt",
+            "pos": "形容词",
+            "en": "The moon is very bright tonight.",
+            "cn": "今晚月亮非常明亮。",
+            "syl": ""
+          },
+          {
+            "w": "laugh at",
+            "zh": "嘲笑",
+            "ipa": "lɑːf æt",
+            "pos": "动词短语",
+            "en": "We should not laugh at others.",
+            "cn": "我们不应该嘲笑别人。",
+            "syl": ""
+          },
+          {
+            "w": "jack-o'-lantern",
+            "zh": "南瓜灯",
+            "ipa": "ˌdʒæk ə ˈlæntən",
+            "pos": "名词",
+            "en": "A jack-o'-lantern sits on the porch.",
+            "cn": "一个南瓜灯放在门廊上。",
+            "syl": ""
+          }
+        ]
+      },
+      {
+        "no": 12,
+        "title": "The five peas",
+        "cn": "五颗豌豆",
+        "words": [
+          {
+            "w": "pea",
+            "zh": "豌豆",
+            "ipa": "piː",
+            "pos": "名词",
+            "en": "The little pea grew into a plant.",
+            "cn": "小豌豆长成了一株植物。",
+            "syl": ""
+          },
+          {
+            "w": "pod",
+            "zh": "豆荚",
+            "ipa": "pɒd",
+            "pos": "名词",
+            "en": "Five peas lived in one pod.",
+            "cn": "五颗豌豆住在一个豆荚里。",
+            "syl": ""
+          },
+          {
+            "w": "forever",
+            "zh": "永远",
+            "ipa": "fəˈrevə(r)",
+            "pos": "副词",
+            "en": "Friends will stay in my heart forever.",
+            "cn": "朋友们会永远留在我心里。",
+            "syl": "fore·ver"
+          },
+          {
+            "w": "bigger",
+            "zh": "更大的",
+            "ipa": "ˈbɪɡə(r)",
+            "pos": "形容词",
+            "en": "My room is bigger than yours.",
+            "cn": "我的房间比你的大。",
+            "syl": "big·ger"
+          },
+          {
+            "w": "excited",
+            "zh": "兴奋的",
+            "ipa": "ɪkˈsaɪtɪd",
+            "pos": "形容词",
+            "en": "The kids were excited about the trip.",
+            "cn": "孩子们对这次旅行很兴奋。",
+            "syl": "ex·cit·ed"
+          },
+          {
+            "w": "bullet",
+            "zh": "子弹",
+            "ipa": "ˈbʊlɪt",
+            "pos": "名词",
+            "en": "A bullet came and hit the roof.",
+            "cn": "一颗子弹射来打中了屋顶。",
+            "syl": "bul·let"
+          },
+          {
+            "w": "lazy",
+            "zh": "懒惰的",
+            "ipa": "ˈleɪzi",
+            "pos": "形容词",
+            "en": "The lazy pea did nothing all day.",
+            "cn": "懒惰的豌豆整天什么也不做。",
+            "syl": "la·zy"
+          },
+          {
+            "w": "roof",
+            "zh": "屋顶",
+            "ipa": "ruːf",
+            "pos": "名词",
+            "en": "The cat is sleeping on the roof.",
+            "cn": "猫在屋顶上睡觉。",
+            "syl": ""
+          },
+          {
+            "w": "yard",
+            "zh": "院子",
+            "ipa": "jɑːd",
+            "pos": "名词",
+            "en": "We play ball games in the yard.",
+            "cn": "我们在院子里打球。",
+            "syl": ""
+          },
+          {
+            "w": "hit",
+            "zh": "碰撞；撞击",
+            "ipa": "hɪt",
+            "pos": "动词",
+            "en": "The ball hit the window just now.",
+            "cn": "球刚才撞到了窗户。",
+            "syl": ""
+          },
+          {
+            "w": "see the world",
+            "zh": "见世面",
+            "ipa": "siː ðə wɜːld",
+            "pos": "动词短语",
+            "en": "He wants to see the world one day.",
+            "cn": "他希望有一天能出去见世面。",
+            "syl": ""
+          },
+          {
+            "w": "one by one",
+            "zh": "一个接一个地",
+            "ipa": "wʌn baɪ wʌn",
+            "pos": "副词短语",
+            "en": "The students left the classroom one by one.",
+            "cn": "学生们一个接一个离开教室。",
+            "syl": ""
+          },
+          {
+            "w": "look out of",
+            "zh": "往外看",
+            "ipa": "lʊk aʊt ɒv",
+            "pos": "动词短语",
+            "en": "She looked out of the window.",
+            "cn": "她朝窗外看。",
+            "syl": ""
+          }
+        ]
+      }
+    ]
+  }
 ];
