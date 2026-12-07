@@ -496,15 +496,17 @@ function wordRowHTML(it, L, land, lm){
     '<div class="zhcol"><div class="zh1">' + lv + st + (it.zh || '') + '</div>' + hk + '</div></div>';
 }
 /* 句子块：sentPage / 混排共用（浅色例句 + 空白四线格） */
-function sentBlockHTML(b, gridW){
+/* leftMm：句号栏宽，混排时 = 单词格 lab 列宽，让句子格与单词格左对齐 */
+function sentBlockHTML(b, gridW, leftMm){
+  const gut = (leftMm || SENT.NO_W).toFixed(2);
   const ex = b.lines.map((ln, k) =>
-    '<div class="sline"><span class="sno">' + (k === 0 ? b.n : '') + '</span>' +
+    '<div class="sline"><span class="sno" style="flex:0 0 ' + gut + 'mm">' + (k === 0 ? b.n : '') + '</span>' +
     '<div class="sgridwrap">' + sentSVG(gridW, ln, true) + '</div></div>').join('');
-  const zh = b.zh ? '<div class="stzh">' + esc(b.zh) + '</div>' : '';
+  const zh = b.zh ? '<div class="stzh" style="margin-left:' + gut + 'mm">' + esc(b.zh) + '</div>' : '';
   let bl = '';
   for (let r = 0; r < SENT_REPS; r++){
     bl += b.lines.map(ln =>
-      '<div class="sline"><span class="sno"></span>' +
+      '<div class="sline"><span class="sno" style="flex:0 0 ' + gut + 'mm"></span>' +
       '<div class="sgridwrap">' + sentSVG(gridW, null, false, { band: true, traceText: traceOn ? ln : null }) + '</div></div>').join('');
   }
   return '<div class="sblock">' + ex + zh + '<div class="sgap"></div>' + bl + '</div>';
@@ -619,9 +621,26 @@ const KID_SENT_N = (function(){
   Object.keys(KID_SENT).forEach(k => { m[normSent(k)] = KID_SENT[k]; });
   return m;
 })();
+/* 骨架翻译模板：填空/姓名/年龄这类句式，剩余部分原样保留（____ 也保留），
+   只翻骨架——比「整句匹配不到就没翻译」有用 */
+/* cond：剩余部分满足条件才套模板（填空句只认带空格的剩余，避免「这是我的grandma。」式半吊子；
+   姓名/年龄的剩余原样保留是合理的） */
+const KID_SENT_PAT = [
+  [/^this is my (.+)$/, '这是我的$1。', function (r){ return r.indexOf('_') >= 0; }],
+  [/^my name is (.+)$/, '我的名字叫$1。', null],
+  [/^i am (.+) years old$/, '我$1岁了。', null]
+];
 function transOf(text, manualZh){
   if (manualZh) return manualZh;
-  return KID_SENT_N[normSent(text)] || '';
+  const hit = KID_SENT_N[normSent(text)];
+  if (hit) return hit;
+  const n = normSent(text);
+  for (let i = 0; i < KID_SENT_PAT.length; i++){
+    const m = n.match(KID_SENT_PAT[i][0]);
+    if (m && (!KID_SENT_PAT[i][2] || KID_SENT_PAT[i][2](m[1])))
+      return KID_SENT_PAT[i][1].replace('$1', m[1]);
+  }
+  return '';
 }
 /* 句子抄写遍数：每句抄 4 次 */
 const SENT_REPS = 4;
@@ -695,9 +714,10 @@ function parseItems(raw){
 }
 /* 混排装页：单词行高 = 纵向 avail/20（与单词模式 20 行/页同口径）、横向 LAND.ROW_H；
    句子块高与句子模式同式（例句行×9 + 3 + 书写行×9 + 6） */
-function mixedChunks(itemsIn, land){
+function mixedChunks(itemsIn, land, leftMm){
   const contentW = land ? LAND.CONTENT : CONTENT;
-  const gridW = contentW - SENT.NO_W;
+  /* 句子格左缘与单词格 lab 列对齐（leftMm = chooseLayout 的 left）；纯句子输入用句号栏宽 */
+  const gridW = contentW - leftMm;
   const maxW = gridW - 3;
   const avail = (land ? LAND.PAGE_H : 297) - 9 - 8 - SENT.HEAD - SENT.FOOT;
   const rowH = land ? LAND.ROW_H : avail / 20;
@@ -724,10 +744,10 @@ function mixedChunks(itemsIn, land){
   if (cur.length) chunks.push(cur);
   return { chunks: chunks, gridW: gridW };
 }
-function mixedPage(blocks, land, L, lm, gridW){
+function mixedPage(blocks, land, L, lm, gridW, leftMm){
   const body = blocks.map(b => b.t === 'w'
     ? wordRowHTML(Object.assign(lookup(b.w), { n: b.n }), L, land, lm)
-    : sentBlockHTML(b, gridW)).join('');
+    : sentBlockHTML(b, gridW, leftMm)).join('');
   return '<div class="page' + (land ? ' land' : '') + '">' +
     headHTML('抄写练习', '单词照四线三格抄，句子照浅色例句抄<br>注意大写和标点，写完一句读一遍') +
     body + '<div class="foot"><span>本页 ' + blocks.length + ' 项</span><span>小朋友工具箱 · 四线三格</span></div></div>';
@@ -735,15 +755,16 @@ function mixedPage(blocks, land, L, lm, gridW){
 function renderMixed(itemsIn){
   const pages = document.getElementById('pages');
   const land = isLand();
-  const r = mixedChunks(itemsIn, land);
   /* 格宽按全部单词一次算好：混排各页格子一致；纯句子输入没有单词，L 留空 */
   const wordItems = itemsIn.filter(x => x.t === 'w').map(x => lookup(x.w));
   const hasW = wordItems.length > 0;
   const L = hasW ? (land ? chooseLayoutLand(wordItems) : chooseLayout(wordItems)) : null;
   const lm = (hasW && land) ? landMetrics(wordItems) : null;
+  const sentLeft = L ? L.left : SENT.NO_W;
+  const r = mixedChunks(itemsIn, land, sentLeft);
   let html = '';
   r.chunks.forEach(chunk => {
-    html += '<div class="page-slot"><div class="scaler">' + mixedPage(chunk, land, L, lm, r.gridW) + '</div></div>';
+    html += '<div class="page-slot"><div class="scaler">' + mixedPage(chunk, land, L, lm, r.gridW, sentLeft) + '</div></div>';
   });
   /* 默写照旧：单词行集中在抄写页之后（看中文写英文），行号与抄写页的单词行一致；可关 */
   if (hasW && dicOn){
