@@ -7103,4 +7103,2516 @@ window.TEXTBOOKS = [
       }
     ]
   }
+,
+  {
+    "id": "hj-sz-4a",
+    "grade": 4,
+    "term": "上",
+    "publisher": "沪教版（深圳）",
+    "group": "学校教材",
+    "name": "沪教版（深圳）四年级上册",
+    "note": "8个单元·共128个词条（含短语、句子与交际用语）。词表来源：教习网·英语朗读宝（yyld.51jiaoxi.com）《2026沪教版（深圳）四年级上册英语单词表汇总》全8单元词表（128条），与公众号『深圳沪教版』《2026新沪教版英语（深圳版）四年级上册课本单词音频》（自称共8单元128词，其Unit 3、Unit 5全词表含词性逐词核对一致）互核；单元标题经21cnjy『沪教版（深圳1-6年级）（新教材）』标签课件（U1/U4/U5/U7/U8）、学科网沪教版·新教材四年级上册备课系列（U6/U7/U8）、book118《2026沪教版英语四年级上册》U3单词讲解课件及B站2026新改版课本精讲视频（U2）核对，均为深圳2026新教材命名，已排除旧版（2015审定，含Unit 5 My friends等旧单元）来源。拿不准的点：①51jiaoxi页面页眉误标『上海教育出版社（辽沈用）』，系该站SEO标签错误，其词表内容与深圳新教材教辅逐单元吻合；②单元中文标题为自拟翻译（来源未提供官方中文标题）；③音标为自标英式（含重音符），来源未提供完整音标文本；④country按来源释义录为『国家』，本单元语境义实为乡村/乡下；⑤单元标题问号有无各来源不一（如U4作What do we buy无问号、U2作Where do animals live未见问号版本）。例句自拟；按公开教辅整理，和课本有出入以课本为准。",
+    "units": [
+      {
+        "no": 1,
+        "title": "Where do people live?",
+        "cn": "人们住在哪里？",
+        "words": [
+          {
+            "w": "city",
+            "zh": "城市",
+            "ipa": "/ˈsɪti/",
+            "pos": "名词",
+            "en": "Many people live in this city.",
+            "cn": "许多人住在这座城市。",
+            "syl": "ci·ty"
+          },
+          {
+            "w": "building",
+            "zh": "建筑物；楼房",
+            "ipa": "/ˈbɪldɪŋ/",
+            "pos": "名词",
+            "en": "There are many tall buildings.",
+            "cn": "有许多高高的楼房。",
+            "syl": "build·ing"
+          },
+          {
+            "w": "flat",
+            "zh": "公寓",
+            "ipa": "/flæt/",
+            "pos": "名词",
+            "en": "My family lives in a flat.",
+            "cn": "我住在一套公寓里。"
+          },
+          {
+            "w": "street",
+            "zh": "大街；街道",
+            "ipa": "/striːt/",
+            "pos": "名词",
+            "en": "The shop is on this street.",
+            "cn": "这家商店在这条街上。"
+          },
+          {
+            "w": "country",
+            "zh": "国家",
+            "ipa": "/ˈkʌntri/",
+            "pos": "名词",
+            "en": "My grandparents live in the country.",
+            "cn": "我祖父母住在乡下。",
+            "syl": "coun·try"
+          },
+          {
+            "w": "farm",
+            "zh": "农场",
+            "ipa": "/fɑːm/",
+            "pos": "名词",
+            "en": "He works on a big farm.",
+            "cn": "他在一个大农场工作。"
+          },
+          {
+            "w": "house",
+            "zh": "房屋；房子",
+            "ipa": "/haʊs/",
+            "pos": "名词",
+            "en": "They live in a small house.",
+            "cn": "他们住在一所小房子里。"
+          },
+          {
+            "w": "people",
+            "zh": "人；人们",
+            "ipa": "/ˈpiːpl/",
+            "pos": "名词",
+            "en": "Many people live in cities.",
+            "cn": "许多人住在城市里。"
+          },
+          {
+            "w": "live",
+            "zh": "住；居住",
+            "ipa": "/lɪv/",
+            "pos": "动词",
+            "en": "I live with my family.",
+            "cn": "我和家人住在一起。"
+          },
+          {
+            "w": "many",
+            "zh": "许多",
+            "ipa": "/ˈmeni/",
+            "pos": "形容词",
+            "en": "There are many trees here.",
+            "cn": "这里有许多树。"
+          },
+          {
+            "w": "place",
+            "zh": "地方",
+            "ipa": "/pleɪs/",
+            "pos": "名词",
+            "en": "This is a quiet place.",
+            "cn": "这是一个安静的地方。"
+          },
+          {
+            "w": "quiet",
+            "zh": "安静的",
+            "ipa": "/ˈkwaɪət/",
+            "pos": "形容词",
+            "en": "The country is very quiet.",
+            "cn": "乡下非常安静。"
+          },
+          {
+            "w": "all kinds of",
+            "zh": "各种各样的",
+            "ipa": "/ˌɔːl ˈkaɪndz əv/",
+            "pos": "短语",
+            "en": "There are all kinds of shops.",
+            "cn": "有各种各样的商店。"
+          },
+          {
+            "w": "a lot of",
+            "zh": "许多",
+            "ipa": "/ə ˈlɒt əv/",
+            "pos": "短语",
+            "en": "I read a lot of books.",
+            "cn": "我读许多书。"
+          }
+        ]
+      },
+      {
+        "no": 2,
+        "title": "Where do animals live?",
+        "cn": "动物住在哪里？",
+        "words": [
+          {
+            "w": "eagle",
+            "zh": "老鹰",
+            "ipa": "/ˈiːɡl/",
+            "pos": "名词",
+            "en": "An eagle flies very high.",
+            "cn": "老鹰飞得很高。",
+            "syl": "ea·gle"
+          },
+          {
+            "w": "owl",
+            "zh": "猫头鹰",
+            "ipa": "/aʊl/",
+            "pos": "名词",
+            "en": "The owl works at night.",
+            "cn": "猫头鹰在夜里活动。"
+          },
+          {
+            "w": "honeybee",
+            "zh": "蜜蜂",
+            "ipa": "/ˈhʌnibiː/",
+            "pos": "名词",
+            "en": "A honeybee makes sweet honey.",
+            "cn": "蜜蜂酿出甜甜的蜜。",
+            "syl": "hon·ey·bee"
+          },
+          {
+            "w": "nest",
+            "zh": "巢穴",
+            "ipa": "/nest/",
+            "pos": "名词",
+            "en": "The bird has a small nest.",
+            "cn": "这只鸟有一个小巢。"
+          },
+          {
+            "w": "their",
+            "zh": "他们的；她们的；它们的",
+            "ipa": "/ðeə(r)/",
+            "pos": "代词",
+            "en": "The birds build their nest here.",
+            "cn": "鸟儿们在这里筑巢。"
+          },
+          {
+            "w": "tree hole",
+            "zh": "树洞",
+            "ipa": "/ˈtriː həʊl/",
+            "pos": "名词短语",
+            "en": "A snake lives in the tree hole.",
+            "cn": "一条蛇住在树洞里。"
+          },
+          {
+            "w": "safe",
+            "zh": "安全的",
+            "ipa": "/seɪf/",
+            "pos": "形容词",
+            "en": "The nest is safe and warm.",
+            "cn": "这个巢又安全又暖和。"
+          },
+          {
+            "w": "there",
+            "zh": "那里；在那里",
+            "ipa": "/ðeə(r)/",
+            "pos": "副词",
+            "en": "There are many bees in it.",
+            "cn": "里面有许多蜜蜂。"
+          },
+          {
+            "w": "snake",
+            "zh": "蛇",
+            "ipa": "/sneɪk/",
+            "pos": "名词",
+            "en": "A long snake is under the tree.",
+            "cn": "一条长蛇在树下。"
+          },
+          {
+            "w": "hive",
+            "zh": "蜂巢",
+            "ipa": "/haɪv/",
+            "pos": "名词",
+            "en": "The honeybees live in the hive.",
+            "cn": "蜜蜂住在蜂巢里。"
+          },
+          {
+            "w": "under",
+            "zh": "在……下面；小于；少于",
+            "ipa": "/ˈʌndə(r)/",
+            "pos": "介词",
+            "en": "The cat is under the tree.",
+            "cn": "猫在树下。"
+          },
+          {
+            "w": "at night",
+            "zh": "晚上",
+            "ipa": "/ət naɪt/",
+            "pos": "短语",
+            "en": "The owl comes out at night.",
+            "cn": "猫头鹰在晚上出来。"
+          },
+          {
+            "w": "make honey",
+            "zh": "酿蜜",
+            "ipa": "/meɪk ˈhʌni/",
+            "pos": "短语",
+            "en": "Honeybees make honey from flowers.",
+            "cn": "蜜蜂用花酿蜜。"
+          }
+        ]
+      },
+      {
+        "no": 3,
+        "title": "How do we use numbers?",
+        "cn": "我们怎样使用数字？",
+        "words": [
+          {
+            "w": "plus",
+            "zh": "加；加号",
+            "ipa": "/plʌs/",
+            "pos": "介词",
+            "en": "One plus one is two.",
+            "cn": "一加一等于二。"
+          },
+          {
+            "w": "equal",
+            "zh": "等于",
+            "ipa": "/ˈiːkwəl/",
+            "pos": "动词",
+            "en": "Two and two equal four.",
+            "cn": "二加二等于四。",
+            "syl": "e·qual"
+          },
+          {
+            "w": "answer",
+            "zh": "答案；回答",
+            "ipa": "/ˈɑːnsə(r)/",
+            "pos": "名词；动词",
+            "en": "Can you answer my question?",
+            "cn": "你能回答我的问题吗？",
+            "syl": "an·swer"
+          },
+          {
+            "w": "minus",
+            "zh": "减；减号",
+            "ipa": "/ˈmaɪnəs/",
+            "pos": "介词",
+            "en": "Five minus two is three.",
+            "cn": "五减二等于三。",
+            "syl": "mi·nus"
+          },
+          {
+            "w": "odd numbers",
+            "zh": "奇数",
+            "ipa": "/ɒd ˈnʌmbəz/",
+            "pos": "名词短语",
+            "en": "One, three and five are odd numbers.",
+            "cn": "一、三、五是奇数。"
+          },
+          {
+            "w": "even numbers",
+            "zh": "偶数",
+            "ipa": "/ˈiːvn ˈnʌmbəz/",
+            "pos": "名词短语",
+            "en": "Two, four and six are even numbers.",
+            "cn": "二、四、六是偶数。"
+          },
+          {
+            "w": "use",
+            "zh": "使用",
+            "ipa": "/juːz/",
+            "pos": "动词",
+            "en": "We use numbers every day.",
+            "cn": "我们每天使用数字。"
+          },
+          {
+            "w": "help",
+            "zh": "帮助",
+            "ipa": "/help/",
+            "pos": "动词；名词",
+            "en": "Math can help you think.",
+            "cn": "数学能帮你思考。"
+          },
+          {
+            "w": "count",
+            "zh": "（按顺序）数数",
+            "ipa": "/kaʊnt/",
+            "pos": "动词",
+            "en": "Let's count from one to ten.",
+            "cn": "我们从一数到十吧。"
+          },
+          {
+            "w": "thing",
+            "zh": "东西；事物",
+            "ipa": "/θɪŋ/",
+            "pos": "名词",
+            "en": "Look at this strange thing.",
+            "cn": "看这个奇怪的东西。"
+          },
+          {
+            "w": "say",
+            "zh": "说",
+            "ipa": "/seɪ/",
+            "pos": "动词",
+            "en": "Can you say these numbers?",
+            "cn": "你能说出这些数字吗？"
+          },
+          {
+            "w": "every day",
+            "zh": "每天",
+            "ipa": "/ˈevri deɪ/",
+            "pos": "短语",
+            "en": "I read numbers every day.",
+            "cn": "我每天读数字。"
+          },
+          {
+            "w": "how many",
+            "zh": "（用于问数量）多少",
+            "ipa": "/haʊ ˈmeni/",
+            "pos": "短语",
+            "en": "How many apples do you have?",
+            "cn": "你有多少个苹果？"
+          }
+        ]
+      },
+      {
+        "no": 4,
+        "title": "What do we buy?",
+        "cn": "我们买什么？",
+        "words": [
+          {
+            "w": "supermarket",
+            "zh": "超市",
+            "ipa": "/ˈsuːpəmɑːkɪt/",
+            "pos": "名词",
+            "en": "Mom buys food at the supermarket.",
+            "cn": "妈妈在超市买食物。",
+            "syl": "su·per·mar·ket"
+          },
+          {
+            "w": "a bag of rice",
+            "zh": "一袋米",
+            "ipa": "/ə ˈbæɡ əv raɪs/",
+            "pos": "短语",
+            "en": "I need a bag of rice.",
+            "cn": "我需要一袋米。"
+          },
+          {
+            "w": "a box of eggs",
+            "zh": "一盒鸡蛋",
+            "ipa": "/ə ˈbɒks əv eɡz/",
+            "pos": "短语",
+            "en": "She bought a box of eggs.",
+            "cn": "她买了一盒鸡蛋。"
+          },
+          {
+            "w": "a bottle of juice",
+            "zh": "一瓶果汁",
+            "ipa": "/ə ˈbɒtl əv dʒuːs/",
+            "pos": "短语",
+            "en": "He wants a bottle of juice.",
+            "cn": "他想要一瓶果汁。"
+          },
+          {
+            "w": "buy",
+            "zh": "购买",
+            "ipa": "/baɪ/",
+            "pos": "动词",
+            "en": "We buy food at the market.",
+            "cn": "我们在市场买食物。"
+          },
+          {
+            "w": "sell",
+            "zh": "出售",
+            "ipa": "/sel/",
+            "pos": "动词",
+            "en": "They sell fresh bread here.",
+            "cn": "这里卖新鲜面包。"
+          },
+          {
+            "w": "need",
+            "zh": "需要",
+            "ipa": "/niːd/",
+            "pos": "动词",
+            "en": "We need some milk today.",
+            "cn": "我们今天需要一些牛奶。"
+          },
+          {
+            "w": "shopping list",
+            "zh": "购物单",
+            "ipa": "/ˈʃɒpɪŋ lɪst/",
+            "pos": "名词短语",
+            "en": "Dad made a shopping list.",
+            "cn": "爸爸列了一张购物单。"
+          },
+          {
+            "w": "each",
+            "zh": "每个",
+            "ipa": "/iːtʃ/",
+            "pos": "限定词",
+            "en": "Each student has a card.",
+            "cn": "每个学生有一张卡片。"
+          },
+          {
+            "w": "team",
+            "zh": "队；组",
+            "ipa": "/tiːm/",
+            "pos": "名词",
+            "en": "Our team wins the game.",
+            "cn": "我们队赢得了比赛。"
+          },
+          {
+            "w": "faster",
+            "zh": "更快的",
+            "ipa": "/ˈfɑːstə(r)/",
+            "pos": "形容词",
+            "en": "He runs faster than me.",
+            "cn": "他跑得比我快。"
+          },
+          {
+            "w": "candy",
+            "zh": "糖果；巧克力",
+            "ipa": "/ˈkændi/",
+            "pos": "名词",
+            "en": "I don't eat much candy.",
+            "cn": "我不吃太多糖果。",
+            "syl": "can·dy"
+          },
+          {
+            "w": "bread",
+            "zh": "面包",
+            "ipa": "/bred/",
+            "pos": "名词",
+            "en": "We need some bread and milk.",
+            "cn": "我们需要一些面包和牛奶。"
+          },
+          {
+            "w": "win",
+            "zh": "获胜",
+            "ipa": "/wɪn/",
+            "pos": "动词",
+            "en": "I hope we win the race.",
+            "cn": "我希望我们赢得比赛。"
+          },
+          {
+            "w": "still",
+            "zh": "还；仍然",
+            "ipa": "/stɪl/",
+            "pos": "副词",
+            "en": "We are still shopping now.",
+            "cn": "我们现在还在购物。"
+          },
+          {
+            "w": "share",
+            "zh": "分享",
+            "ipa": "/ʃeə(r)/",
+            "pos": "动词",
+            "en": "I share my candy with you.",
+            "cn": "我和你分享我的糖果。"
+          },
+          {
+            "w": "water",
+            "zh": "水；给……浇水",
+            "ipa": "/ˈwɔːtə(r)/",
+            "pos": "名词；动词",
+            "en": "Please water the plants at home.",
+            "cn": "请给家里的植物浇水。",
+            "syl": "wa·ter"
+          },
+          {
+            "w": "how much",
+            "zh": "多少钱；多少",
+            "ipa": "/haʊ mʌtʃ/",
+            "pos": "短语",
+            "en": "How much is this bread?",
+            "cn": "这个面包多少钱？"
+          },
+          {
+            "w": "a bar of chocolate",
+            "zh": "一块巧克力",
+            "ipa": "/ə ˈbɑː əv ˈtʃɒklət/",
+            "pos": "短语",
+            "en": "She bought a bar of chocolate.",
+            "cn": "她买了一块巧克力。"
+          },
+          {
+            "w": "Here they are.",
+            "zh": "它们在这里。",
+            "ipa": "/hɪə ðeɪ ɑː(r)/",
+            "pos": "句子",
+            "en": "Here they are, the eggs and milk.",
+            "cn": "它们在这儿，鸡蛋和牛奶。"
+          },
+          {
+            "w": "All right.",
+            "zh": "好的。",
+            "ipa": "/ˌɔːl ˈraɪt/",
+            "pos": "句子",
+            "en": "All right, let's go home now.",
+            "cn": "好的，我们现在回家吧。"
+          },
+          {
+            "w": "What would you like?",
+            "zh": "你想要什么？",
+            "ipa": "/wɒt wəd juː laɪk/",
+            "pos": "句子",
+            "en": "What would you like to eat?",
+            "cn": "你想吃什么？"
+          }
+        ]
+      },
+      {
+        "no": 5,
+        "title": "How are the seasons different?",
+        "cn": "季节有什么不同？",
+        "words": [
+          {
+            "w": "spring",
+            "zh": "春天",
+            "ipa": "/sprɪŋ/",
+            "pos": "名词",
+            "en": "Flowers come out in spring.",
+            "cn": "花在春天开放。"
+          },
+          {
+            "w": "warm",
+            "zh": "温暖的",
+            "ipa": "/wɔːm/",
+            "pos": "形容词",
+            "en": "It is warm in spring.",
+            "cn": "春天很暖和。"
+          },
+          {
+            "w": "summer",
+            "zh": "夏天",
+            "ipa": "/ˈsʌmə(r)/",
+            "pos": "名词",
+            "en": "It often rains in summer.",
+            "cn": "夏天经常下雨。",
+            "syl": "sum·mer"
+          },
+          {
+            "w": "hot",
+            "zh": "炎热的",
+            "ipa": "/hɒt/",
+            "pos": "形容词",
+            "en": "The soup is too hot.",
+            "cn": "这汤太烫了。"
+          },
+          {
+            "w": "autumn",
+            "zh": "秋天",
+            "ipa": "/ˈɔːtəm/",
+            "pos": "名词",
+            "en": "Leaves turn yellow in autumn.",
+            "cn": "叶子在秋天变黄。",
+            "syl": "au·tumn"
+          },
+          {
+            "w": "cool",
+            "zh": "凉爽的",
+            "ipa": "/kuːl/",
+            "pos": "形容词",
+            "en": "It is cool in autumn.",
+            "cn": "秋天很凉爽。"
+          },
+          {
+            "w": "winter",
+            "zh": "冬天",
+            "ipa": "/ˈwɪntə(r)/",
+            "pos": "名词",
+            "en": "It snows in cold winter.",
+            "cn": "寒冷的冬天会下雪。",
+            "syl": "win·ter"
+          },
+          {
+            "w": "cold",
+            "zh": "寒冷的",
+            "ipa": "/kəʊld/",
+            "pos": "形容词",
+            "en": "The weather is very cold.",
+            "cn": "天气很冷。"
+          },
+          {
+            "w": "parent",
+            "zh": "父亲（或母亲）",
+            "ipa": "/ˈpeərənt/",
+            "pos": "名词",
+            "en": "My parents love me very much.",
+            "cn": "我的父母非常爱我。",
+            "syl": "par·ent"
+          },
+          {
+            "w": "season",
+            "zh": "季节",
+            "ipa": "/ˈsiːzn/",
+            "pos": "名词",
+            "en": "There are four seasons in a year.",
+            "cn": "一年有四个季节。"
+          },
+          {
+            "w": "year",
+            "zh": "年",
+            "ipa": "/jɪə(r)/",
+            "pos": "名词",
+            "en": "There are twelve months in a year.",
+            "cn": "一年有十二个月。"
+          },
+          {
+            "w": "grow",
+            "zh": "（使）生长",
+            "ipa": "/ɡrəʊ/",
+            "pos": "动词",
+            "en": "Seeds grow into new plants.",
+            "cn": "种子长成新植物。"
+          },
+          {
+            "w": "get",
+            "zh": "变得",
+            "ipa": "/ɡet/",
+            "pos": "动词",
+            "en": "The weather gets warm soon.",
+            "cn": "天气很快变得暖和。"
+          },
+          {
+            "w": "usually",
+            "zh": "通常",
+            "ipa": "/ˈjuːʒuəli/",
+            "pos": "副词",
+            "en": "I usually walk to school.",
+            "cn": "我通常走路去上学。",
+            "syl": "u·su·al·ly"
+          },
+          {
+            "w": "after",
+            "zh": "在……之后",
+            "ipa": "/ˈɑːftə(r)/",
+            "pos": "介词",
+            "en": "We often play after school.",
+            "cn": "放学后我们经常玩。"
+          },
+          {
+            "w": "fall",
+            "zh": "落下",
+            "ipa": "/fɔːl/",
+            "pos": "动词",
+            "en": "Leaves fall from the trees.",
+            "cn": "叶子从树上落下。"
+          },
+          {
+            "w": "turn",
+            "zh": "（使）变成",
+            "ipa": "/tɜːn/",
+            "pos": "动词",
+            "en": "Leaves turn yellow and red.",
+            "cn": "叶子变得黄和红。"
+          },
+          {
+            "w": "often",
+            "zh": "经常",
+            "ipa": "/ˈɒfn/",
+            "pos": "副词",
+            "en": "We often fly kites in spring.",
+            "cn": "春天我们经常放风筝。"
+          },
+          {
+            "w": "snow",
+            "zh": "下雪；雪",
+            "ipa": "/snəʊ/",
+            "pos": "名词；动词",
+            "en": "It often snows in winter.",
+            "cn": "冬天经常下雪。"
+          },
+          {
+            "w": "then",
+            "zh": "然后",
+            "ipa": "/ðen/",
+            "pos": "副词",
+            "en": "First we run, then we walk.",
+            "cn": "我们先跑，然后走。"
+          },
+          {
+            "w": "begin",
+            "zh": "开始",
+            "ipa": "/bɪˈɡɪn/",
+            "pos": "动词",
+            "en": "The new term begins in September.",
+            "cn": "新学期九月开始。",
+            "syl": "be·gin"
+          }
+        ]
+      },
+      {
+        "no": 6,
+        "title": "What's amazing about plants?",
+        "cn": "植物有什么神奇之处？",
+        "words": [
+          {
+            "w": "flower",
+            "zh": "花",
+            "ipa": "/ˈflaʊə(r)/",
+            "pos": "名词",
+            "en": "The flowers are very beautiful.",
+            "cn": "这些花非常漂亮。",
+            "syl": "flow·er"
+          },
+          {
+            "w": "fruit",
+            "zh": "果实；水果",
+            "ipa": "/fruːt/",
+            "pos": "名词",
+            "en": "The tree has sweet fruit.",
+            "cn": "这棵树结出甜甜的果实。"
+          },
+          {
+            "w": "leaf",
+            "zh": "叶子",
+            "ipa": "/liːf/",
+            "pos": "名词",
+            "en": "The leaf is green and big.",
+            "cn": "这片叶子又绿又大。"
+          },
+          {
+            "w": "soil",
+            "zh": "土壤",
+            "ipa": "/sɔɪl/",
+            "pos": "名词",
+            "en": "Seeds need warm soil to grow.",
+            "cn": "种子需要温暖的土壤生长。"
+          },
+          {
+            "w": "sunflower",
+            "zh": "向日葵",
+            "ipa": "/ˈsʌnflaʊə(r)/",
+            "pos": "名词",
+            "en": "The sunflower is tall and yellow.",
+            "cn": "向日葵又高又黄。",
+            "syl": "sun·flow·er"
+          },
+          {
+            "w": "seed",
+            "zh": "种子",
+            "ipa": "/siːd/",
+            "pos": "名词",
+            "en": "I put a seed in the soil.",
+            "cn": "我把一颗种子放进土里。"
+          },
+          {
+            "w": "put",
+            "zh": "放",
+            "ipa": "/pʊt/",
+            "pos": "动词",
+            "en": "Put the seed in the soil.",
+            "cn": "把种子放进土壤里。"
+          },
+          {
+            "w": "plant",
+            "zh": "植物",
+            "ipa": "/plɑːnt/",
+            "pos": "名词",
+            "en": "Plants need water and sun.",
+            "cn": "植物需要水和阳光。"
+          },
+          {
+            "w": "root",
+            "zh": "根",
+            "ipa": "/ruːt/",
+            "pos": "名词",
+            "en": "Roots drink water from the soil.",
+            "cn": "根从土壤里吸收水分。"
+          },
+          {
+            "w": "tall",
+            "zh": "高的",
+            "ipa": "/tɔːl/",
+            "pos": "形容词",
+            "en": "The sunflower is very tall.",
+            "cn": "这株向日葵很高。"
+          },
+          {
+            "w": "round",
+            "zh": "圆形的",
+            "ipa": "/raʊnd/",
+            "pos": "形容词",
+            "en": "The sunflower head is round.",
+            "cn": "向日葵的花盘是圆的。"
+          },
+          {
+            "w": "oil",
+            "zh": "食用油",
+            "ipa": "/ɔɪl/",
+            "pos": "名词",
+            "en": "Sunflowers can give us oil.",
+            "cn": "向日葵能给我们油。"
+          },
+          {
+            "w": "amazing",
+            "zh": "令人惊叹的",
+            "ipa": "/əˈmeɪzɪŋ/",
+            "pos": "形容词",
+            "en": "Plants are amazing little things.",
+            "cn": "植物是神奇的小生命。",
+            "syl": "a·maz·ing"
+          }
+        ]
+      },
+      {
+        "no": 7,
+        "title": "How do we keep safe on the road?",
+        "cn": "我们怎样在路上保持安全？",
+        "words": [
+          {
+            "w": "green light",
+            "zh": "绿灯",
+            "ipa": "/ɡriːn laɪt/",
+            "pos": "名词短语",
+            "en": "You can go at the green light.",
+            "cn": "绿灯时你可以走。"
+          },
+          {
+            "w": "red light",
+            "zh": "红灯",
+            "ipa": "/red laɪt/",
+            "pos": "名词短语",
+            "en": "Stop at the red light, please.",
+            "cn": "红灯时请停下。"
+          },
+          {
+            "w": "wait",
+            "zh": "等待",
+            "ipa": "/weɪt/",
+            "pos": "动词",
+            "en": "Wait for the green light.",
+            "cn": "等待绿灯。"
+          },
+          {
+            "w": "cross",
+            "zh": "穿越",
+            "ipa": "/krɒs/",
+            "pos": "动词",
+            "en": "Look both ways before you cross.",
+            "cn": "过马路前要看两边。"
+          },
+          {
+            "w": "Mr",
+            "zh": "先生",
+            "ipa": "/ˈmɪstə(r)/",
+            "pos": "名词",
+            "en": "Mr Li is our teacher.",
+            "cn": "李老师是我们的老师。"
+          },
+          {
+            "w": "way",
+            "zh": "路线；道路",
+            "ipa": "/weɪ/",
+            "pos": "名词",
+            "en": "Which way is the park?",
+            "cn": "去公园走哪条路？"
+          },
+          {
+            "w": "road",
+            "zh": "路；马路",
+            "ipa": "/rəʊd/",
+            "pos": "名词",
+            "en": "Look both ways on the road.",
+            "cn": "在马路上要看两边。"
+          },
+          {
+            "w": "should",
+            "zh": "应该",
+            "ipa": "/ʃʊd/",
+            "pos": "情态动词",
+            "en": "We should look before we cross.",
+            "cn": "过马路前我们应该看。"
+          },
+          {
+            "w": "first",
+            "zh": "首先",
+            "ipa": "/fɜːst/",
+            "pos": "副词",
+            "en": "First, look left and right.",
+            "cn": "首先，看左边和右边。"
+          },
+          {
+            "w": "left",
+            "zh": "左边",
+            "ipa": "/left/",
+            "pos": "名词；形容词",
+            "en": "Turn left at the corner.",
+            "cn": "在拐角处向左转。"
+          },
+          {
+            "w": "car",
+            "zh": "小汽车",
+            "ipa": "/kɑː(r)/",
+            "pos": "名词",
+            "en": "The car is coming. Wait!",
+            "cn": "小汽车来了，等一下！"
+          },
+          {
+            "w": "right",
+            "zh": "右边",
+            "ipa": "/raɪt/",
+            "pos": "名词；形容词",
+            "en": "Look right and then left.",
+            "cn": "先看右边再看左边。"
+          },
+          {
+            "w": "skate",
+            "zh": "滑（滑板）",
+            "ipa": "/skeɪt/",
+            "pos": "动词",
+            "en": "I like to skate in the park.",
+            "cn": "我喜欢在公园里滑滑板。"
+          },
+          {
+            "w": "sorry",
+            "zh": "对不起",
+            "ipa": "/ˈsɒri/",
+            "pos": "形容词",
+            "en": "Sorry, I am late for class.",
+            "cn": "对不起，我上课迟到了。",
+            "syl": "sor·ry"
+          },
+          {
+            "w": "kid",
+            "zh": "小孩；孩子",
+            "ipa": "/kɪd/",
+            "pos": "名词",
+            "en": "The kids should watch the lights.",
+            "cn": "孩子们应该看红绿灯。"
+          },
+          {
+            "w": "late",
+            "zh": "迟到",
+            "ipa": "/leɪt/",
+            "pos": "形容词",
+            "en": "Don't be late for school.",
+            "cn": "上学不要迟到。"
+          },
+          {
+            "w": "Good job!",
+            "zh": "做得好！",
+            "ipa": "/ˌɡʊd ˈdʒɒb/",
+            "pos": "交际用语",
+            "en": "Good job! You crossed safely.",
+            "cn": "做得好！你安全地过了马路。"
+          },
+          {
+            "w": "Hurry up!",
+            "zh": "快点！",
+            "ipa": "/ˈhʌri ʌp/",
+            "pos": "交际用语",
+            "en": "Hurry up! The light is green.",
+            "cn": "快点！绿灯亮了。"
+          }
+        ]
+      },
+      {
+        "no": 8,
+        "title": "What do our grandparents do?",
+        "cn": "祖父母是做什么的？",
+        "words": [
+          {
+            "w": "go shopping",
+            "zh": "购物",
+            "ipa": "/ɡəʊ ˈʃɒpɪŋ/",
+            "pos": "动词短语",
+            "en": "My mother goes shopping on Sundays.",
+            "cn": "我妈妈星期天去购物。"
+          },
+          {
+            "w": "go for a walk",
+            "zh": "去散步",
+            "ipa": "/ɡəʊ fər ə ˈwɔːk/",
+            "pos": "动词短语",
+            "en": "Let's go for a walk in the park.",
+            "cn": "我们去公园散步吧。"
+          },
+          {
+            "w": "use the internet",
+            "zh": "使用互联网",
+            "ipa": "/juːz ði ˈɪntənet/",
+            "pos": "动词短语",
+            "en": "I use the internet to learn English.",
+            "cn": "我上网学英语。"
+          },
+          {
+            "w": "do exercise",
+            "zh": "锻炼",
+            "ipa": "/duː ˈeksəsaɪz/",
+            "pos": "动词短语",
+            "en": "We should do exercise every day.",
+            "cn": "我们应该每天锻炼。"
+          },
+          {
+            "w": "do housework",
+            "zh": "做家务",
+            "ipa": "/duː ˈhaʊswɜːk/",
+            "pos": "动词短语",
+            "en": "I help my mom do housework.",
+            "cn": "我帮妈妈做家务。"
+          },
+          {
+            "w": "do gardening",
+            "zh": "做园艺",
+            "ipa": "/duː ˈɡɑːdnɪŋ/",
+            "pos": "动词短语",
+            "en": "Grandpa likes to do gardening.",
+            "cn": "爷爷喜欢做园艺。"
+          },
+          {
+            "w": "grandparent",
+            "zh": "祖父（母）；外祖父（母）",
+            "ipa": "/ˈɡrænpeərənt/",
+            "pos": "名词",
+            "en": "I visit my grandparents every week.",
+            "cn": "我每周去看祖父母。",
+            "syl": "grand·par·ent"
+          },
+          {
+            "w": "week",
+            "zh": "星期；周",
+            "ipa": "/wiːk/",
+            "pos": "名词",
+            "en": "We go swimming every week.",
+            "cn": "我们每周去游泳。"
+          },
+          {
+            "w": "work",
+            "zh": "工作",
+            "ipa": "/wɜːk/",
+            "pos": "动词；名词",
+            "en": "Grandma works in a hospital.",
+            "cn": "奶奶在医院工作。"
+          },
+          {
+            "w": "always",
+            "zh": "总是",
+            "ipa": "/ˈɔːlweɪz/",
+            "pos": "副词",
+            "en": "Grandpa always gets up early.",
+            "cn": "爷爷总是很早起床。"
+          },
+          {
+            "w": "vlog",
+            "zh": "视频博客",
+            "ipa": "/vlɒɡ/",
+            "pos": "名词",
+            "en": "She makes a vlog about her day.",
+            "cn": "她制作关于她一天的视频博客。"
+          },
+          {
+            "w": "watch",
+            "zh": "看；观看",
+            "ipa": "/wɒtʃ/",
+            "pos": "动词",
+            "en": "I watch TV with Grandpa.",
+            "cn": "我和爷爷一起看电视。"
+          },
+          {
+            "w": "do tai chi",
+            "zh": "打太极拳",
+            "ipa": "/duː ˌtaːiː ˈtʃiː/",
+            "pos": "动词短语",
+            "en": "Grandpa does tai chi in the park.",
+            "cn": "爷爷在公园打太极拳。"
+          },
+          {
+            "w": "tidy up",
+            "zh": "收拾；整理",
+            "ipa": "/ˈtaɪdi ʌp/",
+            "pos": "动词短语",
+            "en": "Let's tidy up our bedroom.",
+            "cn": "我们收拾卧室吧。"
+          }
+        ]
+      }
+    ]
+  }
+,
+  {
+    "id": "hj-sz-5b",
+    "grade": 5,
+    "term": "下",
+    "publisher": "沪教版（深圳）",
+    "group": "学校教材",
+    "name": "沪教版（深圳）五年级下册",
+    "note": "依据两个独立公开来源互核整理：①教习网·英语朗读宝『2026沪教版（深圳）五年级下册英语单词表汇总』（yyld.51jiaoxi.com/wuxia/hjbsz_danci.html，逐单元完整词表）；②微信公众号『2026沪教牛津版！五年级英语(下册)电子课本+单词表词汇总表』（2026-01-28，适用地区含深圳，Unit1-12单词总表）。两来源均标注2026新版，单元顺序与命名完全一致（Unit 1 tidy up! 至 Unit 12 the giant's garden，共12单元、无Module结构，区别于旧版深圳用教材的Module 1-4结构），U1/U2/U3/U11/U12词表逐词核对一致。全册正文词表161条（含词组）。拿不准的点：(1) 来源①页面『出版社』栏误标为『上海教育出版社（辽沈用）』，但其版本栏与正文均标沪教版（深圳）且词表与来源②一致，判定为网站模板标注错误；(2) 本册12个单元标题与旧版深圳五下（教育部审定2012/2013）相同，仅单元标题无法完全区分新旧版，但两来源均明确标注2026新版且新版取消Module分组；(3) 来源①Unit 6标题作holiday（单数）、Unit 11作chinese festival（单数），旧版作Holidays/Chinese festivals（复数），本文件按2026来源原文；(4) 来源音标有缺漏或美式混入（如mess注作mes、week缺w、emperor注ˈɛmpəɚ、project注ˈprɑːdʒekt、art room只注ɑːt、mooncake注'mu:nkeɪk、act…out注ækt aut），ipa已按英式带重音符统一规范；(5) 词表含词组与口语表达（如(be) full of、not …any more、Me too类），按来源原样收录；zh按来源原文；例句自拟（五年级水平，5-10词）；syl仅对三个及以上音节的单词给出。按公开教辅整理，和课本有出入以课本为准。",
+    "units": [
+      {
+        "no": 1,
+        "title": "tidy up!",
+        "cn": "整理！",
+        "words": [
+          {
+            "w": "tidy",
+            "zh": "整理；整洁的",
+            "ipa": "ˈtaɪdi",
+            "pos": "动词/形容词",
+            "en": "Please tidy your bedroom now.",
+            "cn": "请现在整理你的卧室。"
+          },
+          {
+            "w": "mess",
+            "zh": "脏乱；不整洁",
+            "ipa": "mes",
+            "pos": "名词",
+            "en": "Your room is in a mess.",
+            "cn": "你的房间很脏乱。"
+          },
+          {
+            "w": "let",
+            "zh": "让",
+            "ipa": "let",
+            "pos": "动词",
+            "en": "Let me help you clean it.",
+            "cn": "让我帮你整理它。"
+          },
+          {
+            "w": "sock",
+            "zh": "短袜",
+            "ipa": "sɒk",
+            "pos": "名词",
+            "en": "Where is my other sock?",
+            "cn": "我的另一只袜子在哪里？"
+          },
+          {
+            "w": "yours",
+            "zh": "你的；你们的",
+            "ipa": "jɔːz",
+            "pos": "代词",
+            "en": "This red cap is yours.",
+            "cn": "这顶红帽子是你的。"
+          },
+          {
+            "w": "cap",
+            "zh": "帽子",
+            "ipa": "kæp",
+            "pos": "名词",
+            "en": "I like my new blue cap.",
+            "cn": "我喜欢我的新蓝帽子。"
+          },
+          {
+            "w": "mine",
+            "zh": "我的",
+            "ipa": "maɪn",
+            "pos": "代词",
+            "en": "The yellow umbrella is mine.",
+            "cn": "那把黄伞是我的。"
+          },
+          {
+            "w": "crayon",
+            "zh": "彩色蜡笔（或粉笔、铅笔）",
+            "ipa": "ˈkreɪən",
+            "pos": "名词",
+            "en": "Can I borrow your crayon?",
+            "cn": "我能借你的蜡笔吗？"
+          },
+          {
+            "w": "umbrella",
+            "zh": "伞",
+            "ipa": "ʌmˈbrelə",
+            "pos": "名词",
+            "syl": "um-brel-la",
+            "en": "Take an umbrella with you.",
+            "cn": "带上一把伞吧。"
+          },
+          {
+            "w": "nail",
+            "zh": "指甲",
+            "ipa": "neɪl",
+            "pos": "名词",
+            "en": "Keep your nails clean, Tom.",
+            "cn": "汤姆，保持指甲干净。"
+          },
+          {
+            "w": "drop",
+            "zh": "使落下；掉落",
+            "ipa": "drɒp",
+            "pos": "动词",
+            "en": "Don't drop the plate, please.",
+            "cn": "请不要把盘子弄掉。"
+          },
+          {
+            "w": "stick",
+            "zh": "粘贴；粘住",
+            "ipa": "stɪk",
+            "pos": "动词",
+            "en": "Stick the paper on the wall.",
+            "cn": "把纸贴在墙上。"
+          },
+          {
+            "w": "second",
+            "zh": "秒（时间单位）",
+            "ipa": "ˈsekənd",
+            "pos": "名词",
+            "en": "Wait for me a second.",
+            "cn": "等我一秒。"
+          },
+          {
+            "w": "hers",
+            "zh": "她的",
+            "ipa": "hɜːz",
+            "pos": "代词",
+            "en": "The green bag is hers.",
+            "cn": "那个绿包是她的。"
+          },
+          {
+            "w": "theirs",
+            "zh": "他们的；她们的；它们的",
+            "ipa": "ˈðeəz",
+            "pos": "代词",
+            "en": "These desks are theirs.",
+            "cn": "这些课桌是他们的。"
+          },
+          {
+            "w": "tidy up",
+            "zh": "把……整理好",
+            "ipa": "ˈtaɪdi ʌp",
+            "pos": "短语",
+            "en": "Let's tidy up our classroom.",
+            "cn": "我们把教室整理好吧。"
+          },
+          {
+            "w": "(be) full of",
+            "zh": "装满……；充满……",
+            "ipa": "fʊl əv",
+            "pos": "短语",
+            "en": "The box is full of toys.",
+            "cn": "盒子里装满了玩具。"
+          },
+          {
+            "w": "a few",
+            "zh": "几个；一些",
+            "ipa": "ə fjuː",
+            "pos": "短语",
+            "en": "I have a few books here.",
+            "cn": "我这里有几本书。"
+          }
+        ]
+      },
+      {
+        "no": 2,
+        "title": "our new home",
+        "cn": "我们的新家",
+        "words": [
+          {
+            "w": "why",
+            "zh": "为什么",
+            "ipa": "waɪ",
+            "pos": "副词",
+            "en": "Why do you like this home?",
+            "cn": "你为什么喜欢这个家？"
+          },
+          {
+            "w": "because",
+            "zh": "因为",
+            "ipa": "bɪˈkɒz",
+            "pos": "连词",
+            "syl": "be-caus-e",
+            "en": "I like it because it is bright.",
+            "cn": "我喜欢它，因为它很明亮。"
+          },
+          {
+            "w": "study",
+            "zh": "书房；学习",
+            "ipa": "ˈstʌdi",
+            "pos": "名词/动词",
+            "en": "Dad reads books in the study.",
+            "cn": "爸爸在书房里看书。"
+          },
+          {
+            "w": "dining room",
+            "zh": "餐室；餐厅",
+            "ipa": "ˈdaɪnɪŋ ruːm",
+            "pos": "名词",
+            "en": "We have dinner in the dining room.",
+            "cn": "我们在餐厅吃晚饭。"
+          },
+          {
+            "w": "wild goose",
+            "zh": "大雁（复数wild geese）",
+            "ipa": "waɪld ɡuːs",
+            "pos": "名词",
+            "en": "Wild geese fly south in autumn.",
+            "cn": "大雁秋天飞向南方。"
+          },
+          {
+            "w": "change",
+            "zh": "改变；变化",
+            "ipa": "tʃeɪndʒ",
+            "pos": "动词/名词",
+            "en": "Our home has changed a lot.",
+            "cn": "我们的家变化很大。"
+          },
+          {
+            "w": "place",
+            "zh": "地方",
+            "ipa": "pleɪs",
+            "pos": "名词",
+            "en": "This is my favourite place.",
+            "cn": "这是我最喜欢的地方。"
+          },
+          {
+            "w": "twice",
+            "zh": "两次",
+            "ipa": "twaɪs",
+            "pos": "副词",
+            "en": "I water the flowers twice a week.",
+            "cn": "我每周给花浇两次水。"
+          },
+          {
+            "w": "every",
+            "zh": "每；每个",
+            "ipa": "ˈevri",
+            "pos": "限定词",
+            "en": "We clean the house every Saturday.",
+            "cn": "我们每个周六打扫房子。"
+          },
+          {
+            "w": "north",
+            "zh": "北方；向北",
+            "ipa": "nɔːθ",
+            "pos": "名词/副词",
+            "en": "The birds fly to the north.",
+            "cn": "鸟儿向北方飞。"
+          },
+          {
+            "w": "south",
+            "zh": "南方；向南",
+            "ipa": "saʊθ",
+            "pos": "名词/副词",
+            "en": "Hainan is in the south.",
+            "cn": "海南在南方。"
+          },
+          {
+            "w": "enough",
+            "zh": "足够的",
+            "ipa": "ɪˈnʌf",
+            "pos": "形容词",
+            "en": "We have enough room for you.",
+            "cn": "我们有足够的空间给你。"
+          },
+          {
+            "w": "then",
+            "zh": "然后",
+            "ipa": "ðen",
+            "pos": "副词",
+            "en": "We eat dinner, then watch TV.",
+            "cn": "我们吃晚饭，然后看电视。"
+          },
+          {
+            "w": "all day",
+            "zh": "一天到晚",
+            "ipa": "ˌɔːl ˈdeɪ",
+            "pos": "短语",
+            "en": "It rained all day yesterday.",
+            "cn": "昨天下了一天到晚的雨。"
+          }
+        ]
+      },
+      {
+        "no": 3,
+        "title": "in the future",
+        "cn": "在未来",
+        "words": [
+          {
+            "w": "future",
+            "zh": "将来；未来",
+            "ipa": "ˈfjuːtʃə",
+            "pos": "名词",
+            "en": "In the future, I will be a teacher.",
+            "cn": "将来我会成为一名老师。"
+          },
+          {
+            "w": "stand",
+            "zh": "站；站住",
+            "ipa": "stænd",
+            "pos": "动词",
+            "en": "Please stand here and wait.",
+            "cn": "请站在这里等。"
+          },
+          {
+            "w": "machine",
+            "zh": "机器",
+            "ipa": "məˈʃiːn",
+            "pos": "名词",
+            "en": "This machine can wash clothes.",
+            "cn": "这台机器会洗衣服。"
+          },
+          {
+            "w": "will",
+            "zh": "将；将会",
+            "ipa": "wɪl",
+            "pos": "助动词",
+            "en": "Robots will do the housework.",
+            "cn": "机器人将会做家务。"
+          },
+          {
+            "w": "exercise",
+            "zh": "运动；锻炼；活动",
+            "ipa": "ˈeksəsaɪz",
+            "pos": "名词/动词",
+            "en": "I do exercise every morning.",
+            "cn": "我每天早上做运动。"
+          },
+          {
+            "w": "early",
+            "zh": "早；提早",
+            "ipa": "ˈɜːli",
+            "pos": "副词/形容词",
+            "en": "She gets up early every day.",
+            "cn": "她每天很早起床。"
+          },
+          {
+            "w": "easily",
+            "zh": "容易地",
+            "ipa": "ˈiːzəli",
+            "pos": "副词",
+            "syl": "i-si-ly",
+            "en": "You can learn English easily.",
+            "cn": "你能轻松学英语。"
+          },
+          {
+            "w": "hard",
+            "zh": "努力地",
+            "ipa": "hɑːd",
+            "pos": "副词",
+            "en": "He studies hard every day.",
+            "cn": "他每天努力学习。"
+          },
+          {
+            "w": "more",
+            "zh": "更多的",
+            "ipa": "mɔː",
+            "pos": "形容词",
+            "en": "I want to read more books.",
+            "cn": "我想读更多的书。"
+          },
+          {
+            "w": "in the future",
+            "zh": "将来；在未来",
+            "ipa": "ɪn ðə ˈfjuːtʃə",
+            "pos": "短语",
+            "en": "In the future, schools will be fun.",
+            "cn": "将来学校会很有趣。"
+          },
+          {
+            "w": "in front of",
+            "zh": "在……前面",
+            "ipa": "ɪn frʌnt əv",
+            "pos": "短语",
+            "en": "The bus stop is in front of me.",
+            "cn": "公交站在我的前面。"
+          },
+          {
+            "w": "take a photo",
+            "zh": "拍照",
+            "ipa": "teɪk ə ˈfəʊtəʊ",
+            "pos": "短语",
+            "en": "Let's take a photo together.",
+            "cn": "我们一起拍照吧。"
+          },
+          {
+            "w": "wear glasses",
+            "zh": "戴眼镜",
+            "ipa": "weə ˈɡlɑːsɪz",
+            "pos": "短语",
+            "en": "The old man wears glasses.",
+            "cn": "那位老先生戴眼镜。"
+          },
+          {
+            "w": "do exercise",
+            "zh": "做运动",
+            "ipa": "duː ˈeksəsaɪz",
+            "pos": "短语",
+            "en": "Do exercise to keep healthy.",
+            "cn": "做运动来保持健康。"
+          },
+          {
+            "w": "(be) weak in",
+            "zh": "不擅长",
+            "ipa": "wiːk ɪn",
+            "pos": "短语",
+            "en": "I am weak in maths.",
+            "cn": "我不擅长数学。"
+          },
+          {
+            "w": "not ... any more",
+            "zh": "不再",
+            "ipa": "nɒt ˈeni mɔː",
+            "pos": "短语",
+            "en": "I don't live here any more.",
+            "cn": "我不再住在这里了。"
+          }
+        ]
+      },
+      {
+        "no": 4,
+        "title": "reading is fun",
+        "cn": "阅读很有趣",
+        "words": [
+          {
+            "w": "storybook",
+            "zh": "故事书",
+            "ipa": "ˈstɔːribʊk",
+            "pos": "名词",
+            "syl": "story-book",
+            "en": "This storybook is very interesting.",
+            "cn": "这本故事书很有趣。"
+          },
+          {
+            "w": "buy",
+            "zh": "买",
+            "ipa": "baɪ",
+            "pos": "动词",
+            "en": "I want to buy a dictionary.",
+            "cn": "我想买一本词典。"
+          },
+          {
+            "w": "story",
+            "zh": "故事",
+            "ipa": "ˈstɔːri",
+            "pos": "名词",
+            "en": "Grandma tells me a story.",
+            "cn": "奶奶给我讲一个故事。"
+          },
+          {
+            "w": "dictionary",
+            "zh": "字典；词典",
+            "ipa": "ˈdɪkʃənri",
+            "pos": "名词",
+            "syl": "dic-tion-ar-y",
+            "en": "Look it up in the dictionary.",
+            "cn": "在词典里查它。"
+          },
+          {
+            "w": "magazine",
+            "zh": "杂志",
+            "ipa": "ˌmæɡəˈziːn",
+            "pos": "名词",
+            "syl": "mag-a-zine",
+            "en": "She reads a magazine every week.",
+            "cn": "她每周读一本杂志。"
+          },
+          {
+            "w": "newspaper",
+            "zh": "报纸",
+            "ipa": "ˈnjuːzpeɪpə",
+            "pos": "名词",
+            "syl": "news-pa-per",
+            "en": "Dad reads a newspaper after breakfast.",
+            "cn": "爸爸早饭后看报纸。"
+          },
+          {
+            "w": "week",
+            "zh": "周；星期",
+            "ipa": "wiːk",
+            "pos": "名词",
+            "en": "We have a test this week.",
+            "cn": "这周我们有一个测验。"
+          },
+          {
+            "w": "student",
+            "zh": "学生",
+            "ipa": "ˈstjuːdnt",
+            "pos": "名词",
+            "en": "Every student likes reading books.",
+            "cn": "每个学生都喜欢读书。"
+          },
+          {
+            "w": "poster",
+            "zh": "海报",
+            "ipa": "ˈpəʊstə",
+            "pos": "名词",
+            "en": "I made a poster for the class.",
+            "cn": "我为班级做了一张海报。"
+          },
+          {
+            "w": "best",
+            "zh": "最好的",
+            "ipa": "best",
+            "pos": "形容词/副词",
+            "en": "This is my best story.",
+            "cn": "这是我最好的故事。"
+          },
+          {
+            "w": "writer",
+            "zh": "作家",
+            "ipa": "ˈraɪtə",
+            "pos": "名词",
+            "en": "That writer sells many books.",
+            "cn": "那位作家有很多书卖。"
+          },
+          {
+            "w": "over there",
+            "zh": "在那边",
+            "ipa": "ˈəʊvə ðeə",
+            "pos": "短语",
+            "en": "The books are over there.",
+            "cn": "书在那边。"
+          },
+          {
+            "w": "do a survey",
+            "zh": "做调查",
+            "ipa": "duː ə ˈsɜːveɪ",
+            "pos": "短语",
+            "en": "We do a survey in class.",
+            "cn": "我们在班里做调查。"
+          },
+          {
+            "w": "act ... out",
+            "zh": "表演（出来）",
+            "ipa": "ækt aʊt",
+            "pos": "短语",
+            "en": "Let's act the story out.",
+            "cn": "把这个故事表演出来吧。"
+          }
+        ]
+      },
+      {
+        "no": 5,
+        "title": "at the weekend",
+        "cn": "在周末",
+        "words": [
+          {
+            "w": "weekend",
+            "zh": "周末",
+            "ipa": "ˌwiːk ˈend",
+            "pos": "名词",
+            "en": "We visit grandma at the weekend.",
+            "cn": "我们周末去看奶奶。"
+          },
+          {
+            "w": "stay",
+            "zh": "待；暂住；逗留",
+            "ipa": "steɪ",
+            "pos": "动词",
+            "en": "Let's stay at home today.",
+            "cn": "今天我们待在家里吧。"
+          },
+          {
+            "w": "film",
+            "zh": "电影",
+            "ipa": "fɪlm",
+            "pos": "名词",
+            "en": "The film starts at six.",
+            "cn": "电影六点开始。"
+          },
+          {
+            "w": "boat",
+            "zh": "小船；舟",
+            "ipa": "bəʊt",
+            "pos": "名词",
+            "en": "We row a boat on the lake.",
+            "cn": "我们在湖上划船。"
+          },
+          {
+            "w": "plan",
+            "zh": "安排；计划",
+            "ipa": "plæn",
+            "pos": "动词/名词",
+            "en": "We plan a trip for Sunday.",
+            "cn": "我们计划周日去旅行。"
+          },
+          {
+            "w": "tomorrow",
+            "zh": "明天",
+            "ipa": "təˈmɒrəʊ",
+            "pos": "名词/副词",
+            "syl": "to-mor-row",
+            "en": "See you tomorrow morning.",
+            "cn": "明天早上见。"
+          },
+          {
+            "w": "build",
+            "zh": "建筑；建造",
+            "ipa": "bɪld",
+            "pos": "动词",
+            "en": "They build a sandcastle on the beach.",
+            "cn": "他们在沙滩上建城堡。"
+          },
+          {
+            "w": "next",
+            "zh": "紧接着；随后；紧接着的",
+            "ipa": "nekst",
+            "pos": "副词/形容词",
+            "en": "We play football next.",
+            "cn": "接下来我们踢足球。"
+          },
+          {
+            "w": "swing",
+            "zh": "秋千",
+            "ipa": "swɪŋ",
+            "pos": "名词",
+            "en": "The children are on the swing.",
+            "cn": "孩子们在荡秋千。"
+          },
+          {
+            "w": "cry",
+            "zh": "哭；喊叫",
+            "ipa": "kraɪ",
+            "pos": "动词",
+            "en": "Don't cry, it is okay.",
+            "cn": "别哭，没事的。"
+          },
+          {
+            "w": "until",
+            "zh": "直到",
+            "ipa": "ənˈtɪl",
+            "pos": "连词/介词",
+            "en": "We played until it got dark.",
+            "cn": "我们玩到天黑。"
+          },
+          {
+            "w": "see a film",
+            "zh": "看电影",
+            "ipa": "siː ə fɪlm",
+            "pos": "短语",
+            "en": "Let's see a film tonight.",
+            "cn": "我们今晚去看电影吧。"
+          },
+          {
+            "w": "row a boat",
+            "zh": "划船",
+            "ipa": "rəʊ ə bəʊt",
+            "pos": "短语",
+            "en": "I can row a boat very well.",
+            "cn": "我划船划得很好。"
+          }
+        ]
+      },
+      {
+        "no": 6,
+        "title": "holiday",
+        "cn": "假日；假期",
+        "words": [
+          {
+            "w": "holiday",
+            "zh": "假日；假期",
+            "ipa": "ˈhɒlədeɪ",
+            "pos": "名词",
+            "syl": "hol-i-day",
+            "en": "We have a long holiday.",
+            "cn": "我们有一个长假。"
+          },
+          {
+            "w": "clear",
+            "zh": "清澈的",
+            "ipa": "klɪə",
+            "pos": "形容词",
+            "en": "The water is very clear.",
+            "cn": "水很清澈。"
+          },
+          {
+            "w": "seafood",
+            "zh": "海鲜",
+            "ipa": "ˈsiːfuːd",
+            "pos": "名词",
+            "en": "I like eating seafood here.",
+            "cn": "我喜欢在这里吃海鲜。"
+          },
+          {
+            "w": "hotel",
+            "zh": "旅馆",
+            "ipa": "həʊˈtel",
+            "pos": "名词",
+            "en": "We stayed in a small hotel.",
+            "cn": "我们住在一家小旅馆。"
+          },
+          {
+            "w": "island",
+            "zh": "岛",
+            "ipa": "ˈaɪlənd",
+            "pos": "名词",
+            "en": "The island is very beautiful.",
+            "cn": "这座岛非常美丽。"
+          },
+          {
+            "w": "butterfly",
+            "zh": "蝴蝶",
+            "ipa": "ˈbʌtəflaɪ",
+            "pos": "名词",
+            "syl": "but-ter-fly",
+            "en": "A butterfly is on the flower.",
+            "cn": "一只蝴蝶落在花上。"
+          },
+          {
+            "w": "how long",
+            "zh": "多久",
+            "ipa": "haʊ lɒŋ",
+            "pos": "短语",
+            "en": "How long is your holiday?",
+            "cn": "你的假期有多久？"
+          },
+          {
+            "w": "go swimming",
+            "zh": "去游泳",
+            "ipa": "ɡəʊ ˈswɪmɪŋ",
+            "pos": "短语",
+            "en": "We go swimming every summer.",
+            "cn": "我们每年夏天去游泳。"
+          },
+          {
+            "w": "in the south of",
+            "zh": "在……的南部",
+            "ipa": "ɪn ðə saʊθ əv",
+            "pos": "短语",
+            "en": "Hainan is in the south of China.",
+            "cn": "海南在中国的南部。"
+          },
+          {
+            "w": "all year round",
+            "zh": "一年到头",
+            "ipa": "ˌɔːl jɪə ˈraʊnd",
+            "pos": "短语",
+            "en": "It is warm all year round.",
+            "cn": "这里一年到头都很暖和。"
+          }
+        ]
+      },
+      {
+        "no": 7,
+        "title": "open day",
+        "cn": "开放日",
+        "words": [
+          {
+            "w": "meet",
+            "zh": "迎接；会见",
+            "ipa": "miːt",
+            "pos": "动词",
+            "en": "We meet our teachers at the gate.",
+            "cn": "我们在校门口迎接老师。"
+          },
+          {
+            "w": "school gate",
+            "zh": "校门；校门口",
+            "ipa": "skuːl ɡeɪt",
+            "pos": "名词",
+            "en": "Dad waits at the school gate.",
+            "cn": "爸爸在校门口等。"
+          },
+          {
+            "w": "art room",
+            "zh": "美术室",
+            "ipa": "ˈɑːt ruːm",
+            "pos": "名词",
+            "en": "The art room is on two.",
+            "cn": "美术室在二楼。"
+          },
+          {
+            "w": "hall",
+            "zh": "礼堂",
+            "ipa": "hɔːl",
+            "pos": "名词",
+            "en": "The concert is in the hall.",
+            "cn": "音乐会在礼堂举行。"
+          },
+          {
+            "w": "finally",
+            "zh": "最后",
+            "ipa": "ˈfaɪnəli",
+            "pos": "副词",
+            "syl": "fi-nal-ly",
+            "en": "We finally finish the show.",
+            "cn": "我们最后完成了演出。"
+          },
+          {
+            "w": "meeting room",
+            "zh": "会客室；会议室",
+            "ipa": "ˈmiːtɪŋ ruːm",
+            "pos": "名词",
+            "en": "The teachers are in the meeting room.",
+            "cn": "老师们在会议室。"
+          },
+          {
+            "w": "show",
+            "zh": "给……看",
+            "ipa": "ʃəʊ",
+            "pos": "动词",
+            "en": "Let me show you my picture.",
+            "cn": "让我给你看我的画。"
+          },
+          {
+            "w": "project",
+            "zh": "课题",
+            "ipa": "ˈprɒdʒekt",
+            "pos": "名词",
+            "en": "Our project is about animals.",
+            "cn": "我们的课题是关于动物的。"
+          },
+          {
+            "w": "board",
+            "zh": "布告牌；木板",
+            "ipa": "bɔːd",
+            "pos": "名词",
+            "en": "Look at the board, please.",
+            "cn": "请看布告牌。"
+          }
+        ]
+      },
+      {
+        "no": 8,
+        "title": "buying clothes",
+        "cn": "买衣服",
+        "words": [
+          {
+            "w": "which",
+            "zh": "哪一个；哪一些",
+            "ipa": "wɪtʃ",
+            "pos": "限定词/代词",
+            "en": "Which dress do you like?",
+            "cn": "你喜欢哪条裙子？"
+          },
+          {
+            "w": "trousers",
+            "zh": "裤子",
+            "ipa": "ˈtraʊzəz",
+            "pos": "名词",
+            "en": "These black trousers are nice.",
+            "cn": "这条黑裤子很好看。"
+          },
+          {
+            "w": "size",
+            "zh": "尺码",
+            "ipa": "saɪz",
+            "pos": "名词",
+            "en": "What size do you wear?",
+            "cn": "你穿什么尺码？"
+          },
+          {
+            "w": "sweater",
+            "zh": "毛衣",
+            "ipa": "ˈswetə",
+            "pos": "名词",
+            "en": "This sweater is too big.",
+            "cn": "这件毛衣太大了。"
+          },
+          {
+            "w": "coat",
+            "zh": "外套；大衣",
+            "ipa": "kəʊt",
+            "pos": "名词",
+            "en": "Put on your warm coat.",
+            "cn": "穿上你的暖和外套。"
+          },
+          {
+            "w": "shoe",
+            "zh": "鞋",
+            "ipa": "ʃuː",
+            "pos": "名词",
+            "en": "My shoes are under the bed.",
+            "cn": "我的鞋在床底下。"
+          },
+          {
+            "w": "emperor",
+            "zh": "皇帝",
+            "ipa": "ˈempərə",
+            "pos": "名词",
+            "en": "The emperor loved new clothes.",
+            "cn": "皇帝喜欢新衣服。"
+          },
+          {
+            "w": "only",
+            "zh": "只有；仅",
+            "ipa": "ˈəʊnli",
+            "pos": "副词",
+            "en": "I have only five yuan.",
+            "cn": "我只有五元钱。"
+          },
+          {
+            "w": "nod",
+            "zh": "点头",
+            "ipa": "nɒd",
+            "pos": "动词",
+            "en": "She nodded with a big smile.",
+            "cn": "她带着大大的笑容点头。"
+          },
+          {
+            "w": "smile",
+            "zh": "笑容；微笑",
+            "ipa": "smaɪl",
+            "pos": "名词/动词",
+            "en": "She has a sweet smile.",
+            "cn": "她有甜甜的微笑。"
+          },
+          {
+            "w": "money",
+            "zh": "钱",
+            "ipa": "ˈmʌni",
+            "pos": "名词",
+            "en": "I save money for a book.",
+            "cn": "我存钱买了一本书。"
+          },
+          {
+            "w": "keep",
+            "zh": "保持",
+            "ipa": "kiːp",
+            "pos": "动词",
+            "en": "Please keep the classroom clean.",
+            "cn": "请保持教室干净。"
+          },
+          {
+            "w": "laugh",
+            "zh": "大笑",
+            "ipa": "lɑːf",
+            "pos": "动词",
+            "en": "The joke makes us laugh.",
+            "cn": "这个笑话让我们大笑。"
+          },
+          {
+            "w": "try ... on",
+            "zh": "试穿（衣物）",
+            "ipa": "traɪ ɒn",
+            "pos": "短语",
+            "en": "May I try the coat on?",
+            "cn": "我可以试穿这件外套吗？"
+          },
+          {
+            "w": "put ... on",
+            "zh": "穿；戴",
+            "ipa": "pʊt ɒn",
+            "pos": "短语",
+            "en": "Put your hat on, it's cold.",
+            "cn": "戴上帽子，天冷。"
+          },
+          {
+            "w": "keep quiet",
+            "zh": "保持安静",
+            "ipa": "kiːp ˈkwaɪət",
+            "pos": "短语",
+            "en": "Please keep quiet in the library.",
+            "cn": "请在图书馆保持安静。"
+          },
+          {
+            "w": "have a look",
+            "zh": "看一看",
+            "ipa": "hæv ə lʊk",
+            "pos": "短语",
+            "en": "Have a look at my new shoes.",
+            "cn": "看一看我的新鞋。"
+          }
+        ]
+      },
+      {
+        "no": 9,
+        "title": "seeing the doctor",
+        "cn": "看医生",
+        "words": [
+          {
+            "w": "ill",
+            "zh": "生病的；不舒服",
+            "ipa": "ɪl",
+            "pos": "形容词",
+            "en": "He is ill and stays home.",
+            "cn": "他生病了，待在家里。"
+          },
+          {
+            "w": "wrong",
+            "zh": "有毛病；不正常；错误的",
+            "ipa": "rɒŋ",
+            "pos": "形容词",
+            "en": "What's wrong with your leg?",
+            "cn": "你的腿怎么了？"
+          },
+          {
+            "w": "headache",
+            "zh": "头痛",
+            "ipa": "ˈhedeɪk",
+            "pos": "名词",
+            "en": "I have a bad headache.",
+            "cn": "我头痛得厉害。"
+          },
+          {
+            "w": "fever",
+            "zh": "发烧；发热",
+            "ipa": "ˈfiːvə",
+            "pos": "名词",
+            "en": "The boy has a high fever.",
+            "cn": "这个男孩发高烧。"
+          },
+          {
+            "w": "should",
+            "zh": "应该",
+            "ipa": "ʃʊd",
+            "pos": "情态动词",
+            "en": "You should drink more water.",
+            "cn": "你应该多喝水。"
+          },
+          {
+            "w": "medicine",
+            "zh": "药",
+            "ipa": "ˈmedsn",
+            "pos": "名词",
+            "en": "Take the medicine three times a day.",
+            "cn": "这药一天吃三次。"
+          },
+          {
+            "w": "rest",
+            "zh": "休息",
+            "ipa": "rest",
+            "pos": "动词/名词",
+            "en": "You need to have a rest.",
+            "cn": "你需要休息一下。"
+          },
+          {
+            "w": "toothache",
+            "zh": "牙痛",
+            "ipa": "ˈtuːθeɪk",
+            "pos": "名词",
+            "en": "I have a toothache today.",
+            "cn": "我今天牙痛。"
+          },
+          {
+            "w": "toothless",
+            "zh": "没有牙齿的",
+            "ipa": "ˈtuːθləs",
+            "pos": "形容词",
+            "en": "The old man is toothless.",
+            "cn": "那位老人没有牙齿。"
+          },
+          {
+            "w": "present",
+            "zh": "礼物",
+            "ipa": "ˈpreznt",
+            "pos": "名词",
+            "en": "This present is for you.",
+            "cn": "这份礼物是给你的。"
+          },
+          {
+            "w": "world",
+            "zh": "世界",
+            "ipa": "wɜːld",
+            "pos": "名词",
+            "en": "The dentist helps people all over the world.",
+            "cn": "牙医帮助全世界的人。"
+          },
+          {
+            "w": "dentist",
+            "zh": "牙医",
+            "ipa": "ˈdentɪst",
+            "pos": "名词",
+            "en": "The dentist has a kind smile.",
+            "cn": "牙医有亲切的微笑。"
+          },
+          {
+            "w": "have a headache",
+            "zh": "头疼",
+            "ipa": "hæv ə ˈhedeɪk",
+            "pos": "短语",
+            "en": "I have a headache, Doctor.",
+            "cn": "医生，我头疼。"
+          },
+          {
+            "w": "have a fever",
+            "zh": "发烧",
+            "ipa": "hæv ə ˈfiːvə",
+            "pos": "短语",
+            "en": "She has a fever today.",
+            "cn": "她今天发烧。"
+          },
+          {
+            "w": "have a cold",
+            "zh": "感冒",
+            "ipa": "hæv ə kəʊld",
+            "pos": "短语",
+            "en": "He has a bad cold.",
+            "cn": "他得了重感冒。"
+          },
+          {
+            "w": "have a rest",
+            "zh": "休息一下",
+            "ipa": "hæv ə rest",
+            "pos": "短语",
+            "en": "You should have a rest now.",
+            "cn": "你现在应该休息一下。"
+          },
+          {
+            "w": "get well",
+            "zh": "康复",
+            "ipa": "ɡet wel",
+            "pos": "短语",
+            "en": "I hope you get well soon.",
+            "cn": "希望你很快康复。"
+          },
+          {
+            "w": "have a toothache",
+            "zh": "牙疼",
+            "ipa": "hæv ə ˈtuːθeɪk",
+            "pos": "短语",
+            "en": "Don't eat too much candy, or you will have a toothache.",
+            "cn": "别吃太多糖，不然会牙疼。"
+          },
+          {
+            "w": "have a meeting",
+            "zh": "开会",
+            "ipa": "hæv ə ˈmiːtɪŋ",
+            "pos": "短语",
+            "en": "The teachers have a meeting now.",
+            "cn": "老师们现在在开会。"
+          },
+          {
+            "w": "pull ... out",
+            "zh": "把……拔出",
+            "ipa": "pʊl aʊt",
+            "pos": "短语",
+            "en": "The dentist pulled the tooth out.",
+            "cn": "牙医把牙拔了出来。"
+          }
+        ]
+      },
+      {
+        "no": 10,
+        "title": "great inventions",
+        "cn": "伟大的发明",
+        "words": [
+          {
+            "w": "invention",
+            "zh": "发明；创造",
+            "ipa": "ɪnˈvenʃn",
+            "pos": "名词",
+            "en": "The phone is a useful invention.",
+            "cn": "电话是一项有用的发明。"
+          },
+          {
+            "w": "watch",
+            "zh": "手表",
+            "ipa": "wɒtʃ",
+            "pos": "名词",
+            "en": "My dad wears a new watch.",
+            "cn": "我爸爸戴着一块新手表。"
+          },
+          {
+            "w": "anywhere",
+            "zh": "任何地方",
+            "ipa": "ˈeniweə",
+            "pos": "副词",
+            "en": "You can go anywhere with a map.",
+            "cn": "有了地图你能去任何地方。"
+          },
+          {
+            "w": "travel",
+            "zh": "旅行；长途行走",
+            "ipa": "ˈtrævl",
+            "pos": "动词/名词",
+            "en": "People travel around the world.",
+            "cn": "人们环游世界。"
+          },
+          {
+            "w": "invent",
+            "zh": "发明",
+            "ipa": "ɪnˈvent",
+            "pos": "动词",
+            "en": "Who invented the camera?",
+            "cn": "谁发明了相机？"
+          },
+          {
+            "w": "something",
+            "zh": "某事；某物",
+            "ipa": "ˈsʌmθɪŋ",
+            "pos": "代词",
+            "en": "I want to eat something.",
+            "cn": "我想吃点东西。"
+          },
+          {
+            "w": "myself",
+            "zh": "我自己",
+            "ipa": "maɪˈself",
+            "pos": "代词",
+            "en": "I made the model myself.",
+            "cn": "这个模型是我自己做的。"
+          },
+          {
+            "w": "camera",
+            "zh": "相机",
+            "ipa": "ˈkæmərə",
+            "pos": "名词",
+            "syl": "cam-e-ra",
+            "en": "He took photos with a camera.",
+            "cn": "他用相机拍了照。"
+          },
+          {
+            "w": "far away from ...",
+            "zh": "远离……",
+            "ipa": "fɑː əˈweɪ frəm",
+            "pos": "短语",
+            "en": "My home is far away from school.",
+            "cn": "我的家离学校很远。"
+          }
+        ]
+      },
+      {
+        "no": 11,
+        "title": "chinese festival",
+        "cn": "中国传统节日",
+        "words": [
+          {
+            "w": "festival",
+            "zh": "节日",
+            "ipa": "ˈfestɪvl",
+            "pos": "名词",
+            "en": "The Spring Festival is coming.",
+            "cn": "春节快到了。"
+          },
+          {
+            "w": "important",
+            "zh": "重要的",
+            "ipa": "ɪmˈpɔːtnt",
+            "pos": "形容词",
+            "syl": "im-por-tant",
+            "en": "It is an important festival.",
+            "cn": "这是一个重要的节日。"
+          },
+          {
+            "w": "call",
+            "zh": "把……叫做",
+            "ipa": "kɔːl",
+            "pos": "动词",
+            "en": "People call it the Spring Festival.",
+            "cn": "人们叫它春节。"
+          },
+          {
+            "w": "dumpling",
+            "zh": "饺子",
+            "ipa": "ˈdʌmplɪŋ",
+            "pos": "名词",
+            "en": "We eat dumplings at New Year.",
+            "cn": "过新年我们吃饺子。"
+          },
+          {
+            "w": "relative",
+            "zh": "亲戚",
+            "ipa": "ˈrelətɪv",
+            "pos": "名词",
+            "en": "My relatives come to visit.",
+            "cn": "我的亲戚来串门。"
+          },
+          {
+            "w": "red packet",
+            "zh": "红包",
+            "ipa": "red ˈpækɪt",
+            "pos": "名词",
+            "en": "Children get red packets happily.",
+            "cn": "孩子们开心地收红包。"
+          },
+          {
+            "w": "firework",
+            "zh": "烟火；烟花",
+            "ipa": "ˈfaɪəwɜːk",
+            "pos": "名词",
+            "en": "We watch fireworks at night.",
+            "cn": "我们晚上看烟花。"
+          },
+          {
+            "w": "monster",
+            "zh": "怪物",
+            "ipa": "ˈmɒnstə",
+            "pos": "名词",
+            "en": "The monster scares the children.",
+            "cn": "怪物吓到了孩子们。"
+          },
+          {
+            "w": "end",
+            "zh": "结尾；结束",
+            "ipa": "end",
+            "pos": "名词/动词",
+            "en": "The story has a happy end.",
+            "cn": "这个故事有个快乐的结尾。"
+          },
+          {
+            "w": "village",
+            "zh": "村庄",
+            "ipa": "ˈvɪlɪdʒ",
+            "pos": "名词",
+            "en": "The village is very quiet.",
+            "cn": "这个村庄很安静。"
+          },
+          {
+            "w": "last",
+            "zh": "最后的",
+            "ipa": "lɑːst",
+            "pos": "形容词",
+            "en": "This is our last festival.",
+            "cn": "这是我们的最后一个节日。"
+          },
+          {
+            "w": "firecracker",
+            "zh": "鞭炮；爆竹",
+            "ipa": "ˈfaɪəkrækə",
+            "pos": "名词",
+            "syl": "fire-crack-er",
+            "en": "The firecrackers make a loud noise.",
+            "cn": "鞭炮发出很大的声音。"
+          },
+          {
+            "w": "mooncake",
+            "zh": "月饼",
+            "ipa": "ˈmuːnkeɪk",
+            "pos": "名词",
+            "en": "I like eating mooncakes in autumn.",
+            "cn": "我喜欢在秋天吃月饼。"
+          }
+        ]
+      },
+      {
+        "no": 12,
+        "title": "the giant's garden",
+        "cn": "巨人的花园",
+        "words": [
+          {
+            "w": "at the end of ...",
+            "zh": "在……的最后（尽头）",
+            "ipa": "ət di end əv",
+            "pos": "短语",
+            "en": "The shop is at the end of the street.",
+            "cn": "商店在街道的尽头。"
+          },
+          {
+            "w": "giant",
+            "zh": "巨人",
+            "ipa": "ˈdʒaɪənt",
+            "pos": "名词",
+            "en": "A giant lives in the house.",
+            "cn": "一个巨人住在房子里。"
+          },
+          {
+            "w": "wall",
+            "zh": "墙；围墙",
+            "ipa": "wɔːl",
+            "pos": "名词",
+            "en": "The cat is on the wall.",
+            "cn": "猫在围墙上。"
+          },
+          {
+            "w": "kind",
+            "zh": "友好的；体贴的",
+            "ipa": "kaɪnd",
+            "pos": "形容词",
+            "en": "The giant is kind to children.",
+            "cn": "巨人对孩子们很友好。"
+          },
+          {
+            "w": "through",
+            "zh": "穿过",
+            "ipa": "θruː",
+            "pos": "介词/副词",
+            "en": "The light comes through the window.",
+            "cn": "光透过窗户照进来。"
+          },
+          {
+            "w": "no entry",
+            "zh": "禁止进入",
+            "ipa": "nəʊ ˈentri",
+            "pos": "短语",
+            "en": "The sign says no entry.",
+            "cn": "牌子上写着禁止进入。"
+          },
+          {
+            "w": "(be) kind to ...",
+            "zh": "对……友好",
+            "ipa": "kaɪnd tə",
+            "pos": "短语",
+            "en": "We should be kind to animals.",
+            "cn": "我们应该对动物友好。"
+          },
+          {
+            "w": "knock down",
+            "zh": "推倒；拆掉",
+            "ipa": "nɒk daʊn",
+            "pos": "短语",
+            "en": "They will knock down the old wall.",
+            "cn": "他们会拆掉那堵旧墙。"
+          }
+        ]
+      }
+    ]
+  }
 ];
