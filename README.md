@@ -330,7 +330,8 @@ python3 tools/check.py
 ## 部署
 
 ```bash
-bash publish.sh     # 需要先 gh auth login；推送到 <用户名>.github.io 的 main 分支
+git push fork main     # 站点仓库 teruss38/kid-toolbox 的 remote 叫 fork；Pages 从 main 根目录发布，推上去 1~2 分钟生效
 ```
 
-GitHub Pages 从 `main` 根目录发布，推上去 1~2 分钟生效。
+注意：本仓库 remote `origin` 指向原作者上游（kid-toolbox/kid-toolbox.github.io），**别往 origin 推**。
+这里曾有 `publish.sh`（上游项目的部署脚本），因为推错远端、怕误导人，已删除，不要恢复。
