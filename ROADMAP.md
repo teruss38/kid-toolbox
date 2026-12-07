@@ -90,7 +90,7 @@
 
 ## 4. 待办
 
-- [x] ~~登录 gh 并执行 `bash publish.sh`，把站跑起来~~ → ✅ 2026-09-15 已上线：https://teruss38.github.io/kid-toolbox/
+- [x] ~~登录 gh 并执行 `bash publish.sh`，把站跑起来~~ → ✅ 2026-09-15 已上线：https://teruss38.github.io/kid-toolbox/ （publish.sh 是上游脚本、推错远端，12-07 已删；现在发布 = `git push fork main`）
 - [x] ~~v1.4：舒尔特方格 / 口算 / 打卡表三个新工具~~
 - [x] ~~v2 / v2.1：笔顺描红、识字卡、课程表——看板上「规划中」全部上线~~
 - [x] ~~v1.7 优化轮：拼音懒加载、SW 全覆盖、分享链接压缩、我的数据页、sitemap、CI 逻辑测试~~
