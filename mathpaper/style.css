@@ -99,10 +99,10 @@ body{margin:0;background:var(--bg);color:var(--fg);
 /* 3. 看图列式 */
 /* 看图列式每组：图 → 图注（带拼音）→ □○□=□ 之间留呼吸感；拼音抬到 .8em 后
    行盒变高，图注的拼音顶到上面的图，原来 figrow 无下边距时几乎贴住 */
-.picq{display:flex;align-items:flex-start;gap:3mm;margin-bottom:4mm;}
+.picq{display:flex;align-items:flex-start;gap:3mm;margin-bottom:5mm;}
 .picq .pno{flex:0 0 auto;font-size:10.5pt;font-weight:700;padding-top:1mm;}
 .picbody{flex:1 1 auto;min-width:0;}
-.figrow{display:flex;align-items:center;gap:7mm;line-height:0;margin-bottom:1.5mm;}
+.figrow{display:flex;align-items:center;gap:7mm;line-height:0;margin-bottom:2.6mm;}
 .figrow svg{display:block;}
 /* 素材图（「用我的素材出题」时替代内置图标） */
 .figrow .fig{display:inline-flex;align-items:center;gap:1.2mm;}
@@ -114,7 +114,7 @@ body{margin:0;background:var(--bg);color:var(--fg);
   background:#444;border-radius:1mm;}
 .figrow .pitem.crossed::before{transform:rotate(45deg);}
 .figrow .pitem.crossed::after{transform:rotate(-45deg);}
-.piccap{font-size:10.5pt;margin:1mm 0 1.4mm;line-height:1.55;}
+.piccap{font-size:10.5pt;margin:1.6mm 0 2mm;line-height:1.55;}
 .exprrow{display:flex;align-items:center;gap:2.6mm;font-size:12pt;line-height:1;}
 /* 作答方框 / 圆圈 */
 .bx{display:inline-block;width:8.5mm;height:8.5mm;border:.5mm solid #111;border-radius:.6mm;vertical-align:middle;}
