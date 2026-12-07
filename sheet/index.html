@@ -125,7 +125,9 @@
   .sblock{ margin-bottom:6mm; }
   .sgap{ height:3mm; }
   .stzh{ font-size:10pt; color:#55606c; margin:0.8mm 0 0 9mm; line-height:1.4; }
-  .sline{ display:flex; align-items:center; height:9.9mm; }
+  /* 格高 = 顶空1.2 + 线距3.3×3 = 11.1mm；书写行之间留 2.6mm 气口（单词行本就有行距，句子挤成一团太密） */
+  .sline{ display:flex; align-items:center; height:11.1mm; }
+  .sline + .sline{ margin-top:2.6mm; }
   .sno{ flex:0 0 9mm; font-family:'Andika','PingFang SC',sans-serif; font-size:8pt; font-weight:700;
         color:#9aa7b4; text-align:right; padding-right:2.5mm; line-height:1; }
   .sgridwrap{ flex:1 1 auto; min-width:0; line-height:0; }
@@ -579,7 +581,7 @@ function page2Land(rows, L){
 /* ===== 句子模式：整句书写线（示例句 + 空白四线格） ===== */
 const SENT = {
   FS: 3.6 / 0.498, /* 句子字号：x 高 3.6mm（比原来大一档）、四线三格总高 9mm，适合儿童手写 */
-  SP: 3.3, NO_W: 9, /* 四线格线距（mm）：3.3 给加大字号的 apostrophe 留顶空（格高 9.9mm）、句号栏宽（mm） */
+  SP: 3.3, NO_W: 9, /* 四线格线距（mm）；格高 11.1 = 顶空1.2 + 3.3×3（sentSVG）、句号栏宽（mm） */
   GAP_EX: 3, GAP_BLK: 6, HEAD: 15, FOOT: 7
 };
 function esc(s){ return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
@@ -626,16 +628,17 @@ function wrapSentence(s, maxW, fs){
 }
 /* 整宽四线三格：tint=例句（浅色底 + 文字），否则空白书写线 */
 function sentSVG(width, text, tint){
-  const sp = SENT.SP, h = sp * 3, out = [];
+  /* 顶空 H：Andika 的 apostrophe 顶空约 0.97 字号，顶线上方留 1.2mm 才不出格；
+     基线钉死在第三条线上（字母对齐），不随字号下移 */
+  const sp = SENT.SP, H = 1.2, h = H + sp * 3, out = [];
   out.push('<svg class="ln" viewBox="0 0 ' + width.toFixed(3) + ' ' + h.toFixed(3) +
     '" preserveAspectRatio="none" style="width:' + width.toFixed(3) + 'mm;height:' + h.toFixed(3) + 'mm">');
   if (tint) out.push('<rect x="0" y="0" width="' + width.toFixed(3) + '" height="' + h.toFixed(3) +
     '" fill="#fdfaf3"/>');
-  [[0,.32,'#93a5b7'],[sp,.26,'#b6c4d2'],[2*sp,.48,'#6f869e'],[3*sp,.26,'#a7b7c7']]
-    .forEach(([y,w,c]) => out.push('<line x1="0" y1="' + y + '" x2="' + width.toFixed(3) + '" y2="' + y +
+  [[H,.32,'#93a5b7'],[H+sp,.26,'#b6c4d2'],[H+2*sp,.48,'#6f869e'],[H+3*sp,.26,'#a7b7c7']]
+    .forEach(([y,w,c]) => out.push('<line x1="0" y1="' + y.toFixed(3) + '" x2="' + width.toFixed(3) + '" y2="' + y.toFixed(3) +
       '" stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="square"/>'));
-  /* 基线下移 0.7mm：Andika 的 apostrophe 顶空约 0.97 字号，留在 2*sp 会出格 */
-  if (text) out.push('<text x="1.5" y="' + (2 * sp + 0.7) + '" font-family="Andika" font-size="' +
+  if (text) out.push('<text x="1.5" y="' + (H + 2 * sp).toFixed(3) + '" font-family="Andika" font-size="' +
     SENT.FS.toFixed(3) + '" fill="#1b1b1b">' + esc(text) + '</text>');
   out.push('</svg>');
   return out.join('');
@@ -688,9 +691,10 @@ function mixedChunks(itemsIn, land){
       sn++;
       const lines = wrapSentence(it.text, maxW, SENT.FS);
       const zh = transOf(it.text, it.zh);
-      /* 高 = 例句行×9 + 翻译行6（有翻译时）+ 间隙3 + 书写行（例句行×4 遍）×9 + 块间隙6 */
+      /* 高 = 每条书写线 11.1 + 线间气口 2.6 + 翻译行6（有翻译时）+ 间隙3 + 块间隙6 */
+      const nSl = lines.length * (1 + SENT_REPS);
       items.push({ t: 's', lines: lines, n: sn, zh: zh,
-        h: lines.length * SENT.SP * 3 + (zh ? 6 : 0) + SENT.GAP_EX + lines.length * SENT_REPS * SENT.SP * 3 + SENT.GAP_BLK });
+        h: nSl * 11.1 + (nSl - 1) * 2.6 + (zh ? 6 : 0) + SENT.GAP_EX + SENT.GAP_BLK });
     }
   });
   const chunks = []; let cur = [], used = 0;
