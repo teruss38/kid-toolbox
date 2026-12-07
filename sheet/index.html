@@ -192,6 +192,8 @@
     <h2 id="inputHead">单词 · 句子（混排）</h2>
     <label class="dicline"><input type="checkbox" id="dicOpt" checked>
       <span>附默写页（单词行看中文写英文）<br>一、二年级只要求认读的话可以关掉</span></label>
+    <label class="dicline"><input type="checkbox" id="traceOpt">
+      <span>描红模式（空白格/线上铺淡灰范字，描着写）</span></label>
     <textarea id="words" spellcheck="false"></textarea>
     <div class="rowbtn">
       <button class="btn" id="demo">填入示例</button>
@@ -421,7 +423,7 @@ function chooseLayout(items){
 }
 
 /* ===== SVG 四线三格 ===== */
-function gridSVG(width, blanks, cell, example, exW, tint, noShrink, fsOverride, spaceOverride){
+function gridSVG(width, blanks, cell, example, exW, tint, noShrink, fsOverride, spaceOverride, traceText){
   const sp = spaceOverride || SPACE;
   const h = sp * 3, ex = exW == null ? cell : exW;
   const out = [];
@@ -436,6 +438,15 @@ function gridSVG(width, blanks, cell, example, exW, tint, noShrink, fsOverride, 
   xs.forEach(x => { if (x > 0.01 && x < width - 0.01)
     out.push('<line x1="' + x.toFixed(3) + '" y1="0" x2="' + x.toFixed(3) + '" y2="' + h +
       '" stroke="#cfd9e3" stroke-width="0.25"/>'); });
+  /* 描红：每个空白格铺淡灰范字，孩子描着写 */
+  if (traceText){
+    const fsT = noShrink ? (fsOverride || FS) : Math.min(FS, (cell - PAD_CELL) / Math.max(0.8, ew(traceText)));
+    for (let k = 0; k < blanks; k++){
+      out.push('<text x="' + (ex + cell * (k + 0.5)).toFixed(3) + '" y="' + (2 * sp) +
+        '" text-anchor="middle" font-family="Andika" font-size="' + fsT.toFixed(3) +
+        '" fill="#ccd4dc">' + traceText + '</text>');
+    }
+  }
   if (example) {
     /* 纵向：4 个空格时格宽较窄，长词按格宽缩字号；横向宽版用 fsOverride 放大字号填满格子 */
     const fsW = fsOverride || (noShrink ? FS : Math.min(FS, (ex - PAD_CELL) / Math.max(0.8, ew(example))));
@@ -473,7 +484,7 @@ function wordRowHTML(it, L, land, lm){
   if (land){
     const cols = L.left.toFixed(2) + 'mm ' + gw.toFixed(2) + 'mm minmax(0,1fr)';
     return '<div class="row land" style="grid-template-columns:' + cols + '"><div class="lab"><span class="lno">' +
-      it.n + '</span></div><div class="gridwrap">' + gridSVG(gw, L.nb, L.cell, it.w, L.cell, true, true, lm.fs, lm.sp) +
+      it.n + '</span></div><div class="gridwrap">' + gridSVG(gw, L.nb, L.cell, it.w, L.cell, true, true, lm.fs, lm.sp, traceOn ? it.w : null) +
       '</div><div class="linfo"><div class="l1"><span class="lipa">/' + (it.ipa || '') + '/</span>' +
       '<span class="lph">' + (it.ph || '') + '</span></div>' +
       '<div class="l2">' + lv + st + '<span class="lzh">' + (it.zh || '') + '</span></div>' + hk + '</div></div>';
@@ -481,7 +492,7 @@ function wordRowHTML(it, L, land, lm){
   return '<div class="row" style="grid-template-columns:' + L.left.toFixed(2) + 'mm ' + gw.toFixed(2) +
     'mm ' + L.rightW.toFixed(2) + 'mm"><div class="lab"><span class="no">' + it.n +
     '</span>' + '<span class="ipa">/' + (it.ipa || '') + '/</span><div class="ph">' + (it.ph || '') + '</div></div>' +
-    '<div class="gridwrap">' + gridSVG(gw, L.nb, L.cell, it.w, L.cell, true) + '</div>' +
+    '<div class="gridwrap">' + gridSVG(gw, L.nb, L.cell, it.w, L.cell, true, false, null, null, traceOn ? it.w : null) + '</div>' +
     '<div class="zhcol"><div class="zh1">' + lv + st + (it.zh || '') + '</div>' + hk + '</div></div>';
 }
 /* 句子块：sentPage / 混排共用（浅色例句 + 空白四线格） */
@@ -492,9 +503,9 @@ function sentBlockHTML(b, gridW){
   const zh = b.zh ? '<div class="stzh">' + esc(b.zh) + '</div>' : '';
   let bl = '';
   for (let r = 0; r < SENT_REPS; r++){
-    bl += b.lines.map(() =>
+    bl += b.lines.map(ln =>
       '<div class="sline"><span class="sno"></span>' +
-      '<div class="sgridwrap">' + sentSVG(gridW, null, false) + '</div></div>').join('');
+      '<div class="sgridwrap">' + sentSVG(gridW, null, false, { band: true, traceText: traceOn ? ln : null }) + '</div></div>').join('');
   }
   return '<div class="sblock">' + ex + zh + '<div class="sgap"></div>' + bl + '</div>';
 }
@@ -627,17 +638,27 @@ function wrapSentence(s, maxW, fs){
   return lines.length ? lines : [''];
 }
 /* 整宽四线三格：tint=例句（浅色底 + 文字），否则空白书写线 */
-function sentSVG(width, text, tint){
+function sentSVG(width, text, tint, opt){
   /* 顶空 H：Andika 的 apostrophe 顶空约 0.97 字号，顶线上方留 1.2mm 才不出格；
-     基线钉死在第三条线上（字母对齐），不随字号下移 */
+     基线钉死在第三条线上（字母对齐），不随字号下移。
+     opt.band：书写组铺淡蓝灰底 + 上下边线加重——「一色块 = 一组四线」，免得一堆线分不清组；
+     opt.traceText：描红模式，空白线上铺淡灰整句范字 */
   const sp = SENT.SP, H = 1.2, h = H + sp * 3, out = [];
+  const o = opt || {};
   out.push('<svg class="ln" viewBox="0 0 ' + width.toFixed(3) + ' ' + h.toFixed(3) +
     '" preserveAspectRatio="none" style="width:' + width.toFixed(3) + 'mm;height:' + h.toFixed(3) + 'mm">');
+  if (o.band) out.push('<rect x="0" y="0" width="' + width.toFixed(3) + '" height="' + h.toFixed(3) +
+    '" fill="#eef3f8"/>');
   if (tint) out.push('<rect x="0" y="0" width="' + width.toFixed(3) + '" height="' + h.toFixed(3) +
     '" fill="#fdfaf3"/>');
   [[H,.32,'#93a5b7'],[H+sp,.26,'#b6c4d2'],[H+2*sp,.48,'#6f869e'],[H+3*sp,.26,'#a7b7c7']]
-    .forEach(([y,w,c]) => out.push('<line x1="0" y1="' + y.toFixed(3) + '" x2="' + width.toFixed(3) + '" y2="' + y.toFixed(3) +
-      '" stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="square"/>'));
+    .forEach(([y,w,c], i) => {
+      if (o.band && (i === 0 || i === 3)){ w = 0.42; c = '#8fa2b5'; }
+      out.push('<line x1="0" y1="' + y.toFixed(3) + '" x2="' + width.toFixed(3) + '" y2="' + y.toFixed(3) +
+        '" stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="square"/>');
+    });
+  if (o.traceText) out.push('<text x="1.5" y="' + (H + 2 * sp).toFixed(3) + '" font-family="Andika" font-size="' +
+    SENT.FS.toFixed(3) + '" fill="#ccd4dc">' + esc(o.traceText) + '</text>');
   if (text) out.push('<text x="1.5" y="' + (H + 2 * sp).toFixed(3) + '" font-family="Andika" font-size="' +
     SENT.FS.toFixed(3) + '" fill="#1b1b1b">' + esc(text) + '</text>');
   out.push('</svg>');
@@ -772,6 +793,9 @@ const MIX_DEMO = 'mix, mural, ocean, sand, seaweed\nI like to play.\nMy name is 
 /* ===== 默写页开关：一、二年级只要求认读，可关；记住选择 ===== */
 var dicOn = true;
 try { dicOn = localStorage.getItem('kt.sheet.dic') !== '0'; } catch (e) { /* 隐私模式 */ }
+/* ===== 描红开关：空白书写格/线铺淡灰范字，描着写；记住选择 ===== */
+var traceOn = false;
+try { traceOn = localStorage.getItem('kt.sheet.trace') === '1'; } catch (e) { /* 隐私模式 */ }
 
 /* ===== 主流程 ===== */
 function render(){
@@ -838,6 +862,16 @@ window.addEventListener('resize', fit);
   el.addEventListener('change', function(){
     dicOn = el.checked;
     try { localStorage.setItem('kt.sheet.dic', dicOn ? '1' : '0'); } catch (e) { /* 隐私模式 */ }
+    render();
+  });
+})();
+(function(){
+  var el = document.getElementById('traceOpt');
+  if (!el) return;
+  el.checked = traceOn;
+  el.addEventListener('change', function(){
+    traceOn = el.checked;
+    try { localStorage.setItem('kt.sheet.trace', traceOn ? '1' : '0'); } catch (e) { /* 隐私模式 */ }
     render();
   });
 })();
