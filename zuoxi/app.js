@@ -199,12 +199,7 @@
     for (var t = from; t < to; t += 30) out.push(t);
     return out;
   }
-  function cellAt(ivs, t) {
-    for (var i = 0; i < ivs.length; i++) {
-      if (ivs[i].s <= t && t < ivs[i].e) return ivs[i];
-    }
-    return null;
-  }
+
   function buildSheet(kind, days, from, bed, ivsByDay, title, meta) {
     var wrap = el('div', 'zsheet');
     wrap.appendChild(el('h2', '', title));
@@ -223,10 +218,18 @@
       var tr = el('tr');
       tr.appendChild(el('td', 'tm', fmtMin(t) + '-' + fmtMin(t + 30)));
       days.forEach(function (d) {
-        var iv = cellAt(ivsByDay[d], t);
+        /* 一格可能压着好几个小块（20 分钟的作业塞在 30 分钟格里）：
+           全列出来用「·」连，不然晚于格起点开始的小块会看不见 */
+        var ivs0 = ivsByDay[d];
+        var cover = [];
+        for (var k = 0; k < ivs0.length; k++) {
+          if (ivs0[k].s < t + 30 && ivs0[k].e > t) cover.push(ivs0[k]);
+        }
+        var iv = cover.length ? cover[0] : null;
         var td = el('td', 'act' + (iv ? ' ' + iv.cls : '') + (iv ? '' : ' free'));
         var key = kind + d + ':' + t;
-        var text = ovr[key] != null ? ovr[key] : (iv ? iv.label : '');
+        var text = ovr[key] != null ? ovr[key] :
+          cover.map(function (c) { return c.label; }).join(' · ');
         td.textContent = text;
         td.setAttribute('contenteditable', 'true');
         td.setAttribute('data-k', key);
