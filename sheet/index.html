@@ -127,14 +127,14 @@
 
   /* ---------- 句子排版 ---------- */
   .sblock{ margin-bottom:6mm; }
-  .sgap{ height:3mm; }
+  .sgap{ height:4.1mm; } /* 例句→首条书写线的气口，与书写线之间 4.1mm 同节奏（单词行 13.1-9） */
   /* 例句区横排：左 = 句号栏+格线列，右 = 译文列（像单词行的中文列）；译文垂直居中、长了换行 */
   .sexrow{ display:flex; align-items:stretch; }
   .sexlines{ flex:0 0 auto; }
   .szh{ flex:1 1 auto; align-self:center; min-width:0; padding-left:5mm; font-size:10pt; color:#55606c; line-height:1.4; }
-  /* 格高 = 顶空1.2 + 线距3.3×3 = 11.1mm；书写行之间留 2.6mm 气口；分组靠 sentSVG 细外框（白底，黑笔/描红最干净） */
-  .sline{ display:flex; align-items:center; height:11.1mm; }
-  .sline + .sline{ margin-top:2.6mm; }
+  /* 句子格与单词格同规格：格高 9mm、行间距 4.1mm（= 单词行 13.1 - 格高 9）；分组靠 sentSVG 细外框 */
+  .sline{ display:flex; align-items:center; height:9mm; }
+  .sline + .sline{ margin-top:4.1mm; }
   .sno{ flex:0 0 9mm; font-family:'Andika','PingFang SC',sans-serif; font-size:8pt; font-weight:700;
         color:#9aa7b4; text-align:right; padding-right:2.5mm; line-height:1; }
   .sgridwrap{ flex:1 1 auto; min-width:0; line-height:0; }
@@ -630,9 +630,9 @@ function page2Land(rows, L){
 
 /* ===== 句子模式：整句书写线（示例句 + 空白四线格） ===== */
 const SENT = {
-  FS: 3.6 / 0.498, /* 句子字号：x 高 3.6mm（比原来大一档）、四线三格总高 9mm，适合儿童手写 */
-  SP: 3.3, NO_W: 9, /* 四线格线距（mm）；格高 11.1 = 顶空1.2 + 3.3×3（sentSVG）、句号栏宽（mm） */
-  GAP_EX: 3, GAP_BLK: 6, HEAD: 11, FOOT: 7
+  FS: 3 / 0.498, /* 句子字号与单词同规格：x 高 3mm（家长要求句子格和字母大小跟单词一样） */
+  SP: 3, NO_W: 9, /* 线距 3mm 同单词格；句号栏宽（mm） */
+  GAP_EX: 4.1, GAP_BLK: 6, HEAD: 11, FOOT: 7
 };
 function esc(s){ return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 /* ===== 句子翻译：内置常见儿童句库（精确匹配）；输入行自带中文时以手输为准 ===== */
@@ -710,11 +710,9 @@ function wrapSentence(s, maxW, fs){
 }
 /* 整宽四线三格：tint=例句（浅色底 + 文字），否则空白书写线 */
 function sentSVG(width, text, tint, opt){
-  /* 顶空 H：Andika 的 apostrophe 顶空约 0.97 字号，顶线上方留 1.2mm 才不出格；
-     基线钉死在第三条线上（字母对齐），不随字号下移。
-     opt.band：书写组铺淡蓝灰底 + 上下边线加重——「一色块 = 一组四线」，免得一堆线分不清组；
-     opt.traceText：描红模式，空白线上铺淡灰整句范字 */
-  const sp = SENT.SP, H = 1.2, h = H + sp * 3, out = [];
+  /* 句子格与单词格同规格：线距 3mm、格高 9mm、无顶空（单词格撇号也放得下），
+     基线钉在第三条线上；opt.band 细外框分组、opt.faint 淡灰例句、opt.traceText 描红范字 */
+  const sp = SENT.SP, H = 0, h = H + sp * 3, out = [];
   const o = opt || {};
   out.push('<svg class="ln" viewBox="0 0 ' + width.toFixed(3) + ' ' + h.toFixed(3) +
     '" preserveAspectRatio="none" style="width:' + width.toFixed(3) + 'mm;height:' + h.toFixed(3) + 'mm">');
@@ -835,7 +833,7 @@ function mixedChunks(itemsIn, land, leftMm){
          描红模式线数 = 例句线 + traceN+1（单句=4 行），非描红 = 例句×(1+REPS) */
       const nSl = traceOn ? lines.length + traceN + 1 : lines.length * (1 + SENT_REPS);
       items.push({ t: 's', lines: lines, n: sn, zh: zh,
-        h: nSl * 11.1 + (nSl - 1) * 2.6 + SENT.GAP_EX + SENT.GAP_BLK });
+        h: nSl * 9 + (nSl - 1) * 4.1 + SENT.GAP_EX + SENT.GAP_BLK });
     }
   });
   const chunks = []; let cur = [], used = 0;
