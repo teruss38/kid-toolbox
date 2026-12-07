@@ -200,9 +200,9 @@
     <label class="dicline"><input type="checkbox" id="dicOpt" checked>
       <span>附默写页（单词行看中文写英文）<br>一、二年级只要求认读的话可以关掉</span></label>
     <label class="dicline"><input type="checkbox" id="traceOpt">
-      <span>描红模式（空白格/线上铺淡灰范字，描着写）</span></label>
+      <span>描红模式（例词例句变淡灰可描，前几处空白也铺淡灰）</span></label>
     <div class="dicline" id="traceNRow" hidden>
-      <span>描红处数</span>
+      <span>描红处数（含例句）</span>
       <select id="traceNSel" style="font:inherit;font-size:12.5px;border:1px solid var(--line);border-radius:6px;padding:2px 6px;">
         <option value="1">1 处</option><option value="2">2 处</option>
         <option value="3">3 处</option><option value="4">4 处</option>
@@ -439,7 +439,7 @@ function chooseLayout(items){
 }
 
 /* ===== SVG 四线三格 ===== */
-function gridSVG(width, blanks, cell, example, exW, tint, noShrink, fsOverride, spaceOverride, traceText, traceMax){
+function gridSVG(width, blanks, cell, example, exW, tint, noShrink, fsOverride, spaceOverride, traceText, traceMax, exFaint){
   const sp = spaceOverride || SPACE;
   const h = sp * 3, ex = exW == null ? cell : exW;
   const out = [];
@@ -465,11 +465,12 @@ function gridSVG(width, blanks, cell, example, exW, tint, noShrink, fsOverride, 
     }
   }
   if (example) {
-    /* 纵向：4 个空格时格宽较窄，长词按格宽缩字号；横向宽版用 fsOverride 放大字号填满格子 */
+    /* 纵向：4 个空格时格宽较窄，长词按格宽缩字号；横向宽版用 fsOverride 放大字号填满格子；
+       exFaint：描红模式例句格也变淡灰（例句本身可描） */
     const fsW = fsOverride || (noShrink ? FS : Math.min(FS, (ex - PAD_CELL) / Math.max(0.8, ew(example))));
     out.push('<text x="' + (ex / 2).toFixed(3) + '" y="' + (2 * sp) +
-      '" text-anchor="middle" font-family="Andika" font-size="' + fsW.toFixed(3) + '" fill="#1b1b1b">' +
-      example + '</text>');
+      '" text-anchor="middle" font-family="Andika" font-size="' + fsW.toFixed(3) + '" fill="' +
+      (exFaint ? '#ccd4dc' : '#1b1b1b') + '">' + example + '</text>');
   }
   out.push('</svg>');
   return out.join('');
@@ -501,7 +502,7 @@ function wordRowHTML(it, L, land, lm){
   if (land){
     const cols = L.left.toFixed(2) + 'mm ' + gw.toFixed(2) + 'mm minmax(0,1fr)';
     return '<div class="row land" style="grid-template-columns:' + cols + '"><div class="lab"><span class="lno">' +
-      it.n + '</span></div><div class="gridwrap">' + gridSVG(gw, L.nb, L.cell, it.w, L.cell, true, true, lm.fs, lm.sp, traceOn ? it.w : null, traceOn ? traceN : null) +
+      it.n + '</span></div><div class="gridwrap">' + gridSVG(gw, L.nb, L.cell, it.w, L.cell, true, true, lm.fs, lm.sp, traceOn ? it.w : null, traceOn ? Math.max(0, traceN - 1) : null, traceOn) +
       '</div><div class="linfo"><div class="l1"><span class="lipa">/' + (it.ipa || '') + '/</span>' +
       '<span class="lph">' + (it.ph || '') + '</span></div>' +
       '<div class="l2">' + lv + st + '<span class="lzh">' + (it.zh || '') + '</span></div>' + hk + '</div></div>';
@@ -509,7 +510,7 @@ function wordRowHTML(it, L, land, lm){
   return '<div class="row" style="grid-template-columns:' + L.left.toFixed(2) + 'mm ' + gw.toFixed(2) +
     'mm ' + L.rightW.toFixed(2) + 'mm"><div class="lab"><span class="no">' + it.n +
     '</span>' + '<span class="ipa">/' + (it.ipa || '') + '/</span><div class="ph">' + (it.ph || '') + '</div></div>' +
-    '<div class="gridwrap">' + gridSVG(gw, L.nb, L.cell, it.w, L.cell, true, false, null, null, traceOn ? it.w : null, traceOn ? traceN : null) + '</div>' +
+    '<div class="gridwrap">' + gridSVG(gw, L.nb, L.cell, it.w, L.cell, true, false, null, null, traceOn ? it.w : null, traceOn ? Math.max(0, traceN - 1) : null, traceOn) + '</div>' +
     '<div class="zhcol"><div class="zh1">' + lv + st + (it.zh || '') + '</div>' + hk + '</div></div>';
 }
 /* 句子块：sentPage / 混排共用（浅色例句 + 空白四线格） */
@@ -519,17 +520,19 @@ function wordRowHTML(it, L, land, lm){
 function sentBlockHTML(b, gridW, leftMm){
   const gut = (leftMm || SENT.NO_W).toFixed(2);
   const lw = function (ln){ return Math.min(gridW, ew(ln) * SENT.FS + 4.5); };
+  /* 描红模式：例句改淡灰可描（例句=第一处描红），书写线 = traceN+1 条——
+     单句句块 = 例句+描红+留白 = 4 行（家长要求）；非描红：黑例句 + SENT_REPS 条书写线 */
+  const reps = traceOn ? traceN + 1 : SENT_REPS;
   const ex = b.lines.map((ln, k) =>
     '<div class="sline"><span class="sno" style="flex:0 0 ' + gut + 'mm">' + (k === 0 ? b.n : '') + '</span>' +
-    '<div class="sgridwrap">' + sentSVG(lw(ln), ln, true) + '</div></div>').join('');
+    '<div class="sgridwrap">' + sentSVG(lw(ln), ln, true, traceOn ? { faint: true } : null) + '</div></div>').join('');
   /* 译文放例句四线右边（单词行中文列的意思），不再例句下面单独占一行 */
   const zh = b.zh ? '<div class="szh">' + esc(b.zh) + '</div>' : '';
   let bl = '';
-  for (let r = 0; r < SENT_REPS; r++){
+  for (let r = 0; r < reps; r++){
     bl += b.lines.map((ln, li) => {
-      /* 描红只铺前 traceN 条线（整条复制算一条），后面留白自由写 */
-      const gl = r * b.lines.length + li;
-      const tr = (traceOn && gl < traceN) ? ln : null;
+      /* 描红 = 例句之外再铺前 traceN-1 条线（连例句共 traceN 处），后面留白自由写 */
+      const tr = (traceOn && r < traceN - 1) ? ln : null;
       return '<div class="sline"><span class="sno" style="flex:0 0 ' + gut + 'mm"></span>' +
         '<div class="sgridwrap">' + sentSVG(lw(ln), null, false, { band: true, traceText: tr }) + '</div></div>';
     }).join('');
@@ -726,7 +729,7 @@ function sentSVG(width, text, tint, opt){
   if (o.traceText) out.push('<text x="1.5" y="' + (H + 2 * sp).toFixed(3) + '" font-family="Andika" font-size="' +
     SENT.FS.toFixed(3) + '" fill="#ccd4dc">' + esc(o.traceText) + '</text>');
   if (text) out.push('<text x="1.5" y="' + (H + 2 * sp).toFixed(3) + '" font-family="Andika" font-size="' +
-    SENT.FS.toFixed(3) + '" fill="#1b1b1b">' + esc(text) + '</text>');
+    SENT.FS.toFixed(3) + '" fill="' + (o.faint ? '#ccd4dc' : '#1b1b1b') + '">' + esc(text) + '</text>');
   out.push('</svg>');
   return out.join('');
 }
@@ -828,8 +831,9 @@ function mixedChunks(itemsIn, land, leftMm){
       sn++;
       const lines = wrapSentence(it.text, maxW, SENT.FS);
       const zh = transOf(it.orig || it.text, it.zh, it.sub);
-      /* 高 = 每条书写线 11.1 + 线间气口 2.6 + 间隙3 + 块间隙6（译文在例句右边，不占竖向高度） */
-      const nSl = lines.length * (1 + SENT_REPS);
+      /* 高 = 每条书写线 11.1 + 线间气口 2.6 + 间隙3 + 块间隙6（译文在例句右边，不占竖向高度）；
+         描红模式线数 = 例句线 + traceN+1（单句=4 行），非描红 = 例句×(1+REPS) */
+      const nSl = traceOn ? lines.length + traceN + 1 : lines.length * (1 + SENT_REPS);
       items.push({ t: 's', lines: lines, n: sn, zh: zh,
         h: nSl * 11.1 + (nSl - 1) * 2.6 + SENT.GAP_EX + SENT.GAP_BLK });
     }
