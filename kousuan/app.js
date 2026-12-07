@@ -284,6 +284,33 @@
   function loadManual() {
     try { return window.localStorage.getItem('kt.kousuan.manual') || ''; } catch (e) { return ''; }
   }
+  /* 随机补题/补份：按当前勾的题型生成 n 题（每页 2 份时用，凑满一份 20 题） */
+  function genCopy(rnd, cfg, n) {
+    n = n || COPY_N;
+    var types = (cfg.types && cfg.types.length) ? cfg.types : ['add20'];
+    var sheet = generateSheet(types, n, (rnd() * 1e9) >>> 0, cfg.max, cfg.paper);
+    return flatten(sheet.pages).slice(0, n).map(function (q, i) {
+      return { a: q.a, op: q.op, b: q.b, ans: q.ans, n: i + 1 };
+    });
+  }
+  /* 手输 + 每页 2 份：手输题按 20 题一份拆；
+     最后一份不足 20 用随机题补齐；份数单数再补一份随机的凑双——
+     20 题 = 第一份家长的、第二份随机的；40 题 = 拆成各 20 题两份 */
+  function buildManualTwoUp(list, cfg) {
+    var groups = [];
+    for (var i = 0; i < list.length; i += COPY_N) groups.push(list.slice(i, i + COPY_N));
+    if (!groups.length) groups.push([]);
+    if (groups.length % 2) groups.push(null);
+    var rnd = makeRnd(((cfg.seed ^ 0x5eed1357) >>> 0) || 1);
+    var copies = groups.map(function (g) {
+      if (!g) return genCopy(rnd, cfg);
+      if (g.length < COPY_N) return g.concat(genCopy(rnd, cfg, COPY_N - g.length));
+      return g.slice(0, COPY_N);
+    });
+    var pages = [];
+    for (var p = 0; p < copies.length; p += 2) pages.push(copies.slice(p, p + 2));
+    return { pages: pages, layout: copyLayout(), twoUp: true, copies: copies };
+  }
   /* 手输题按题量铺页：版式复用 layoutFor（列数/每页题量），题号顺序编 */
   function buildManualSheet(list, paper) {
     var L = layoutFor(list.length, paper);
@@ -597,6 +624,12 @@
   /* 一份（半页）的版式：A4 4 列 / B5 3 列，每份 20 题 */
   function copyLayout() { return { cols: cfg.paper === 'b5' ? 3 : 4, perPage: COPY_N }; }
   function printedPages() {
+    /* 手输 2 份：份数 = 拆份数（不足补随机、单数凑双），一页放两份 */
+    if (cfg.manualOn && manualList.length && cfg.copy === 2) {
+      var groups = Math.max(1, Math.ceil(manualList.length / COPY_N));
+      if (groups % 2) groups += 1;
+      return groups / 2;
+    }
     if (cfg.copy === 2) return 1;
     return Math.max(1, Math.ceil(sheetCount() / layoutFor(sheetCount(), cfg.paper).perPage));
   }
@@ -783,15 +816,19 @@
     h.appendChild(el('div', 'ph-title', '答案'));
     sheet.appendChild(h);
 
-    var all = flatten(sheetData.pages);
-    if (cfg.copy === 2) {
-      for (var g = 0; g < 2; g++) {
-        sheet.appendChild(el('div', 'ans-title', '第 ' + (g + 1) + ' 份'));
-        sheet.appendChild(answerGrid(all.slice(g * COPY_N, (g + 1) * COPY_N)));
-      }
+    /* 2 份/手输多份：按份分组出答案；份边界跟卷面一致（手输 2 份的 copies 边界） */
+    var groups;
+    if (sheetData.copies) groups = sheetData.copies;
+    else if (cfg.copy === 2) {
+      var all2 = flatten(sheetData.pages);
+      groups = [all2.slice(0, COPY_N), all2.slice(COPY_N, 2 * COPY_N)];
     } else {
-      sheet.appendChild(answerGrid(all));
+      groups = [flatten(sheetData.pages)];
     }
+    groups.forEach(function (items, g) {
+      if (groups.length > 1) sheet.appendChild(el('div', 'ans-title', '第 ' + (g + 1) + ' 份'));
+      sheet.appendChild(answerGrid(items));
+    });
 
     var f = el('div', 'pfoot');
     f.appendChild(el('span', '', typeText() + ' · 答案'));
@@ -811,9 +848,18 @@
     var note = $('#paperNote');
     if (note) note.textContent = '预览即打印效果 · ' + paperInfo().name + ' 纵向 · ' + cfg.copy + ' 份';
     if (cfg.manualOn && manualList.length) {
-      $('#status').textContent = '手输 ' + manualList.length + ' 题' + (cfg.answers ? ' · 附答案' : '');
-      $('#sheetInfo').textContent = '家长手输题目 · 共 ' + manualList.length + ' 题 · ' +
-        pages + ' 页' + (cfg.answers ? '（另 1 页答案）' : '');
+      var padNote = '';
+      if (cfg.copy === 2) {
+        var groups2 = Math.max(1, Math.ceil(manualList.length / COPY_N));
+        if (groups2 % 2) groups2 += 1;
+        var printed = groups2 * COPY_N;
+        if (printed > manualList.length) padNote = '（随机补 ' + (printed - manualList.length) + ' 题）';
+      }
+      $('#status').textContent = '手输 ' + manualList.length + ' 题' +
+        (cfg.copy === 2 ? ' · 每页 2 份' : '') + (cfg.answers ? ' · 附答案' : '');
+      $('#sheetInfo').textContent = '家长手输题目' +
+        (cfg.copy === 2 ? ' · 每页 2 份 · 共 ' + pages + ' 页' : ' · 共 ' + manualList.length + ' 题 · ' + pages + ' 页') +
+        padNote + (cfg.answers ? '（另 1 页答案）' : '');
       return;
     }
     if (!retryState) {
@@ -861,9 +907,12 @@
   }
   function render() {
     if (cfg.manualOn && manualList.length) {
-      /* 手输模式：家长自己出的题直接铺页，不走生成器/错题本 */
+      /* 手输模式：家长自己出的题直接铺页，不走生成器/错题本；
+         每页 2 份时拆份 + 随机补齐 */
       retryState = null;
-      sheetData = buildManualSheet(manualList, cfg.paper);
+      sheetData = cfg.copy === 2
+        ? buildManualTwoUp(manualList, cfg)
+        : buildManualSheet(manualList, cfg.paper);
     } else {
       retryState = cfg.wrong ? buildRetrySheet(readWrongBook(), sheetCount(), cfg.seed, cfg.max, cfg.paper) : null;
       if (retryState && retryState.ok) sheetData = retryState;
@@ -871,7 +920,13 @@
     }
     var host = $('#sheets');
     while (host.firstChild) host.removeChild(host.firstChild);
-    if (cfg.copy === 2) {
+    if (sheetData.twoUp) {
+      /* 手输 2 份：每两份一页（裁切带平分）；落单的一份按整页单份排 */
+      sheetData.pages.forEach(function (pair, pi) {
+        if (pair.length === 2) host.appendChild(buildTwoUpPage(pair[0].concat(pair[1])));
+        else host.appendChild(buildSheetPage(pair[0], pi, sheetData.pages.length));
+      });
+    } else if (cfg.copy === 2) {
       host.appendChild(buildTwoUpPage(flatten(sheetData.pages)));
     } else {
       var total = sheetData.pages.length;
@@ -1126,7 +1181,8 @@
     var manualOn = !!(cfg.manualOn && manualList.length);
     $$('input[data-type]').forEach(function (n) {
       n.checked = cfg.types.indexOf(n.getAttribute('data-type')) >= 0;
-      n.disabled = manualOn;
+      /* 手输模式下题型不作用于手输题，但每页 2 份的随机补份/补题吃它，保持可勾 */
+      n.disabled = false;
     });
     $$('input[name="count"]').forEach(function (n) {
       n.checked = parseInt(n.value, 10) === cfg.count;
@@ -1137,7 +1193,7 @@
     var copySel = $('#sheetCopy');
     if (copySel) {
       copySel.value = String(cfg.copy);
-      copySel.disabled = manualOn;               /* 手输题数不定，2 份裁切版不适用 */
+      /* 手输 + 2 份：拆份 + 随机补齐（20 题=家长+随机；40 题=拆两份），放开可选 */
     }
     var countGrp = $('#countGrp');
     if (countGrp) countGrp.className = 'grp' + (cfg.copy === 2 || manualOn ? ' is-off' : '');
@@ -1159,7 +1215,9 @@
     var pages = printedPages();
     var txt;
     if (cfg.manualOn && manualList.length) {
-      txt = info.name + ' · 手输 ' + n + ' 题 · 每行 ' + L.cols + ' 题 · ' + pages + ' 页';
+      txt = cfg.copy === 2
+        ? info.name + ' · 每页 2 份，每份 20 题 · ' + pages + ' 页'
+        : info.name + ' · 手输 ' + n + ' 题 · 每行 ' + L.cols + ' 题 · ' + pages + ' 页';
       if (cfg.answers) txt += '，另加 1 页答案';
       $('#layoutHint').textContent = txt;
       return;
@@ -1242,7 +1300,6 @@
       }
       manualList = r.list;
       cfg.manualOn = 1;
-      cfg.copy = 1;
       saveManual(txt);
       $('#manualOff').hidden = false;
       $('#manualNote').textContent = '已按手输 ' + r.list.length + ' 题出卷' +
@@ -1571,7 +1628,6 @@
     if (r.list.length) {
       manualList = r.list;
       cfg.manualOn = 1;
-      cfg.copy = 1;
       var off = $('#manualOff');
       if (off) off.hidden = false;
     }
