@@ -937,7 +937,7 @@
     return sec;
   }
 
-  function buildAnswerPage(papers, nums) {
+  function buildAnswerPage(papers, nums, pageMap) {
     var page = mk('div', 'page apage');
     var h1 = mk('h1');
     appendZh(h1, '答案（家长看）');
@@ -949,7 +949,10 @@
     page.appendChild(cols);
 
     papers.forEach(function (paper, pi) {
-      var prefix = multi ? '第' + (pi + 1) + '页 · ' : '';
+      /* 续页拆完后一套题可能占几页：标注物理页码区间（第3页 / 第3–4页） */
+      var pm = pageMap && pageMap[pi];
+      var pg = pm ? (pm.a === pm.b ? String(pm.a) : pm.a + '–' + pm.b) : String(pi + 1);
+      var prefix = multi ? '第' + pg + '页 · ' : '';
 
       if (paper.ks) {
         var s1 = aSec(nums.ks, '细心算一算。', prefix);
@@ -1083,13 +1086,13 @@
     var nums = {}, no = 0;
     enabled.forEach(function (s) { no += 1; nums[s.key] = no; });
 
+    var metas = [];   /* 练习页物理顺序：{slot, page}；续页插在来源页后面 */
     papers.forEach(function (paper, i) {
       var page = mk('div', 'page');
       if (cfg.color) page.classList.add('color');
+      page.dataset.set = String(i);
       page.appendChild(buildHead());
-      var pageno = mk('div', 'pageno');
-      appendZh(pageno, '第' + (i + 1) + '页 / 共' + cfg.pages + '页');
-      page.appendChild(pageno);
+      page.appendChild(mk('div', 'pageno'));   /* 页码角标：续页拆完后按物理页序统一重排 */
 
       if (!enabled.length) {
         page.appendChild(mk('p', null, '左侧至少选一种题型，这里就会出题。'));
@@ -1128,10 +1131,90 @@
       scaler.appendChild(page);
       slot.appendChild(scaler);
       host.appendChild(slot);
+      metas.push({ slot: slot, page: page });
     });
 
+    /* 一页排不下先自动收紧（最多两档）；还排不下就自动续页：把整道大题搬到续页
+       （横幅跟到它最后一题走、不留孤儿横幅），不缩字、不裁题。续页带同款页眉。 */
+    var note = $('fitNote');
+    note.textContent = '';
+    function isOverflow(p) { return p.scrollHeight > p.clientHeight + 2; }
+    function blocksOf(p) { return Array.prototype.slice.call(p.children, 2); }
+    function isBanner(el) { return el.classList && el.classList.contains('sec'); }
+
+    metas.forEach(function (m) {
+      if (isOverflow(m.page)) m.page.classList.add('squeeze');
+      if (isOverflow(m.page)) m.page.classList.add('squeeze2');
+    });
+
+    var contMade = [];
+    metas.slice().forEach(function (m) {
+      var p = m.page;
+      if (!isOverflow(p)) return;
+      var cp = null, moved = [];
+      while (isOverflow(p) && blocksOf(p).length > 1) {
+        var kids = blocksOf(p);
+        var last = kids[kids.length - 1];
+        if (isBanner(last)) break;               /* 安全闸：末块是横幅说明没大题可搬了 */
+        if (!cp) {
+          cp = mk('div', 'page');
+          if (p.classList.contains('color')) cp.classList.add('color');
+          cp.appendChild(buildHead());
+          cp.appendChild(mk('div', 'pageno'));
+          cp.dataset.set = p.dataset.set;
+          var cslot = mk('div', 'page-slot');
+          var cscaler = mk('div', 'scaler');
+          cscaler.appendChild(cp);
+          cslot.appendChild(cscaler);
+          m.slot.parentNode.insertBefore(cslot, m.slot.nextSibling);
+          var cm = { slot: cslot, page: cp };
+          contMade.push(cm);
+          metas.splice(metas.indexOf(m) + 1, 0, cm);
+        }
+        p.removeChild(last);
+        moved.push(last);
+        /* 原页上的横幅若因此一道大题都不剩，跟着搬（它得排在那几题前面） */
+        var bl = blocksOf(p), ban = null;
+        bl.forEach(function (c) {
+          if (isBanner(c)) {
+            if (ban) { p.removeChild(ban); moved.push(ban); }
+            ban = c;
+          } else if (c.classList.contains('q')) { ban = null; }
+        });
+        if (ban) { p.removeChild(ban); moved.push(ban); }
+      }
+      /* 搬出顺序是从尾到头，倒着接回去就是原顺序（横幅孤儿也在正确位置） */
+      if (cp) {
+        for (var mi = moved.length - 1; mi >= 0; mi--) cp.appendChild(moved[mi]);
+      }
+    });
+
+    /* 页码角标按物理页序重排（续页也算一页） */
+    var prac = metas.map(function (m) { return m.page; });
+    prac.forEach(function (p, ri) {
+      var pn = p.querySelector('.pageno');
+      pn.innerHTML = '';
+      appendZh(pn, '第' + (ri + 1) + '页 / 共' + prac.length + '页');
+    });
+
+    var tight = prac.some(function (p) { return isOverflow(p); });
+    if (contMade.length) {
+      var nos = contMade.map(function (c) { return prac.indexOf(c.page) + 1; });
+      note.textContent = '一页排不下，已自动续到第 ' + nos.join('、') + ' 页（共 ' + prac.length + ' 页）。';
+    }
+    if (tight) {
+      note.textContent += (contMade.length ? '续页上仍排不下：' : '题量偏多，这一页可能排不下了：')
+        + '减少口算题量、少勾几种题型，或改成 2 页（每页一套完整题）都会宽松些。';
+    }
+
     if (cfg.answers) {
-      var ap = buildAnswerPage(papers, nums);
+      /* 答案页「第X页」标注跟续页后的物理页走：一套题占第几页到第几页 */
+      var pageMap = papers.map(function (_, pi) {
+        var idx = [];
+        prac.forEach(function (p, k) { if (p.dataset.set === String(pi)) idx.push(k); });
+        return idx.length ? { a: idx[0] + 1, b: idx[idx.length - 1] + 1 } : null;
+      });
+      var ap = buildAnswerPage(papers, nums, pageMap);
       var slot2 = mk('div', 'page-slot');
       var scaler2 = mk('div', 'scaler');
       scaler2.appendChild(ap);
@@ -1141,24 +1224,6 @@
       var hmm = (ap.offsetHeight * 25.4 / 96).toFixed(1);
       scaler2.style.height = 'calc(' + hmm + 'mm * var(--s))';
     }
-
-    /* 一页排不下时自动收紧（最多两档），再不行就提示 */
-    var note = $('fitNote');
-    note.textContent = '';
-    var tight = false;
-    var pages = host.querySelectorAll('.page');
-    for (var i = 0; i < pages.length; i++) {
-      var p = pages[i];
-      if (p.classList.contains('apage')) continue;
-      if (p.scrollHeight > p.clientHeight + 2) {
-        p.classList.add('squeeze');
-        if (p.scrollHeight > p.clientHeight + 2) {
-          p.classList.add('squeeze2');
-          if (p.scrollHeight > p.clientHeight + 2) tight = true;
-        }
-      }
-    }
-    if (tight) note.textContent = '题量偏多，这一页可能排不下了：减少口算题量、少勾几种题型，或改成 2 页（每页一套完整题）都会宽松些。';
     writeURL();
     fit();
   }
