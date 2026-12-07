@@ -4,6 +4,13 @@
   --accent:#2f6df6; --accent-soft:#eaf1ff; --red:#d0342c; --green:#1f9d55; --amber:#c77700;
   --radius:14px; --shadow:0 1px 3px rgba(16,24,40,.06),0 8px 24px -12px rgba(16,24,40,.12);
 }
+/* 暗黑模式变量放共享层：以前靠各页 index.html 内联块，漏写的页（含看板）
+   切暗黑后变量不翻，整页还是亮的。color-scheme 让原生控件（勾选框/时间/滚动条）跟着黑。 */
+:root[data-theme="dark"]{
+  --bg:#0f1216; --card:#171c23; --fg:#e7ebf0; --muted:#97a2af;
+  --line:#28303a; --accent:#6b93ff; --accent-soft:#1c2739;
+  color-scheme:dark;
+}
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
 body{

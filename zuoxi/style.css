@@ -106,6 +106,9 @@ table.zt{border-collapse:collapse;width:100%;table-layout:fixed}
   .bar .sub{display:none}
   .bar h1{font-size:15px}
   .fieldrow label{flex:0 0 20mm}
+  /* 手机上不整张缩到看不见：保持可读宽度，横向滑动看整张表 */
+  .sheet-wrap{width:100%;overflow-x:auto;overflow-y:hidden}
+  .zsheet{transform:none;width:700px;min-height:0}
 }
 @media (max-width:460px){
   .bar .btn{padding:0 10px;font-size:13px;white-space:nowrap}

@@ -258,11 +258,14 @@
     var stage = $('#sheets');
     var w = stage.clientWidth;
     if (!w) return;
-    var s = Math.min(1, (w - 8) / 794);   /* 210mm ≈ 794px */
+    /* 窄屏不缩放（CSS 里改成横向滑动的可读宽表），宽屏才按容器缩 */
+    var narrow = !!(window.matchMedia && window.matchMedia('(max-width:900px)').matches);
+    var s = narrow ? 1 : Math.min(1, (w - 8) / 794);   /* 210mm ≈ 794px */
     document.documentElement.style.setProperty('--fit', String(Math.round(s * 1000) / 1000));
     Array.prototype.forEach.call(document.querySelectorAll('.sheet-wrap'), function (wr) {
       var sh = wr.firstChild;
-      if (sh) wr.style.height = Math.ceil(sh.offsetHeight * s) + 'px';
+      if (!sh) return;
+      wr.style.height = narrow ? '' : Math.ceil(sh.offsetHeight * s) + 'px';
     });
   }
   function render() {
