@@ -734,9 +734,11 @@ function splitSentences(t){
 }
 /* 变量词库：[item]/(item) 这类占位上纸时换成一个恰当的词（按句内容哈希选，
    同一句每次渲染同一个词，改句才换——打字时不会跳来跳去） */
+/* item 池 = 课程名词（教室物品/文具/家人/朋友老师这类一年级课本高频词）——
+   家长反馈：dog 这种动物课的词放在 This is my ___ 里不恰当 */
 const KID_VAR = {
-  item: ['ruler','pen','book','bag','apple','cat','dog','ball','cap','cup','duck','fish',
-         'hand','kite','lion','moon','nose','orange','sun','tree','box','egg','fan','girl'],
+  item: ['ruler','book','pen','pencil','bag','eraser','crayon','desk','chair','blackboard',
+         'mother','father','grandma','grandpa','sister','brother','friend','teacher','aunt','uncle'],
   color: ['red','blue','green','yellow','pink','orange','black','white','brown'],
   animal: ['cat','dog','panda','duck','fish','lion','elephant','monkey','rabbit','bird','bear','pig'],
   name: ['Sam','Tom','Amy','Lily','Ben','Zoom','Vicky'],
