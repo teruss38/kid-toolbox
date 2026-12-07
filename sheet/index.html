@@ -124,6 +124,7 @@
   /* ---------- 句子排版 ---------- */
   .sblock{ margin-bottom:6mm; }
   .sgap{ height:3mm; }
+  .stzh{ font-size:10pt; color:#55606c; margin:0.8mm 0 0 9mm; line-height:1.4; }
   .sline{ display:flex; align-items:center; height:9mm; }
   .sno{ flex:0 0 9mm; font-family:'Andika','PingFang SC',sans-serif; font-size:8pt; font-weight:700;
         color:#9aa7b4; text-align:right; padding-right:2.5mm; line-height:1; }
@@ -196,7 +197,8 @@
     </div>
     <p class="hint" id="hintWord">
       一行一项：纯词行（逗号、顿号、空格分隔）按单词排；带句号/感叹/问号或不成词表的行按句子排。<br>
-      单词满 <span id="rowhint">20</span> 行一页、不足补空白行；句子每句浅色例句 + 空白格，排不下自动续页。<br>
+      单词满 <span id="rowhint">20</span> 行一页、不足补空白行；句子每句浅色例句（库里有或句后自己带中文就上翻译），
+      下面抄 4 遍空白格，排不下自动续页。<br>
       单词和句子混着写就混排在同一张纸上；单词另有集中默写页附在后面。专有名词保留大写（China）。
     </p>
     <p class="hint" id="hintTip">
@@ -209,7 +211,8 @@
 <div class="docs">
   <h2>这张纸怎么用</h2>
   <p><b>混排</b>：一行一项，单词和句子写进同一列——纯词行（逗号、空格分隔）按单词排进四线三格（第一格范字、后面临写）；
-  带句读或成句的行按句子排：先一遍浅色例句，下面跟同样行数的空白四线格。两者按输入顺序上同一张纸，排不下自动续页。</p>
+  带句读或成句的行按句子排：先一遍浅色例句（内置常见儿童句翻译；在句子后面自己写中文的以手输为准），
+  下面每句抄 4 遍空白四线格。两者按输入顺序上同一张纸，排不下自动续页。</p>
   <p><b>默写</b>：单词行会额外集中出一页默写（看中文写英文，写完看右边的重点音标），附在抄写页后面；句子抄写页本身也够默写用。
   一、二年级只要求认读的话，左侧勾选框可以关掉默写页（选择会记住）。长句建议用「横向宽版」，一行放得下更多词。</p>
   <p>四线三格总高 9mm，和中国小学英语练习本一致。字母 <code>a c e o m n</code> 的高度正好等于中间一格，
@@ -343,6 +346,12 @@ function freqStars(w){
 }
 
 /* ===== 查词 ===== */
+/* 儿童义纠正：ECDICT 按词典序收多义词（mum 首义是「菊花」），小朋友要学的是日常义；
+   这里的覆盖优先于词表和 ECDICT */
+const KID_ZH = {
+  mum: '妈妈', mummy: '妈妈',
+  pop: '汽水', chip: '薯条', chips: '薯条'
+};
 function lookup(w){
   const W = window.SHEET_WORDS || {}, E = window.ENZH || {};
   const k = W[w] ? w : (W[w.toLowerCase()] ? w.toLowerCase() : null);
@@ -350,6 +359,8 @@ function lookup(w){
   const base = k ? Object.assign({}, W[k]) : {};
   if (!base.ipa && e) base.ipa = e[0];
   if (!base.zh && e) base.zh = e[2];
+  const kz = KID_ZH[w] || KID_ZH[w.toLowerCase()];
+  if (kz) base.zh = kz;
   base.w = w;
   return base;
 }
@@ -476,10 +487,14 @@ function sentBlockHTML(b, gridW){
   const ex = b.lines.map((ln, k) =>
     '<div class="sline"><span class="sno">' + (k === 0 ? b.n : '') + '</span>' +
     '<div class="sgridwrap">' + sentSVG(gridW, ln, true) + '</div></div>').join('');
-  const bl = b.lines.map(() =>
-    '<div class="sline"><span class="sno"></span>' +
-    '<div class="sgridwrap">' + sentSVG(gridW, null, false) + '</div></div>').join('');
-  return '<div class="sblock">' + ex + '<div class="sgap"></div>' + bl + '</div>';
+  const zh = b.zh ? '<div class="stzh">' + esc(b.zh) + '</div>' : '';
+  let bl = '';
+  for (let r = 0; r < SENT_REPS; r++){
+    bl += b.lines.map(() =>
+      '<div class="sline"><span class="sno"></span>' +
+      '<div class="sgridwrap">' + sentSVG(gridW, null, false) + '</div></div>').join('');
+  }
+  return '<div class="sblock">' + ex + zh + '<div class="sgap"></div>' + bl + '</div>';
 }
 function page1(rows, L){
   const body = rows.map(it => wordRowHTML(it, L, false, null)).join('');
@@ -563,11 +578,40 @@ function page2Land(rows, L){
 
 /* ===== 句子模式：整句书写线（示例句 + 空白四线格） ===== */
 const SENT = {
-  FS: 3 / 0.498,   /* 与单词模式同字号：x 高 3mm、四线三格总高 9mm，适合儿童手写 */
+  FS: 3.6 / 0.498, /* 句子字号：x 高 3.6mm（比原来大一档）、四线三格总高 9mm，适合儿童手写 */
   SP: 3, NO_W: 9,  /* 四线格线距（mm）、句号栏宽（mm） */
   GAP_EX: 3, GAP_BLK: 6, HEAD: 15, FOOT: 7
 };
 function esc(s){ return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+/* ===== 句子翻译：内置常见儿童句库（精确匹配）；输入行自带中文时以手输为准 ===== */
+const KID_SENT = {
+  "what's this": '这是什么？', "what is this": '这是什么？',
+  "what's that": '那是什么？', "who's that": '那是谁？', "who is that": '那是谁？',
+  "how are you": '你好吗？', "i'm fine": '我很好。', "i am fine": '我很好。',
+  "how old are you": '你几岁了？', "i am six": '我六岁了。', "i am seven years old": '我七岁了。',
+  "i am eight years old": '我八岁了。',
+  "good morning": '早上好！', "good night": '晚安！', "thank you": '谢谢你！',
+  "you're welcome": '不客气。', "i'm sorry": '对不起。', "it's ok": '没关系。',
+  "look at me": '看我！', "look at the blackboard": '看黑板。', "let's go": '我们走吧！',
+  "i see": '我明白了。', "open your book": '打开你的书。', "stand up": '起立。', "sit down": '坐下。',
+  "i like to play": '我喜欢玩。', "i like it": '我喜欢它。',
+  "i go to school by bus": '我坐公交车去上学。', "this is my family": '这是我的家人。',
+  "i love my family": '我爱我的家人。', "she is my mother": '她是我的妈妈。',
+  "he is my father": '他是我的爸爸。', "my name is sam": '我的名字叫 Sam。',
+  "it is a cat": '它是一只猫。', "it is a dog": '它是一只狗。'
+};
+function normSent(s){ return String(s).trim().toLowerCase().replace(/\s+/g, ' ').replace(/[.!?]+$/, ''); }
+const KID_SENT_N = (function(){
+  const m = {};
+  Object.keys(KID_SENT).forEach(k => { m[normSent(k)] = KID_SENT[k]; });
+  return m;
+})();
+function transOf(text, manualZh){
+  if (manualZh) return manualZh;
+  return KID_SENT_N[normSent(text)] || '';
+}
+/* 句子抄写遍数：每句抄 4 次 */
+const SENT_REPS = 4;
 /* 句子换行：按空格拆词、贪心排满一行；宽度 = 字宽合计 × 字号（mm，与 tw 同口径） */
 function wrapSentence(s, maxW, fs){
   const words = s.split(/\s+/).filter(Boolean);
@@ -615,7 +659,14 @@ function parseItems(raw){
     if (!t) return;
     if (isWordLine(t)){
       t.split(/[,，、;；\s]+/).forEach(w => { if (w){ words.push(w); items.push({ t: 'w', w: w }); } });
-    } else { sents.push(t); items.push({ t: 's', text: t }); }
+    } else {
+      /* 行内自带中文 = 手输翻译（如「I like to play. 我喜欢玩。」）；纯中文行忽略 */
+      const m = t.match(/^(.*?)([一-鿿].*)$/);
+      if (m && !m[1].trim()) return;
+      const text = m ? m[1].trim() : t;
+      const zh = m ? m[2].trim() : '';
+      sents.push(text); items.push({ t: 's', text: text, zh: zh });
+    }
   });
   return { words, sents, items };
 }
@@ -635,7 +686,10 @@ function mixedChunks(itemsIn, land){
     else {
       sn++;
       const lines = wrapSentence(it.text, maxW, SENT.FS);
-      items.push({ t: 's', lines: lines, n: sn, h: lines.length * 9 * 2 + SENT.GAP_EX + SENT.GAP_BLK });
+      const zh = transOf(it.text, it.zh);
+      /* 高 = 例句行×9 + 翻译行6（有翻译时）+ 间隙3 + 书写行（例句行×4 遍）×9 + 块间隙6 */
+      items.push({ t: 's', lines: lines, n: sn, zh: zh,
+        h: lines.length * 9 + (zh ? 6 : 0) + SENT.GAP_EX + lines.length * SENT_REPS * 9 + SENT.GAP_BLK });
     }
   });
   const chunks = []; let cur = [], used = 0;
