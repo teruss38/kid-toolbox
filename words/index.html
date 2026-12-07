@@ -68,6 +68,12 @@
          display:flex;flex-direction:column;gap:1.2mm;overflow:hidden;break-inside:avoid;text-align:center;
          justify-content:center}   /* 内容垂直居中：例句既不贴底，卡片也不会显得上重下空 */
   .wcard>*{flex:0 0 auto}                      /* 关键：不许把四线三格压扁，否则每张卡大小不一 */
+  /* 卡片配图（家长本机加图）：图在上、词在下；按钮打印时隐藏 */
+  .wimg{display:flex;justify-content:center;max-height:88px}
+  .wimg img{max-height:88px;max-width:100%;object-fit:contain;border-radius:2mm}
+  .wops{position:absolute;top:1.5mm;right:1.5mm;display:flex;gap:1mm}
+  .wimgbtn{border:1px solid #cfcfcf;background:#fff;border-radius:2mm;font-size:12px;
+           line-height:1;padding:1mm 1.6mm;cursor:pointer}
 
   .wtop{display:flex;align-items:baseline;justify-content:space-between}
   .wword{font-family:"Times New Roman",Georgia,serif;font-size:16pt;letter-spacing:.3px}
@@ -267,7 +273,7 @@
         <button class="btn" id="demo">填入示例词表</button>
         <button class="btn" id="shuffleNow">打乱顺序</button>
       </div>
-      <div class="hint">直接粘贴课本词表即可（逗号/空格/换行都能识别，自动去重）。词表里没有的词会查离线词典；离线也没有才联网补音标。</div>
+      <div class="hint">直接粘贴课本词表即可（逗号/空格/换行都能识别，自动去重）。词表里没有的词会查离线词典；离线也没有才联网补音标。「单词卡」模式里卡片右上角 📷 可以给这个词配图（压缩后只存你自己浏览器，跟着卡片一起打印；🗑 删图）。</div>
     </div>
 
     <div class="grp">

@@ -320,9 +320,83 @@
   }
   var writingH = function (fs) { var sp = fs * 0.460; return (sp * 0.75 + 3 * sp + sp * 0.35) / 100; };  // 高度/宽度比
 
+  /* ---------- 卡片配图：家长自己加，只存本机浏览器 ---------- */
+  var IMGS = {};
+  try { IMGS = JSON.parse(localStorage.getItem('kt.words.imgs') || '{}') || {}; } catch (e) { IMGS = {}; }
+  function saveImgs() {
+    try { localStorage.setItem('kt.words.imgs', JSON.stringify(IMGS)); return true; }
+    catch (e) { return false; }   // 存储满了（隐私模式/超配额）
+  }
+  var imgInput = null, imgWord = '';
+  function pickImg(w) {
+    imgWord = w;
+    if (!imgInput) {
+      imgInput = document.createElement('input');
+      imgInput.type = 'file';
+      imgInput.accept = 'image/*';
+      imgInput.style.display = 'none';
+      imgInput.addEventListener('change', function () {
+        var f = imgInput.files && imgInput.files[0];
+        imgInput.value = '';
+        if (!f) return;
+        var fr = new FileReader();
+        fr.onload = function () {
+          var im = new Image();
+          im.onload = function () {
+            /* 压到最长边 360px 的 jpeg：一张十几 KB，几百张词卡也塞得进 localStorage */
+            var MAX = 360;
+            var s = Math.min(1, MAX / Math.max(im.width, im.height));
+            var cv = document.createElement('canvas');
+            cv.width = Math.max(1, Math.round(im.width * s));
+            cv.height = Math.max(1, Math.round(im.height * s));
+            var cx = cv.getContext('2d');
+            cx.fillStyle = '#fff';
+            cx.fillRect(0, 0, cv.width, cv.height);
+            cx.drawImage(im, 0, 0, cv.width, cv.height);
+            var url = '';
+            try { url = cv.toDataURL('image/jpeg', 0.72); } catch (e) { url = fr.result; }
+            IMGS[imgWord] = url;
+            if (!saveImgs()) $('#status').textContent = '浏览器存储满了：这张图没存上，删几张旧图再试';
+            render();
+          };
+          im.onerror = function () { $('#status').textContent = '这张图读不出来，换一张试试'; };
+          im.src = fr.result;
+        };
+        fr.readAsDataURL(f);
+      });
+      document.body.appendChild(imgInput);
+    }
+    imgInput.click();
+  }
+
   /* ---------- 三种输出 ---------- */
   function cardItem(it, fs) {
     var c = el('div', 'wcard');
+    var img = IMGS[it.w];
+    if (img) {
+      var iw = el('div', 'wimg');
+      var ii = document.createElement('img');
+      ii.src = img;
+      ii.alt = it.w;
+      iw.appendChild(ii);
+      c.appendChild(iw);
+    }
+    var ops = el('div', 'wops no-print');
+    var bAdd = el('button', 'wimgbtn', img ? '🖼' : '📷');
+    bAdd.type = 'button';
+    bAdd.setAttribute('data-act', 'add');
+    bAdd.setAttribute('data-w', it.w);
+    bAdd.title = img ? '换这张词的图' : '给这张词加图';
+    ops.appendChild(bAdd);
+    if (img) {
+      var bRm = el('button', 'wimgbtn', '🗑');
+      bRm.type = 'button';
+      bRm.setAttribute('data-act', 'rm');
+      bRm.setAttribute('data-w', it.w);
+      bRm.title = '删掉这张词的图';
+      ops.appendChild(bRm);
+    }
+    c.appendChild(ops);
     c.appendChild(writingBlock(it.w, fs));             // ① 单词 + 四线三格（字号上限 24，长词自动缩）
     var ipaRow = el('div', 'wiparow');                 // ② 音标（喇叭就放它右边）
     if (cfg.ipa && it.ipa) ipaRow.appendChild(el('span', 'wipa', '/' + it.ipa.replace(/^\/|\/$/g, '') + '/'));
@@ -474,6 +548,15 @@
     document.body.dataset.mode = cfg.mode;
   }
   function bind() {
+    /* 卡片加图/删图：文档级委托（卡片每次 render 重建，绑不到单个按钮上） */
+    document.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('.wimgbtn') : null;
+      if (!b) return;
+      var w = b.getAttribute('data-w');
+      if (!w) return;
+      if (b.getAttribute('data-act') === 'rm') { delete IMGS[w]; saveImgs(); render(); }
+      else pickImg(w);
+    });
     var ta = $('#words');
     ta.value = cfg.words;
     ta.addEventListener('input', function () { cfg.words = this.value; onChange(); });
@@ -534,6 +617,10 @@
   /* 给「教材词表」控件用：读 / 写词表（写会走 onChange，自动重排、存本机、同步地址） */
   window.WORDS_TOOL = {
     get: function () { return $('#words').value; },
-    set: function (text) { $('#words').value = text; cfg.words = text; onChange(); }
+    set: function (text) { $('#words').value = text; cfg.words = text; onChange(); },
+    /* 卡片配图（脚本/测试用）：加图、删图、查有没有 */
+    imgSet: function (w, url) { IMGS[w] = url; saveImgs(); render(); },
+    imgRm: function (w) { delete IMGS[w]; saveImgs(); render(); },
+    imgHas: function (w) { return !!IMGS[w]; }
   };
 })();
