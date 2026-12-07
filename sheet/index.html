@@ -212,7 +212,7 @@
       单词满 <span id="rowhint">20</span> 行一页、不足补空白行；句子每句浅色例句（库里有或句后自己带中文就上翻译），
       下面抄 4 遍空白格，排不下自动续页。<br>
       单词和句子混着写就混排在同一张纸上；单词另有集中默写页附在后面。专有名词保留大写（China）。<br>
-      占位句（____ 或括号词，如 This is my (item)?）：例句照抄框架，书写行孩子可自由替换成自己要写的词。
+      占位词 [item]/(item)/____ 当变量用：例句和描红自动换成一个恰当的词（如 ruler），书写行孩子可自由替换成自己要写的词；一行写多句也不拆块，翻译逐句拼好。
     </p>
     <p class="hint" id="hintTip">
       课本常见的词会自动带上<b>记忆点</b>和<b>分级</b>；其他单词先显示音标和中文。
@@ -648,15 +648,25 @@ const KID_SENT_PAT = [
   [/^my name is (.+)$/, '我的名字叫$1。', null],
   [/^i am (.+) years old$/, '我$1岁了。', null]
 ];
-function transOf(text, manualZh){
+/* sub：占位→词 的映射，翻译模板里的占位回填成同一个词，译文和例句对得上 */
+function transOf(text, manualZh, sub){
   if (manualZh) return manualZh;
+  const fill = function (s){
+    return sub ? s.replace(/[\[(]([A-Za-z]+)[\])]/g, function (a, n){ return sub[n.toLowerCase()] || a; }) : s;
+  };
   const hit = KID_SENT_N[normSent(text)];
   if (hit) return hit;
   const n = normSent(text);
   for (let i = 0; i < KID_SENT_PAT.length; i++){
     const m = n.match(KID_SENT_PAT[i][0]);
     if (m && (!KID_SENT_PAT[i][2] || KID_SENT_PAT[i][2](m[1])))
-      return KID_SENT_PAT[i][1].replace('$1', m[1]);
+      return fill(KID_SENT_PAT[i][1].replace('$1', m[1]));
+  }
+  /* 一行多句：逐句翻再拼（抄写块不拆，翻译可以拼） */
+  const parts = splitSentences(text);
+  if (parts.length > 1){
+    const zs = parts.map(p => transOf(p, null, sub)).filter(Boolean);
+    if (zs.length) return zs.join('');
   }
   return '';
 }
@@ -712,7 +722,8 @@ function isWordLine(t){
   if (!parts.length) return false;
   return parts.every(p => p.split(/\s+/).every(tok => /^[A-Za-z0-9\-’]+$/.test(tok)));
 }
-/* 按句读拆句：. ! ? 收尾断句（不用 lookbehind，老浏览器也跑）；无句读的单句原样 */
+/* 按句读拆句：. ! ? 收尾断句（不用 lookbehind，老浏览器也跑）；
+   只用于翻译匹配——一行多句逐句翻再拼；抄写块不拆（家长要求一行一块） */
 function splitSentences(t){
   const out = []; const re = /[^.!?]+[.!?]*/g; let m;
   while ((m = re.exec(t)) !== null){
@@ -720,6 +731,31 @@ function splitSentences(t){
     if (s) out.push(s);
   }
   return out.length ? out : [t];
+}
+/* 变量词库：[item]/(item) 这类占位上纸时换成一个恰当的词（按句内容哈希选，
+   同一句每次渲染同一个词，改句才换——打字时不会跳来跳去） */
+const KID_VAR = {
+  item: ['ruler','pen','book','bag','apple','cat','dog','ball','cap','cup','duck','fish',
+         'hand','kite','lion','moon','nose','orange','sun','tree','box','egg','fan','girl'],
+  color: ['red','blue','green','yellow','pink','orange','black','white','brown'],
+  animal: ['cat','dog','panda','duck','fish','lion','elephant','monkey','rabbit','bird','bear','pig'],
+  name: ['Sam','Tom','Amy','Lily','Ben','Zoom','Vicky'],
+  food: ['apple','egg','milk','bread','cake','rice','noodle','banana','pear','juice'],
+  _: ['thing','one','two','three','red','blue','cat','dog','book','pen','apple','ball']
+};
+function pickVar(key, seed){
+  const bank = KID_VAR[key] || KID_VAR._;
+  let h = 0;
+  for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
+  return bank[h % bank.length];
+}
+/* 占位 → 词：[item]/(item)/[color]/… 全当变量；sub 记录映射供翻译回填 */
+function subVars(text, sub){
+  return text.replace(/[\[(]([A-Za-z]+)[\])]/g, function (all, name){
+    const key = name.toLowerCase();
+    if (!(key in sub)) sub[key] = pickVar(key, text + '|' + key);
+    return sub[key];
+  });
 }
 function parseItems(raw){
   const words = [], sents = [], items = [];
@@ -734,12 +770,12 @@ function parseItems(raw){
       if (m && !m[1].trim()) return;
       const text = m ? m[1].trim() : t;
       const zh = m ? m[2].trim() : '';
-      /* 一行多句（What's this?This is my (item)?）逐句拆块，各自配翻译 */
-      const parts = splitSentences(text);
-      parts.forEach(s => {
-        sents.push(s);
-        items.push({ t: 's', text: s, zh: parts.length === 1 ? zh : '' });
-      });
+      /* 一行一块（多句不拆抄写块，家长要求）；[item]/(item) 变量上纸换成恰当的词，
+         orig/sub 留给翻译：模板按原句匹配、译文回填同一个词 */
+      const sub = {};
+      const subText = subVars(text, sub);
+      sents.push(subText);
+      items.push({ t: 's', text: subText, zh: zh, orig: text, sub: sub });
     }
   });
   return { words, sents, items };
@@ -761,7 +797,7 @@ function mixedChunks(itemsIn, land, leftMm){
     else {
       sn++;
       const lines = wrapSentence(it.text, maxW, SENT.FS);
-      const zh = transOf(it.text, it.zh);
+      const zh = transOf(it.orig || it.text, it.zh, it.sub);
       /* 高 = 每条书写线 11.1 + 线间气口 2.6 + 翻译行6（有翻译时）+ 间隙3 + 块间隙6 */
       const nSl = lines.length * (1 + SENT_REPS);
       items.push({ t: 's', lines: lines, n: sn, zh: zh,
