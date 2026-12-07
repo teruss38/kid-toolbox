@@ -89,6 +89,7 @@ table.zt{border-collapse:collapse;width:100%;table-layout:fixed}
 .zt td[contenteditable]:focus{box-shadow:inset 0 0 0 1.5px #2f6df6}
 .zt td.cls{background:#e8f0fe}          /* 兴趣班：淡蓝 */
 .zt td.inst{background:#f3e8fe}         /* 机构作业：淡紫 */
+.zt td.schul{background:#eef1f4}        /* 在校上课：淡灰 */
 .zt td.hw{background:#fdf6e3}           /* 作业：淡黄 */
 .zt td.meal{background:#fdeaea}         /* 吃饭：淡红 */
 .zt td.read{background:#eaf7ec}         /* 阅读：淡绿 */

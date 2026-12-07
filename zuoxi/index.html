@@ -69,6 +69,29 @@
     </div>
 
     <div class="grp">
+      <h2>中午放学</h2>
+      <label class="checkline"><input type="checkbox" id="noonOn"> 中午放学回家吃饭（有些学校中午就放假）</label>
+      <div class="fieldrow">
+        <label for="noonDismiss">中午放学</label>
+        <input id="noonDismiss" type="time" value="11:30" disabled aria-label="中午放学时间">
+      </div>
+      <div class="fieldrow">
+        <label for="napMin">午休</label>
+        <select id="napMin" disabled aria-label="午休分钟数">
+          <option value="0" selected>不午休（自由活动）</option>
+          <option value="30">30 分钟</option>
+          <option value="45">45 分钟</option>
+          <option value="60">60 分钟</option>
+        </select>
+      </div>
+      <div class="fieldrow">
+        <label for="schoolBack">回校时间</label>
+        <input id="schoolBack" type="time" value="13:30" disabled aria-label="回校时间">
+      </div>
+      <p class="hint">勾上后表从中午开始排：回家吃午饭、午休或不午休自由活动、回校上课；下午放学照旧排到晚上。</p>
+    </div>
+
+    <div class="grp">
       <h2>课后兴趣班</h2>
       <p class="hint">一行一个班：名字、星期几上、几点到几点。没勾星期的班不会排进去。</p>
       <p class="hint">机构布置的周作业（英孚 app 练习、阅读打卡之类）：班下面「＋ 机构作业」加一条——任务、星期几、几分钟，排表会把它塞进那几天的空档（淡紫格）；塞不下的顶栏会报出来。</p>
