@@ -538,8 +538,7 @@ window.TEXTBOOKS = [
         "cn": "斑马"
       }
     ]
-  }
-,
+  },
   {
     "id": "hj-sz-1b",
     "grade": 1,
@@ -964,8 +963,7 @@ window.TEXTBOOKS = [
         "cn": "动物是怎么长大的？"
       }
     ]
-  }
-,
+  },
   {
     "id": "hj-sz-2a",
     "grade": 2,
@@ -1290,8 +1288,7 @@ window.TEXTBOOKS = [
         ]
       }
     ]
-  }
-,
+  },
   {
     "id": "hj-sz-3b",
     "grade": 3,
@@ -2623,8 +2620,7 @@ window.TEXTBOOKS = [
         ]
       }
     ]
-  }
-,
+  },
   {
     "id": "hj-sz-3a",
     "grade": 3,
@@ -4050,8 +4046,7 @@ window.TEXTBOOKS = [
         ]
       }
     ]
-  }
-,
+  },
   {
     "id": "hj-sz-2b",
     "grade": 2,
@@ -4309,8 +4304,7 @@ window.TEXTBOOKS = [
         ]
       }
     ]
-  }
-,
+  },
   {
     "id": "hj-sz-4b",
     "grade": 4,
@@ -4386,7 +4380,7 @@ window.TEXTBOOKS = [
             "zh": "每日的; 日常的",
             "ipa": "ˈdeɪli",
             "pos": "形容词",
-            "syl": 2,
+            "syl": "dai·ly",
             "en": "We do daily exercises every morning.",
             "cn": "我们每天早上做日常锻炼。"
           },
@@ -4395,7 +4389,7 @@ window.TEXTBOOKS = [
             "zh": "日程安排",
             "ipa": "ˈʃedjuːl",
             "pos": "名词",
-            "syl": 2,
+            "syl": "sched·ule",
             "en": "My schedule is full on Monday.",
             "cn": "我星期一的日程排满了。"
           },
@@ -4412,7 +4406,7 @@ window.TEXTBOOKS = [
             "zh": "(表示整点) ……点钟",
             "ipa": "əˈklɒk",
             "pos": "副词",
-            "syl": 2,
+            "syl": "o'·clock",
             "en": "School starts at eight o'clock.",
             "cn": "学校八点开始上课。"
           },
@@ -4445,7 +4439,7 @@ window.TEXTBOOKS = [
             "zh": "课",
             "ipa": "ˈlesn",
             "pos": "名词",
-            "syl": 2,
+            "syl": "les·son",
             "en": "We have an English lesson today.",
             "cn": "我们今天有一节英语课。"
           },
@@ -4462,7 +4456,7 @@ window.TEXTBOOKS = [
             "zh": "15 分钟; 一刻钟",
             "ipa": "ˈkwɔːtə(r)",
             "pos": "名词",
-            "syl": 2,
+            "syl": "quar·ter",
             "en": "It's a quarter past eight now.",
             "cn": "现在是八点一刻。"
           },
@@ -4510,7 +4504,7 @@ window.TEXTBOOKS = [
             "zh": "(学科) 语文",
             "ipa": "ˌtʃaɪˈniːz",
             "pos": "名词",
-            "syl": 2,
+            "syl": "Chi·nese",
             "en": "Chinese is my favourite subject.",
             "cn": "语文是我最喜欢的科目。"
           },
@@ -4527,7 +4521,7 @@ window.TEXTBOOKS = [
             "zh": "(学科) 英语",
             "ipa": "ˈɪŋɡlɪʃ",
             "pos": "名词",
-            "syl": 2,
+            "syl": "Eng·lish",
             "en": "Our English teacher is very kind.",
             "cn": "我们的英语老师很友善。"
           },
@@ -4544,7 +4538,7 @@ window.TEXTBOOKS = [
             "zh": "(学科) 音乐",
             "ipa": "ˈmjuːzɪk",
             "pos": "名词",
-            "syl": 2,
+            "syl": "mu·sic",
             "en": "I sing English songs in Music class.",
             "cn": "我在音乐课上唱英文歌。"
           },
@@ -4569,7 +4563,7 @@ window.TEXTBOOKS = [
             "zh": "(学科) 科学",
             "ipa": "ˈsaɪəns",
             "pos": "名词",
-            "syl": 2,
+            "syl": "sci·ence",
             "en": "Science class is interesting and useful.",
             "cn": "科学课有趣又有用。"
           },
@@ -4586,7 +4580,7 @@ window.TEXTBOOKS = [
             "zh": "学生",
             "ipa": "ˈstjuːdnt",
             "pos": "名词",
-            "syl": 2,
+            "syl": "stu·dent",
             "en": "Every student should love the school.",
             "cn": "每个学生都应该热爱学校。"
           },
@@ -4595,7 +4589,7 @@ window.TEXTBOOKS = [
             "zh": "不同的",
             "ipa": "ˈdɪfrənt",
             "pos": "形容词",
-            "syl": 3,
+            "syl": "dif·fer·ent",
             "en": "We have different favourite subjects.",
             "cn": "我们有不同的最喜欢的科目。"
           },
@@ -4604,7 +4598,7 @@ window.TEXTBOOKS = [
             "zh": "科目",
             "ipa": "ˈsʌbdʒɪkt",
             "pos": "名词",
-            "syl": 2,
+            "syl": "sub·ject",
             "en": "What subject do you like best?",
             "cn": "你最喜欢什么科目？"
           },
@@ -4629,7 +4623,7 @@ window.TEXTBOOKS = [
             "zh": "时间表",
             "ipa": "ˈtaɪmteɪbl",
             "pos": "名词",
-            "syl": 2,
+            "syl": "time·ta·ble",
             "en": "Look at our weekly timetable carefully.",
             "cn": "仔细看看我们的每周课程表。"
           },
@@ -4693,7 +4687,7 @@ window.TEXTBOOKS = [
             "zh": "消防员",
             "ipa": "ˈfaɪəfaɪtə(r)",
             "pos": "名词",
-            "syl": 3,
+            "syl": "fire·fight·er",
             "en": "The firefighter saved the cat yesterday.",
             "cn": "消防员昨天救了那只猫。"
           },
@@ -4710,7 +4704,7 @@ window.TEXTBOOKS = [
             "zh": "农夫; 农民",
             "ipa": "ˈfɑːmə(r)",
             "pos": "名词",
-            "syl": 2,
+            "syl": "far·mer",
             "en": "The farmer grows rice and vegetables.",
             "cn": "农民种水稻和蔬菜。"
           },
@@ -4719,7 +4713,7 @@ window.TEXTBOOKS = [
             "zh": "老师",
             "ipa": "ˈtiːtʃə(r)",
             "pos": "名词",
-            "syl": 2,
+            "syl": "teach·er",
             "en": "Our teacher knows many interesting stories.",
             "cn": "我们老师知道许多有趣的故事。"
           },
@@ -4728,7 +4722,7 @@ window.TEXTBOOKS = [
             "zh": "医生",
             "ipa": "ˈdɒktə(r)",
             "pos": "名词",
-            "syl": 2,
+            "syl": "doc·tor",
             "en": "The doctor works in the hospital.",
             "cn": "医生在医院工作。"
           },
@@ -4769,7 +4763,6 @@ window.TEXTBOOKS = [
             "zh": "夫人; 太太",
             "ipa": "ˈmɪsɪz",
             "pos": "名词",
-            "syl": 2,
             "en": "Mrs Li teaches us English.",
             "cn": "李老师教我们英语。"
           },
@@ -4786,7 +4779,7 @@ window.TEXTBOOKS = [
             "zh": "人; 人们",
             "ipa": "ˈpiːpl",
             "pos": "名词",
-            "syl": 2,
+            "syl": "peo·ple",
             "en": "Many people live in this city.",
             "cn": "许多人住在这座城市。"
           },
@@ -4803,7 +4796,7 @@ window.TEXTBOOKS = [
             "zh": "牙医",
             "ipa": "ˈdentɪst",
             "pos": "名词",
-            "syl": 2,
+            "syl": "den·tist",
             "en": "The dentist looks after my teeth.",
             "cn": "牙医照料我的牙齿。"
           },
@@ -4836,7 +4829,7 @@ window.TEXTBOOKS = [
             "zh": "医院",
             "ipa": "ˈhɒspɪtl",
             "pos": "名词",
-            "syl": 3,
+            "syl": "hos·pi·tal",
             "en": "She is in hospital now.",
             "cn": "她现在住院了。"
           },
@@ -4900,7 +4893,7 @@ window.TEXTBOOKS = [
             "zh": "三角铁",
             "ipa": "ˈtraɪæŋɡl",
             "pos": "名词",
-            "syl": 2,
+            "syl": "tri·an·gle",
             "en": "She plays the triangle in the band.",
             "cn": "她在乐队里打三角铁。"
           },
@@ -4909,7 +4902,7 @@ window.TEXTBOOKS = [
             "zh": "小提琴",
             "ipa": "ˌvaɪəˈlɪn",
             "pos": "名词",
-            "syl": 3,
+            "syl": "vi·o·lin",
             "en": "My sister plays the violin well.",
             "cn": "我姐姐小提琴拉得很好。"
           },
@@ -4918,7 +4911,7 @@ window.TEXTBOOKS = [
             "zh": "钢琴",
             "ipa": "piˈænəʊ",
             "pos": "名词",
-            "syl": 2,
+            "syl": "pi·an·o",
             "en": "He plays the piano every evening.",
             "cn": "他每天晚上弹钢琴。"
           },
@@ -4927,7 +4920,7 @@ window.TEXTBOOKS = [
             "zh": "吉他",
             "ipa": "ɡɪˈtɑː(r)",
             "pos": "名词",
-            "syl": 2,
+            "syl": "gui·tar",
             "en": "Uncle plays the guitar in a band.",
             "cn": "叔叔在乐队里弹吉他。"
           },
@@ -4936,7 +4929,7 @@ window.TEXTBOOKS = [
             "zh": "二胡",
             "ipa": "ˌeəˈhuː",
             "pos": "名词",
-            "syl": 2,
+            "syl": "er·hu",
             "en": "Grandpa likes listening to the erhu.",
             "cn": "爷爷爱听二胡。"
           },
@@ -4953,7 +4946,7 @@ window.TEXTBOOKS = [
             "zh": "琵琶",
             "ipa": "ˈpiːpɑː",
             "pos": "名词",
-            "syl": 2,
+            "syl": "pi·pa",
             "en": "Wei Fang plays the pipa very well.",
             "cn": "魏芳琵琶弹得很好。"
           },
@@ -4970,7 +4963,7 @@ window.TEXTBOOKS = [
             "zh": "成年女子; 妇女",
             "ipa": "ˈwʊmən",
             "pos": "名词",
-            "syl": 2,
+            "syl": "wo·man",
             "en": "That woman is our new teacher.",
             "cn": "那位女士是我们的新老师。"
           },
@@ -4979,7 +4972,7 @@ window.TEXTBOOKS = [
             "zh": "音乐会",
             "ipa": "ˈkɒnsət",
             "pos": "名词",
-            "syl": 2,
+            "syl": "con·cert",
             "en": "We went to a concert last night.",
             "cn": "我们昨晚去听了一场音乐会。"
           },
@@ -4996,7 +4989,7 @@ window.TEXTBOOKS = [
             "zh": "聪明的",
             "ipa": "ˈklevə(r)",
             "pos": "形容词",
-            "syl": 2,
+            "syl": "cle·ver",
             "en": "The little dog is very clever.",
             "cn": "这只小狗很聪明。"
           },
@@ -5005,7 +4998,7 @@ window.TEXTBOOKS = [
             "zh": "想法",
             "ipa": "aɪˈdɪə",
             "pos": "名词",
-            "syl": 3,
+            "syl": "i·de·a",
             "en": "That is a clever idea.",
             "cn": "那是个聪明的主意。"
           },
@@ -5038,7 +5031,7 @@ window.TEXTBOOKS = [
             "zh": "桶",
             "ipa": "ˈbʌkɪt",
             "pos": "名词",
-            "syl": 2,
+            "syl": "buck·et",
             "en": "The bucket is heavy to carry.",
             "cn": "这个桶很重，不好搬。"
           },
@@ -5063,7 +5056,7 @@ window.TEXTBOOKS = [
             "zh": "美妙的; 漂亮的",
             "ipa": "ˈbjuːtɪfl",
             "pos": "形容词",
-            "syl": 3,
+            "syl": "beau·ti·ful",
             "en": "The music is very beautiful.",
             "cn": "音乐非常美妙。"
           },
@@ -5103,7 +5096,7 @@ window.TEXTBOOKS = [
             "zh": "绘画; 画作",
             "ipa": "ˈpeɪntɪŋ",
             "pos": "名词",
-            "syl": 2,
+            "syl": "paint·ing",
             "en": "The painting is on the wall.",
             "cn": "这幅画在墙上。"
           },
@@ -5112,7 +5105,7 @@ window.TEXTBOOKS = [
             "zh": "圆形",
             "ipa": "ˈsɜːkl",
             "pos": "名词",
-            "syl": 2,
+            "syl": "cir·cle",
             "en": "Draw a big circle on the paper.",
             "cn": "在纸上画一个大圆。"
           },
@@ -5121,7 +5114,7 @@ window.TEXTBOOKS = [
             "zh": "三角形",
             "ipa": "ˈtraɪæŋɡl",
             "pos": "名词",
-            "syl": 2,
+            "syl": "tri·an·gle",
             "en": "A triangle has three sides.",
             "cn": "三角形有三条边。"
           },
@@ -5146,7 +5139,7 @@ window.TEXTBOOKS = [
             "zh": "矩形; 长方形",
             "ipa": "ˈrektæŋɡl",
             "pos": "名词",
-            "syl": 3,
+            "syl": "rec·tan·gle",
             "en": "The door is a rectangle.",
             "cn": "门是长方形。"
           },
@@ -5179,7 +5172,7 @@ window.TEXTBOOKS = [
             "zh": "角",
             "ipa": "ˈkɔːnə(r)",
             "pos": "名词",
-            "syl": 2,
+            "syl": "cor·ner",
             "en": "The cat sleeps in the corner.",
             "cn": "猫在角落里睡觉。"
           },
@@ -5196,7 +5189,7 @@ window.TEXTBOOKS = [
             "zh": "老虎",
             "ipa": "ˈtaɪɡə(r)",
             "pos": "名词",
-            "syl": 2,
+            "syl": "ti·ger",
             "en": "We saw a tiger at the zoo.",
             "cn": "我们在动物园看到一只老虎。"
           },
@@ -5244,7 +5237,7 @@ window.TEXTBOOKS = [
             "zh": "分钟",
             "ipa": "ˈmɪnɪt",
             "pos": "名词",
-            "syl": 2,
+            "syl": "min·ute",
             "en": "Please wait for a minute.",
             "cn": "请等一分钟。"
           },
@@ -5253,7 +5246,7 @@ window.TEXTBOOKS = [
             "zh": "秒",
             "ipa": "ˈsekənd",
             "pos": "名词",
-            "syl": 2,
+            "syl": "sec·ond",
             "en": "One minute has sixty seconds.",
             "cn": "一分钟有六十秒。"
           },
@@ -5278,7 +5271,7 @@ window.TEXTBOOKS = [
             "zh": "测量",
             "ipa": "ˈmeʒə(r)",
             "pos": "动词",
-            "syl": 2,
+            "syl": "mea·sure",
             "en": "Let's measure the length of the desk.",
             "cn": "我们量量桌子的长度。"
           },
@@ -5287,7 +5280,7 @@ window.TEXTBOOKS = [
             "zh": "问题",
             "ipa": "ˈkwestʃən",
             "pos": "名词",
-            "syl": 2,
+            "syl": "ques·tion",
             "en": "He answered the question quickly.",
             "cn": "他很快回答了问题。"
           },
@@ -5296,7 +5289,7 @@ window.TEXTBOOKS = [
             "zh": "围绕; 环绕",
             "ipa": "əˈraʊnd",
             "pos": "介词",
-            "syl": 2,
+            "syl": "a·round",
             "en": "The earth moves around the sun.",
             "cn": "地球围绕太阳转。"
           },
@@ -5305,7 +5298,7 @@ window.TEXTBOOKS = [
             "zh": "运动; 锻炼",
             "ipa": "ˈeksəsaɪz",
             "pos": "名词",
-            "syl": 3,
+            "syl": "ex·er·cise",
             "en": "Morning exercise is good for us.",
             "cn": "早操对我们有好处。"
           },
@@ -5345,7 +5338,7 @@ window.TEXTBOOKS = [
             "zh": "液体",
             "ipa": "ˈlɪkwɪd",
             "pos": "名词",
-            "syl": 2,
+            "syl": "li·quid",
             "en": "Water is a clear liquid.",
             "cn": "水是透明的液体。"
           },
@@ -5354,7 +5347,7 @@ window.TEXTBOOKS = [
             "zh": "固体",
             "ipa": "ˈsɒlɪd",
             "pos": "名词",
-            "syl": 2,
+            "syl": "sol·id",
             "en": "Ice is a hard solid.",
             "cn": "冰是坚硬的固体。"
           },
@@ -5371,7 +5364,7 @@ window.TEXTBOOKS = [
             "zh": "食糖",
             "ipa": "ˈʃʊɡə(r)",
             "pos": "名词",
-            "syl": 2,
+            "syl": "su·gar",
             "en": "Would you like some sugar in tea?",
             "cn": "你喝茶想加糖吗？"
           },
@@ -5420,7 +5413,7 @@ window.TEXTBOOKS = [
             "zh": "感到饿的",
             "ipa": "ˈhʌŋɡri",
             "pos": "形容词",
-            "syl": 2,
+            "syl": "hun·gry",
             "en": "I am hungry after school.",
             "cn": "放学后我饿了。"
           },
@@ -5429,7 +5422,7 @@ window.TEXTBOOKS = [
             "zh": "聚会; 派对",
             "ipa": "ˈpɑːti",
             "pos": "名词",
-            "syl": 2,
+            "syl": "par·ty",
             "en": "We had a birthday party yesterday.",
             "cn": "我们昨天办了个生日聚会。"
           },
@@ -5446,7 +5439,7 @@ window.TEXTBOOKS = [
             "zh": "冰柜",
             "ipa": "ˈfriːzə(r)",
             "pos": "名词",
-            "syl": 2,
+            "syl": "free·zer",
             "en": "The fish is in the freezer.",
             "cn": "鱼在冰柜里。"
           },
@@ -5463,7 +5456,7 @@ window.TEXTBOOKS = [
             "zh": "开着的; 敞开的",
             "ipa": "ˈəʊpən",
             "pos": "形容词",
-            "syl": 2,
+            "syl": "o·pen",
             "en": "The window is open today.",
             "cn": "今天窗户是开着的。"
           },
@@ -5472,7 +5465,7 @@ window.TEXTBOOKS = [
             "zh": "塑料的",
             "ipa": "ˈplæstɪk",
             "pos": "形容词",
-            "syl": 2,
+            "syl": "plas·tic",
             "en": "Many bottles are made of plastic.",
             "cn": "许多瓶子是塑料做的。"
           },
@@ -5497,7 +5490,7 @@ window.TEXTBOOKS = [
             "zh": "混合物",
             "ipa": "ˈmɪkstʃə(r)",
             "pos": "名词",
-            "syl": 2,
+            "syl": "mix·ture",
             "en": "This mixture tastes very sweet.",
             "cn": "这个混合物尝起来很甜。"
           },
@@ -5506,7 +5499,7 @@ window.TEXTBOOKS = [
             "zh": "巧克力",
             "ipa": "ˈtʃɒklət",
             "pos": "名词",
-            "syl": 2,
+            "syl": "cho·co·late",
             "en": "She made a chocolate cake.",
             "cn": "她做了一个巧克力蛋糕。"
           },
@@ -5562,7 +5555,7 @@ window.TEXTBOOKS = [
             "zh": "有礼貌的",
             "ipa": "pəˈlaɪt",
             "pos": "形容词",
-            "syl": 2,
+            "syl": "po·lite",
             "en": "The boy is polite to everyone.",
             "cn": "这个男孩对大家都很有礼貌。"
           },
@@ -5595,7 +5588,7 @@ window.TEXTBOOKS = [
             "zh": "直到……为止",
             "ipa": "ʌnˈtɪl",
             "pos": "介词",
-            "syl": 2,
+            "syl": "un·til",
             "en": "I waited until my mother came home.",
             "cn": "我一直等到妈妈回家。"
           },
@@ -5604,7 +5597,7 @@ window.TEXTBOOKS = [
             "zh": "某人",
             "ipa": "ˈsʌmwʌn",
             "pos": "代词",
-            "syl": 2,
+            "syl": "some·one",
             "en": "Someone is knocking at the door.",
             "cn": "有人在敲门。"
           },
@@ -5613,7 +5606,7 @@ window.TEXTBOOKS = [
             "zh": "邀请",
             "ipa": "ɪnˈvaɪt",
             "pos": "动词",
-            "syl": 2,
+            "syl": "in·vite",
             "en": "Let's invite her to the party.",
             "cn": "我们邀请她去聚会吧。"
           },
@@ -5622,7 +5615,7 @@ window.TEXTBOOKS = [
             "zh": "在……之后",
             "ipa": "bɪˈhaɪnd",
             "pos": "介词",
-            "syl": 2,
+            "syl": "be·hind",
             "en": "The ball is behind the door.",
             "cn": "球在门后面。"
           },
@@ -5631,7 +5624,7 @@ window.TEXTBOOKS = [
             "zh": "(不确定) 大概, 可能",
             "ipa": "ˈmeɪbi",
             "pos": "副词",
-            "syl": 2,
+            "syl": "ma·ybe",
             "en": "Maybe he is late again.",
             "cn": "也许他又迟到了。"
           },
@@ -5656,7 +5649,7 @@ window.TEXTBOOKS = [
             "zh": "蜂蜜",
             "ipa": "ˈhʌni",
             "pos": "名词",
-            "syl": 2,
+            "syl": "hon·ey",
             "en": "Bees make honey from flowers.",
             "cn": "蜜蜂用花酿蜂蜜。"
           },
@@ -5673,7 +5666,7 @@ window.TEXTBOOKS = [
             "zh": "无论什么",
             "ipa": "wɒtˈevə(r)",
             "pos": "代词",
-            "syl": 3,
+            "syl": "what·ev·er",
             "en": "You may choose whatever you like.",
             "cn": "你可以选任何你喜欢的。"
           },
@@ -5682,7 +5675,7 @@ window.TEXTBOOKS = [
             "zh": "另一个",
             "ipa": "əˈnʌðə(r)",
             "pos": "限定词",
-            "syl": 3,
+            "syl": "a·no·ther",
             "en": "Would you like another cake?",
             "cn": "再来一块蛋糕好吗？"
           },
@@ -5691,7 +5684,7 @@ window.TEXTBOOKS = [
             "zh": "愿意帮忙的",
             "ipa": "ˈhelpfl",
             "pos": "形容词",
-            "syl": 2,
+            "syl": "help·ful",
             "en": "She is always helpful at home.",
             "cn": "她在家里总是乐于帮忙。"
           },
@@ -5714,8 +5707,7 @@ window.TEXTBOOKS = [
         ]
       }
     ]
-  }
-,
+  },
   {
     "id": "hj-sz-5a",
     "grade": 5,
@@ -7102,8 +7094,7 @@ window.TEXTBOOKS = [
         ]
       }
     ]
-  }
-,
+  },
   {
     "id": "hj-sz-4a",
     "grade": 4,
@@ -8216,8 +8207,7 @@ window.TEXTBOOKS = [
         ]
       }
     ]
-  }
-,
+  },
   {
     "id": "hj-sz-5b",
     "grade": 5,

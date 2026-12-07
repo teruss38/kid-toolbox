@@ -406,7 +406,7 @@
     if (cfg.pos && it.pos) l3.appendChild(el('span', 'posTag', it.pos));
     if (cfg.zh && it.zh) l3.appendChild(el('span', 'wzh', it.zh));
     if (l3.childNodes.length) c.appendChild(l3);
-    if (cfg.syl && it.syl) c.appendChild(el('div', 'wsylBig', it.syl.replace(/·/g, ' · ')));  // ④ 音节
+    if (cfg.syl && typeof it.syl === 'string' && it.syl) c.appendChild(el('div', 'wsylBig', it.syl.replace(/·/g, ' · ')));  // ④ 音节（只认字符串，防脏数据）
     if (cfg.en && it.en) c.appendChild(el('div', 'wen', it.en));  // ⑤ 例句
     if (cfg.cn && it.cn) c.appendChild(el('div', 'wcn', it.cn));
     if (it.src === 'net') c.appendChild(el('div', 'wtip', '音标来自联网'));
