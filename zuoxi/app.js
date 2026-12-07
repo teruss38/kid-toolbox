@@ -35,6 +35,7 @@
       dinner: '18:30', hw: 'auto', hwCustom: 30, outdoor: 40,
       wkOn: 1, wkStart: '09:00',
       noonOn: 0, noonDismiss: '11:30', napMin: 0, schoolBack: '13:30',
+      slot: 30, wide7: 0,
       classes: [], school: []
     };
   }
@@ -125,6 +126,10 @@
       if (!hit) { if (miss) miss.push(blocks[b].label); continue; }
       var iv = { s: hit.g.s, e: hit.g.s + blocks[b].need, label: blocks[b].label, cls: blocks[b].cls };
       out.push(iv);
+      /* 学科/机构作业之间歇 10 分钟：塞一个「休息」块占住空档 */
+      if (blocks[b].cls === 'hw' || blocks[b].cls === 'inst') {
+        out.push({ s: iv.e, e: iv.e + 10, label: '休息', cls: 'rest' });
+      }
       /* 空档被切断：重算 */
       gaps = gapsOf(out, from, to, 5);
     }
@@ -152,6 +157,9 @@
     var noonStart = noon ? (floor30(toMin(cfg.noonDismiss) || 11 * 60 + 30)) : dis;
     var home = floor30((noon ? noonStart : dis) + cfg.travel);
     var fixed = [];
+    var fixedPre = null;
+    /* 七天横版里工作日上午不能空着：补一块「学校 · 午饭」 */
+    if (cfg.wide7) fixedPre = [{ s: floor30(8 * 60), e: noon ? noonStart : dis, label: '学校 · 午饭', cls: 'schul' }];
     /* 中午放学回家吃饭：午饭 → 午休或自由 → 回校上课，然后接下午放学那套 */
     if (noon) {
       if (home > noonStart) fixed.push({ s: noonStart, e: home, label: '中午放学 · 在路上', cls: 'free' });
@@ -165,6 +173,7 @@
       if (back > napEnd) fixed.push({ s: napEnd, e: back, label: '自由 · 自己安排', cls: 'free' });
       fixed.push({ s: back, e: dis, label: '在校上课', cls: 'schul' });
     }
+    if (fixedPre) fixed = fixedPre.concat(fixed);
     var homeA = floor30(dis + cfg.travel);
     if (homeA > dis) fixed.push({ s: dis, e: homeA, label: '放学后 · 在路上', cls: 'free' });
     fixed.push({ s: homeA, e: homeA + 30, label: '到家 · 点心休息', cls: 'free' });
@@ -211,14 +220,14 @@
   /* ------------------------------------------------------------------ *
    * 渲染：工作日一张表、周末一张表；格子 contenteditable 手改
    * ------------------------------------------------------------------ */
-  function slotList(from, to) {
+  function slotList(from, to, step) {
     var out = [];
-    for (var t = from; t < to; t += 30) out.push(t);
+    for (var t = from; t < to; t += step) out.push(t);
     return out;
   }
 
-  function buildSheet(kind, days, from, bed, ivsByDay, title, meta) {
-    var wrap = el('div', 'zsheet');
+  function buildSheet(kind, days, from, bed, ivsByDay, title, meta, step, extraCls) {
+    var wrap = el('div', 'zsheet' + (extraCls ? ' ' + extraCls : ''));
     wrap.appendChild(el('h2', '', title));
     var m = el('div', 'zmeta');
     meta.forEach(function (t) { m.appendChild(el('span', '', t)); });
@@ -231,16 +240,22 @@
     thead.appendChild(hr);
     tb.appendChild(thead);
     var tbody = el('tbody');
-    slotList(from, bed).forEach(function (t) {
+    slotList(from, bed, step).forEach(function (t) {
       var tr = el('tr');
-      tr.appendChild(el('td', 'tm', fmtMin(t) + '-' + fmtMin(t + 30)));
+      /* 左列时间格也能手改（家长想写 17:30-17:50 班会之类） */
+      var tkey = 't' + kind + ':' + t;
+      var ttd = el('td', 'tm', ovr[tkey] != null ? ovr[tkey] : fmtMin(t) + '-' + fmtMin(t + step));
+      ttd.setAttribute('contenteditable', 'true');
+      ttd.setAttribute('data-k', tkey);
+      ttd.setAttribute('aria-label', '时间段，可手改');
+      tr.appendChild(ttd);
       days.forEach(function (d) {
         /* 一格可能压着好几个小块（20 分钟的作业塞在 30 分钟格里）：
            全列出来用「·」连，不然晚于格起点开始的小块会看不见 */
         var ivs0 = ivsByDay[d];
         var cover = [];
         for (var k = 0; k < ivs0.length; k++) {
-          if (ivs0[k].s < t + 30 && ivs0[k].e > t) cover.push(ivs0[k]);
+          if (ivs0[k].s < t + step && ivs0[k].e > t) cover.push(ivs0[k]);
         }
         var iv = cover.length ? cover[0] : null;
         var td = el('td', 'act' + (iv ? ' ' + iv.cls : '') + (iv ? '' : ' free'));
@@ -297,21 +312,31 @@
     for (var d = 0; d < 7; d++) ivs[d] = dayIvs(d);
 
     function put(sheetEl) {
-      var wrap = el('div', 'sheet-wrap');
+      var wrap = el('div', 'sheet-wrap' +
+        (/\ball7\b/.test(sheetEl.className) ? ' wrap-all7' : ''));
       wrap.appendChild(sheetEl);
       host.appendChild(wrap);
     }
+    var step = cfg.slot || 30;
+    var metaW = ['' + cfg.grade + ' 年级',
+      cfg.noonOn ? ('中午放学 ' + cfg.noonDismiss) : ('放学 ' + cfg.dismiss),
+      '就寝 ' + fmtMin(bed),
+      '作业 ' + hwMin() + ' 分钟', '兴趣班 ' + (cfg.classes || []).length + ' 个'];
     put(buildSheet('d', [0, 1, 2, 3, 4], dstart, bed, ivs,
-      '放学后作息表（周一 ~ 周五）',
-      ['' + cfg.grade + ' 年级',
-       cfg.noonOn ? ('中午放学 ' + cfg.noonDismiss) : ('放学 ' + cfg.dismiss),
-       '就寝 ' + fmtMin(bed),
-       '作业 ' + hwMin() + ' 分钟', '兴趣班 ' + (cfg.classes || []).length + ' 个']));
+      '放学后作息表（周一 ~ 周五）', metaW, step));
     if (cfg.wkOn) {
       put(buildSheet('w', wkDays, wstart, bed, ivs,
         '放学后作息表（周六 · 周日）',
-        ['' + cfg.grade + ' 年级', '早上 ' + cfg.wkStart + ' 开始', '就寝 ' + fmtMin(bed)]));
+        ['' + cfg.grade + ' 年级', '早上 ' + cfg.wkStart + ' 开始', '就寝 ' + fmtMin(bed)], step));
     }
+    /* 七天一张横版：屏幕上藏着，打印勾了「七天横版」才露出来 */
+    put(buildSheet('a', [0, 1, 2, 3, 4, 5, 6], Math.min(dstart, wstart), bed, ivs,
+      '放学后作息表（周一 ~ 周日）', metaW, step, 'all7'));
+    document.body.classList.toggle('print7', !!cfg.wide7);
+    var pg = $('#pagesize');
+    if (pg) pg.textContent = cfg.wide7
+      ? '@page{size:A4 landscape;margin:10mm}'
+      : '@page{size:A4 portrait;margin:12mm}';
     bindCells(host);
     fit();
     var misses = [];
@@ -354,6 +379,8 @@
     cfg.noonDismiss = $('#noonDismiss').value || '11:30';
     cfg.napMin = parseInt($('#napMin').value, 10) || 0;
     cfg.schoolBack = $('#schoolBack').value || '13:30';
+    cfg.slot = parseInt($('#slotMin').value, 10) || 30;
+    cfg.wide7 = $('#wide7').checked ? 1 : 0;
     cfg.classes = [];
     Array.prototype.forEach.call(document.querySelectorAll('#clsRows .clsrow'), function (row) {
       var days = [];
@@ -538,7 +565,7 @@
   }
   function bind() {
     ['#grade', '#dismiss', '#travel', '#bed', '#dinner', '#hwAuto', '#hwMin', '#outdoor', '#wkStart',
-     '#noonOn', '#noonDismiss', '#napMin', '#schoolBack'].forEach(function (s) {
+     '#noonOn', '#noonDismiss', '#napMin', '#schoolBack', '#slotMin', '#wide7'].forEach(function (s) {
       var n = $(s);
       if (n) n.addEventListener('change', function () {
         if (s === '#grade' && !bedTouched) {
@@ -582,6 +609,8 @@
     $('#noonDismiss').value = cfg.noonDismiss;
     $('#napMin').value = String(cfg.napMin || 0);
     $('#schoolBack').value = cfg.schoolBack;
+    $('#slotMin').value = String(cfg.slot || 30);
+    $('#wide7').checked = !!cfg.wide7;
     (cfg.classes || []).forEach(function (c) { addClassRow(c); });
     if (!(cfg.classes || []).length) addClassRow(null);   /* 空着一行给家长起手 */
     (cfg.school || []).forEach(function (s) { addSchoolRow(s); });

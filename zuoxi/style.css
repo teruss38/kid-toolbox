@@ -90,6 +90,7 @@ table.zt{border-collapse:collapse;width:100%;table-layout:fixed}
 .zt td.cls{background:#e8f0fe}          /* 兴趣班：淡蓝 */
 .zt td.inst{background:#f3e8fe}         /* 机构作业：淡紫 */
 .zt td.schul{background:#eef1f4}        /* 在校上课：淡灰 */
+.zt td.rest{background:#fff;color:#8a94a0}  /* 学科作业之间的 10 分钟休息 */
 .zt td.hw{background:#fdf6e3}           /* 作业：淡黄 */
 .zt td.meal{background:#fdeaea}         /* 吃饭：淡红 */
 .zt td.read{background:#eaf7ec}         /* 阅读：淡绿 */
@@ -118,7 +119,13 @@ table.zt{border-collapse:collapse;width:100%;table-layout:fixed}
   .zlegend{gap:2.5mm}
 }
 
+/* 七天横版：屏幕藏，打印勾了才出（@page 横版靠 #pagesize 重写） */
+.zsheet.all7,.sheet-wrap.wrap-all7{display:none}
+
 @media print{
+  body.print7 .zsheet:not(.all7){display:none !important}
+  body.print7 .sheet-wrap.wrap-all7{display:block}
+  .zsheet.all7{display:block;width:277mm;min-height:0}
   html,body{background:#fff !important;color:#000 !important}
   .bar,.panel,.site-foot,.no-print{display:none !important}
   .layout{display:block}
