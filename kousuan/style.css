@@ -253,3 +253,10 @@ body.paper-b5{ --paper-w:176mm; --paper-h:250mm; }
   /* 2 份：一张纸正好一页，上下两份按裁切带平分 */
   .sheet.two-up{ height:calc(var(--paper-h) - 24mm) !important; overflow:hidden !important; }
 }
+
+/* 手输题目：等宽字体方便对齐算式；颜色走主题变量，深色模式自动适配 */
+#manualTxt{width:100%;box-sizing:border-box;margin:2mm 0;
+  font:12px/1.7 "SF Mono",ui-monospace,Consolas,monospace;
+  color:var(--fg);background:var(--card);
+  border:1px solid var(--line);border-radius:2mm;padding:2mm;resize:vertical}
+#manualTxt:focus-visible{outline:2px solid var(--accent);outline-offset:1px}

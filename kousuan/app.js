@@ -242,6 +242,63 @@
   function keyOf(q) { return q.a + q.op + q.b; }
 
   /* ------------------------------------------------------------------ *
+   * 手输题目：家长自己出口算题
+   * 一行一题；= 后面写不写答案都行（答案一律重算，防抄错印错）；
+   * 运算符认 + - × ÷ 和 * x X / : ；减法不出负数、除法必须除得尽，
+   * 认不出的行跳过并在侧栏报行号。纯函数，不碰 DOM。
+   * ------------------------------------------------------------------ */
+  var OP_ALIAS = {
+    '+': '+', '-': '-', '×': '×', '÷': '÷',
+    '*': '×', 'x': '×', 'X': '×', '/': '÷', ':': '÷'
+  };
+  function parseManual(text) {
+    var lines = String(text || '').split(/\r?\n/);
+    var list = [], errs = [];
+    for (var i = 0; i < lines.length; i++) {
+      var raw = String(lines[i]).trim();
+      var s = raw.replace(/\s+/g, '');
+      if (!s) continue;
+      s = s.replace(/[=＝].*$/, '');          /* 砍掉 "=…" 答案部分 */
+      if (!s) { errs.push((i + 1) + '（只有等号）'); continue; }
+      var m = /^(\d+)([+\-*\/xX:÷×])(\d+)$/.exec(s);
+      if (!m) { errs.push((i + 1) + '「' + raw + '」'); continue; }
+      var a = parseInt(m[1], 10), b = parseInt(m[3], 10);
+      var op = OP_ALIAS[m[2]], ans;
+      if (op === '+') ans = a + b;
+      else if (op === '-') {
+        if (b > a) { errs.push((i + 1) + '（' + raw + ' 出负数）'); continue; }
+        ans = a - b;
+      } else if (op === '×') ans = a * b;
+      else {
+        if (b === 0 || a % b !== 0) { errs.push((i + 1) + '（' + raw + ' 除不尽）'); continue; }
+        ans = a / b;
+      }
+      list.push({ a: a, op: op, b: b, ans: ans, n: 0 });
+    }
+    return { list: list, errs: errs };
+  }
+  /* 手输题存本机（localStorage），不进分享链接——题是家长自己出的，没必要外发 */
+  function saveManual(text) {
+    try { window.localStorage.setItem('kt.kousuan.manual', String(text)); } catch (e) { /* 隐私模式等，忽略 */ }
+  }
+  function loadManual() {
+    try { return window.localStorage.getItem('kt.kousuan.manual') || ''; } catch (e) { return ''; }
+  }
+  /* 手输题按题量铺页：版式复用 layoutFor（列数/每页题量），题号顺序编 */
+  function buildManualSheet(list, paper) {
+    var L = layoutFor(list.length, paper);
+    var pages = [];
+    for (var i = 0; i < list.length; i += L.perPage) {
+      var chunk = list.slice(i, i + L.perPage).map(function (q, k) {
+        return { a: q.a, op: q.op, b: q.b, ans: q.ans, n: i + k + 1 };
+      });
+      pages.push(chunk);
+    }
+    if (!pages.length) pages = [[]];
+    return { pages: pages, layout: L };
+  }
+
+  /* ------------------------------------------------------------------ *
    * 版面：按题量 + 纸张决定每页几列、几题一页
    * ------------------------------------------------------------------ */
   function layoutFor(count, paper) {
@@ -259,11 +316,12 @@
     var h = Math.min(26, b / rows);
     return Math.max(7.5, Math.floor(h * 2) / 2);        /* 取到 0.5mm，宁可留白也别顶满 */
   }
-  function fontPtOf(L, rowh, gridMM) {
+  function fontPtOf(L, rowh, gridMM, chars) {
     var grid = gridMM || GRID_MM;
     var colW = (grid - (L.cols - 1) * 3) / L.cols;       /* 一列多宽（列间距 3mm） */
     var exprW = colW - 2 - 5.5 - 1 - 1 - 6;              /* 减内边距、题号、两处间隙、最短横线 */
-    var byCol = exprW * 0.94 / (10 * 0.6) * 2.8346;      /* 按最长 "100 - 99 =" 十个字符估，留 6% 余量 */
+    var ch = chars || 10;                                /* 按最长算式字符数估（手输题可能更长） */
+    var byCol = exprW * 0.94 / (ch * 0.6) * 2.8346;      /* 留 6% 余量 */
     var byRow = rowh * 0.34 * 2.8346;
     var pt = Math.min(byCol, byRow, 18);
     return Math.max(9, Math.floor(pt * 2) / 2);
@@ -511,8 +569,10 @@
   /* 默认给最浅的一档：一年级先练 10 以内，熟练了再往上勾 */
   var cfg = { types: DEFAULT_SETTINGS.types.slice(), count: DEFAULT_SETTINGS.count,
     answers: 0, seed: 0, max: DEFAULT_SETTINGS.max, grade: 1, term: '上', wrong: 0,
-    paper: 'a4', copy: 1 };
+    paper: 'a4', copy: 1, manualOn: 0 };
   var sheetData = null;
+  /* 手输题目：manualList 是解析后的标准题（{a,op,b,ans}），空 = 自动出题模式 */
+  var manualList = [];
   /* 错题重练的最近一次计算结果：null=普通模式；ok=false 表示错题本是空的 */
   var retryState = null;
   /* 教材单元面板：appliedUnit 是「已套用」的签名，customFlag 表示手动改过选项 */
@@ -529,8 +589,11 @@
   function newSeed() { return (Math.floor(Math.random() * 999999) + 1) >>> 0; }
   /* 当前纸张；B5 的宽度、版心、题面高度都单独算 */
   function paperInfo() { return PAPERS[cfg.paper] || PAPERS.a4; }
-  /* 真正印在纸上的题量：2 份时固定 2 × 20，和「题量」选择解耦 */
-  function sheetCount() { return cfg.copy === 2 ? COPY_N * 2 : cfg.count; }
+  /* 真正印在纸上的题量：手输模式按手输题数；2 份时固定 2 × 20，和「题量」选择解耦 */
+  function sheetCount() {
+    if (cfg.manualOn && manualList.length) return manualList.length;
+    return cfg.copy === 2 ? COPY_N * 2 : cfg.count;
+  }
   /* 一份（半页）的版式：A4 4 列 / B5 3 列，每份 20 题 */
   function copyLayout() { return { cols: cfg.paper === 'b5' ? 3 : 4, perPage: COPY_N }; }
   function printedPages() {
@@ -614,6 +677,7 @@
     return cfg.types;
   }
   function typeText() {
+    if (cfg.manualOn && manualList.length) return '家长手输题目';
     var types = sheetTypes();
     /* 教材单元把 5 以内的题也挂在「10 以内加减」这个题型下，纸上印实际范围 */
     if (cfg.max === 5 && types.length === 1 && types[0] === 'add10') return '5 以内加减';
@@ -662,8 +726,12 @@
     var rowh = rowHeightOf(L, items.length, info.budget);
     var wrap = el('div', 'sheet-wrap');
     var sheet = el('article', 'sheet');
+    var maxCh = 10;
+    items.forEach(function (q) {
+      maxCh = Math.max(maxCh, String(q.a).length + 1 + String(q.b).length + 3);
+    });
     sheet.style.setProperty('--rowh', rowh + 'mm');
-    sheet.style.setProperty('--qfs', fontPtOf(L, rowh, info.grid) + 'pt');
+    sheet.style.setProperty('--qfs', fontPtOf(L, rowh, info.grid, maxCh) + 'pt');
     sheet.appendChild(pageHead('口算练习'));
     sheet.appendChild(questionGrid(items, L.cols, false));
     sheet.appendChild(pageFoot(pi + 1, total));
@@ -742,6 +810,12 @@
     var label = statusLine();
     var note = $('#paperNote');
     if (note) note.textContent = '预览即打印效果 · ' + paperInfo().name + ' 纵向 · ' + cfg.copy + ' 份';
+    if (cfg.manualOn && manualList.length) {
+      $('#status').textContent = '手输 ' + manualList.length + ' 题' + (cfg.answers ? ' · 附答案' : '');
+      $('#sheetInfo').textContent = '家长手输题目 · 共 ' + manualList.length + ' 题 · ' +
+        pages + ' 页' + (cfg.answers ? '（另 1 页答案）' : '');
+      return;
+    }
     if (!retryState) {
       $('#status').textContent = label + (cfg.answers ? ' · 附答案' : '');
       $('#sheetInfo').textContent = typeText() + ' · 共 ' + sheetCount() + ' 题 · ' +
@@ -786,9 +860,15 @@
     }
   }
   function render() {
-    retryState = cfg.wrong ? buildRetrySheet(readWrongBook(), sheetCount(), cfg.seed, cfg.max, cfg.paper) : null;
-    if (retryState && retryState.ok) sheetData = retryState;
-    else sheetData = generateSheet(cfg.types, sheetCount(), cfg.seed, cfg.max, cfg.paper);
+    if (cfg.manualOn && manualList.length) {
+      /* 手输模式：家长自己出的题直接铺页，不走生成器/错题本 */
+      retryState = null;
+      sheetData = buildManualSheet(manualList, cfg.paper);
+    } else {
+      retryState = cfg.wrong ? buildRetrySheet(readWrongBook(), sheetCount(), cfg.seed, cfg.max, cfg.paper) : null;
+      if (retryState && retryState.ok) sheetData = retryState;
+      else sheetData = generateSheet(cfg.types, sheetCount(), cfg.seed, cfg.max, cfg.paper);
+    }
     var host = $('#sheets');
     while (host.firstChild) host.removeChild(host.firstChild);
     if (cfg.copy === 2) {
@@ -889,6 +969,12 @@
   function startPractice() {
     var round = prac.round + 1;
     var list = retryPracticeList();
+    /* 手输模式：屏幕练习也练家长自己出的题 */
+    if (!list && cfg.manualOn && manualList.length) {
+      list = manualList.map(function (q, i) {
+        return { a: q.a, op: q.op, b: q.b, ans: q.ans, n: i + 1 };
+      });
+    }
     if (!list) {
       var seed = (cfg.seed + 7777 + round * 131) >>> 0;
       list = flatten(generateSheet(cfg.types, sheetCount(), seed, cfg.max, cfg.paper).pages);
@@ -1036,19 +1122,27 @@
       ? '5 以内加减' : '10 以内加减';
   }
   function syncControls() {
+    /* 手输模式下题型/题量/份数都不生效，控件置灰，免得家长改了以为没反应 */
+    var manualOn = !!(cfg.manualOn && manualList.length);
     $$('input[data-type]').forEach(function (n) {
       n.checked = cfg.types.indexOf(n.getAttribute('data-type')) >= 0;
+      n.disabled = manualOn;
     });
     $$('input[name="count"]').forEach(function (n) {
       n.checked = parseInt(n.value, 10) === cfg.count;
-      n.disabled = cfg.copy === 2;             /* 2 份时题量按份数固定，控件置灰 */
+      n.disabled = manualOn || cfg.copy === 2;   /* 2 份时题量按份数固定，控件置灰 */
     });
     var paperSel = $('#paper');
     if (paperSel) paperSel.value = cfg.paper;
     var copySel = $('#sheetCopy');
-    if (copySel) copySel.value = String(cfg.copy);
+    if (copySel) {
+      copySel.value = String(cfg.copy);
+      copySel.disabled = manualOn;               /* 手输题数不定，2 份裁切版不适用 */
+    }
     var countGrp = $('#countGrp');
-    if (countGrp) countGrp.className = 'grp' + (cfg.copy === 2 ? ' is-off' : '');
+    if (countGrp) countGrp.className = 'grp' + (cfg.copy === 2 || manualOn ? ' is-off' : '');
+    var typesGrp = $('#hTypes').closest ? $('#hTypes').closest('.grp') : null;
+    if (typesGrp) typesGrp.className = 'grp' + (manualOn ? ' is-off' : '');
     var copyHint = $('#copyHint');
     if (copyHint) {
       copyHint.textContent = cfg.copy === 2
@@ -1064,6 +1158,12 @@
     var L = layoutFor(n, cfg.paper);
     var pages = printedPages();
     var txt;
+    if (cfg.manualOn && manualList.length) {
+      txt = info.name + ' · 手输 ' + n + ' 题 · 每行 ' + L.cols + ' 题 · ' + pages + ' 页';
+      if (cfg.answers) txt += '，另加 1 页答案';
+      $('#layoutHint').textContent = txt;
+      return;
+    }
     if (cfg.copy === 2) {
       txt = info.name + ' · 每份 ' + L.cols + ' 列 × ' + COPY_N + ' 题，共 ' + n + ' 题 · 1 页';
     } else {
@@ -1130,6 +1230,32 @@
     });
     $('#regen').addEventListener('click', function () {
       cfg.seed = newSeed();
+      onChange();
+    });
+    /* 手输题目：解析侧栏文本框，认出的题立刻出卷；认不出的行报行号跳过 */
+    $('#manualUse').addEventListener('click', function () {
+      var txt = $('#manualTxt').value;
+      var r = parseManual(txt);
+      if (!r.list.length) {
+        $('#manualNote').textContent = '一道题都没认出来：一行一题，如 3+5= 、12-7、6×7、8÷2=';
+        return;
+      }
+      manualList = r.list;
+      cfg.manualOn = 1;
+      cfg.copy = 1;
+      saveManual(txt);
+      $('#manualOff').hidden = false;
+      $('#manualNote').textContent = '已按手输 ' + r.list.length + ' 题出卷' +
+        (r.errs.length ? '；跳过看不懂的第 ' + r.errs.join('、') + ' 行' : '') +
+        '。手输题只存本机浏览器，不进分享链接。';
+      syncControls();
+      onChange();
+    });
+    $('#manualOff').addEventListener('click', function () {
+      cfg.manualOn = 0;
+      $('#manualOff').hidden = true;
+      $('#manualNote').textContent = '已回到自动出题。';
+      syncControls();
       onChange();
     });
     $('#print').addEventListener('click', function () { window.print(); });
@@ -1435,6 +1561,21 @@
   normalizeMax();
   if (cfg.max === 5) customFlag = true;   /* 分享链接里带 max=5 时按自定义显示 */
   if (!cfg.seed) cfg.seed = newSeed();
+  /* 手输题上次存过的话自动恢复：文本框填回、直接按手输出卷 */
+  (function () {
+    var saved = loadManual();
+    if (!saved) return;
+    var ta = $('#manualTxt');
+    if (ta) ta.value = saved;
+    var r = parseManual(saved);
+    if (r.list.length) {
+      manualList = r.list;
+      cfg.manualOn = 1;
+      cfg.copy = 1;
+      var off = $('#manualOff');
+      if (off) off.hidden = false;
+    }
+  })();
   mathPanel = initMathPanel();
   bind();
   applyPaper();
