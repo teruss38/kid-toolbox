@@ -50,6 +50,17 @@
   background:var(--card);color:var(--fg);border-radius:2mm;padding:1.2mm 1mm;width:24mm}
 .clsrow .cdel{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--muted);
   border-radius:2mm;cursor:pointer;font-size:12px;padding:1mm 2mm}
+/* 机构作业子行 */
+.chom{flex:1 1 100%;display:flex;flex-direction:column;gap:1.5mm;margin:1mm 0 0}
+.hrow{display:flex;align-items:center;gap:1.5mm;flex-wrap:wrap;
+  border-left:2px solid var(--line);padding-left:2mm}
+.hrow .htask{flex:1 1 22mm;min-width:18mm;font:inherit;font-size:12px;
+  border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:2mm;padding:1.2mm 2mm}
+.hrow .hdays{display:flex;gap:1mm}
+.hrow .hdays label{font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:0.5mm}
+.hrow select.hmin{font:inherit;font-size:12px;border:1px solid var(--line);
+  background:var(--card);color:var(--fg);border-radius:2mm;padding:1.2mm 1mm}
+.chadd{align-self:flex-start;font-size:12px;min-height:30px;padding:0 10px}
 
 /* 纸张表格 */
 .sheets{display:flex;flex-direction:column;gap:6mm;align-items:center}
@@ -65,6 +76,7 @@ table.zt{border-collapse:collapse;width:100%;table-layout:fixed}
 .zt td[contenteditable]{cursor:text;outline:none}
 .zt td[contenteditable]:focus{box-shadow:inset 0 0 0 1.5px #2f6df6}
 .zt td.cls{background:#e8f0fe}          /* 兴趣班：淡蓝 */
+.zt td.inst{background:#f3e8fe}         /* 机构作业：淡紫 */
 .zt td.hw{background:#fdf6e3}           /* 作业：淡黄 */
 .zt td.meal{background:#fdeaea}         /* 吃饭：淡红 */
 .zt td.read{background:#eaf7ec}         /* 阅读：淡绿 */

@@ -61,6 +61,8 @@
   var cfg = loadCfg();
   var ovr = loadOvr();
   var bedTouched = false;
+  /* 每天没塞进去的机构作业（渲染时读，报给家长） */
+  var missByDay = {};
 
   /* 作业时长：auto 按年级（一/二 30、三/四 40、五/六 50） */
   function hwMin() {
@@ -85,8 +87,20 @@
     if (t < to) out.push({ s: t, e: to });
     return out.filter(function (g) { return g.e - g.s >= 30; });
   }
-  function fitBlocks(fixed, from, to, blocks) {
-    /* blocks: [{need, label, cls}] 按优先级依次塞；塞不进就跳过 */
+  /* 机构布置的周作业（英孚 app 练习、阅读作业之类）：挂在下课后，按天塞空档 */
+  function instIvs(day) {
+    var out = [];
+    (cfg.classes || []).forEach(function (c) {
+      (c.home || []).forEach(function (h) {
+        if (h.days.indexOf(day) < 0) return;
+        if (!h.task) return;
+        out.push({ need: h.min || 20, label: h.task, cls: 'inst' });
+      });
+    });
+    return out;
+  }
+  function fitBlocks(fixed, from, to, blocks, miss) {
+    /* blocks: [{need, label, cls}] 按优先级依次塞；塞不进就跳过并进 miss 报行 */
     var out = fixed.slice();
     var gaps = gapsOf(out, from, to);
     for (var b = 0; b < blocks.length; b++) {
@@ -96,7 +110,7 @@
           hit = { g: gaps[i], gi: i };
         }
       }
-      if (!hit) continue;
+      if (!hit) { if (miss) miss.push(blocks[b].label); continue; }
       var iv = { s: hit.g.s, e: hit.g.s + blocks[b].need, label: blocks[b].label, cls: blocks[b].cls };
       out.push(iv);
       /* 空档被切断：重算 */
@@ -125,13 +139,21 @@
     var home = floor30(toMin(cfg.dismiss) + cfg.travel);
     var fixed = [{ s: dis, e: home, label: '放学后 · 在路上', cls: 'free' }];
     fixed.push({ s: home, e: home + 30, label: '到家 · 点心休息', cls: 'free' });
-    fixed = fixed.concat(classIvs(day));
+    var civs = classIvs(day);
+    fixed = fixed.concat(civs);
+    /* 晚饭跟着班走：上课日把晚饭推到最后一次课结束之后，不和班叠在一起 */
+    var cEnd = 0;
+    civs.forEach(function (iv) { cEnd = Math.max(cEnd, iv.e); });
+    dn = Math.max(dn, cEnd);
     fixed.push({ s: dn, e: dn + 60, label: '晚饭', cls: 'meal' });
     fixed.push({ s: bed - 30, e: bed, label: '阅读 · 洗漱', cls: 'read' });
+    var miss = [];
     var ivs = fitBlocks(fixed, home, bed, [
-      { need: hwMin(), label: '写作业', cls: 'hw' },
+      { need: hwMin(), label: '学校作业', cls: 'hw' }
+    ].concat(instIvs(day), [
       { need: cfg.outdoor, label: '户外活动', cls: '' }
-    ]);
+    ]), miss);
+    missByDay[day] = miss;
     return ivs;
   }
   function weekendIvs(day) {
@@ -140,13 +162,21 @@
     var dn = floor30(toMin(cfg.dinner));
     var fixed = [{ s: start, e: start + 30, label: '起床 · 收拾', cls: 'free' }];
     fixed.push({ s: floor30(12 * 60), e: floor30(12 * 60) + 60, label: '午饭', cls: 'meal' });
-    fixed = fixed.concat(classIvs(day));
+    var civs = classIvs(day);
+    fixed = fixed.concat(civs);
+    var cEnd = 0;
+    civs.forEach(function (iv) { cEnd = Math.max(cEnd, iv.e); });
+    dn = Math.max(dn, cEnd);
     fixed.push({ s: dn, e: dn + 60, label: '晚饭', cls: 'meal' });
     fixed.push({ s: bed - 30, e: bed, label: '阅读 · 洗漱', cls: 'read' });
-    return fitBlocks(fixed, start, bed, [
-      { need: hwMin(), label: '写作业', cls: 'hw' },
+    var miss = [];
+    var ivs = fitBlocks(fixed, start, bed, [
+      { need: hwMin(), label: '学校作业', cls: 'hw' }
+    ].concat(instIvs(day), [
       { need: cfg.outdoor, label: '户外活动', cls: '' }
-    ]);
+    ]), miss);
+    missByDay[day] = miss;
+    return ivs;
   }
   /* 某天的区间表（纯函数导出，node 可测） */
   function dayIvs(day) {
@@ -200,10 +230,11 @@
     tb.appendChild(tbody);
     wrap.appendChild(tb);
     var lg = el('div', 'zlegend');
-    [['hw', '作业'], ['cls', '兴趣班'], ['meal', '吃饭'], ['read', '阅读洗漱'], ['', '自由/户外']].forEach(function (p) {
+    [['hw', '学校作业'], ['inst', '机构作业'], ['cls', '兴趣班'], ['meal', '吃饭'], ['read', '阅读洗漱'], ['', '自由/户外']].forEach(function (p) {
       var s = el('span');
       var i = el('i');
-      if (p[0]) i.style.background = p[0] === 'hw' ? '#fdf6e3' : p[0] === 'cls' ? '#e8f0fe' : p[0] === 'meal' ? '#fdeaea' : '#eaf7ec';
+      if (p[0]) i.style.background = p[0] === 'hw' ? '#fdf6e3' : p[0] === 'inst' ? '#f3e8fe' :
+        p[0] === 'cls' ? '#e8f0fe' : p[0] === 'meal' ? '#fdeaea' : '#eaf7ec';
       s.appendChild(i);
       s.appendChild(document.createTextNode(p[1]));
       lg.appendChild(s);
@@ -231,8 +262,13 @@
         ['' + cfg.grade + ' 年级', '早上 ' + cfg.wkStart + ' 开始', '就寝 ' + fmtMin(bed)]));
     }
     bindCells(host);
+    var misses = [];
+    for (var d2 = 0; d2 < 7; d2++) {
+      (missByDay[d2] || []).forEach(function (lb) { misses.push(DAY_NAMES[d2] + '·' + lb); });
+    }
     var st = $('#status');
-    if (st) st.textContent = '建议作息 · 格子可手改';
+    if (st) st.textContent = '建议作息 · 格子可手改' +
+      (misses.length ? ' · 没塞进：' + misses.join('、') + '（调时间或手改）' : '');
   }
   function bindCells(host) {
     Array.prototype.forEach.call(host.querySelectorAll('td[contenteditable]'), function (td) {
@@ -269,8 +305,24 @@
       });
       var name = row.querySelector('.cname').value.trim();
       var s = row.querySelector('.cs').value, e = row.querySelector('.ce').value;
-      if (!days.length || !s || !e) return;      /* 没勾星期或没填时间的班不排 */
-      cfg.classes.push({ name: name || '兴趣班', days: days, start: s, end: e });
+      /* 机构布置的周作业：任务 + 星期几 + 分钟 */
+      var home = [];
+      Array.prototype.forEach.call(row.querySelectorAll('.hrow'), function (hr) {
+        var task = hr.querySelector('.htask').value.trim();
+        var hd = [];
+        Array.prototype.forEach.call(hr.querySelectorAll('.hdays input:checked'), function (cb) {
+          hd.push(parseInt(cb.value, 10));
+        });
+        var min = parseInt(hr.querySelector('.hmin').value, 10) || 20;
+        if (!task || !hd.length) return;
+        home.push({ task: task, days: hd, min: min });
+      });
+      if (!days.length || !s || !e) {
+        /* 班没勾星期也留着作业（有的机构只布置作业不上课） */
+        if (home.length) cfg.classes.push({ name: name || '兴趣班', days: [], start: '', end: '', home: home });
+        return;
+      }
+      cfg.classes.push({ name: name || '兴趣班', days: days, start: s, end: e, home: home });
     });
   }
   function syncHints() {
@@ -317,6 +369,16 @@
       onChange();
     });
     row.appendChild(del);
+    /* 机构周作业子行：任务 + 星期几 + 分钟（英孚 app 练习、阅读作业之类） */
+    var chom = el('div', 'chom');
+    (c.home || []).forEach(function (h) { addHomRow(chom, h); });
+    var addH = el('button', 'btn chadd', '＋ 机构作业');
+    addH.type = 'button';
+    addH.addEventListener('click', function () {
+      addHomRow(chom, null);
+    });
+    chom.appendChild(addH);
+    row.appendChild(chom);
     /* 行内控件各自绑 change（后加的行也要能改） */
     name.addEventListener('change', onChange);
     Array.prototype.forEach.call(days.querySelectorAll('input'), function (cb) {
@@ -325,6 +387,51 @@
     cs.addEventListener('change', onChange);
     ce.addEventListener('change', onChange);
     $('#clsRows').appendChild(row);
+  }
+  function addHomRow(chom, h) {
+    h = h || { task: '', days: [], min: 20 };
+    var hr = el('div', 'hrow');
+    var task = el('input', 'htask');
+    task.type = 'text';
+    task.value = h.task;
+    task.placeholder = '任务，如 app 练习 / 阅读打卡';
+    task.setAttribute('aria-label', '机构作业任务');
+    hr.appendChild(task);
+    var hd = el('span', 'hdays');
+    for (var d = 0; d < 7; d++) {
+      var lb = el('label');
+      var cb = el('input');
+      cb.type = 'checkbox';
+      cb.value = String(d);
+      cb.checked = h.days.indexOf(d) >= 0;
+      lb.appendChild(cb);
+      lb.appendChild(document.createTextNode(DAY_NAMES[d].charAt(1)));
+      hd.appendChild(lb);
+    }
+    hr.appendChild(hd);
+    var sel = el('select', 'hmin');
+    sel.setAttribute('aria-label', '机构作业分钟数');
+    [15, 20, 30, 45, 60].forEach(function (m) {
+      var o = el('option', '', m + ' 分');
+      o.value = String(m);
+      if (m === h.min) o.selected = true;
+      sel.appendChild(o);
+    });
+    hr.appendChild(sel);
+    var del = el('button', 'cdel', '删');
+    del.type = 'button';
+    del.setAttribute('aria-label', '删除这条机构作业');
+    del.addEventListener('click', function () {
+      hr.parentNode.removeChild(hr);
+      onChange();
+    });
+    hr.appendChild(del);
+    task.addEventListener('change', onChange);
+    Array.prototype.forEach.call(hd.querySelectorAll('input'), function (cb) {
+      cb.addEventListener('change', onChange);
+    });
+    sel.addEventListener('change', onChange);
+    chom.insertBefore(hr, chom.lastChild);   /* 插在「＋ 机构作业」按钮前 */
   }
   function onChange() {
     readCfg();
