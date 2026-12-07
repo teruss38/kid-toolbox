@@ -125,7 +125,7 @@
   .sblock{ margin-bottom:6mm; }
   .sgap{ height:3mm; }
   .stzh{ font-size:10pt; color:#55606c; margin:0.8mm 0 0 9mm; line-height:1.4; }
-  /* 格高 = 顶空1.2 + 线距3.3×3 = 11.1mm；书写行之间留 2.6mm 气口（单词行本就有行距，句子挤成一团太密） */
+  /* 格高 = 顶空1.2 + 线距3.3×3 = 11.1mm；书写行之间留 2.6mm 气口；分组靠 sentSVG 细外框（白底，黑笔/描红最干净） */
   .sline{ display:flex; align-items:center; height:11.1mm; }
   .sline + .sline{ margin-top:2.6mm; }
   .sno{ flex:0 0 9mm; font-family:'Andika','PingFang SC',sans-serif; font-size:8pt; font-weight:700;
@@ -647,16 +647,14 @@ function sentSVG(width, text, tint, opt){
   const o = opt || {};
   out.push('<svg class="ln" viewBox="0 0 ' + width.toFixed(3) + ' ' + h.toFixed(3) +
     '" preserveAspectRatio="none" style="width:' + width.toFixed(3) + 'mm;height:' + h.toFixed(3) + 'mm">');
-  if (o.band) out.push('<rect x="0" y="0" width="' + width.toFixed(3) + '" height="' + h.toFixed(3) +
-    '" fill="#eef3f8"/>');
+  /* 书写组不铺底色：黑笔迹、灰描红在白底上最干净；分组改靠一圈细外框（一框 = 一组四线） */
+  if (o.band) out.push('<rect x="0.2" y="0.2" width="' + (width - 0.4).toFixed(3) + '" height="' + (h - 0.4).toFixed(3) +
+    '" fill="none" stroke="#c9d2db" stroke-width="0.35"/>');
   if (tint) out.push('<rect x="0" y="0" width="' + width.toFixed(3) + '" height="' + h.toFixed(3) +
     '" fill="#fdfaf3"/>');
   [[H,.32,'#93a5b7'],[H+sp,.26,'#b6c4d2'],[H+2*sp,.48,'#6f869e'],[H+3*sp,.26,'#a7b7c7']]
-    .forEach(([y,w,c], i) => {
-      if (o.band && (i === 0 || i === 3)){ w = 0.42; c = '#8fa2b5'; }
-      out.push('<line x1="0" y1="' + y.toFixed(3) + '" x2="' + width.toFixed(3) + '" y2="' + y.toFixed(3) +
-        '" stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="square"/>');
-    });
+    .forEach(([y,w,c]) => out.push('<line x1="0" y1="' + y.toFixed(3) + '" x2="' + width.toFixed(3) + '" y2="' + y.toFixed(3) +
+      '" stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="square"/>'));
   if (o.traceText) out.push('<text x="1.5" y="' + (H + 2 * sp).toFixed(3) + '" font-family="Andika" font-size="' +
     SENT.FS.toFixed(3) + '" fill="#ccd4dc">' + esc(o.traceText) + '</text>');
   if (text) out.push('<text x="1.5" y="' + (H + 2 * sp).toFixed(3) + '" font-family="Andika" font-size="' +
