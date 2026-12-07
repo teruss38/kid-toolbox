@@ -515,30 +515,35 @@ function wordRowHTML(it, L, land, lm){
 }
 /* 句子块：sentPage / 混排共用（浅色例句 + 空白四线格） */
 /* leftMm：句号栏宽，混排时 = 单词格 lab 列宽，让句子格与单词格左对齐。
-   格子宽度不铺满行：按每句换行后的实际词宽收（ew×字号 + 4.5mm 余量），上限 gridW——
-   短句短格、长句长格，白纸留边不浪费 */
-function sentBlockHTML(b, gridW, leftMm){
+   整行宽 = gridW（调用方传单词格宽）：句子格与单词格同宽对齐，译文放单词中文列的位置；
+   横向度量跟该页单词（land+lm）：线距 lm.sp、字号 lm.fs——家长要求句子跟单词一样大 */
+function sentBlockHTML(b, gridW, leftMm, land, lm){
   const gut = (leftMm || SENT.NO_W).toFixed(2);
-  const lw = function (ln){ return Math.min(gridW, ew(ln) * SENT.FS + 4.5); };
+  const sp = (land && lm) ? lm.sp : SENT.SP;
+  const fs = (land && lm) ? lm.fs : SENT.FS;
+  const lineH = sp * 3;
+  const gap = land ? Math.max(1.5, LAND.ROW_H - lineH) : 4.1;
+  const hs = ' style="height:' + lineH.toFixed(2) + 'mm"';
   /* 描红模式：例句改淡灰可描（例句=第一处描红），书写线 = traceN+1 条——
-     单句句块 = 例句+描红+留白 = 4 行（家长要求）；非描红：黑例句 + SENT_REPS 条书写线 */
+     单句句块 = 例句+描红+留白 = 4 行；非描红：黑例句 + SENT_REPS 条书写线 */
   const reps = traceOn ? traceN + 1 : SENT_REPS;
   const ex = b.lines.map((ln, k) =>
-    '<div class="sline"><span class="sno" style="flex:0 0 ' + gut + 'mm">' + (k === 0 ? b.n : '') + '</span>' +
-    '<div class="sgridwrap">' + sentSVG(lw(ln), ln, true, traceOn ? { faint: true } : null) + '</div></div>').join('');
+    '<div class="sline"' + hs + '><span class="sno" style="flex:0 0 ' + gut + 'mm">' + (k === 0 ? b.n : '') + '</span>' +
+    '<div class="sgridwrap">' + sentSVG(gridW, ln, true, traceOn ? { faint: true } : null, sp, fs) + '</div></div>').join('');
   /* 译文放例句四线右边（单词行中文列的意思），不再例句下面单独占一行 */
   const zh = b.zh ? '<div class="szh">' + esc(b.zh) + '</div>' : '';
   let bl = '';
   for (let r = 0; r < reps; r++){
-    bl += b.lines.map((ln, li) => {
-      /* 描红 = 例句之外再铺前 traceN-1 条线（连例句共 traceN 处），后面留白自由写 */
+    bl += b.lines.map(ln => {
+      /* 描红 = 例句之外再铺前 traceN-1 条线（连例句共 traceN 处），后面留白自由写；
+         margin-top 兼作例句→首书写线的气口（不再单独 .sgap），全块同节奏 */
       const tr = (traceOn && r < traceN - 1) ? ln : null;
-      return '<div class="sline"><span class="sno" style="flex:0 0 ' + gut + 'mm"></span>' +
-        '<div class="sgridwrap">' + sentSVG(lw(ln), null, false, { band: true, traceText: tr }) + '</div></div>';
+      return '<div class="sline" style="height:' + lineH.toFixed(2) + 'mm;margin-top:' + gap.toFixed(2) + 'mm">' +
+        '<span class="sno" style="flex:0 0 ' + gut + 'mm"></span>' +
+        '<div class="sgridwrap">' + sentSVG(gridW, null, false, { band: true, traceText: tr }, sp, fs) + '</div></div>';
     }).join('');
   }
-  return '<div class="sblock"><div class="sexrow"><div class="sexlines">' + ex + '</div>' + zh + '</div>' +
-    '<div class="sgap"></div>' + bl + '</div>';
+  return '<div class="sblock"><div class="sexrow"><div class="sexlines">' + ex + '</div>' + zh + '</div>' + bl + '</div>';
 }
 /* extra：同页合并的默写区（小分隔头 + 默写行），插在 body 和页脚之间 */
 function page1(rows, L, extra){
@@ -709,10 +714,11 @@ function wrapSentence(s, maxW, fs){
   return lines.length ? lines : [''];
 }
 /* 整宽四线三格：tint=例句（浅色底 + 文字），否则空白书写线 */
-function sentSVG(width, text, tint, opt){
-  /* 句子格与单词格同规格：线距 3mm、格高 9mm、无顶空（单词格撇号也放得下），
-     基线钉在第三条线上；opt.band 细外框分组、opt.faint 淡灰例句、opt.traceText 描红范字 */
-  const sp = SENT.SP, H = 0, h = H + sp * 3, out = [];
+function sentSVG(width, text, tint, opt, spArg, fsArg){
+  /* 句子格与单词格同规格：纵向线距 3mm/格高 9mm/无顶空；横向跟该页单词度量（lm.sp/lm.fs）——
+     家长要求句子四线和字母大小跟单词一样；基线钉第三条线；
+     opt.band 细外框分组、opt.faint 淡灰例句、opt.traceText 描红范字 */
+  const sp = spArg || SENT.SP, fs = fsArg || SENT.FS, H = 0, h = H + sp * 3, out = [];
   const o = opt || {};
   out.push('<svg class="ln" viewBox="0 0 ' + width.toFixed(3) + ' ' + h.toFixed(3) +
     '" preserveAspectRatio="none" style="width:' + width.toFixed(3) + 'mm;height:' + h.toFixed(3) + 'mm">');
@@ -725,9 +731,9 @@ function sentSVG(width, text, tint, opt){
     .forEach(([y,w,c]) => out.push('<line x1="0" y1="' + y.toFixed(3) + '" x2="' + width.toFixed(3) + '" y2="' + y.toFixed(3) +
       '" stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="square"/>'));
   if (o.traceText) out.push('<text x="1.5" y="' + (H + 2 * sp).toFixed(3) + '" font-family="Andika" font-size="' +
-    SENT.FS.toFixed(3) + '" fill="#ccd4dc">' + esc(o.traceText) + '</text>');
+    fs.toFixed(3) + '" fill="#ccd4dc">' + esc(o.traceText) + '</text>');
   if (text) out.push('<text x="1.5" y="' + (H + 2 * sp).toFixed(3) + '" font-family="Andika" font-size="' +
-    SENT.FS.toFixed(3) + '" fill="' + (o.faint ? '#ccd4dc' : '#1b1b1b') + '">' + esc(text) + '</text>');
+    fs.toFixed(3) + '" fill="' + (o.faint ? '#ccd4dc' : '#1b1b1b') + '">' + esc(text) + '</text>');
   out.push('</svg>');
   return out.join('');
 }
@@ -813,11 +819,16 @@ function parseItems(raw){
 }
 /* 混排装页：单词行高 = 纵向 avail/20（与单词模式 20 行/页同口径）、横向 LAND.ROW_H；
    句子块高与句子模式同式（例句行×9 + 3 + 书写行×9 + 6） */
-function mixedChunks(itemsIn, land, leftMm){
+function mixedChunks(itemsIn, land, leftMm, gwWord, lm){
   const contentW = land ? LAND.CONTENT : CONTENT;
-  /* 句子格左缘与单词格 lab 列对齐（leftMm = chooseLayout 的 left）；纯句子输入用句号栏宽 */
-  const gridW = contentW - leftMm;
+  /* 句子格左缘与单词格 lab 列对齐；整行宽 = 单词格宽 gwWord（家长要求同宽对齐）；
+     纯句子输入没有单词格，铺到版心右缘 */
+  const gridW = gwWord || (contentW - leftMm);
   const maxW = gridW - 3;
+  const sp = (land && lm) ? lm.sp : SENT.SP;
+  const fs = (land && lm) ? lm.fs : SENT.FS;
+  const lineH = sp * 3;
+  const gap = land ? Math.max(1.5, LAND.ROW_H - lineH) : 4.1;
   const avail = (land ? LAND.PAGE_H : 297) - 9 - 8 - SENT.HEAD - SENT.FOOT;
   const rowH = land ? LAND.ROW_H : avail / 20;
   const items = [];
@@ -827,13 +838,13 @@ function mixedChunks(itemsIn, land, leftMm){
     if (it.t === 'w'){ wn++; items.push({ t: 'w', w: it.w, n: wn, h: rowH }); }
     else {
       sn++;
-      const lines = wrapSentence(it.text, maxW, SENT.FS);
+      const lines = wrapSentence(it.text, maxW, fs);
       const zh = transOf(it.orig || it.text, it.zh, it.sub);
-      /* 高 = 每条书写线 11.1 + 线间气口 2.6 + 间隙3 + 块间隙6（译文在例句右边，不占竖向高度）；
+      /* 高 = 每条线 lineH（纵 9 / 横 3×lm.sp）+ 线间气口 gap（纵 4.1 / 横 ROW_H-lineH）+ 块间隙6；
          描红模式线数 = 例句线 + traceN+1（单句=4 行），非描红 = 例句×(1+REPS) */
       const nSl = traceOn ? lines.length + traceN + 1 : lines.length * (1 + SENT_REPS);
       items.push({ t: 's', lines: lines, n: sn, zh: zh,
-        h: nSl * 9 + (nSl - 1) * 4.1 + SENT.GAP_EX + SENT.GAP_BLK });
+        h: nSl * lineH + (nSl - 1) * gap + SENT.GAP_BLK });
     }
   });
   const chunks = []; let cur = [], used = 0;
@@ -847,7 +858,7 @@ function mixedChunks(itemsIn, land, leftMm){
 function mixedPage(blocks, land, L, lm, gridW, leftMm, extra){
   const body = blocks.map(b => b.t === 'w'
     ? wordRowHTML(Object.assign(lookup(b.w), { n: b.n }), L, land, lm)
-    : sentBlockHTML(b, gridW, leftMm)).join('');
+    : sentBlockHTML(b, gridW, leftMm, land, lm)).join('');
   return '<div class="page' + (land ? ' land' : '') + '">' +
     headHTML('抄写练习', '单词照四线三格抄，句子照浅色例句抄') +
     body + (extra || '') + '<div class="foot"><span>本页 ' + blocks.length + ' 项</span><span>小朋友工具箱 · 四线三格</span></div></div>';
@@ -861,7 +872,9 @@ function renderMixed(itemsIn){
   const L = hasW ? (land ? chooseLayoutLand(wordItems) : chooseLayout(wordItems)) : null;
   const lm = (hasW && land) ? landMetrics(wordItems) : null;
   const sentLeft = L ? L.left : SENT.NO_W;
-  const r = mixedChunks(itemsIn, land, sentLeft);
+  /* 句子格整行宽 = 单词格宽（同宽对齐）；纯句子输入铺版心右缘 */
+  const gwWord = L ? (L.nb + 1) * L.cell : null;
+  const r = mixedChunks(itemsIn, land, sentLeft, gwWord, lm);
   /* 最后一页抄写放得下就把默写接同一页（窄页头 + 默写行按词数算），省一张纸；
      放不下才另起一页（大输入不受影响） */
   let mergeAt = -1, drows = null;
