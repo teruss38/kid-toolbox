@@ -123,7 +123,8 @@
     var dis = toMin(cfg.dismiss), bed = floor30(toMin(cfg.bed));
     var dn = floor30(toMin(cfg.dinner));
     var home = floor30(toMin(cfg.dismiss) + cfg.travel);
-    var fixed = [{ s: home, e: home + 30, label: '到家 · 点心休息', cls: 'free' }];
+    var fixed = [{ s: dis, e: home, label: '放学后 · 在路上', cls: 'free' }];
+    fixed.push({ s: home, e: home + 30, label: '到家 · 点心休息', cls: 'free' });
     fixed = fixed.concat(classIvs(day));
     fixed.push({ s: dn, e: dn + 60, label: '晚饭', cls: 'meal' });
     fixed.push({ s: bed - 30, e: bed, label: '阅读 · 洗漱', cls: 'read' });
