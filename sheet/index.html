@@ -106,12 +106,7 @@
   .fld select{ font:inherit; font-size:13.5px; min-height:36px; padding:0 8px; border-radius:9px;
                border:1px solid var(--line); background:#fff; color:#22272e; }
 
-  /* ---------- 模式切换 + 句子排版 ---------- */
-  .seg{ display:flex; border:1px solid var(--line); border-radius:9px; overflow:hidden; margin-bottom:14px; }
-  .seg-btn{ flex:1; font:inherit; font-size:13.5px; min-height:36px; border:0; background:#fff;
-            cursor:pointer; color:var(--muted); }
-  .seg-btn + .seg-btn{ border-left:1px solid var(--line); }
-  .seg-btn.active{ background:var(--accent); color:#fff; font-weight:600; }
+  /* ---------- 句子排版 ---------- */
   .sblock{ margin-bottom:6mm; }
   .sgap{ height:3mm; }
   .sline{ display:flex; align-items:center; height:9mm; }
@@ -176,24 +171,16 @@
       </div>
       <p class="hint" id="tbNote"></p>
     </div>
-    <h2>模式</h2>
-    <div class="seg" role="group" aria-label="输入模式">
-      <button class="seg-btn active" id="modeWord" type="button">单词</button>
-      <button class="seg-btn" id="modeSent" type="button">句子</button>
-    </div>
-    <h2 id="inputHead">单词</h2>
+    <h2 id="inputHead">单词 · 句子（混排）</h2>
     <textarea id="words" spellcheck="false"></textarea>
     <div class="rowbtn">
       <button class="btn" id="demo">填入示例</button>
       <button class="btn" id="clear">清空</button>
     </div>
     <p class="hint" id="hintWord">
-      逗号、空格、换行都行。专有名词请保留大写（China）。<br>
-      满 <span id="rowhint">20</span> 行一页；不足补空白行；超过一页自动排成多套。
-    </p>
-    <p class="hint" id="hintSent" hidden>
-      一行一句，句子里的逗号、空格都会保留。<br>
-      每句上面<b>浅色格是例句</b>，下面<b>空白四线格</b>供抄写或默写；长句自动换行，排不下自动分页。
+      一行一项：纯词行（逗号、顿号、空格分隔）按单词排；带句号/感叹/问号或不成词表的行按句子排。<br>
+      单词满 <span id="rowhint">20</span> 行一页、不足补空白行；句子每句浅色例句 + 空白格，排不下自动续页。<br>
+      单词和句子混着写就混排在同一张纸上；单词另有集中默写页附在后面。专有名词保留大写（China）。
     </p>
     <p class="hint" id="hintTip">
       课本常见的词会自动带上<b>记忆点</b>和<b>分级</b>；其他单词先显示音标和中文。
@@ -204,9 +191,9 @@
 
 <div class="docs">
   <h2>这张纸怎么用</h2>
-  <p><b>正面抄写</b>：第一格是范字（浅色底），后面四格临写。<b>反面默写</b>：看中文写英文，写完再看右边的重点音标。</p>
-  <p><b>句子模式</b>：左侧切到「句子」，一行输入一句。每句先给一遍浅色例句，下面跟同样行数的空白四线格，
-  抄写、默写都够用；长句自动换行、排不下自动分页。长句建议用「横向宽版」，一行放得下更多词。</p>
+  <p><b>混排</b>：一行一项，单词和句子写进同一列——纯词行（逗号、空格分隔）按单词排进四线三格（第一格范字、后面临写）；
+  带句读或成句的行按句子排：先一遍浅色例句，下面跟同样行数的空白四线格。两者按输入顺序上同一张纸，排不下自动续页。</p>
+  <p><b>默写</b>：单词行会额外集中出一页默写（看中文写英文，写完看右边的重点音标），附在抄写页后面；句子抄写页本身也够默写用。长句建议用「横向宽版」，一行放得下更多词。</p>
   <p>四线三格总高 9mm，和中国小学英语练习本一致。字母 <code>a c e o m n</code> 的高度正好等于中间一格，
   头顶贴第 2 条线、底坐第 3 条线（基线）；<code>g p y</code> 的下伸落在第 4 条线以上。</p>
 
@@ -426,21 +413,49 @@ function headHTML(title, tips){
     '<div class="meta"><span>姓名<i></i></span><span>日期<i></i></span></div>' +
     '<div class="tips">' + tips + '</div></div>';
 }
-function page1(rows, L){
+/* 单词抄写行：page1 / page1Land / 混排共用（lm 为横向宽版字号，纵向忽略） */
+function wordRowHTML(it, L, land, lm){
   const gw = (L.nb + 1) * L.cell;
-  const body = rows.map(it => {
-    if (it.blank) return '<div class="row" style="grid-template-columns:' + L.left.toFixed(2) + 'mm ' +
+  if (it.blank){
+    if (land){
+      const cols = L.left.toFixed(2) + 'mm ' + gw.toFixed(2) + 'mm minmax(0,1fr)';
+      return '<div class="row land" style="grid-template-columns:' + cols + '"><div class="lab"><span class="lno">' +
+        it.n + '</span></div><div class="gridwrap">' + gridSVG(gw, L.nb + 1, L.cell, null, null, false, false, null, lm.sp) +
+        '</div><div class="linfo"></div></div>';
+    }
+    return '<div class="row" style="grid-template-columns:' + L.left.toFixed(2) + 'mm ' +
       gw.toFixed(2) + 'mm ' + L.rightW.toFixed(2) + 'mm"><div class="lab"><span class="no">' + it.n +
       '</span></div><div class="gridwrap">' + gridSVG(gw, L.nb, L.cell) + '</div><div class="zhcol"></div></div>';
-    const lv = it.cefr ? '<span class="lv">' + it.cefr + '</span>' : '';
-    const st = freqStars(it.w) ? '<span class="fr">' + freqStars(it.w) + '</span>' : '';
-    const hk = it.hook ? '<div class="hook">' + it.hook + '</div>' : '';
-    return '<div class="row" style="grid-template-columns:' + L.left.toFixed(2) + 'mm ' + gw.toFixed(2) +
-      'mm ' + L.rightW.toFixed(2) + 'mm"><div class="lab"><span class="no">' + it.n + '</span>' +
-      '<span class="ipa">/' + (it.ipa || '') + '/</span><div class="ph">' + (it.ph || '') + '</div></div>' +
-      '<div class="gridwrap">' + gridSVG(gw, L.nb, L.cell, it.w, L.cell, true) + '</div>' +
-      '<div class="zhcol"><div class="zh1">' + lv + st + (it.zh || '') + '</div>' + hk + '</div></div>';
-  }).join('');
+  }
+  const lv = it.cefr ? '<span class="lv">' + it.cefr + '</span>' : '';
+  const st = freqStars(it.w) ? '<span class="fr">' + freqStars(it.w) + '</span>' : '';
+  const hk = it.hook ? '<div class="hook">' + it.hook + '</div>' : '';
+  if (land){
+    const cols = L.left.toFixed(2) + 'mm ' + gw.toFixed(2) + 'mm minmax(0,1fr)';
+    return '<div class="row land" style="grid-template-columns:' + cols + '"><div class="lab"><span class="lno">' +
+      it.n + '</span></div><div class="gridwrap">' + gridSVG(gw, L.nb, L.cell, it.w, L.cell, true, true, lm.fs, lm.sp) +
+      '</div><div class="linfo"><div class="l1"><span class="lipa">/' + (it.ipa || '') + '/</span>' +
+      '<span class="lph">' + (it.ph || '') + '</span></div>' +
+      '<div class="l2">' + lv + st + '<span class="lzh">' + (it.zh || '') + '</span></div>' + hk + '</div></div>';
+  }
+  return '<div class="row" style="grid-template-columns:' + L.left.toFixed(2) + 'mm ' + gw.toFixed(2) +
+    'mm ' + L.rightW.toFixed(2) + 'mm"><div class="lab"><span class="no">' + it.n +
+    '</span>' + '<span class="ipa">/' + (it.ipa || '') + '/</span><div class="ph">' + (it.ph || '') + '</div></div>' +
+    '<div class="gridwrap">' + gridSVG(gw, L.nb, L.cell, it.w, L.cell, true) + '</div>' +
+    '<div class="zhcol"><div class="zh1">' + lv + st + (it.zh || '') + '</div>' + hk + '</div></div>';
+}
+/* 句子块：sentPage / 混排共用（浅色例句 + 空白四线格） */
+function sentBlockHTML(b, gridW){
+  const ex = b.lines.map((ln, k) =>
+    '<div class="sline"><span class="sno">' + (k === 0 ? b.n : '') + '</span>' +
+    '<div class="sgridwrap">' + sentSVG(gridW, ln, true) + '</div></div>').join('');
+  const bl = b.lines.map(() =>
+    '<div class="sline"><span class="sno"></span>' +
+    '<div class="sgridwrap">' + sentSVG(gridW, null, false) + '</div></div>').join('');
+  return '<div class="sblock">' + ex + '<div class="sgap"></div>' + bl + '</div>';
+}
+function page1(rows, L){
+  const body = rows.map(it => wordRowHTML(it, L, false, null)).join('');
   return '<div class="page">' + headHTML('抄写练习', '字母小写，顶线不过头，基线不飘<br>专有名词（China）首字母大写') +
     body + '<div class="foot"><span>共 ' + rows.length + ' 行</span><span>小朋友工具箱 · 四线三格</span></div></div>';
 }
@@ -495,22 +510,8 @@ function landMetrics(rows){
   return { fs: fs, sp: fs / 2 };
 }
 function page1Land(rows, L){
-  const gw = (L.nb + 1) * L.cell;
   const lm = landMetrics(rows);
-  const cols = L.left.toFixed(2) + 'mm ' + gw.toFixed(2) + 'mm minmax(0,1fr)';
-  const body = rows.map(it => {
-    if (it.blank) return '<div class="row land" style="grid-template-columns:' + cols + '"><div class="lab"><span class="lno">' +
-      it.n + '</span></div><div class="gridwrap">' + gridSVG(gw, L.nb + 1, L.cell, null, null, false, false, null, lm.sp) +
-      '</div><div class="linfo"></div></div>';
-    const lv = it.cefr ? '<span class="lv">' + it.cefr + '</span>' : '';
-    const st = freqStars(it.w) ? '<span class="fr">' + freqStars(it.w) + '</span>' : '';
-    const hk = it.hook ? '<div class="hook">' + it.hook + '</div>' : '';
-    return '<div class="row land" style="grid-template-columns:' + cols + '"><div class="lab"><span class="lno">' +
-      it.n + '</span></div><div class="gridwrap">' + gridSVG(gw, L.nb, L.cell, it.w, L.cell, true, true, lm.fs, lm.sp) +
-      '</div><div class="linfo"><div class="l1"><span class="lipa">/' + (it.ipa || '') + '/</span>' +
-      '<span class="lph">' + (it.ph || '') + '</span></div>' +
-      '<div class="l2">' + lv + st + '<span class="lzh">' + (it.zh || '') + '</span></div>' + hk + '</div></div>';
-  }).join('');
+  const body = rows.map(it => wordRowHTML(it, L, true, lm)).join('');
   return '<div class="page land">' + headHTML('抄写练习', '字母小写，顶线不过头，基线不飘<br>专有名词（China）首字母大写') +
     body + '<div class="foot"><span>共 ' + rows.length + ' 行</span><span>小朋友工具箱 · 四线三格</span></div></div>';
 }
@@ -567,48 +568,88 @@ function sentSVG(width, text, tint){
   out.push('</svg>');
   return out.join('');
 }
-/* 分句成块并按页高装页：块高 = 例句行×9 + 间距3 + 书写行×9 + 块间距6 */
-function sentChunks(list, land){
+
+
+/* ===== 混排：一列输入自动认单词/句子，单词行与句子块按输入顺序上同一页 ===== */
+/* 词表行 = 纯字母/'/- 词元、可用逗号顿号分号空格分隔、且整行无句读；
+   不匹配就整行当句子（句尾带 . 。 ！？ 等句读的最稳） */
+/* 词表行判定：无 .!? 句读，且按逗号/顿号/分号切开后每段都是纯词元（可空格分隔）；
+   逗号不算句读——词表就靠逗号分隔；其余（带句读、或段内有不成词的东西）整行当句子 */
+function isWordLine(t){
+  if (/[.!?。！？]/.test(t)) return false;
+  const parts = t.split(/[,，、;；]/).map(s => s.trim()).filter(Boolean);
+  if (!parts.length) return false;
+  return parts.every(p => p.split(/\s+/).every(tok => /^[A-Za-z0-9\-’]+$/.test(tok)));
+}
+function parseItems(raw){
+  const words = [], sents = [], items = [];
+  raw.split(/\n+/).forEach(line => {
+    const t = line.trim();
+    if (!t) return;
+    if (isWordLine(t)){
+      t.split(/[,，、;；\s]+/).forEach(w => { if (w){ words.push(w); items.push({ t: 'w', w: w }); } });
+    } else { sents.push(t); items.push({ t: 's', text: t }); }
+  });
+  return { words, sents, items };
+}
+/* 混排装页：单词行高 = 纵向 avail/20（与单词模式 20 行/页同口径）、横向 LAND.ROW_H；
+   句子块高与句子模式同式（例句行×9 + 3 + 书写行×9 + 6） */
+function mixedChunks(itemsIn, land){
   const contentW = land ? LAND.CONTENT : CONTENT;
   const gridW = contentW - SENT.NO_W;
   const maxW = gridW - 3;
   const avail = (land ? LAND.PAGE_H : 297) - 9 - 8 - SENT.HEAD - SENT.FOOT;
-  const blocks = list.map((s, i) => {
-    const lines = wrapSentence(s, maxW, SENT.FS);
-    return { n: i + 1, lines, h: lines.length * 9 * 2 + SENT.GAP_EX + SENT.GAP_BLK };
+  const rowH = land ? LAND.ROW_H : avail / 20;
+  const items = [];
+  let wn = 0, sn = 0;
+  /* 按输入顺序装块：单词行号连续、句子块号连续，两套号互不干扰 */
+  itemsIn.forEach(it => {
+    if (it.t === 'w'){ wn++; items.push({ t: 'w', w: it.w, n: wn, h: rowH }); }
+    else {
+      sn++;
+      const lines = wrapSentence(it.text, maxW, SENT.FS);
+      items.push({ t: 's', lines: lines, n: sn, h: lines.length * 9 * 2 + SENT.GAP_EX + SENT.GAP_BLK });
+    }
   });
   const chunks = []; let cur = [], used = 0;
-  blocks.forEach(b => {
+  items.forEach(b => {
     if (cur.length && used + b.h > avail){ chunks.push(cur); cur = []; used = 0; }
     cur.push(b); used += b.h;
   });
   if (cur.length) chunks.push(cur);
-  return { chunks, gridW };
+  return { chunks: chunks, gridW: gridW };
 }
-function sentPage(blocks, land, gridW){
-  const body = blocks.map(b => {
-    const ex = b.lines.map((ln, k) =>
-      '<div class="sline"><span class="sno">' + (k === 0 ? b.n : '') + '</span>' +
-      '<div class="sgridwrap">' + sentSVG(gridW, ln, true) + '</div></div>').join('');
-    const bl = b.lines.map(() =>
-      '<div class="sline"><span class="sno"></span>' +
-      '<div class="sgridwrap">' + sentSVG(gridW, null, false) + '</div></div>').join('');
-    return '<div class="sblock">' + ex + '<div class="sgap"></div>' + bl + '</div>';
-  }).join('');
+function mixedPage(blocks, land, L, lm, gridW){
+  const body = blocks.map(b => b.t === 'w'
+    ? wordRowHTML(Object.assign(lookup(b.w), { n: b.n }), L, land, lm)
+    : sentBlockHTML(b, gridW)).join('');
   return '<div class="page' + (land ? ' land' : '') + '">' +
-    headHTML('句子抄写', '照着浅色例句写，注意大写和标点<br>写完一句自己读一遍，再看下一句') +
-    body + '<div class="foot"><span>本页 ' + blocks.length + ' 句</span><span>小朋友工具箱 · 四线三格</span></div></div>';
+    headHTML('抄写练习', '单词照四线三格抄，句子照浅色例句抄<br>注意大写和标点，写完一句读一遍') +
+    body + '<div class="foot"><span>本页 ' + blocks.length + ' 项</span><span>小朋友工具箱 · 四线三格</span></div></div>';
 }
-function renderSentences(raw){
+function renderMixed(itemsIn){
   const pages = document.getElementById('pages');
-  const list = raw.split(/\n+/).map(s => s.trim()).filter(Boolean);
-  if (!list.length){ pages.innerHTML = '<p style="color:#6b7580">左边一行一句输入句子，右边即时出页面。</p>'; return; }
   const land = isLand();
-  const r = sentChunks(list, land);
+  const r = mixedChunks(itemsIn, land);
+  /* 格宽按全部单词一次算好：混排各页格子一致；纯句子输入没有单词，L 留空 */
+  const wordItems = itemsIn.filter(x => x.t === 'w').map(x => lookup(x.w));
+  const hasW = wordItems.length > 0;
+  const L = hasW ? (land ? chooseLayoutLand(wordItems) : chooseLayout(wordItems)) : null;
+  const lm = (hasW && land) ? landMetrics(wordItems) : null;
   let html = '';
   r.chunks.forEach(chunk => {
-    html += '<div class="page-slot"><div class="scaler">' + sentPage(chunk, land, r.gridW) + '</div></div>';
+    html += '<div class="page-slot"><div class="scaler">' + mixedPage(chunk, land, L, lm, r.gridW) + '</div></div>';
   });
+  /* 默写照旧：单词行集中在抄写页之后（看中文写英文），行号与抄写页的单词行一致 */
+  if (hasW){
+    const per = land ? LAND.ROWS : ROWS;
+    for (let i = 0; i < wordItems.length; i += per){
+      const rows = wordItems.slice(i, i + per).map((it, k) => Object.assign({}, it, { n: i + k + 1 }));
+      while (rows.length < per) rows.push({ n: rows.length + 1, blank: true });
+      const Ld = land ? chooseLayoutLand(rows) : chooseLayout(rows);
+      html += '<div class="page-slot"><div class="scaler">' + (land ? page2Land(rows, Ld) : page2(rows, Ld)) + '</div></div>';
+    }
+  }
   pages.innerHTML = html;
   fit();
 }
@@ -636,33 +677,21 @@ function setOrient(mode, writeUrl){
   render();
 }
 
-/* ===== 单词 / 句子模式 ===== */
-let mode = 'word';
+/* ===== 示例 ===== */
 const SENT_DEMO = 'I like to play.\nMy name is Sam.\nI go to school by bus every day.\n' +
   'Look at the blackboard, please.\nMy favourite animal is the panda because it is very cute and friendly.';
-function syncModeUI(){
-  const sent = mode === 'sent';
-  document.getElementById('modeWord').classList.toggle('active', !sent);
-  document.getElementById('modeSent').classList.toggle('active', sent);
-  document.getElementById('inputHead').textContent = sent ? '句子（一行一句）' : '单词';
-  document.getElementById('hintWord').hidden = sent;
-  document.getElementById('hintSent').hidden = !sent;
-  document.getElementById('hintTip').hidden = sent;
-}
-function setMode(m){
-  mode = (m === 'sent') ? 'sent' : 'word';
-  try { localStorage.setItem('kt.sheet.mode', mode); } catch (e) { /* 隐私模式就算了 */ }
-  syncModeUI();
-  render();
-}
+const MIX_DEMO = 'mix, mural, ocean, sand, seaweed\nI like to play.\nMy name is Sam.\n' +
+  'seashell, jellyfish, starfish\nLook at the blackboard, please.\nI go to school by bus every day.';
 
 /* ===== 主流程 ===== */
 function render(){
   const raw = document.getElementById('words').value;
-  if (mode === 'sent'){ renderSentences(raw); return; }
-  const list = raw.split(/[\s,，、;；\n]+/).map(s => s.trim()).filter(Boolean);
   const pages = document.getElementById('pages');
-  if (!list.length){ pages.innerHTML = '<p style="color:#6b7580">左边输入单词，右边即时出页面。</p>'; return; }
+  /* 一列输入自动认：有句子就走混排（单词+句子同页、纯句子即句子页）；纯单词走原单词流程 */
+  const parsed = parseItems(raw);
+  if (parsed.items.some(x => x.t === 's')){ renderMixed(parsed.items); return; }
+  const list = parsed.words;
+  if (!list.length){ pages.innerHTML = '<p style="color:#6b7580">左边输入单词或句子，右边即时出页面。</p>'; return; }
 
   const land = isLand();
   const per = land ? LAND.ROWS : ROWS;
@@ -699,20 +728,12 @@ const DEMO = 'mix, mural, ocean, sand, seaweed, seashell, jellyfish, starfish, a
 })();
 document.getElementById('words').addEventListener('input', () => { clearTimeout(window.__t); window.__t = setTimeout(render, 180); });
 document.getElementById('demo').onclick = () => {
-  document.getElementById('words').value = (mode === 'sent') ? SENT_DEMO : DEMO; render();
+  document.getElementById('words').value = MIX_DEMO; render();
 };
 document.getElementById('clear').onclick = () => { document.getElementById('words').value = ''; render(); };
 document.getElementById('print').onclick = () => window.print();
 document.getElementById('orient').addEventListener('change', e => { setOrient(e.target.value, true); });
-document.getElementById('modeWord').addEventListener('click', () => { setMode('word'); });
-document.getElementById('modeSent').addEventListener('click', () => { setMode('sent'); });
 window.addEventListener('resize', fit);
-(function(){
-  var m = 'word';
-  try { m = localStorage.getItem('kt.sheet.mode') || 'word'; } catch (e) { /* 隐私模式 */ }
-  mode = (m === 'sent') ? 'sent' : 'word';
-  syncModeUI();
-})();
 (function(){
   var urlLand = /[?&]orient=land(?:&|$)/.test(location.search);
   var saved = 'port';
@@ -724,9 +745,7 @@ window.addEventListener('resize', fit);
 const tbUI = TextbookUI.mount({
   policy: 'always',
   getWords: function () { return document.getElementById('words').value; },
-  /* 教材词表填的是单词：句子模式下点「填入/追加」自动切回单词模式，避免把词表当句子排 */
   setWords: function (t) {
-    if (mode === 'sent'){ mode = 'word'; try { localStorage.setItem('kt.sheet.mode', 'word'); } catch (e) {} syncModeUI(); }
     document.getElementById('words').value = t; render();
   }
 });
