@@ -194,6 +194,14 @@
       <span>附默写页（单词行看中文写英文）<br>一、二年级只要求认读的话可以关掉</span></label>
     <label class="dicline"><input type="checkbox" id="traceOpt">
       <span>描红模式（空白格/线上铺淡灰范字，描着写）</span></label>
+    <div class="dicline" id="traceNRow" hidden>
+      <span>描红处数</span>
+      <select id="traceNSel" style="font:inherit;font-size:12.5px;border:1px solid var(--line);border-radius:6px;padding:2px 6px;">
+        <option value="1">1 处</option><option value="2">2 处</option>
+        <option value="3">3 处</option><option value="4">4 处</option>
+      </select>
+      <span style="color:var(--muted)">描几处、其余留白自由写</span>
+    </div>
     <textarea id="words" spellcheck="false"></textarea>
     <div class="rowbtn">
       <button class="btn" id="demo">填入示例</button>
@@ -203,7 +211,8 @@
       一行一项：纯词行（逗号、顿号、空格分隔）按单词排；带句号/感叹/问号或不成词表的行按句子排。<br>
       单词满 <span id="rowhint">20</span> 行一页、不足补空白行；句子每句浅色例句（库里有或句后自己带中文就上翻译），
       下面抄 4 遍空白格，排不下自动续页。<br>
-      单词和句子混着写就混排在同一张纸上；单词另有集中默写页附在后面。专有名词保留大写（China）。
+      单词和句子混着写就混排在同一张纸上；单词另有集中默写页附在后面。专有名词保留大写（China）。<br>
+      占位句（____ 或括号词，如 This is my (item)?）：例句照抄框架，书写行孩子可自由替换成自己要写的词。
     </p>
     <p class="hint" id="hintTip">
       课本常见的词会自动带上<b>记忆点</b>和<b>分级</b>；其他单词先显示音标和中文。
@@ -423,7 +432,7 @@ function chooseLayout(items){
 }
 
 /* ===== SVG 四线三格 ===== */
-function gridSVG(width, blanks, cell, example, exW, tint, noShrink, fsOverride, spaceOverride, traceText){
+function gridSVG(width, blanks, cell, example, exW, tint, noShrink, fsOverride, spaceOverride, traceText, traceMax){
   const sp = spaceOverride || SPACE;
   const h = sp * 3, ex = exW == null ? cell : exW;
   const out = [];
@@ -438,10 +447,11 @@ function gridSVG(width, blanks, cell, example, exW, tint, noShrink, fsOverride, 
   xs.forEach(x => { if (x > 0.01 && x < width - 0.01)
     out.push('<line x1="' + x.toFixed(3) + '" y1="0" x2="' + x.toFixed(3) + '" y2="' + h +
       '" stroke="#cfd9e3" stroke-width="0.25"/>'); });
-  /* 描红：每个空白格铺淡灰范字，孩子描着写 */
+  /* 描红：空白格铺淡灰范字，孩子描着写；traceMax 限制描红格数（前 N 格描、后空着写） */
   if (traceText){
     const fsT = noShrink ? (fsOverride || FS) : Math.min(FS, (cell - PAD_CELL) / Math.max(0.8, ew(traceText)));
-    for (let k = 0; k < blanks; k++){
+    const tm = Math.min(blanks, traceMax || blanks);
+    for (let k = 0; k < tm; k++){
       out.push('<text x="' + (ex + cell * (k + 0.5)).toFixed(3) + '" y="' + (2 * sp) +
         '" text-anchor="middle" font-family="Andika" font-size="' + fsT.toFixed(3) +
         '" fill="#ccd4dc">' + traceText + '</text>');
@@ -484,7 +494,7 @@ function wordRowHTML(it, L, land, lm){
   if (land){
     const cols = L.left.toFixed(2) + 'mm ' + gw.toFixed(2) + 'mm minmax(0,1fr)';
     return '<div class="row land" style="grid-template-columns:' + cols + '"><div class="lab"><span class="lno">' +
-      it.n + '</span></div><div class="gridwrap">' + gridSVG(gw, L.nb, L.cell, it.w, L.cell, true, true, lm.fs, lm.sp, traceOn ? it.w : null) +
+      it.n + '</span></div><div class="gridwrap">' + gridSVG(gw, L.nb, L.cell, it.w, L.cell, true, true, lm.fs, lm.sp, traceOn ? it.w : null, traceOn ? traceN : null) +
       '</div><div class="linfo"><div class="l1"><span class="lipa">/' + (it.ipa || '') + '/</span>' +
       '<span class="lph">' + (it.ph || '') + '</span></div>' +
       '<div class="l2">' + lv + st + '<span class="lzh">' + (it.zh || '') + '</span></div>' + hk + '</div></div>';
@@ -492,22 +502,29 @@ function wordRowHTML(it, L, land, lm){
   return '<div class="row" style="grid-template-columns:' + L.left.toFixed(2) + 'mm ' + gw.toFixed(2) +
     'mm ' + L.rightW.toFixed(2) + 'mm"><div class="lab"><span class="no">' + it.n +
     '</span>' + '<span class="ipa">/' + (it.ipa || '') + '/</span><div class="ph">' + (it.ph || '') + '</div></div>' +
-    '<div class="gridwrap">' + gridSVG(gw, L.nb, L.cell, it.w, L.cell, true, false, null, null, traceOn ? it.w : null) + '</div>' +
+    '<div class="gridwrap">' + gridSVG(gw, L.nb, L.cell, it.w, L.cell, true, false, null, null, traceOn ? it.w : null, traceOn ? traceN : null) + '</div>' +
     '<div class="zhcol"><div class="zh1">' + lv + st + (it.zh || '') + '</div>' + hk + '</div></div>';
 }
 /* 句子块：sentPage / 混排共用（浅色例句 + 空白四线格） */
-/* leftMm：句号栏宽，混排时 = 单词格 lab 列宽，让句子格与单词格左对齐 */
+/* leftMm：句号栏宽，混排时 = 单词格 lab 列宽，让句子格与单词格左对齐。
+   格子宽度不铺满行：按每句换行后的实际词宽收（ew×字号 + 4.5mm 余量），上限 gridW——
+   短句短格、长句长格，白纸留边不浪费 */
 function sentBlockHTML(b, gridW, leftMm){
   const gut = (leftMm || SENT.NO_W).toFixed(2);
+  const lw = function (ln){ return Math.min(gridW, ew(ln) * SENT.FS + 4.5); };
   const ex = b.lines.map((ln, k) =>
     '<div class="sline"><span class="sno" style="flex:0 0 ' + gut + 'mm">' + (k === 0 ? b.n : '') + '</span>' +
-    '<div class="sgridwrap">' + sentSVG(gridW, ln, true) + '</div></div>').join('');
+    '<div class="sgridwrap">' + sentSVG(lw(ln), ln, true) + '</div></div>').join('');
   const zh = b.zh ? '<div class="stzh" style="margin-left:' + gut + 'mm">' + esc(b.zh) + '</div>' : '';
   let bl = '';
   for (let r = 0; r < SENT_REPS; r++){
-    bl += b.lines.map(ln =>
-      '<div class="sline"><span class="sno" style="flex:0 0 ' + gut + 'mm"></span>' +
-      '<div class="sgridwrap">' + sentSVG(gridW, null, false, { band: true, traceText: traceOn ? ln : null }) + '</div></div>').join('');
+    bl += b.lines.map((ln, li) => {
+      /* 描红只铺前 traceN 条线（整条复制算一条），后面留白自由写 */
+      const gl = r * b.lines.length + li;
+      const tr = (traceOn && gl < traceN) ? ln : null;
+      return '<div class="sline"><span class="sno" style="flex:0 0 ' + gut + 'mm"></span>' +
+        '<div class="sgridwrap">' + sentSVG(lw(ln), null, false, { band: true, traceText: tr }) + '</div></div>';
+    }).join('');
   }
   return '<div class="sblock">' + ex + zh + '<div class="sgap"></div>' + bl + '</div>';
 }
@@ -625,8 +642,9 @@ const KID_SENT_N = (function(){
    只翻骨架——比「整句匹配不到就没翻译」有用 */
 /* cond：剩余部分满足条件才套模板（填空句只认带空格的剩余，避免「这是我的grandma。」式半吊子；
    姓名/年龄的剩余原样保留是合理的） */
+/* 占位写法认三种：____、(item)、[item]——括号/下划线占位的句子翻译才套模板 */
 const KID_SENT_PAT = [
-  [/^this is my (.+)$/, '这是我的$1。', function (r){ return r.indexOf('_') >= 0; }],
+  [/^this is my (.+)$/, '这是我的$1。', function (r){ return /_|\(.*\)|\[.*\]/.test(r); }],
   [/^my name is (.+)$/, '我的名字叫$1。', null],
   [/^i am (.+) years old$/, '我$1岁了。', null]
 ];
@@ -694,6 +712,15 @@ function isWordLine(t){
   if (!parts.length) return false;
   return parts.every(p => p.split(/\s+/).every(tok => /^[A-Za-z0-9\-’]+$/.test(tok)));
 }
+/* 按句读拆句：. ! ? 收尾断句（不用 lookbehind，老浏览器也跑）；无句读的单句原样 */
+function splitSentences(t){
+  const out = []; const re = /[^.!?]+[.!?]*/g; let m;
+  while ((m = re.exec(t)) !== null){
+    const s = m[0].trim();
+    if (s) out.push(s);
+  }
+  return out.length ? out : [t];
+}
 function parseItems(raw){
   const words = [], sents = [], items = [];
   raw.split(/\n+/).forEach(line => {
@@ -707,7 +734,12 @@ function parseItems(raw){
       if (m && !m[1].trim()) return;
       const text = m ? m[1].trim() : t;
       const zh = m ? m[2].trim() : '';
-      sents.push(text); items.push({ t: 's', text: text, zh: zh });
+      /* 一行多句（What's this?This is my (item)?）逐句拆块，各自配翻译 */
+      const parts = splitSentences(text);
+      parts.forEach(s => {
+        sents.push(s);
+        items.push({ t: 's', text: s, zh: parts.length === 1 ? zh : '' });
+      });
     }
   });
   return { words, sents, items };
@@ -815,6 +847,9 @@ try { dicOn = localStorage.getItem('kt.sheet.dic') !== '0'; } catch (e) { /* 隐
 /* ===== 描红开关：空白书写格/线铺淡灰范字，描着写；记住选择 ===== */
 var traceOn = false;
 try { traceOn = localStorage.getItem('kt.sheet.trace') === '1'; } catch (e) { /* 隐私模式 */ }
+/* 描红处数：前 N 条书写线/格铺范字，其余留白自由写；默认 2 */
+var traceN = 2;
+try { var tn = parseInt(localStorage.getItem('kt.sheet.traceN'), 10); if (tn >= 1 && tn <= 4) traceN = tn; } catch (e) { /* 隐私模式 */ }
 
 /* ===== 主流程 ===== */
 function render(){
@@ -886,11 +921,22 @@ window.addEventListener('resize', fit);
 })();
 (function(){
   var el = document.getElementById('traceOpt');
+  var row = document.getElementById('traceNRow');
+  var sel = document.getElementById('traceNSel');
   if (!el) return;
   el.checked = traceOn;
+  sel.value = String(traceN);
+  row.hidden = !traceOn;
   el.addEventListener('change', function(){
     traceOn = el.checked;
+    row.hidden = !traceOn;
     try { localStorage.setItem('kt.sheet.trace', traceOn ? '1' : '0'); } catch (e) { /* 隐私模式 */ }
+    render();
+  });
+  sel.addEventListener('change', function(){
+    traceN = Math.min(4, Math.max(1, parseInt(sel.value, 10) || 2));
+    sel.value = String(traceN);
+    try { localStorage.setItem('kt.sheet.traceN', String(traceN)); } catch (e) { /* 隐私模式 */ }
     render();
   });
 })();
