@@ -380,7 +380,7 @@
     cfg.napMin = parseInt($('#napMin').value, 10) || 0;
     cfg.schoolBack = $('#schoolBack').value || '13:30';
     cfg.slot = parseInt($('#slotMin').value, 10) || 30;
-    cfg.wide7 = $('#wide7').checked ? 1 : 0;
+    cfg.wide7 = $('#paperDir').value === 'land' ? 1 : 0;
     cfg.classes = [];
     Array.prototype.forEach.call(document.querySelectorAll('#clsRows .clsrow'), function (row) {
       var days = [];
@@ -565,7 +565,7 @@
   }
   function bind() {
     ['#grade', '#dismiss', '#travel', '#bed', '#dinner', '#hwAuto', '#hwMin', '#outdoor', '#wkStart',
-     '#noonOn', '#noonDismiss', '#napMin', '#schoolBack', '#slotMin', '#wide7'].forEach(function (s) {
+     '#noonOn', '#noonDismiss', '#napMin', '#schoolBack', '#slotMin', '#paperDir'].forEach(function (s) {
       var n = $(s);
       if (n) n.addEventListener('change', function () {
         if (s === '#grade' && !bedTouched) {
@@ -610,7 +610,7 @@
     $('#napMin').value = String(cfg.napMin || 0);
     $('#schoolBack').value = cfg.schoolBack;
     $('#slotMin').value = String(cfg.slot || 30);
-    $('#wide7').checked = !!cfg.wide7;
+    $('#paperDir').value = cfg.wide7 ? 'land' : 'port';
     (cfg.classes || []).forEach(function (c) { addClassRow(c); });
     if (!(cfg.classes || []).length) addClassRow(null);   /* 空着一行给家长起手 */
     (cfg.school || []).forEach(function (s) { addSchoolRow(s); });

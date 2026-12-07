@@ -31,6 +31,12 @@
   <span class="sub">填放学和兴趣班 → 出建议作息 → 手改 → 打印</span>
   <span class="spacer"></span>
   <span id="status"></span>
+  <label class="fld">纸张方向
+    <select id="paperDir" aria-label="纸张方向">
+      <option value="port" selected>纵向（默认）</option>
+      <option value="land">横向宽版</option>
+    </select>
+  </label>
   <button class="btn" id="clearOv" type="button">清掉我的修改</button>
   <button class="btn primary" id="print" type="button">打印 / 存 PDF</button>
 </div>
@@ -151,8 +157,7 @@
           <option value="60">60 分钟一行</option>
         </select>
       </div>
-      <label class="checkline"><input type="checkbox" id="wide7"> 打印：七天放一张横版</label>
-      <p class="hint">打印：A4 纵向、缩放 100%。工作日一张、周末一张；勾「七天横版」则周一到周日一张横版（A4 横向）。行宽可以选 15/30/60 分钟一行。手机上表格保持可读大小、左右滑动看。</p>
+      <p class="hint">纸张方向在顶栏选：纵向 = 工作日、周末各一张 A4；横向宽版 = 周一到周日一张 A4 横版。行宽可以选 15/30/60 分钟一行。手机上表格保持可读大小、左右滑动看。</p>
     </div>
   </aside>
 
