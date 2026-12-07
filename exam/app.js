@@ -104,7 +104,8 @@
     { key: 'fill', no: '三', title: '填一填', cols: 2, rowH: 12.5, ansCols: 3 },
     { key: 'pic', no: '三', title: '看图做题', cols: 2, rowH: 25.7, ansCols: 3 },
     { key: 'eq', no: '三', title: '看图列式', cols: 2, rowH: 25.7, ansCols: 2 },
-    { key: 'choose', no: '四', title: '选一选', cols: 1, rowH: 13, ansCols: 2 },
+    /* 17mm：题干带拼音行 ~35px + 选项带拼音行 ~24px + 间隙，13mm 会把选项行挤扁裁掉上半 */
+    { key: 'choose', no: '四', title: '选一选', cols: 1, rowH: 17.5, ansCols: 2 },
     { key: 'chain', no: '五', title: '算一算', cols: 2, rowH: 11, ansCols: 5 }
   ];
 

@@ -139,10 +139,11 @@ select:disabled{opacity:.62;cursor:not-allowed}
 
 /* 选一选：题干一行，选项一行，整体占一个大题行高 */
 .item.choose{flex-direction:column;align-items:stretch;justify-content:center;gap:.8mm;overflow:hidden}
-.choose-line{display:flex;align-items:center;gap:2mm;min-width:0}
+/* 两行都禁止压缩：竖 flex + 固定行高下，flex-shrink 会把选项行挤扁、overflow:hidden 裁掉上半 */
+.choose-line{display:flex;align-items:center;gap:2mm;min-width:0;flex:0 0 auto}
 .choose-line .fill-text{max-width:calc(100% - 8.5mm)}
 .choose-opts{display:flex;align-items:center;gap:5mm;padding-left:8.5mm;min-width:0;
-             white-space:nowrap;overflow:hidden}
+             white-space:nowrap;overflow:hidden;flex:0 0 auto}
 .choose-opts .opt{font-family:inherit;font-size:9.5pt}
 
 /* 英语看图题：图标左，选项 / 句子右（图标 15mm，题行 16mm） */

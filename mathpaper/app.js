@@ -622,6 +622,105 @@
     };
   }
 
+  /* 6a2. 思维空间题库扩容（浅奥数）：排队问题 / 等量代换 / 数线段 / 付法枚举。
+     都是填空式：题干带拼音、答案填 □；数值是小整数，一年级能读懂题面。 */
+  function genQueue(max) {
+    var a = ri(2, 6), b = ri(2, 6);
+    if (a + b - 1 > max) b = max - a + 1;
+    var tot = a + b - 1;
+    if (rand() < 0.5) {
+      return {
+        kind: 'queue',
+        pre: '小明从前数是第 ' + a + '，从后数是第 ' + b + '，这一队一共多少人？',
+        post: '人。',
+        ansText: a + ' + ' + b + ' - 1 = ' + tot + ' 人。（小明被数了两遍，要减 1 个）'
+      };
+    }
+    return {
+      kind: 'queue',
+      pre: '这一队一共 ' + tot + ' 人，小明从前数是第 ' + a + '，他从后数是第几？',
+      post: '个。',
+      ansText: tot + ' - ' + a + ' + 1 = ' + b + ' 个。（他后面还有 ' + (tot - a) + ' 人，加上小明自己）'
+    };
+  }
+
+  function genSwap(max) {
+    var k = ri(2, 4);
+    var unit = pick(['菠萝', '面包', '饼干']);
+    var big = pick(['西瓜', '蛋糕']);
+    if (rand() < 0.5) {
+      var m = ri(2, Math.max(2, Math.floor(max / k)));
+      return {
+        kind: 'swap',
+        pre: '1 个' + big + '换 ' + k + ' 个' + unit + '，' + m + ' 个' + big + '换几个' + unit + '？',
+        post: '个' + unit + '。',
+        ansText: '每个' + big + '换 ' + k + ' 个' + unit + '，' + m + ' 个' + big + '就是 ' + (m * k) + ' 个' + unit + '。'
+      };
+    }
+    return {
+      kind: 'swap',
+      pre: '1 个' + big + '换 ' + k + ' 个' + unit + '，1 个' + big + '加 1 个' + unit + '等于几个' + unit + '？',
+      post: '个' + unit + '。',
+      ansText: k + ' + 1 = ' + (k + 1) + ' 个' + unit + '。（把 1 个' + big + '换成 ' + k + ' 个' + unit + '再算）'
+    };
+  }
+
+  function genSegs(max) {
+    var n = pick([3, 4, 4, 5]);
+    var segs = n * (n - 1) / 2;
+    var w = 150, h = 22, y = 11, i;
+    var s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + w + ' ' + h +
+      '" width="' + (w * 0.24).toFixed(1) + 'mm" height="' + (h * 0.24).toFixed(1) + 'mm">';
+    s += '<line x1="6" y1="' + y + '" x2="' + (w - 6) + '" y2="' + y +
+      '" stroke="#111" stroke-width="1.4"/>';
+    for (i = 0; i < n; i++) {
+      s += '<circle cx="' + (6 + (w - 12) * i / (n - 1)).toFixed(1) + '" cy="' + y +
+        '" r="2.8" fill="#111"/>';
+    }
+    s += '</svg>';
+    var parts = [];
+    for (i = n - 1; i >= 1; i--) parts.push(i);
+    return {
+      kind: 'segs',
+      q: '下面图里一共有几条线段？',
+      svg: s,
+      ansText: parts.join(' + ') + ' = ' + segs + ' 条。（一段一段数：最长的 ' + (n - 1) + ' 条，再数次长的，加起来）'
+    };
+  }
+
+  function genPay(max) {
+    var p = ri(6, max);
+    var ways = Math.floor(p / 5) + 1;
+    var list = [], k, i;
+    for (k = 0; k < ways; k++) {
+      list.push(k + ' 张 5 元、' + (p - 5 * k) + ' 张 1 元');
+    }
+    var shown = ways > 3 ? list.slice(0, 3).join('；') + '；等' : list.join('；');
+    return {
+      kind: 'pay',
+      pre: '买一个 ' + p + ' 元的玩具飞机，只用 5 元和 1 元的纸币付，有几种付法？',
+      post: '种。',
+      ansText: ways + ' 种：' + shown + '。（5 元的张数从 0 试到最多）'
+    };
+  }
+
+  /* 思维空间出题入口：六选一（符号等式 / 等差填数 / 排队 / 等量代换 / 数线段 / 付法枚举） */
+  function makeThink(max) {
+    var k = pick(['sym', 'seq', 'queue', 'swap', 'segs', 'pay']);
+    if (k === 'sym') {
+      var items = genThink(max);
+      return { kind: 'sym', items: items, ansText: items.map(function (it) { return it.done; }).join('；') };
+    }
+    if (k === 'seq') {
+      var ch = genChain(max);
+      return { kind: 'seq', ch: ch, ansText: '填法：' + ch.done };
+    }
+    if (k === 'queue') return genQueue(max);
+    if (k === 'swap') return genSwap(max);
+    if (k === 'segs') return genSegs(max);
+    return genPay(max);
+  }
+
   /* 6b. 连加连减 / 加减混合：8 题，四种形态；中间量和结果都落在 0~max，不出负数 */
   function genLian(max) {
     var out = [], seen = {}, guard = 0;
@@ -842,15 +941,41 @@
     q.appendChild(grid);
   }
 
-  function bodyThink(q, data) {
-    data.forEach(function (it) {
-      var line = mk('div', 'tline');
-      it.segs.forEach(function (sg) {
-        if (sg.box) line.appendChild(mk('span', 'bx'));
-        else line.appendChild(mk('span', null, sg.t));
+  function bodyThink(q, d) {
+    if (d.kind === 'seq') { bodyChain(q, d.ch); return; }
+    if (d.kind === 'segs') {
+      var wrap = mk('div', 'chainq');
+      var ins = mk('div', 'chainins');
+      appendZh(ins, d.q);
+      wrap.appendChild(ins);
+      var fig = mk('div', 'segsfig');
+      fig.innerHTML = d.svg;
+      wrap.appendChild(fig);
+      var ans = mk('div', 'qline');
+      appendZh(ans, '一共');
+      ans.appendChild(mk('span', 'bx'));
+      appendZh(ans, '条线段。');
+      wrap.appendChild(ans);
+      q.appendChild(wrap);
+      return;
+    }
+    if (d.kind === 'sym') {
+      d.items.forEach(function (it) {
+        var line = mk('div', 'tline');
+        it.segs.forEach(function (sg) {
+          if (sg.box) line.appendChild(mk('span', 'bx'));
+          else line.appendChild(mk('span', null, sg.t));
+        });
+        q.appendChild(line);
       });
-      q.appendChild(line);
-    });
+      return;
+    }
+    /* queue / swap / pay：带拼音题干 + 填 box + 单位词，一行排不下自动换行 */
+    var line = mk('div', 'qline');
+    appendZh(line, d.pre);
+    line.appendChild(mk('span', 'bx'));
+    appendZh(line, d.post);
+    q.appendChild(line);
   }
 
   /* 难版思维题：题干（带拼音）+ 一排 □-□=□-□=… 的填数模板 */
@@ -1024,24 +1149,13 @@
         });
         cols.appendChild(s4d);
       }
-      if (paper.sw || paper.chain) {
+      if (paper.sw) {
         var s5 = aSec(nums.sw, '想一想，填一填。', prefix);
-        if (paper.sw) {
-          paper.sw.forEach(function (it) {
-            var p = mk('p');
-            it.segs.forEach(function (sg) {
-              if (sg.box) p.appendChild(mk('span', 'ans-hl', String(it.ans)));
-              else p.appendChild(document.createTextNode(sg.t));
-            });
-            s5.appendChild(p);
-          });
-        }
-        if (paper.chain) {
-          var p2 = mk('p');
-          appendZh(p2, '填法：');
-          p2.appendChild(mk('span', 'ans-hl', paper.chain.done));
-          s5.appendChild(p2);
-        }
+        paper.sw.ansText.split('；').forEach(function (t) {
+          var p = mk('p');
+          p.appendChild(mk('span', 'ans-hl', t));
+          s5.appendChild(p);
+        });
         cols.appendChild(s5);
       }
     });
@@ -1061,10 +1175,8 @@
     if (cfg.types.gl) p.gl = genGuilv(cfg.range);
     if (cfg.types.ll) p.ll = genLinju(cfg.range);
     if (cfg.types.sw) {
-      /* 思维空间只出 1 小题：随机二选一 —— 符号等式 或 等差填数，
-         两种题型都有机会出现，但一页只出一种、只出一道。 */
-      if (rand() < 0.5) { p.sw = genThink(cfg.range); p.chain = null; }
-      else { p.sw = null; p.chain = genChain(cfg.range); }
+      /* 思维空间一页只出一道：从浅奥数六题型题库里随机挑一种 */
+      p.sw = makeThink(cfg.range);
     }
     return p;
   }
@@ -1115,9 +1227,7 @@
             var q = mk('div', 'q');
             q.appendChild(qHead(nums[s.key], s.title));
             if (s.key === 'sw') {
-              /* 思维空间只有一题：符号等式或等差填数二选一 */
               if (paper.sw) bodyThink(q, paper.sw);
-              if (paper.chain) bodyChain(q, paper.chain);
             } else {
               BODIES[s.key](q, paper[s.key]);
             }

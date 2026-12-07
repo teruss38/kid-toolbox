@@ -154,6 +154,13 @@ body{margin:0;background:var(--bg);color:var(--fg);
           font-family:"Cambria Math","Times New Roman",serif;}
 .chainrow .bx{width:8mm;height:8mm;}
 
+/* 思维空间扩容题型：带拼音题干 + 填 box + 单位词（一行排不下自动换行） */
+.qline{font-size:10.5pt;line-height:1.7;display:flex;align-items:center;gap:1.6mm;
+       flex-wrap:wrap;margin:0 0 2mm;}
+.qline .bx{width:8mm;height:8mm;}
+.segsfig{line-height:0;margin:0 0 1.6mm;}
+.segsfig svg{display:block;}
+
 /* 页码角标 */
 .pageno{position:absolute;right:11mm;bottom:5mm;font-size:8.5pt;color:#666;}
 
