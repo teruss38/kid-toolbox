@@ -1532,7 +1532,8 @@
         return;
       }
       var plan = unitPlan(u);
-      note(unitLabel(u, unitIndex()) + '（' + unitKindText(u.kinds) + '）');
+      var kt = unitKindText(u.kinds);
+      note(unitLabel(u, unitIndex()) + (kt ? '（' + kt + '）' : ''));
       if (!plan.ok) {
         warn('这一单元不出口算题，可以选第 2/4/6 单元');
         state('');
