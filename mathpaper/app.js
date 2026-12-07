@@ -54,7 +54,7 @@
   var cfg = {
     range: 10,
     types: { ks: true, fc: true, tu: true, bj: true, lh: false, gl: false, ll: false, sw: true },
-    count: 20,
+    count: 10,
     answers: true,
     pinyin: true,
     pages: 1,
@@ -174,7 +174,7 @@
   function writeURL() {
     var parts = ['t=' + enabledKeys().join(',')];
     if (cfg.range !== 10) parts.push('r=' + cfg.range);
-    if (cfg.count !== 20) parts.push('c=' + cfg.count);
+    if (cfg.count !== 10) parts.push('c=' + cfg.count);
     if (cfg.pages !== 1) parts.push('p=' + cfg.pages);
     if (cfg.pin) parts.push('z=' + encodeURIComponent(cfg.pin));
     try {

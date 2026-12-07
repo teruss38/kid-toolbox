@@ -138,6 +138,40 @@
   var failAt = {};                  /* 下载失败的时间：过一会儿可以自动再试，失败不常驻 */
   var retryLeft = 2, retryTimer = 0;
 
+  /* ---------------- 本地分包（常用字离线） ----------------
+     strokes/ 下是 tools/build-strokes.py 预生成的分包（字频前 2000 字 + 教材在用字），
+     按需 <script> 注入，file:// 双击打开也能用；CDN 只兜冷门字。 */
+  var partPromises = {};
+  function loadScript(src) {
+    return new Promise(function (res, rej) {
+      var s = document.createElement('script');
+      s.src = src;
+      s.onload = function () { res(); };
+      s.onerror = function () { rej(new Error('load fail ' + src)); };
+      document.head.appendChild(s);
+    });
+  }
+  function loadIndex() {
+    if (!loadIndex.p) loadIndex.p = (window.HW_INDEX ? Promise.resolve() : loadScript('strokes/index.js'));
+    return loadIndex.p;
+  }
+  function loadPart(pi) {
+    var src = 'strokes/part-' + ('00' + pi).slice(-3) + '.js';
+    if (!partPromises[src]) partPromises[src] = loadScript(src);
+    return partPromises[src];
+  }
+  /* 返回 {s,m} 或 null（不在包内 / 分包加载失败），由调用方决定要不要走 CDN */
+  function loadLocalStroke(ch) {
+    return loadIndex().then(function () {
+      var pi = (window.HW_INDEX || {})[ch];
+      if (pi === undefined) return null;
+      return loadPart(pi).then(function () {
+        var d = window.HW_LOCAL && window.HW_LOCAL[ch];
+        return d ? { s: d.s, m: d.m } : null;
+      });
+    }).catch(function () { return null; });
+  }
+
   /* 自动换源下载：jsdelivr 主站在国内经常连不上，一个源失败就换下一个，不用用户管 */
   function fetchStrokeJSON(ch) {
     var i = 0;
@@ -159,17 +193,20 @@
     try { v = localStorage.getItem(key); } catch (e) { }
     if (v) { try { var d = JSON.parse(v); return Promise.resolve(cache[ch] = { s: d.s, m: d.m }); } catch (e) { } }
     if (failAt[ch] && Date.now() - failAt[ch] < 20000) return Promise.resolve({ s: null, m: [] });
-    return fetchStrokeJSON(ch)
-      .then(function (d) {
-        var o = { s: d.strokes, m: d.medians || [] };
-        delete failAt[ch];
-        try { localStorage.setItem(key, JSON.stringify(o)); } catch (e) { }
-        return cache[ch] = o;
-      })
-      .catch(function () {
-        failAt[ch] = Date.now();         /* 不写进 cache，过 20 秒或网络恢复后还能再试 */
-        return { s: null, m: [] };
-      });
+    return loadLocalStroke(ch).then(function (d) {
+      if (d) { delete failAt[ch]; return cache[ch] = d; }   /* 包里的就在本地，不占 localStorage */
+      return fetchStrokeJSON(ch)
+        .then(function (dd) {
+          var o = { s: dd.strokes, m: dd.medians || [] };
+          delete failAt[ch];
+          try { localStorage.setItem(key, JSON.stringify(o)); } catch (e) { }
+          return cache[ch] = o;
+        })
+        .catch(function () {
+          failAt[ch] = Date.now();         /* 不写进 cache，过 20 秒或网络恢复后还能再试 */
+          return { s: null, m: [] };
+        });
+    });
   }
 
   /* ---------------- 基础笔画数据 ---------------- */

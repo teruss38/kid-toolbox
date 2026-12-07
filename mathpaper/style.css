@@ -175,7 +175,9 @@ body{margin:0;background:var(--bg);color:var(--fg);
 
 /* 拼音：汉字上方 */
 ruby{ruby-align:center;ruby-position:over;}
-rt{font-size:.46em;font-weight:400;color:#222;letter-spacing:0;line-height:1.15;
+/* 拼音要和 exam 的注音一样看得清：.46em 时标题上只有 4~5pt，打印出来糊成一小团；
+   line-height:1 是为了少占行盒高度（每行 ruby 约省 0.15 倍字号），一页几十处累积很可观 */
+rt{font-size:.8em;font-weight:400;color:#222;letter-spacing:0;line-height:1;
    -webkit-user-select:none;user-select:none;}
 
 /* 挤一页：题量太大时由 JS 挂 .squeeze / .squeeze2 收紧 */

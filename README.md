@@ -16,7 +16,7 @@
 
 | 工具 | 在线使用 | 做什么 |
 |---|---|---|
-| ✍️ 田字格字帖打印 | [/tianzige/](https://teruss38.github.io/kid-toolbox/tianzige/) | 粘贴生字，生成带笔顺、描红的 A4 练习页；课本 16 字成品 PDF 站内直接下载 |
+| ✍️ 田字格字帖打印 | [/tianzige/](https://teruss38.github.io/kid-toolbox/tianzige/) | 粘贴生字，生成带笔顺、描红的 A4 练习页；常用 2000 字 + 课本字笔顺内置、离线可用；课本 16 字成品 PDF 站内直接下载 |
 | 📝 英文抄写默写打印 | [/sheet/](https://teruss38.github.io/kid-toolbox/sheet/) | 可按教材单元选词，生成正面抄写、反面默写的双面 A4 纸 |
 | 🔤 英语单词卡 | [/words/](https://teruss38.github.io/kid-toolbox/words/) | 粘贴词表，生成单词卡 / 默写纸 / 听写表 |
 | 🎮 背单词闯关 | [/words/learn/](https://teruss38.github.io/kid-toolbox/words/learn/) | 听词选意 → 拼单词 → 排音节 → 看意写 |
