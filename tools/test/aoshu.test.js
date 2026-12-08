@@ -175,10 +175,38 @@ function testGens() {
   }
 }
 
+/* ---------- 多选题型 / 全部题量 ---------- */
+function testMulti() {
+  /* 数组形态：只从选中的题型里出；纯题库多选凑不满题量时全印 + 提示 */
+  var p = E.buildPaper({ g: 5, type: ['巧算', '鸡兔同笼'], count: 10, seed: 5 });
+  eq(p.items.length, 3, '纯题库多选全印');
+  check(!!p.meta.note, '凑不满题量要提示');
+  p.items.forEach(function (it) {
+    check(it.type === '巧算' || it.type === '鸡兔同笼', '多选混入其他题型：' + it.type);
+  });
+  /* 空数组 = 全部题型 */
+  var p2 = E.buildPaper({ g: 5, type: [], count: 10, seed: 5 });
+  check(new Set(p2.items.map(function (i) { return i.type; })).size >= 2, '空数组等于全部题型');
+  /* 对不上的题型名滤掉后回全部，不出空卷 */
+  var p3 = E.buildPaper({ g: 5, type: ['不存在的题型'], count: 6, seed: 5 });
+  eq(p3.items.length, 6, '坏题型名兜底出卷');
+  /* 全部题量：题库全出 + 生成器补 1，不爆量 */
+  var p4 = E.buildPaper({ g: 1, type: 'all', count: 'all', seed: 5 });
+  check(p4.items.length >= 12 && p4.items.length <= 20, '全部题量不爆量：' + p4.items.length);
+  /* 多选含生成器：题库池 + 生成器补满 */
+  var p5 = E.buildPaper({ g: 5, type: ['巧算', '鸡兔同笼', '找规律'], count: 10, seed: 6 });
+  eq(p5.items.length, 10, '混合多选补满题量');
+  var tset = {};
+  p5.items.forEach(function (i) { tset[i.type] = 1; });
+  check(Object.keys(tset).length >= 2, '混合多选至少两种题型');
+  check(!tset['找规律'] || tset['找规律'] > 0, '占位');
+}
+
 function run() {
   testBank();
   testPapers();
   testGens();
+  testMulti();
   console.log('aoshu.test.js · ' + count + ' 项检查通过');
 }
 

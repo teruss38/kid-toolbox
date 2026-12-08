@@ -190,48 +190,66 @@
     return false;
   }
 
-  /* opts: { g, type('all'|题型名), count(数字|'all'), seed } */
+  /* opts: { g, type: 'all' | 题型名 | 题型名数组（空数组 = 全部），count, seed }
+     多选语义：选中非空时只从选中的题型里出卷；全不选 = 全部题型。 */
   function buildPaper(opts) {
     opts = opts || {};
     var g = opts.g;
     if (GRADES.indexOf(g) < 0) g = 1;
-    var type = opts.type || 'all';
     var count = opts.count == null ? 10 : opts.count;
     var rnd = makeRnd(opts.seed || 1);
     var curatedAll = bank().filter(function (b) { return b.g === g; });
-    var genType = GEN_META[type];
-    /* 题型名对不上（既不在题库也不在生成器）时兜底回全部，别出空卷 */
-    if (type !== 'all' && !genType) {
-      var hit = false;
-      curatedAll.forEach(function (b) { if (b.type === type) hit = true; });
-      if (!hit) type = 'all';
+    /* 选择归一成数组，滤掉对不上的名字；滤空了回全部，别出空卷 */
+    var raw = opts.type;
+    var types = [];
+    if (Array.isArray(raw)) {
+      raw.forEach(function (t) { if (t && types.indexOf(t) < 0) types.push(t); });
+    } else if (raw && raw !== 'all') {
+      types = [raw];
     }
-    var curated = type === 'all' ? curatedAll : curatedAll.filter(function (b) {
-      return b.type === type;
+    types = types.filter(function (t) {
+      if (GEN_META[t]) return true;
+      var hit = false;
+      curatedAll.forEach(function (b) { if (b.type === t) hit = true; });
+      return hit;
+    });
+    var allMode = types.length === 0;
+    var curated = allMode ? curatedAll : curatedAll.filter(function (b) {
+      return types.indexOf(b.type) >= 0;
     });
     var items = shuffle(rnd, curated.slice()).map(norm);
     var note = '';
-    if (genType && g >= genType.min && g <= genType.max) {
-      /* 指定了生成器题型：全用生成器出，题量随 count */
-      items = [];
+    var gens = allMode ? genTypesFor(g) : types.filter(function (t) {
+      return GEN_META[t] && g >= GEN_META[t].min && g <= GEN_META[t].max;
+    });
+    var genOnly = !allMode && gens.length === types.length;
+    if (genOnly) {
+      /* 选中的全是生成器题型：整卷生成，换 seed 即新题 */
       var n = count === 'all' ? 12 : count;
-      for (var i = 0; i < n; i++) items.push(genInstance(type, rnd, g));
-    } else if (type === 'all') {
-      var want = count === 'all' ? Infinity : count;
-      var gens = genTypesFor(g), gi = 0, guard = 0;
-      while (items.length < want && guard++ < 300) {
-        var q = genInstance(gens[gi % gens.length], rnd, g);
-        gi++;
+      items = [];
+      for (var i = 0; i < n; i++) items.push(genInstance(types[i % types.length], rnd, g));
+    } else if (count === 'all') {
+      /* 全部题量：题库全出 + 每个生成器题型补 1 道（不无限填） */
+      gens.forEach(function (gt) {
+        var q = genInstance(gt, rnd, g);
         if (!hasQ(items, q.q)) items.push(q);
-      }
+      });
       items = shuffle(rnd, items);
-      if (want !== Infinity) items = items.slice(0, want);
-    } else if (typeof count === 'number' && count < items.length) {
-      items = items.slice(0, count);
-    } else if (count !== 'all' && typeof count === 'number') {
-      note = '这个题型库里只有 ' + items.length + ' 题，已全部印上。';
+    } else {
+      /* 题库池 + 生成器轮转补到题量；补不满就全印并提示 */
+      var gi = 0, guard = 0;
+      while (items.length < count && guard++ < 300 && gens.length) {
+        var q2 = genInstance(gens[gi % gens.length], rnd, g);
+        gi++;
+        if (!hasQ(items, q2.q)) items.push(q2);
+      }
+      items = shuffle(rnd, items).slice(0, count);
+      if (items.length < count) note = '这组题型只能抽出 ' + items.length + ' 题，已全部印上。';
     }
-    return { items: items, meta: { g: g, type: type, count: items.length, note: note } };
+    return {
+      items: items,
+      meta: { g: g, type: allMode ? 'all' : types.join(','), count: items.length, note: note }
+    };
   }
 
   /* ---------- 浏览器部分 ---------- */
@@ -313,24 +331,51 @@
     if (history.replaceState) history.replaceState(null, '', location.pathname + q);
   }
 
+  /* 题型 chips：多选。cfg.t = 'all' 或逗号连接的题型名 */
+  function cfgTypes() {
+    return cfg.t === 'all' ? [] : cfg.t.split(',').filter(Boolean);
+  }
+  function syncChips() {
+    var sel = cfgTypes();
+    var bs = document.querySelectorAll('#asTypes .achip');
+    for (var i = 0; i < bs.length; i++) {
+      var v = bs[i].getAttribute('data-t');
+      var on = v === 'all' ? sel.length === 0 : sel.indexOf(v) >= 0;
+      bs[i].className = 'achip' + (on ? ' on' : '');
+    }
+  }
+  function toggleType(val) {
+    if (val === 'all') {
+      cfg.t = 'all';
+    } else {
+      var sel = cfgTypes();
+      var ix = sel.indexOf(val);
+      if (ix >= 0) sel.splice(ix, 1); else sel.push(val);
+      cfg.t = sel.length ? sel.join(',') : 'all';
+    }
+    syncChips();
+    render();
+    writeURL();
+  }
   function fillTypes() {
-    var sel = $('#asType');
-    var keep = cfg.t;
-    while (sel.firstChild) sel.removeChild(sel.firstChild);
-    /* option 不设 value 时 value 会等于文字，「全部题型」必须显式给 'all'，
-       否则选它之后 cfg.t='全部题型' 在组卷里匹配不到题 → 空卷 */
-    var oAll = el('option', '', '全部题型');
-    oAll.value = 'all';
-    sel.appendChild(oAll);
-    var types = curatedTypes(cfg.g);
-    genTypesFor(cfg.g).forEach(function (t) { if (types.indexOf(t) < 0) types.push(t); });
-    types.forEach(function (t) {
-      var o = el('option', '', t);
-      o.value = t;
-      sel.appendChild(o);
-    });
-    sel.value = types.indexOf(keep) >= 0 || keep === 'all' ? keep : 'all';
-    cfg.t = sel.value;
+    var box = $('#asTypes');
+    while (box.firstChild) box.removeChild(box.firstChild);
+    /* 换年级后把选中项裁到新年级还存在的题型，裁空了回全部 */
+    var avail = curatedTypes(cfg.g);
+    genTypesFor(cfg.g).forEach(function (t) { if (avail.indexOf(t) < 0) avail.push(t); });
+    if (cfg.t !== 'all') {
+      var sel = cfgTypes().filter(function (t) { return avail.indexOf(t) >= 0; });
+      cfg.t = sel.length ? sel.join(',') : 'all';
+    }
+    var mk = function (val, label) {
+      var b = el('button', 'achip', label);
+      b.setAttribute('data-t', val);
+      b.addEventListener('click', function () { toggleType(val); });
+      box.appendChild(b);
+    };
+    mk('all', '全部题型');
+    avail.forEach(function (t) { mk(t, t); });
+    syncChips();
   }
 
   function itemRow(it, i) {
@@ -365,14 +410,17 @@
   function render() {
     var wrap = $('#sheets');
     while (wrap.firstChild) wrap.removeChild(wrap.firstChild);
-    var paper = buildPaper({ g: cfg.g, type: cfg.t, count: cfg.n, seed: cfg.s });
+    var paper = buildPaper({
+      g: cfg.g, type: cfg.t === 'all' ? 'all' : cfg.t.split(','),
+      count: cfg.n, seed: cfg.s
+    });
     var meta = paper.meta;
 
     var page = el('section', 'page');
     var head = el('div', 'p-head');
     head.appendChild(el('h1', '', '奥数思维练习'));
     head.appendChild(el('div', 'p-meta',
-      meta.g + ' 年级 · ' + (meta.type === 'all' ? '全部题型' : meta.type) +
+      meta.g + ' 年级 · ' + (meta.type === 'all' ? '全部题型' : meta.type.split(',').join('、')) +
       ' · 共 ' + meta.count + ' 题'));
     var nameLine = el('div', 'p-name');
     nameLine.appendChild(el('span', '', '姓名：'));
@@ -431,9 +479,6 @@
         bs[i].className = bs[i].getAttribute('data-g') === String(cfg.g) ? 'on' : '';
       }
     }
-    $('#asType').addEventListener('change', function () {
-      cfg.t = this.value; render(); writeURL();
-    });
     $('#asCount').addEventListener('change', function () {
       cfg.n = this.value === 'all' ? 'all' : parseInt(this.value, 10);
       render(); writeURL();

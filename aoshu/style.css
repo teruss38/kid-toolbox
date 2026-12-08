@@ -35,6 +35,14 @@
             border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
 .seg button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
 
+/* 题型多选 chips */
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 2px}
+.achip{font:inherit;font-size:13px;min-height:34px;padding:0 13px;border-radius:999px;
+       border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer;
+       transition:background .15s,border-color .15s}
+.achip:hover{border-color:var(--muted)}
+.achip.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+
 .sheets{max-width:1040px;margin:0 auto;padding:0 16px 40px}
 
 /* ---------------- A4 纸 ---------------- */

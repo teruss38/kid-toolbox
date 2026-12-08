@@ -35,9 +35,12 @@
   <h2>年级</h2>
   <div class="seg" id="asGrade" role="group" aria-label="年级"></div>
 
-  <h2>题型与题量</h2>
+  <h2>题型（可多选）</h2>
+  <div class="chips" id="asTypes" role="group" aria-label="题型"></div>
+  <p class="hint">点选题型可多选，再点一下取消；一个都不选＝「全部题型」。选生成器题型（找规律 / 排队问题 / 等量代换 / 付钱枚举）时每次换一套都是新题。</p>
+
+  <h2>题量</h2>
   <div class="rowline">
-    <label>题型 <select id="asType"></select></label>
     <label>题量 <select id="asCount">
       <option value="6">6 题</option>
       <option value="10" selected>10 题</option>
@@ -45,7 +48,6 @@
       <option value="all">全部</option>
     </select></label>
   </div>
-  <p class="hint">题型选「全部」时会从题库和生成器里混着抽；选生成器题型（找规律 / 排队问题 / 等量代换 / 付钱枚举）则每次换一套都是新题。</p>
 
   <h2>答案与思路</h2>
   <div class="rowline">
