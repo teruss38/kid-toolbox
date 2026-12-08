@@ -5,173 +5,71 @@
 <script src="../assets/theme.js"></script>
 <link rel="stylesheet" href="../assets/theme.css">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>放学后作息表 · 按年级和兴趣班排建议，可手改可打印</title>
-<meta name="description" content="免费的儿童放学后作息安排表：填年级、放学时间和课后兴趣班，自动排出作业、户外、晚饭、阅读的建议作息；格子能手改，打印贴墙。">
+<title>课程表 / 作息 · 在校课程表 + 放学后作息</title>
+<meta name="description" content="课程表和作息表合并版：在校课程表手填打印贴墙；放学后作息按年级、放学时间和兴趣班自动排建议，格子能手改，A4 打印。">
 <link rel="canonical" href="https://teruss38.github.io/kid-toolbox/zuoxi/">
 <meta name="theme-color" content="#2f6df6">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="小朋友工具箱">
-<meta property="og:title" content="放学后作息表 · 按年级和兴趣班排建议">
-<meta property="og:description" content="填年级、放学时间和兴趣班安排，自动排建议作息；格子能手改，打印贴墙。">
+<meta property="og:title" content="课程表 / 作息 · 在校课程表 + 放学后作息">
+<meta property="og:description" content="在校课程表手填 + 放学后作息自动排，一个入口切换，A4 打印。">
 <meta property="og:url" content="https://teruss38.github.io/kid-toolbox/zuoxi/">
-<meta property="og:image" content="https://teruss38.github.io/kid-toolbox/docs/og.png">
-<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../assets/style.css">
-<link rel="stylesheet" href="style.css">
-<style id="paperPageStyle"></style>
-<!-- 横版打印靠改这条 @page（@page 无法用 class 选择），放在主样式之后 -->
-<style id="pagesize">@page{size:A4 portrait;margin:12mm}</style>
+<style>
+  body{display:flex;flex-direction:column;height:100vh;margin:0}
+  .bar{flex:0 0 auto}
+  .tabs{display:flex;gap:6px;margin-left:auto}
+  .tabs button{font:inherit;font-size:13.5px;min-height:38px;padding:0 14px;border-radius:9px;
+               border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+  .tabs button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .hint-bar{flex:0 0 auto;font-size:12px;color:var(--muted);text-align:center;padding:5px 12px;
+            background:var(--card);border-bottom:1px solid var(--line);margin:0}
+  #modeFrame{flex:1 1 auto;width:100%;border:0;background:var(--bg)}
+  @media (max-width:640px){.tabs button{padding:0 9px;font-size:12.5px}}
+</style>
 </head>
-<body class="paper-a4">
+<body>
 
-<div class="bar no-print">
+<div class="bar">
   <a class="btn" href="../index.html">← 看板</a>
-  <h1>放学后作息表</h1>
-  <span class="sub">填放学和兴趣班 → 出建议作息 → 手改 → 打印</span>
-  <span class="spacer"></span>
-  <span id="status"></span>
-  <label class="fld">纸张方向
-    <select id="paperDir" aria-label="纸张方向">
-      <option value="port" selected>纵向（默认）</option>
-      <option value="land">横向宽版</option>
-    </select>
-  </label>
-  <button class="btn" id="clearOv" type="button">清掉我的修改</button>
-  <button class="btn primary" id="print" type="button">打印 / 存 PDF</button>
+  <h1>课程表 / 作息</h1>
+  <span class="sub">在校课程表 · 放学后作息</span>
+  <div class="tabs" role="tablist" aria-label="表类型">
+    <button type="button" data-tab="kb">课程表</button>
+    <button type="button" data-tab="zx">放学后作息</button>
+  </div>
 </div>
+<p class="hint-bar">打印 / 存 PDF 在模式页右上角；切换标签不丢填的内容（各模式数据存本机）。</p>
+<iframe id="modeFrame" title="课程表 / 作息模式页"></iframe>
 
-<div class="layout">
-  <aside class="panel no-print" aria-label="作息设置">
-    <div class="grp">
-      <h2>孩子与放学</h2>
-      <div class="fieldrow">
-        <label for="grade">年级</label>
-        <select id="grade" aria-label="选择年级">
-          <option value="1">一年级</option>
-          <option value="2">二年级</option>
-          <option value="3">三年级</option>
-          <option value="4">四年级</option>
-          <option value="5">五年级</option>
-          <option value="6">六年级</option>
-        </select>
-      </div>
-      <div class="fieldrow">
-        <label for="dismiss">放学时间</label>
-        <input id="dismiss" type="time" value="16:30" aria-label="放学时间">
-      </div>
-      <div class="fieldrow">
-        <label for="travel">回家路上</label>
-        <select id="travel" aria-label="回家路上分钟数">
-          <option value="15">15 分钟</option>
-          <option value="30" selected>30 分钟</option>
-          <option value="45">45 分钟</option>
-          <option value="60">60 分钟</option>
-        </select>
-      </div>
-      <div class="fieldrow">
-        <label for="bed">就寝时间</label>
-        <input id="bed" type="time" value="21:00" aria-label="就寝时间">
-      </div>
-      <p class="hint" id="bedHint">一、二年级建议 21:00 前睡（睡足 10 小时）。</p>
-    </div>
-
-    <div class="grp">
-      <h2>中午放学</h2>
-      <label class="checkline"><input type="checkbox" id="noonOn"> 中午放学回家吃饭（有些学校中午就放假）</label>
-      <div class="fieldrow">
-        <label for="noonDismiss">中午放学</label>
-        <input id="noonDismiss" type="time" value="11:30" disabled aria-label="中午放学时间">
-      </div>
-      <div class="fieldrow">
-        <label for="napMin">午休</label>
-        <select id="napMin" disabled aria-label="午休分钟数">
-          <option value="0" selected>不午休（自由活动）</option>
-          <option value="30">30 分钟</option>
-          <option value="45">45 分钟</option>
-          <option value="60">60 分钟</option>
-        </select>
-      </div>
-      <div class="fieldrow">
-        <label for="schoolBack">回校时间</label>
-        <input id="schoolBack" type="time" value="13:30" disabled aria-label="回校时间">
-      </div>
-      <p class="hint">勾上后表从中午开始排：回家吃午饭、午休或不午休自由活动、回校上课；下午放学照旧排到晚上。</p>
-    </div>
-
-    <div class="grp">
-      <h2>课后兴趣班</h2>
-      <p class="hint">一行一个班：名字、星期几上、几点到几点。没勾星期的班不会排进去。</p>
-      <p class="hint">机构布置的周作业（英孚 app 练习、阅读打卡之类）：班下面「＋ 机构作业」加一条——任务、星期几、几分钟，排表会把它塞进那几天的空档（淡紫格）；塞不下的顶栏会报出来。</p>
-      <div id="clsRows"></div>
-      <div class="rowbtn">
-        <button class="btn" id="clsAdd" type="button">加一个班</button>
-      </div>
-    </div>
-
-    <div class="grp" id="schoolGrp">
-      <h2>学校作业（分学科）</h2>
-      <p class="hint">学校按学科布置作业（语文 / 数学 / 英语…）就一行一个：学科 + 几分钟，排表会按顺序排进每天的作业空档。留空就排一整块「学校作业」，时长按上面选。</p>
-      <div id="schoolRows"></div>
-      <div class="rowbtn">
-        <button class="btn" id="schoolAdd" type="button">加一个学科</button>
-      </div>
-    </div>
-
-    <div class="grp">
-      <h2>作业与活动</h2>
-      <label class="checkline"><input type="checkbox" id="hwAuto" checked> 作业时长按年级自动（一/二 30 · 三/四 40 · 五/六 50）</label>
-      <div class="fieldrow">
-        <label for="hwMin">作业分钟数</label>
-        <input id="hwMin" type="number" min="5" max="120" step="5" value="30" disabled aria-label="作业分钟数">
-      </div>
-      <p class="hint" id="hwHint"></p>
-      <div class="fieldrow">
-        <label for="outdoor">户外活动（分钟）</label>
-        <input id="outdoor" type="number" min="5" max="120" step="5" value="40" aria-label="户外活动分钟数">
-      </div>
-      <div class="fieldrow">
-        <label for="dinner">晚饭时间</label>
-        <input id="dinner" type="time" value="18:30" aria-label="晚饭时间">
-      </div>
-    </div>
-
-    <div class="grp">
-      <h2>周末</h2>
-      <label class="checkline"><input type="checkbox" id="wkOn" checked> 排上周六、周日</label>
-      <div class="fieldrow" id="wkStartRow">
-        <label for="wkStart">周末早上开始</label>
-        <input id="wkStart" type="time" value="09:00" aria-label="周末早上开始">
-      </div>
-      <p class="hint">周末不放学：早上先写作业，中午午饭，下午留给兴趣班和玩。</p>
-    </div>
-
-    <div class="grp">
-      <h2>手改与打印</h2>
-      <p class="hint">表里每个格子都能直接点进去改字（改完点别处就存住，只存在你这台浏览器里）。改乱了按右上角「清掉我的修改」回到建议版。</p>
-      <div class="fieldrow">
-        <label for="slotMin">行宽</label>
-        <select id="slotMin" aria-label="每行几分钟">
-          <option value="15">15 分钟一行</option>
-          <option value="30" selected>30 分钟一行</option>
-          <option value="60">60 分钟一行</option>
-        </select>
-      </div>
-      <p class="hint">纸张方向在顶栏选：纵向 = 工作日、周末各一张 A4；横向宽版 = 屏幕和打印都变成周一到周日一张横版（A4 横向，一页放下）。行宽可以选 15/30/60 分钟一行。手机上表格保持可读大小、左右滑动看。若打印对话框里方向不对，把「纸张大小/方向」改回默认或横向。</p>
-    </div>
-  </aside>
-
-  <main class="stage">
-    <section id="sheets" class="sheets" aria-label="作息表预览"></section>
-    <noscript><p class="hint">这个工具要靠浏览器排表，请先打开 JavaScript，再刷新页面。</p></noscript>
-  </main>
-</div>
-
-<footer class="site-foot no-print">
-  <p>放学后作息表 · 建议只供参考，孩子状态比表格重要；所有数据只存在你的浏览器里。</p>
-</footer>
-
-<script src="app.js"></script>
-<script src="../assets/pwa.js"></script>
+<script>
+  var MODES = { kb: '../kebiao/index.html', zx: 'zuoxi.html' };
+  var frame = document.getElementById('modeFrame');
+  var btns = [].slice.call(document.querySelectorAll('.tabs button'));
+  function first() { return Object.keys(MODES)[0]; }
+  function setTab(id, push) {
+    if (!MODES[id]) id = first();
+    frame.src = MODES[id];
+    btns.forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === id); });
+    if (push !== false) location.hash = '#' + id;
+  }
+  btns.forEach(function (b) {
+    b.addEventListener('click', function () { setTab(b.getAttribute('data-tab')); });
+  });
+  window.addEventListener('hashchange', function () { setTab(location.hash.slice(1), false); });
+  frame.addEventListener('load', function () {
+    try {
+      var doc = frame.contentDocument;
+      if (doc && !doc.getElementById('shellHideBar')) {
+        var st = doc.createElement('style');
+        st.id = 'shellHideBar';
+        st.textContent = '.bar,.hint-bar{display:none !important}';
+        doc.head.appendChild(st);
+      }
+    } catch (e) { /* 跨源场景藏不了，凑合用 */ }
+  });
+  setTab((location.hash || '').slice(1) || first(), false);
+</script>
 </body>
 </html>

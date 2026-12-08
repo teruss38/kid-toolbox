@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/theme.css">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>数学练习纸 · 一年级口算 / 分解 / 看图列式（可打印，带拼音）</title>
+<meta name="description" content="免费数学练习纸生成器：照学校练习卷的样子一页 A4 出齐口算、数的分解、看图列式、比大小、连加连减、按规律填数和思维题，所有中文带拼音，可打印、可附答案页，10 以内 / 20 以内可选，链接能固定同一套题。">
+<link rel="canonical" href="https://teruss38.github.io/kid-toolbox/mathpaper/">
+<meta name="theme-color" content="#2f6df6">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="小朋友工具箱">
+<meta property="og:title" content="数学练习纸 · 一年级口算 / 分解 / 看图列式">
+<meta property="og:description" content="照学校练习卷的样子一页 A4 出齐口算、数的分解、看图列式、比大小和思维题，所有中文带拼音，可打印、可附答案页。">
+<meta property="og:url" content="https://teruss38.github.io/kid-toolbox/mathpaper/">
+<meta property="og:image" content="https://teruss38.github.io/kid-toolbox/docs/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="bar no-print">
+  <a class="btn" href="../index.html">← 看板</a>
+  <h1>数学练习纸</h1>
+  <span class="sub">知识巩固 + 思维空间 · A4 可多页 · 带拼音</span>
+  <span class="spacer"></span>
+  <button class="btn" id="copyLink" type="button">复制链接</button>
+  <button class="btn" id="regen" type="button">换一批</button>
+  <button class="btn primary" id="print" type="button">打印 / 存 PDF</button>
+  <p class="regen-hint" id="regenHint" role="note"></p>
+</div>
+
+<div class="layout">
+  <aside class="panel no-print" aria-label="出题设置">
+    <div class="grp">
+      <h2 id="hRange">范围</h2>
+      <div class="radios" role="radiogroup" aria-labelledby="hRange">
+        <label><input type="radio" name="range" value="10" checked> 10 以内</label>
+        <label><input type="radio" name="range" value="20"> 20 以内</label>
+      </div>
+    </div>
+
+    <div class="grp">
+      <h2 id="hTypes">题型（默认全选）</h2>
+      <div class="checks" role="group" aria-labelledby="hTypes">
+        <label><input type="checkbox" data-type="ks" checked> 口算（细心算一算）</label>
+        <label><input type="checkbox" data-type="fc" checked> 数的分解（照样子填一填）</label>
+        <label><input type="checkbox" data-type="tu" checked> 看图列式（□○□=□）</label>
+        <label><input type="checkbox" data-type="bj" checked> 比大小（○ 填 &gt; ＜ =）</label>
+        <label><input type="checkbox" data-type="lh"> 连加连减 / 加减混合</label>
+        <label><input type="checkbox" data-type="gl"> 按规律填数</label>
+        <label><input type="checkbox" data-type="ll"> 填出相邻的数</label>
+        <label><input type="checkbox" data-type="sw" checked> 思维题（想一想填一填）</label>
+      </div>
+      <p class="hint">减法不出负数，加法不越界；去掉某种题型后，后面的题号自动往前排。连加连减、按规律填数、相邻的数是期末常考题，默认不勾；勾上各加一个大题，一页排不下会自动收紧并提示。</p>
+    </div>
+
+    <div class="grp">
+      <h2><label for="ksCount">口算题量</label></h2>
+      <div class="fieldrow">
+        <input id="ksCount" type="number" min="5" max="60" step="5" value="10" inputmode="numeric">
+        <span class="unit">题（5 列排版）</span>
+      </div>
+      <p class="hint">题多时行距会自动收紧；一页排不下会提示。</p>
+    </div>
+
+    <div class="grp">
+      <h2><label for="pageCount">页数</label></h2>
+      <div class="fieldrow">
+        <select id="pageCount">
+          <option value="1">1 页</option>
+          <option value="2">2 页</option>
+          <option value="3">3 页</option>
+          <option value="4">4 页</option>
+        </select>
+        <span class="unit">页（每页一套完整题，内容不同）</span>
+      </div>
+      <p class="hint">每页都带页码角标（第 X 页 / 共 N 页），打印后好排序。</p>
+    </div>
+
+    <div class="grp">
+      <h2>选项</h2>
+      <div class="checks">
+        <label><input type="checkbox" id="optAnswers" checked> 附答案页（另起一页，家长看）</label>
+        <label><input type="checkbox" id="optPinyin" checked> 中文题目带拼音</label>
+        <label><input type="checkbox" id="optDaily" checked> 每天自动换一批（同一天内题目不变）</label>
+        <label><input type="checkbox" id="optColor" checked> 彩色（图标上色 + 少量点缀，打印保留颜色）</label>
+      </div>
+      <p class="hint">设置会存在本机，下次打开还是这样。开着「每天自动换一批」时，「换一批」仍可手动临时换，当天有效、明天自动再换。关掉「彩色」恢复纯黑白，更省墨。</p>
+    </div>
+
+    <div class="grp">
+      <h2>我的素材</h2>
+      <div class="checks">
+        <label><input type="checkbox" id="optUseAssets"> 用我的素材出题（看图列式用上传的图）</label>
+      </div>
+      <p class="hint" id="assetUseHint" hidden>先添加素材，才能用素材出题。</p>
+      <div class="assetrow">
+        <button class="btn" id="assetAdd" type="button">添加图片</button>
+        <input id="assetFile" type="file" accept="image/*" multiple hidden>
+      </div>
+      <div id="assetList" class="assetlist" aria-label="已上传的素材"></div>
+      <p class="hint" id="assetMsg" role="status"></p>
+      <p class="hint">图片只存在这台电脑上（浏览器本地存储），不会上传。每张会自动压成小图（最长边 160 像素）；素材总量约 3MB 封顶，放太多会提示先删一些。Minecraft、乐高的照片就很合适。</p>
+    </div>
+
+    <div class="grp">
+      <h2>打印</h2>
+      <p class="hint">点右上角「打印 / 存 PDF」，A4 纵向、缩放 100%。练习纸是白底；开着「彩色」时图标和区块点缀带颜色，打印也保留；关掉更省墨。不跟深色模式走。</p>
+      <p class="hint">双面打印或每张 2 页更省纸；答案页可单独不打印给小孩。</p>
+    </div>
+  </aside>
+
+  <main class="stage">
+    <div class="stage-top no-print">
+      <span id="paperNote">预览即打印效果 · A4 纵向</span>
+      <span id="fitNote" aria-live="polite"></span>
+    </div>
+    <div id="pages" class="sheets"></div>
+    <noscript><p class="hint">这个工具要靠浏览器算题，请先打开 JavaScript，再刷新页面。</p></noscript>
+  </main>
+</div>
+
+<footer class="site-foot no-print">
+  <p>数学练习纸 · 本站不收集任何数据，题目全在你的浏览器里生成，不联网也能用。</p>
+</footer>
+
+<script src="../data/pinyin.js"></script>
+<script src="../exam/figures.js"></script>
+<script src="app.js"></script>
+<script src="../assets/pwa.js"></script>
+</body>
+</html>

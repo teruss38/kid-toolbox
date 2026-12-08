@@ -16,13 +16,13 @@
 
 | 工具 | 在线使用 | 做什么 |
 |---|---|---|
-| ✍️ 田字格字帖打印 | [/tianzige/](https://teruss38.github.io/kid-toolbox/tianzige/) | 粘贴生字，生成带笔顺、描红的 A4 练习页；常用 2000 字 + 课本字笔顺内置、离线可用；课本 16 字成品 PDF 站内直接下载 |
+| ✍️ 写字练习打印 | [/tianzige/](https://teruss38.github.io/kid-toolbox/tianzige/) | 田字格 / 米字格字帖（笔顺、描红、占格提示；常用 2000 字 + 课本字内置、离线可用）和控笔练习纸（直线 / 曲线 / 折线 / 描点连线）一个入口切换，A4 打印 |
 | 📝 英文抄写默写打印 | [/sheet/](https://teruss38.github.io/kid-toolbox/sheet/) | 可按教材单元选词，生成正面抄写、反面默写的双面 A4 纸 |
 | 🔤 英语单词卡 | [/words/](https://teruss38.github.io/kid-toolbox/words/) | 粘贴词表，生成单词卡 / 默写纸 / 听写表 |
 | 🎮 背单词闯关 | [/words/learn/](https://teruss38.github.io/kid-toolbox/words/learn/) | 听词选意 → 拼单词 → 排音节 → 看意写 |
 | ⏱️ 舒尔特方格 | [/schulte/](https://teruss38.github.io/kid-toolbox/schulte/) | 按顺序点数字计时，练视觉专注力，可打印 |
 | ➕ 口算练习 | [/kousuan/](https://teruss38.github.io/kid-toolbox/kousuan/) | 10/20/100 以内加减、连加连减、连乘连除、表内乘除，出题打印 |
-| 🧮 数学练习纸 | [/mathpaper/](https://teruss38.github.io/kid-toolbox/mathpaper/) | 照学校练习卷一页出齐：口算 / 数的分解 / 看图列式 / 比大小 / 思维题，可加连加连减、按规律填数、相邻的数；带拼音、附答案页，链接能固定同一套题 |
+| 🧮 数学练习纸 | [/mathpaper/](https://teruss38.github.io/kid-toolbox/mathpaper/) | 照学校练习卷一页出齐：口算 / 数的分解 / 看图列式 / 比大小 / 思维题，可加连加连减、按规律填数、相邻的数；带拼音、附答案页，链接能固定同一套题；另一标签切乘法口诀 / 竖式纸 |
 | 🧠 奥数思维 | [/aoshu/](https://teruss38.github.io/kid-toolbox/aoshu/) | 不按教材出奥数思维题，一至六年级分层：鸡兔同笼、巧算、行程、工程、抽屉原理等经典题型；每题附解题思路，答案页逐题讲思路 |
 | 🔁 间隔复习卡 | [/review/](https://teruss38.github.io/kid-toolbox/review/) | 粘贴语文 / 英文词表，出艾宾浩斯 1/2/4/7/15 天五轮复习计划表 + 自测卡 + 家长引导页；屏幕上有「今天复习」清单和出声读的听写模式；描红错字 / 背单词生词一键同步、错的回送错题本；复习连续天数和打卡表 / 舒尔特联动 |
 | 🔟 凑十法演示 | [/make10/](https://teruss38.github.io/kid-toolbox/make10/) | 圆点搬家，三步看懂 20 以内进位加法，带 5 题小练习 |
@@ -30,15 +30,13 @@
 | 📅 专注力打卡表 | [/daka/](https://teruss38.github.io/kid-toolbox/daka/) | 4 周习惯打卡，打印贴冰箱 |
 | 🃏 识字卡 / 听写卡 | [/shizi/](https://teruss38.github.io/kid-toolbox/shizi/) | 粘贴生字，生成识字卡和听写卡 |
 | 👆 笔顺描红（互动） | [/bishun/](https://teruss38.github.io/kid-toolbox/bishun/) | 在屏幕上跟着笔顺描红，可打印笔顺纸 |
-| 🗓️ 课程表 / 作息表 | [/kebiao/](https://teruss38.github.io/kid-toolbox/kebiao/) | 填课程表和作息表，打印贴墙 |
+| 🗓️ 课程表 / 作息 | [/zuoxi/](https://teruss38.github.io/kid-toolbox/zuoxi/) | 在校课程表手填打印 + 放学后作息按年级 / 放学时间 / 兴趣班自动排建议，一个入口切换，打印贴墙 |
 | 💾 我的数据 | [/mydata/](https://teruss38.github.io/kid-toolbox/mydata/) | 导出 / 导入 / 清空本机数据 |
 | 📕 错题本 | [/cuoti/](https://teruss38.github.io/kid-toolbox/cuoti/) | 口算错题 / 错字 / 生词汇总成专项练习；弱项扫描按技能点给补法 |
-| 🔊 家长听写模式 | [/dictation/](https://teruss38.github.io/kid-toolbox/dictation/) | 电脑报词，孩子在本子上写 |
+| 🔊 听写 | [/readwrite/](https://teruss38.github.io/kid-toolbox/readwrite/) | 家长听写（电脑报词、间隔重复可调）和读读写写（看词遮词默写、点词朗读）一个入口切换；错词进错题本 |
 | 🔡 拼音卡 / 拼读 / 字母书写 / 音节填空 / 词语注音 / 拼音描红 / 每日拼读 | [/pinyin/](https://teruss38.github.io/kid-toolbox/pinyin/) | 声母韵母卡 + 拼读 + 四声练习 |
 | 🔠 自然拼读 | [/phonics/](https://teruss38.github.io/kid-toolbox/phonics/) | 26 个字母音 + 22 个词族 + 10 题拼读练习 |
 | 📄 空白练习纸 | [/blank/](https://teruss38.github.io/kid-toolbox/blank/) | 四线三格 / 作文方格 / 田字格 / 竖式 |
-| ✏️ 控笔练习 | [/kongbi/](https://teruss38.github.io/kid-toolbox/kongbi/) | 直线 / 曲线 / 折线 / 组合图形 / 描点连线，练写长写直写匀 |
-| ✖️ 乘法口诀 / 竖式纸 | [/koujue/](https://teruss38.github.io/kid-toolbox/koujue/) | 口诀表 + 竖式加减题 |
 | 📚 一周练习包 | [/week/](https://teruss38.github.io/kid-toolbox/week/) | 一份词表生成周一到周五 5 页 |
 | 🧪 测试卷（语数英） | [/exam/](https://teruss38.github.io/kid-toolbox/exam/) | 按教材单元出单元 / 期中 / 期末卷 |
 | 🗃️ 我的题库 | [/bank/](https://teruss38.github.io/kid-toolbox/bank/) | 导入 / 导出自己整理的题库 |

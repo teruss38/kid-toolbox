@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/theme.css">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>田字格字帖打印 · 笔顺 / 描红 / 拼音（A4 可打印）</title>
+<meta name="description" content="粘贴课本生字，一键生成 A4 田字格或米字格练习页：笔顺条、描红、拼音、组词、成语、占格提示，格子大小和每页字数都能调，导出 PDF 直接打印。">
+<link rel="canonical" href="https://teruss38.github.io/kid-toolbox/tianzige/">
+<meta name="theme-color" content="#2f6df6">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="小朋友工具箱">
+<meta property="og:title" content="田字格字帖打印 · 笔顺 / 描红 / 拼音">
+<meta property="og:description" content="粘贴生字生成 A4 田字格练习页：笔顺、描红、拼音、组词，导出 PDF 直接打印。">
+<meta property="og:url" content="https://teruss38.github.io/kid-toolbox/tianzige/">
+<meta property="og:image" content="https://teruss38.github.io/kid-toolbox/docs/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  :root{ --fit:1; --cell:24mm; --gap:1.6mm; --pw:210mm; --ph:297mm; }
+  body{background:#eef0f4}
+  .bar{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);
+       display:flex;align-items:center;gap:12px;padding:10px 16px;flex-wrap:wrap}
+  .bar h1{font-size:16.5px;margin:0}
+  .bar .sub{color:var(--muted);font-size:12.5px}
+  .bar .spacer{flex:1}
+  .btn{font:inherit;font-size:14px;min-height:38px;padding:0 14px;border-radius:9px;border:1px solid var(--line);
+       background:#fff;cursor:pointer;transition:.15s}
+  .btn:hover{border-color:#cfd6de}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .btn.primary:hover{filter:brightness(1.06)}
+  .layout{display:flex;align-items:flex-start}
+  .panel{width:322px;flex:0 0 322px;background:#fff;border-right:1px solid var(--line);
+         padding:14px 16px 40px;position:sticky;top:59px;max-height:calc(100vh - 59px);overflow:auto}
+  .panel h2{font-size:12.5px;color:var(--muted);letter-spacing:1px;margin:0 0 8px}
+  .panel .grp{margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+  .panel .grp:last-child{border:0;padding-bottom:0}
+  textarea{width:100%;min-height:76px;border:1px solid var(--line);border-radius:9px;padding:10px;
+           font:inherit;font-size:15px;line-height:1.8;resize:vertical;outline:none}
+  textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .presets{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .preset{border:1px solid var(--line);background:#fff;border-radius:9px;padding:9px 6px;font:inherit;font-size:13.5px;
+          cursor:pointer;transition:.15s;text-align:center}
+  .preset:hover{border-color:#cfd6de}
+  .preset.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .preset.span2{grid-column:span 2}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+  .seg button{border:0;background:#fff;font:inherit;font-size:13.5px;padding:7px 14px;cursor:pointer;color:#39424c}
+  .seg button+button{border-left:1px solid var(--line)}
+  .seg button.on{background:var(--accent);color:#fff;font-weight:600}
+  .row2{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:7px 0}
+  /* 统一的「标签 | 控件 | 数值」三列网格，读起来整齐 */
+  .ctl{display:grid;grid-template-columns:62px 1fr 48px;align-items:center;gap:9px;margin:5px 0}
+  .ctl>label{font-size:13px;color:#39424c}
+  .ctl input[type=range]{width:100%;margin:0;accent-color:var(--accent)}
+  .ctl .val{font-size:12px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+  .ctlx{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#6b7580;margin:-1px 0 8px 71px}
+  .ctlx[hidden]{display:none}
+  .segrow{display:grid;grid-template-columns:62px 1fr;align-items:center;gap:9px;margin:5px 0}
+  .segrow>label,.segrow>span.lbl{font-size:13px;color:#39424c}
+  .row2 label{font-size:13.5px;color:#39424c}
+  .row2 input[type=range]{flex:1 1 auto;max-width:140px;accent-color:var(--accent)}
+  .row2 .val{font-size:12.5px;color:var(--muted);min-width:42px;text-align:right}
+  select{font:inherit;font-size:13.5px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff}
+  .checks{display:grid;grid-template-columns:1fr 1fr;gap:5px 10px}
+  .checks label{display:flex;align-items:center;gap:6px;font-size:13.5px;color:#39424c;cursor:pointer}
+  .hint{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.5}
+  #status{font-size:12.5px;color:var(--muted)}
+  .stage{flex:1 1 auto;min-width:0;padding:18px 12px 60px;display:flex;flex-direction:column;align-items:center}
+  .stage-top{width:100%;max-width:var(--pw);display:flex;justify-content:space-between;align-items:center;
+             color:var(--muted);font-size:12.5px;margin-bottom:10px;gap:10px;flex-wrap:wrap}
+  .sheet-wrap{width:calc(var(--pw) * var(--fit));margin:0 auto 16px;overflow:hidden}
+  .sheet{width:var(--pw);min-height:var(--ph);background:#fff;padding:11mm 12mm;
+         transform:scale(var(--fit));transform-origin:top left;
+         box-shadow:0 1px 3px rgba(16,24,40,.1),0 10px 30px -14px rgba(16,24,40,.25)}
+  .measure{position:absolute;left:-9999px;top:0;box-shadow:none;transform:none !important;width:var(--pw)}
+  .sheettitle h1{font-size:15pt;margin:0 0 2mm}
+  .sheettitle .sub{font-size:9pt;color:#666;margin-bottom:3mm}
+  .sheetfoot{font-size:8pt;color:#999;border-top:1px solid #eee;margin-top:4mm;padding-top:2mm;text-align:center}
+  .block{margin-bottom:2mm;break-inside:avoid}
+  .bhead{display:flex;align-items:center;gap:4mm;border-bottom:1px solid #eee;padding-bottom:1.5mm}
+  .bglyph{width:12mm;height:12mm;flex:0 0 auto}
+  .binfo{flex:1 1 auto;min-width:0}
+  .bchar{font-size:15pt;font-weight:700}
+  .bpy{font-family:'Andika','PingFang SC',sans-serif;font-size:var(--py,18pt);color:#c62828;margin-left:2mm;line-height:1.15}
+  .bmeta{font-size:9pt;color:#555}
+  .bmeta .order,.bmeta .words{color:#2b6cb0}
+  .bmeta .idioms{color:#b5561f}
+  .bmeta .warn{color:#c77700}
+  .strip{display:flex;gap:1.6mm;align-items:flex-start}
+  .sitem{text-align:center}
+  .sitem svg{width:var(--strip,12mm);height:var(--strip,12mm)}
+  .sitem .lb{font-size:7pt;color:#666;margin-top:.5mm}
+  .sitem .lb b{color:#d0342c}
+  .row{display:flex;gap:var(--gap);margin-top:1.5mm}
+  .row .cell{width:var(--cell);height:var(--cell);flex:0 0 auto;display:block}
+  .bfoot{font-size:9pt;color:#444;margin-top:1.2mm}
+  .bfoot .badge{font-size:7.5pt;color:#999;margin-left:1.5mm}
+  .empty{color:var(--muted);padding:40px 0}
+  @page{size:A4 portrait;margin:11mm 12mm}
+  @media print{
+    body{background:#fff}
+    .bar,.panel,.stage-top,.no-print{display:none !important}
+    .layout{display:block}
+    .stage{padding:0;display:block}
+    /* #preview 行内是 flex + align-items:center，打印时会把 .sheet 收窄成内容宽度，
+       标题和页脚跟着缩到中间。这里改回 block，让 A4 版面用满 186mm。 */
+    #preview{display:block !important}
+    .sheet-wrap{width:auto !important;margin:0 !important;overflow:visible !important}
+    .sheet{transform:none !important;box-shadow:none !important;padding:0 !important;
+           width:auto !important;min-height:0 !important;page-break-after:always}
+    .sheet:last-child{page-break-after:auto}
+    .measure{display:none}
+  }
+  @media (max-width:880px){
+    .layout{display:block}
+    .panel{width:auto;flex:none;position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line)}
+  }
+
+  /* 键盘焦点环（鼠标点击不显示） */
+  a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{
+    outline:3px solid var(--accent);outline-offset:2px
+  }
+
+  /* 教材来源（年级 / 学期 / 册 / 单元四级联动） */
+  .tbrow{display:flex;flex-direction:column;gap:8px;margin-bottom:8px}
+  .tbrow select{width:100%}
+  .tbrow.tb2{flex-direction:row}
+  .tbrow.tb2 select{flex:1 1 0;min-width:0;width:auto}
+  .rowbtn{display:flex;gap:8px;margin-top:7px}
+  .rowbtn .btn{flex:1;font-size:13px;min-height:34px;padding:0 8px}
+  #tbNote{min-height:1.5em}
+
+  /* 窄屏：顶栏按钮不换行错位，标题降一档 */
+  @media (max-width:520px){
+    .bar{gap:8px;padding:8px 10px}
+    .bar h1{font-size:15px}
+    .bar .sub{display:none}
+    .bar .btn{flex:0 0 auto;min-height:34px;padding:0 10px;font-size:13px;white-space:nowrap}
+    #status{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+  }
+
+  /* ---------- 深色模式：只改「外壳」，纸张 .sheet 保持白底黑字 ---------- */
+  
+    :root[data-theme="dark"]{
+      --bg:#0e1217; --card:#171d24; --fg:#e7ecf2; --muted:#9aa7b4; --line:#2b3440;
+      --accent:#8ab4ff; --accent-soft:#1c2a42; --red:#f2776f; --green:#54c98a; --amber:#e0a458;
+    }
+    :root[data-theme="dark"] body{background:var(--bg)}
+    :root[data-theme="dark"] .bar,:root[data-theme="dark"] .panel{background:var(--card)}
+    :root[data-theme="dark"] .btn{background:var(--card);color:var(--fg)}
+    :root[data-theme="dark"] .btn:hover{border-color:#3a4654}
+    :root[data-theme="dark"] .btn.primary{background:#2f6df6;border-color:#2f6df6;color:#fff}
+    :root[data-theme="dark"] .btn.primary:hover{filter:brightness(1.08)}
+    :root[data-theme="dark"] .preset{background:var(--card);color:var(--fg)}
+    :root[data-theme="dark"] .preset:hover{border-color:#3a4654}
+    :root[data-theme="dark"] .preset.on,:root[data-theme="dark"] .seg button.on{background:#2f6df6;border-color:#2f6df6;color:#fff}
+    :root[data-theme="dark"] .seg button{background:var(--card);color:var(--fg)}
+    :root[data-theme="dark"] .ctl>label,:root[data-theme="dark"] .segrow>label,:root[data-theme="dark"] .segrow>span.lbl,:root[data-theme="dark"] .row2 label,:root[data-theme="dark"] .checks label{color:var(--fg)}
+    :root[data-theme="dark"] .ctlx{color:var(--muted)}
+    :root[data-theme="dark"] textarea,:root[data-theme="dark"] select{background:var(--bg);color:var(--fg)}
+    :root[data-theme="dark"] textarea::placeholder{color:#8b98a6}
+    /* 纸张永远是白纸黑字（这是要打印的） */
+    :root[data-theme="dark"] .sheet{background:#fff;color:#1c2024}
+    :root[data-theme="dark"] .empty{color:var(--muted)}
+  
+
+  /* 打印兜底：深色模式下打印仍是白底黑字；不改动上面既有的 @media print 规则 */
+  @media print{
+    html,body{background:#fff !important;color:#000 !important}
+    :root{--bg:#fff;--card:#fff;--fg:#000;--muted:#444;--line:#ddd;--accent:#1a4fb4}
+    .sheet{background:#fff !important;color:#000 !important}
+  }
+</style>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="bar no-print">
+  <a class="btn" href="../index.html">← 看板</a>
+  <h1>写字练习生成器</h1>
+  <span class="sub">粘贴生字 → 调版式 → 导出 PDF</span>
+  <span class="spacer"></span>
+  <span id="status" role="status"></span>
+  <button class="btn" id="copy">复制分享链接</button>
+  <button class="btn primary" id="print">导出 PDF</button>
+</div>
+
+<div class="layout">
+  <aside class="panel no-print">
+    <div class="grp">
+      <h2>教材来源</h2>
+      <div class="tbrow tb2">
+        <select id="tbGrade" aria-label="选择年级"></select>
+        <select id="tbTerm" aria-label="选择学期"></select>
+      </div>
+      <div class="tbrow">
+        <select id="tbBook" aria-label="选择教材（册）"></select>
+        <select id="tbUnit" aria-label="选择单元"></select>
+      </div>
+      <div class="rowbtn">
+        <button class="btn primary" id="tbFill" type="button">带入字表</button>
+        <button class="btn" id="tbAdd" type="button">追加</button>
+      </div>
+      <div class="hint" id="tbNote"></div>
+      <p class="hint">不想调设置：<a href="../docs/tianzige-16.pdf">下载课本这 16 字的 A4 成品</a>（每字一行 · 描红+范字+空格，共 3 页），拿去直接打印。</p>
+    </div>
+
+    <div class="grp">
+      <h2>生字表</h2>
+      <textarea id="chars" spellcheck="false" aria-label="生字表"></textarea>
+      <div class="hint">粘贴课本生字即可：汉字以外的字符自动忽略，重复的只留一个。</div>
+      <div class="hint">常用 2000 字和课本在用的字笔顺已内置，断网、双击文件打开都能出笔顺；冷门字联网取，取不到时整字描红兜底。</div>
+    </div>
+
+    <div class="grp">
+      <h2>模板</h2>
+      <div class="presets">
+        <button class="preset" data-preset="one">每字一行</button>
+        <button class="preset" data-preset="mo">描红练习</button>
+        <button class="preset" data-preset="bi">笔顺分解</button>
+        <button class="preset" data-preset="bihua">基础笔画</button>
+        <button class="preset span2" data-preset="zonghe">综合练习</button>
+      </div>
+      <div class="hint" id="bihuaNote" hidden>「基础笔画」＝32 个笔画，每页 8 块（4 行 × 2 列）：序号 + 笔画名 + 例字，先描例字里的那一笔，再在 2 个空格里自己写。A4 共 4 页，格子大小固定。</div>
+      <div class="hint">「每字一行」＝范字 + 2 格描红 + 空格，一个字只练一行。<br>
+        想变「范字 + 纯空格」：把<b>描红格数拖到 0</b>。想多练几行：改<b>练习行数</b>。<br>
+        「综合练习」＝序号/字/信息条（部首·画数·组词·成语·释义）→ 笔顺逐笔分解（红，带冒号）→ 笔顺描红（淡红逐笔，最后一格整字，带田字格）→ 笔顺空白 → 整字行（3 格描红，每格上方四线格 + 淡红拼音，其余空白组合格补满）→ 最多 2 个组词；笔顺行只画红笔画、不画格框，<b>一字一块</b>，按块高自动分页（A4 约 2 字/页；勾<b>紧凑模式</b>后 3 字/页）。</div>
+    </div>
+
+    <div class="grp">
+      <h2>纸张与格型</h2>
+      <div class="segrow"><span class="lbl" id="gridLbl">格型</span>
+        <div class="seg" role="group" aria-labelledby="gridLbl"><button class="seg" data-grid="tian">田字格</button><button class="seg" data-grid="mi">米字格</button></div>
+      </div>
+      <div class="segrow"><label for="paper">纸张</label>
+        <span><select id="paper" aria-label="纸张"><option value="A4">A4</option><option value="A5">A5</option></select>
+        <select id="orient" aria-label="方向"><option value="portrait">纵向</option><option value="landscape">横向</option></select></span>
+      </div>
+    </div>
+
+    <div class="grp">
+      <h2>版式</h2>
+      <div class="ctl"><label for="cell">格子大小</label><input type="range" id="cell" min="10" max="40" step="1"><span class="val" id="cellV"></span></div>
+      <label class="ctlx"><input type="checkbox" id="autoCell">自动铺满行宽（按每行几格反推格子大小）</label>
+      <div class="ctl"><label for="perRow">每行几格</label><input type="range" id="perRow" min="1" max="16" step="1"><span class="val" id="perRowV"></span></div>
+      <div class="ctl"><label for="gap">格子间距</label><input type="range" id="gap" min="0" max="5" step="0.2"><span class="val" id="gapV"></span></div>
+      <div class="hint" id="hintRow"></div>
+    </div>
+
+    <div class="grp">
+      <h2>练习量</h2>
+      <div class="ctl"><label for="trace">描红格数</label><input type="range" id="trace" min="0" max="3" step="1"><span class="val" id="traceV"></span></div>
+      <label class="ctlx"><input type="checkbox" id="strokeTrace">按笔顺拆：一格加一笔（3 画就占 3 格）</label>
+      <div class="ctl"><label for="rows">练习行数</label><input type="range" id="rows" min="1" max="3" step="1"><span class="val" id="rowsV"></span></div>
+      <div class="ctl"><label for="perPage">每页字数</label><input type="range" id="perPage" min="1" max="8" step="1"><span class="val" id="perPageV"></span></div>
+      <label class="ctlx"><input type="checkbox" id="autoPage">自动铺满整页（推荐）</label>
+      <div class="hint" id="traceHint">描红只出现在<b>第一行</b>，从第一格起连续排；第二行起一律空着让孩子自己写。</div>
+      <div class="hint" id="zongheNote" hidden>综合练习固定：<b>序号/字/信息条（部首·画数·组词·成语·释义，有就显示）</b>、<b>笔顺逐笔分解（红，带冒号，无格框）</b>、<b>笔顺描红（淡红逐笔，最后一格整字，带田字格）</b>、<b>笔顺空白（笔画数格空田字格）</b>、<b>整字行（3 格描红，每格上方四线格 + 淡红描红拼音；其余空四线/空田字格组合，补满）</b>、<b>最多 2 个组词（红拼音 + 描红 + 空白补满）</b>；每行按版心补满 <b>4–12 格</b>。拼音只出现在整字行的 3 个描红格和组词行的四线格里（关拼音时一起隐藏）；组词数据缺失就不出组词行。<b>笔顺条</b> / <b>笔画标号</b>可勾选，默认都关。</div>
+      <label class="ctlx" id="zongheCompactRow" hidden><input type="checkbox" id="zongheCompact">紧凑模式（每页 3 个字）</label>
+      <div class="hint" id="zongheCompactNote" hidden>紧凑模式：格子 <b>10mm</b>、<b>去掉笔顺空白行</b>（描红行仍可多描一遍）、<b>组词只留 1 个</b>、块间距收紧到约 <b>2mm</b>；A4 一页约 <b>3 个字</b>。</div>
+    </div>
+
+    <div class="grp">
+      <h2>显示内容</h2>
+      <div class="checks">
+        <label><input type="checkbox" id="pinyin">拼音</label>
+        <label><input type="checkbox" id="strokes">笔顺条</label>
+        <label><input type="checkbox" id="numbers">笔画标号</label>
+        <label><input type="checkbox" id="words">组词</label>
+        <label><input type="checkbox" id="idioms">成语</label>
+      </div>
+      <div class="ctl" style="margin-top:9px"><label for="pySize">拼音字号</label><input type="range" id="pySize" min="14" max="26" step="1"><span class="val" id="pySizeV"></span></div>
+      <div class="hint">声调看不清就往上拖；拼音本身可以关掉（上面「拼音」打勾/取消）。</div>
+    </div>
+
+    <div class="grp">
+      <h2>页眉 / 页脚</h2>
+      <input type="text" id="headText" aria-label="页眉标题" placeholder="页眉标题" style="width:100%;border:1px solid var(--line);border-radius:8px;padding:7px 9px;font:inherit;font-size:13.5px;margin-bottom:6px">
+      <input type="text" id="footText" aria-label="页脚文字" placeholder="页脚文字（留空则不显示）" style="width:100%;border:1px solid var(--line);border-radius:8px;padding:7px 9px;font:inherit;font-size:13.5px">
+      <div class="hint">页眉下面那行（生字个数 / 格型 / 纸张 / 页码）是自动的。想加名字、日期就填这里。</div>
+    </div>
+
+    <div class="grp">
+      <h2>导出</h2>
+      <div class="hint">点右上角<b>导出 PDF</b> → 打印对话框里「目标 / 打印机」选 <b>另存为 PDF</b>，纸张 A4、边距默认即可。<br>
+      描红是淡红色，彩色打印最好；黑白会变浅灰，同样能用。</div>
+    </div>
+  </aside>
+
+  <main class="stage">
+    <div class="stage-top">
+      <span id="count"></span>
+      <span>预览即打印效果</span>
+    </div>
+    <div id="preview" style="width:100%;display:flex;flex-direction:column;align-items:center"></div>
+  </main>
+</div>
+
+<script src="../data/lesson.js"></script>
+<script src="../data/hanzi.js"></script>
+<script src="../data/textbook-zh.js"></script>
+<script src="../data/zh-detail.js"></script>
+<script src="app.js"></script>
+<script>
+  /* 教材来源：年级 → 学期 → 册 → 单元，一键把本单元的字填进生字表。
+     数据来自 data/textbook-zh.js（window.TEXTBOOKS_ZH，14 册、1–9 年级）。
+     手动粘贴流程不变，这里只是多一条可选的取字通道；纯 ES5、不引外部库。
+     小学册带入写字表的字（一行一个字）；初中册没有写字表、只有「读读写写」，
+     带入词语（一行一个词），app.js 渲染时自动按词取字。 */
+  (function () {
+    'use strict';
+    var BOOKS = window.TEXTBOOKS_ZH;
+    var GRADE_CN = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+    var TERM_ORD = { '上': 0, '下': 1 };
+    function $(id) { return document.getElementById(id); }
+    var gradeSel = $('tbGrade'), termSel = $('tbTerm'), bookSel = $('tbBook'),
+        unitSel = $('tbUnit'), noteEl = $('tbNote'),
+        fillBtn = $('tbFill'), addBtn = $('tbAdd');
+    var charsEl = $('chars');
+    if (!gradeSel || !termSel || !bookSel || !unitSel || !fillBtn || !charsEl) return;
+
+    function note(t) { if (noteEl) noteEl.textContent = t; }
+    function fireInput(el) {
+      var ev;
+      try { ev = new Event('input', { bubbles: true }); }
+      catch (e) { ev = document.createEvent('Event'); ev.initEvent('input', true, true); }
+      el.dispatchEvent(ev);
+    }
+
+    if (!BOOKS || !BOOKS.length) {
+      note('语文教材数据没加载（data/textbook-zh.js），可以先把生字直接贴进下面的生字表。');
+      gradeSel.disabled = termSel.disabled = bookSel.disabled = unitSel.disabled = true;
+      fillBtn.disabled = true;
+      if (addBtn) addBtn.disabled = true;
+      return;
+    }
+
+    function gradeOf(b) { var g = parseInt(b && b.grade, 10); return (g >= 1 && g <= 9) ? g : 1; }
+    function termOf(b) { return String((b && b.term) || '').charAt(0) === '下' ? '下' : '上'; }
+    function gradeName(g) { return (GRADE_CN[g] || String(g)) + '年级'; }
+    function grades() {
+      var seen = {}, out = [];
+      BOOKS.forEach(function (b) { var g = gradeOf(b); if (!seen[g]) { seen[g] = 1; out.push(g); } });
+      out.sort(function (a, b) { return a - b; });
+      return out;
+    }
+    function termsOf(g) {
+      var seen = {}, out = [];
+      BOOKS.forEach(function (b) {
+        if (gradeOf(b) !== g) return;
+        var t = termOf(b);
+        if (!seen[t]) { seen[t] = 1; out.push(t); }
+      });
+      out.sort(function (a, b) { return (TERM_ORD[a] || 0) - (TERM_ORD[b] || 0); });
+      return out;
+    }
+    function findBook(id) {
+      for (var i = 0; i < BOOKS.length; i++) if (BOOKS[i].id === id) return BOOKS[i];
+      return null;
+    }
+    function fillSel(sel, items, want) {
+      sel.textContent = '';
+      items.forEach(function (it) {
+        var o = document.createElement('option');
+        o.value = it.value; o.textContent = it.label;
+        sel.appendChild(o);
+      });
+      var ok = false, i;
+      for (i = 0; i < sel.options.length; i++) if (sel.options[i].value === String(want)) ok = true;
+      sel.value = ok ? String(want) : (sel.options.length ? sel.options[0].value : '');
+      if (sel.selectedIndex < 0 && sel.options.length) sel.selectedIndex = 0;
+      return sel.value;
+    }
+
+    /* 单元内容：写字表 chars 优先；初中册只有读读写写 rw，就取词语 */
+    function charsOf(u) {
+      var out = [];
+      ((u && u.chars) || []).forEach(function (it) {
+        var c = (typeof it === 'string') ? it : (it && it.c);
+        if (c) out.push(String(c));
+      });
+      return out;
+    }
+    function rwWordsOf(u) {
+      var out = [];
+      ((u && u.rw) || []).forEach(function (lesson) {
+        ((lesson && lesson.words) || []).forEach(function (it) {
+          var w = (typeof it === 'string') ? it : (it && it.w);
+          if (w) out.push(String(w));
+        });
+      });
+      return out;
+    }
+
+    function curBook() { return findBook(bookSel.value); }
+    function curUnit() {
+      var b = curBook();
+      var units = (b && b.units) || [];
+      for (var i = 0; i < units.length; i++) if (String(units[i].no) === unitSel.value) return units[i];
+      return units.length ? units[0] : null;
+    }
+    function unitLabel(u) { return (u && u.name) ? String(u.name) : ('第 ' + u.no + ' 单元'); }
+
+    function unitNote() {
+      var u = curUnit();
+      if (!u) { note('这本教材还没有单元。'); return; }
+      var cs = charsOf(u);
+      if (cs.length) {
+        note(unitLabel(u) + '（' + cs.length + ' 字）· 按课本写字表整理，和课本有出入以课本为准。');
+        return;
+      }
+      var ws = rwWordsOf(u);
+      if (ws.length) { note(unitLabel(u) + ' · 读读写写词语（' + ws.length + ' 个）· 带入后字帖按词取字。'); return; }
+      note(unitLabel(u) + ' · 这个单元还没有字和词。');
+    }
+
+    function refreshTerms(prefer) {
+      var ts = termsOf(parseInt(gradeSel.value, 10) || 1);
+      if (!ts.length) ts = ['上'];
+      fillSel(termSel, ts.map(function (t) { return { value: t, label: t === '上' ? '上册' : '下册' }; }),
+        prefer == null ? ts[0] : prefer);
+    }
+    function refreshBooks(preferId) {
+      var g = parseInt(gradeSel.value, 10) || 1;
+      var t = termSel.value;
+      var list = BOOKS.filter(function (b) { return gradeOf(b) === g && termOf(b) === t; });
+      fillSel(bookSel, list.map(function (b) { return { value: b.id, label: b.name }; }), preferId);
+      refreshUnits();
+    }
+    function refreshUnits(preferNo) {
+      var b = curBook();
+      var units = (b && b.units) || [];
+      fillSel(unitSel, units.map(function (u) {
+        return { value: String(u.no), label: unitLabel(u) };
+      }), preferNo);
+      unitNote();
+    }
+
+    /* 带入（覆盖，已有内容先问一次）/ 追加（接在后面，不问） */
+    function apply(mode, silent) {
+      var u = curUnit();
+      if (!u) { note('请先选择单元。'); return; }
+      var cs = charsOf(u), list = cs, kind = 'chars';
+      if (!list.length) { list = rwWordsOf(u); kind = 'rw'; }
+      if (!list.length) { note('这个单元还没有字和词，可以直接把生字贴进下面的生字表。'); return; }
+      var text = list.join('\n');
+      var cur = charsEl.value || '';
+      var tail = cur.replace(/\s+$/, '');
+      if (mode === 'add') {
+        charsEl.value = tail ? tail + '\n' + text : text;
+      } else {
+        if (!silent && cur.replace(/\s+/g, '') &&
+            !window.confirm('生字表里已经有内容，要用教材「' + unitLabel(u) + '」的' +
+              (kind === 'rw' ? '词语' : '生字') + '覆盖吗？')) return;
+        charsEl.value = text;
+      }
+      fireInput(charsEl);            /* 触发 app.js 的 input 监听，立刻重绘字帖 */
+      setParams();
+      var n = list.length;
+      note(mode === 'add'
+        ? '已追加「' + unitLabel(u) + '」的 ' + n + (kind === 'rw' ? ' 个读读写写词语' : ' 个生字') + '。'
+        : (kind === 'rw'
+          ? '已带入「' + unitLabel(u) + '」读读写写词语 ' + n + ' 个（初中册没有写字表，字帖按词取字）。'
+          : '已带入「' + unitLabel(u) + '」' + n + ' 个生字。'));
+    }
+
+    /* 地址栏记住选中的年级/学期/册/单元，分享链接打开时照铺 */
+    function setParams() {
+      try {
+        var q = new URLSearchParams(location.search);
+        q.set('grade', gradeSel.value);
+        q.set('term', termSel.value);
+        q.set('book', bookSel.value);
+        q.set('unit', unitSel.value);
+        history.replaceState(null, '', location.pathname + '?' + q.toString());
+      } catch (e) { /* file:// 下改不了地址栏就算了 */ }
+    }
+
+    gradeSel.addEventListener('change', function () { refreshTerms(); refreshBooks(); setParams(); });
+    termSel.addEventListener('change', function () { refreshBooks(); setParams(); });
+    bookSel.addEventListener('change', function () { refreshUnits(); setParams(); });
+    unitSel.addEventListener('change', function () { unitNote(); setParams(); });
+    fillBtn.addEventListener('click', function () { apply('replace'); });
+    if (addBtn) addBtn.addEventListener('click', function () { apply('add'); });
+
+    /* 初始化：地址栏里有 book 就照它定位并直接带入（分享链接），否则停在默认档 */
+    var q = null;
+    try { q = new URLSearchParams(location.search); } catch (e) { }
+    var book = q ? findBook(q.get('book') || '') : null;
+    var gs = grades();
+    fillSel(gradeSel, gs.map(function (g) { return { value: String(g), label: gradeName(g) }; }),
+      book ? gradeOf(book) : ((q && parseInt(q.get('grade'), 10)) || gs[0]));
+    refreshTerms(book ? termOf(book) : (q && q.get('term')));
+    refreshBooks(book ? book.id : '');
+    if (book && q) {
+      var uno = q.get('unit');
+      if (uno) {
+        for (var i = 0; i < unitSel.options.length; i++) {
+          if (unitSel.options[i].value === uno) { unitSel.value = uno; break; }
+        }
+        unitNote();
+      }
+      apply('replace', true);        /* 分享链接打开：直接铺，不弹覆盖确认 */
+    }
+  })();
+</script>
+<script src="../assets/pwa.js"></script>
+</body>
+</html>
