@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -18,7 +18,10 @@
 <link rel="stylesheet" href="../assets/style.css">
 <style>
   body{display:flex;flex-direction:column;height:100vh;margin:0}
-  .bar{flex:0 0 auto}
+  .bar{flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:10px 16px;flex-wrap:wrap;
+       background:var(--card);border-bottom:1px solid var(--line)}
+  .bar h1{font-size:16.5px;margin:0}
+  .bar .sub{color:var(--muted);font-size:12.5px}
   .tabs{display:flex;gap:6px;margin-left:auto}
   .tabs button{font:inherit;font-size:13.5px;min-height:38px;padding:0 14px;border-radius:9px;
                border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
