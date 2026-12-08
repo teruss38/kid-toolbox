@@ -72,10 +72,33 @@ function testDue() {
   eq(E.stars(6), '★★★★★★', '满星');
 }
 
+function testMistakes() {
+  var mRaw = JSON.stringify([
+    { key: 'han:水', type: 'hanzi', ts: 1, data: { ch: '水' } },
+    { key: 'han:火', type: 'hanzi', ts: 2, data: { ch: '火' } },
+    { key: 'han:水', type: 'hanzi', ts: 3, data: { ch: '水' } },
+    { key: 'kou:9+5', type: 'kousuan', ts: 4, data: { a: 9, op: '+', b: 5, ans: 14 } },
+    null
+  ]);
+  var wRaw = JSON.stringify(['apple', ' pear ', 'apple', '']);
+  var out = E.collectMistakes(mRaw, wRaw);
+  eq(out.length, 4, '错题汇总：错字 2 + 生词 2（去重）');
+  eq(out[0].cue, '水', '错字 cue');
+  eq(out[0].lang, 'zh', '错字按中文');
+  eq(out[1].cue, '火', '第二个错字');
+  eq(out[2].cue, 'apple', '生词 cue');
+  eq(out[2].lang, 'en', '生词按英文');
+  eq(out[3].cue, 'pear', '生词去空格');
+  eq(E.collectMistakes('bad json', '[]').length, 0, '坏 JSON 当没有');
+  eq(E.collectMistakes(null, null).length, 0, '空来源');
+  eq(E.collectMistakes('[]', 'not json').length, 0, '坏生词 JSON 当没有');
+}
+
 function run() {
   testParse();
   testDates();
   testDue();
+  testMistakes();
   console.log('review.test.js · ' + count + ' 项检查通过');
 }
 
