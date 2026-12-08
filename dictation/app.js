@@ -876,7 +876,7 @@
       }
     });
 
-    /* ---------- 教材词表（TextbookUI 直接复用，只在英语模式露出来） ---------- */
+    /* ---------- 教材词表（英语模式继续用 TextbookUI，只在英语模式露出来） ---------- */
     if (global.TextbookUI && typeof global.TextbookUI.mount === 'function') {
       global.TextbookUI.mount({
         getWords: function () { return el.words.value; },
@@ -886,27 +886,174 @@
           refreshCount();
         }
       });
-
-      /* 语文模式：另一套书/单元，字表一行一个字（parseWords 不拆空格，所以用换行） */
-      global.TextbookUI.mount({
-        source: 'zh',
-        join: '\n',
-        book: '#tbBookZh',
-        unit: '#tbUnitZh',
-        note: '#tbNoteZh',
-        fill: '#tbFillZh',
-        add: '#tbAddZh',
-        getWords: function () { return el.words.value; },
-        setWords: function (text) {
-          el.words.value = text;
-          saveWords();
-          refreshCount();
-          try {
-            el.words.dispatchEvent(new Event('input', { bubbles: true }));
-          } catch (e) { /* 老浏览器没有 Event 构造器就算了，上面已经存过、刷新过 */ }
-        }
-      });
     }
+
+    /* ---------- 教材来源（语文模式）：年级 → 学期 → 册 → 单元，一键带入词表 ----------
+       数据来自 data/textbook-zh.js（window.TEXTBOOKS_ZH，14 册、1–9 年级）。
+       词表一行一个（parseWords 不拆空格），所以带入的一律用换行连：
+       小学册带入写字表的字（一行一个字，电脑用普通话念）；
+       初中册没有写字表、只有「读读写写」，带入词语（一行一个词）。
+       手动粘贴流程不变，这里只是多一条可选的取字通道；纯 ES5、不引外部库。 */
+    (function () {
+      var BOOKS = global.TEXTBOOKS_ZH;
+      var GRADE_CN = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+      var TERM_ORD = { '上': 0, '下': 1 };
+      var gradeSel = $('#tbGradeZh'), termSel = $('#tbTermZh'), bookSel = $('#tbBookZh'),
+          unitSel = $('#tbUnitZh'), noteEl = $('#tbNoteZh'),
+          fillBtn = $('#tbFillZh'), addBtn = $('#tbAddZh');
+      if (!gradeSel || !termSel || !bookSel || !unitSel || !fillBtn) return;
+
+      function note(t) { if (noteEl) noteEl.textContent = t; }
+      if (!BOOKS || !BOOKS.length) {
+        note('语文教材数据没加载（data/textbook-zh.js），可以先把词语直接贴进词表。');
+        gradeSel.disabled = termSel.disabled = bookSel.disabled = unitSel.disabled = true;
+        fillBtn.disabled = true;
+        if (addBtn) addBtn.disabled = true;
+        return;
+      }
+
+      function gradeOf(b) { var g = parseInt(b && b.grade, 10); return (g >= 1 && g <= 9) ? g : 1; }
+      function termOf(b) { return String((b && b.term) || '').charAt(0) === '下' ? '下' : '上'; }
+      function gradeName(g) { return (GRADE_CN[g] || String(g)) + '年级'; }
+      function grades() {
+        var seen = {}, out = [];
+        BOOKS.forEach(function (b) { var g = gradeOf(b); if (!seen[g]) { seen[g] = 1; out.push(g); } });
+        out.sort(function (a, b) { return a - b; });
+        return out;
+      }
+      function termsOf(g) {
+        var seen = {}, out = [];
+        BOOKS.forEach(function (b) {
+          if (gradeOf(b) !== g) return;
+          var t = termOf(b);
+          if (!seen[t]) { seen[t] = 1; out.push(t); }
+        });
+        out.sort(function (a, b) { return (TERM_ORD[a] || 0) - (TERM_ORD[b] || 0); });
+        return out;
+      }
+      function findBook(id) {
+        for (var i = 0; i < BOOKS.length; i++) if (BOOKS[i].id === id) return BOOKS[i];
+        return null;
+      }
+      function fillSel(sel, items, want) {
+        sel.textContent = '';
+        items.forEach(function (it) {
+          var o = document.createElement('option');
+          o.value = it.value; o.textContent = it.label;
+          sel.appendChild(o);
+        });
+        var ok = false, i;
+        for (i = 0; i < sel.options.length; i++) if (sel.options[i].value === String(want)) ok = true;
+        sel.value = ok ? String(want) : (sel.options.length ? sel.options[0].value : '');
+        if (sel.selectedIndex < 0 && sel.options.length) sel.selectedIndex = 0;
+        return sel.value;
+      }
+
+      /* 单元内容：写字表 chars 优先；初中册只有读读写写 rw，就取词语 */
+      function charsOf(u) {
+        var out = [];
+        ((u && u.chars) || []).forEach(function (it) {
+          var c = (typeof it === 'string') ? it : (it && it.c);
+          if (c) out.push(String(c));
+        });
+        return out;
+      }
+      function rwWordsOf(u) {
+        var out = [];
+        ((u && u.rw) || []).forEach(function (lesson) {
+          ((lesson && lesson.words) || []).forEach(function (it) {
+            var w = (typeof it === 'string') ? it : (it && it.w);
+            if (w) out.push(String(w));
+          });
+        });
+        return out;
+      }
+
+      function curBook() { return findBook(bookSel.value); }
+      function curUnit() {
+        var b = curBook();
+        var units = (b && b.units) || [];
+        for (var i = 0; i < units.length; i++) if (String(units[i].no) === unitSel.value) return units[i];
+        return units.length ? units[0] : null;
+      }
+      function unitLabel(u) { return (u && u.name) ? String(u.name) : ('第 ' + u.no + ' 单元'); }
+
+      function unitNote() {
+        var u = curUnit();
+        if (!u) { note('这本教材还没有单元。'); return; }
+        var cs = charsOf(u);
+        if (cs.length) {
+          note(unitLabel(u) + '（' + cs.length + ' 字）· 按课本写字表整理，带入后一行一个字。');
+          return;
+        }
+        var ws = rwWordsOf(u);
+        if (ws.length) { note(unitLabel(u) + ' · 读读写写词语（' + ws.length + ' 个）· 带入后一行一个词。'); return; }
+        note(unitLabel(u) + ' · 这个单元还没有字和词。');
+      }
+
+      function refreshTerms(prefer) {
+        var ts = termsOf(parseInt(gradeSel.value, 10) || 1);
+        if (!ts.length) ts = ['上'];
+        fillSel(termSel, ts.map(function (t) { return { value: t, label: t === '上' ? '上册' : '下册' }; }),
+          prefer == null ? ts[0] : prefer);
+      }
+      function refreshBooks(preferId) {
+        var g = parseInt(gradeSel.value, 10) || 1;
+        var t = termSel.value;
+        var list = BOOKS.filter(function (b) { return gradeOf(b) === g && termOf(b) === t; });
+        fillSel(bookSel, list.map(function (b) { return { value: b.id, label: b.name }; }), preferId);
+        refreshUnits();
+      }
+      function refreshUnits(preferNo) {
+        var b = curBook();
+        var units = (b && b.units) || [];
+        fillSel(unitSel, units.map(function (u) {
+          return { value: String(u.no), label: unitLabel(u) };
+        }), preferNo);
+        unitNote();
+      }
+
+      /* 带入（覆盖，词表已有内容先问一次）/ 追加（接在后面，不问） */
+      function apply(mode) {
+        var u = curUnit();
+        if (!u) { note('请先选择单元。'); return; }
+        var cs = charsOf(u), list = cs, kind = 'chars';
+        if (!list.length) { list = rwWordsOf(u); kind = 'rw'; }
+        if (!list.length) { note('这个单元还没有字和词，可以直接把词语贴进词表。'); return; }
+        var text = list.join('\n');
+        var cur = el.words.value || '';
+        var tail = cur.replace(/\s+$/, '');
+        if (mode === 'add') {
+          el.words.value = tail ? tail + '\n' + text : text;
+        } else {
+          if (cur.replace(/\s+/g, '') &&
+              !global.confirm('词表里已经有内容，要用教材「' + unitLabel(u) + '」的' +
+                (kind === 'rw' ? '词语' : '生字') + '覆盖吗？')) return;
+          el.words.value = text;
+        }
+        saveWords();
+        refreshCount();
+        var n = list.length;
+        note(mode === 'add'
+          ? '已追加「' + unitLabel(u) + '」的 ' + n + (kind === 'rw' ? ' 个读读写写词语' : ' 个字') + '。'
+          : (kind === 'rw'
+            ? '已带入「' + unitLabel(u) + '」读读写写词语 ' + n + ' 个。'
+            : '已带入「' + unitLabel(u) + '」' + n + ' 个字（一行一个字）。'));
+      }
+
+      gradeSel.addEventListener('change', function () { refreshTerms(); refreshBooks(); });
+      termSel.addEventListener('change', function () { refreshBooks(); });
+      bookSel.addEventListener('change', function () { refreshUnits(); });
+      unitSel.addEventListener('change', function () { unitNote(); });
+      fillBtn.addEventListener('click', function () { apply('replace'); });
+      if (addBtn) addBtn.addEventListener('click', function () { apply('add'); });
+
+      /* 初始化：停在默认档（第一年级 / 上册 / 第一册 / 第一单元），不自动铺词 */
+      var gs = grades();
+      fillSel(gradeSel, gs.map(function (g) { return { value: String(g), label: gradeName(g) }; }), gs[0]);
+      refreshTerms();
+      refreshBooks();
+    })();
 
     /* ---------- 启动 ---------- */
     readURL();

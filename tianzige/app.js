@@ -120,6 +120,15 @@
     NUMK.concat(BOOLK).forEach(function (k) { q.set(k, cfg[k]); });
     if (cfg.layout === 'zonghe' && cfg.compact) q.set('compact', '1');
     q.set('v', '2');
+    /* 教材来源的 grade/term/book/unit 由页面上的教材面板写入：原样保留，
+       别在拖滑块 / 首屏自动分页时被冲掉（分享链接才能带着面板状态） */
+    try {
+      var oldQ = new URLSearchParams(location.search);
+      ['grade', 'term', 'book', 'unit'].forEach(function (k) {
+        var v = oldQ.get(k);
+        if (v != null) q.set(k, v);
+      });
+    } catch (e) { /* 读不了旧地址就算了 */ }
     try {
       history.replaceState(null, '', location.pathname + '?' + q.toString());
     } catch (e) {

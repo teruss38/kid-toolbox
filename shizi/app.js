@@ -196,6 +196,15 @@
         q.set('dpy', cfg.dpy ? '1' : '0');
         q.set('head', cfg.dhead ? '1' : '0');
       }
+      /* 教材来源的 grade/term/book/unit 由页面上的教材面板写入：原样保留，
+         别在改设置时被冲掉（分享链接才能带着面板状态） */
+      try {
+        var oldQ = new URLSearchParams(location.search);
+        ['grade', 'term', 'book', 'unit'].forEach(function (k) {
+          var v = oldQ.get(k);
+          if (v != null) q.set(k, v);
+        });
+      } catch (e) { /* 读不了旧地址就算了 */ }
       history.replaceState(null, '', location.pathname + '?' + q.toString());
     } catch (e) { /* file:// 下可能被拒绝，不影响页面功能 */ }
   }

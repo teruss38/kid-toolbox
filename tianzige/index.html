@@ -125,9 +125,11 @@
     outline:3px solid var(--accent);outline-offset:2px
   }
 
-  /* 教材生字 */
+  /* 教材来源（年级 / 学期 / 册 / 单元四级联动） */
   .tbrow{display:flex;flex-direction:column;gap:8px;margin-bottom:8px}
   .tbrow select{width:100%}
+  .tbrow.tb2{flex-direction:row}
+  .tbrow.tb2 select{flex:1 1 0;min-width:0;width:auto}
   .rowbtn{display:flex;gap:8px;margin-top:7px}
   .rowbtn .btn{flex:1;font-size:13px;min-height:34px;padding:0 8px}
   #tbNote{min-height:1.5em}
@@ -190,13 +192,17 @@
 <div class="layout">
   <aside class="panel no-print">
     <div class="grp">
-      <h2>教材生字</h2>
+      <h2>教材来源</h2>
+      <div class="tbrow tb2">
+        <select id="tbGrade" aria-label="选择年级"></select>
+        <select id="tbTerm" aria-label="选择学期"></select>
+      </div>
       <div class="tbrow">
-        <select id="tbBook" aria-label="选择语文教材"></select>
+        <select id="tbBook" aria-label="选择教材（册）"></select>
         <select id="tbUnit" aria-label="选择单元"></select>
       </div>
       <div class="rowbtn">
-        <button class="btn" id="tbFill" type="button">填入本单元</button>
+        <button class="btn primary" id="tbFill" type="button">带入字表</button>
         <button class="btn" id="tbAdd" type="button">追加</button>
       </div>
       <div class="hint" id="tbNote"></div>
@@ -298,29 +304,208 @@
 <script src="../data/hanzi.js"></script>
 <script src="../data/textbook-zh.js"></script>
 <script src="../data/zh-detail.js"></script>
-<script src="../assets/textbook-ui.js"></script>
 <script src="app.js"></script>
 <script>
-  /* 教材生字：选单元 → 把本单元的字填进生字表（共用 assets/textbook-ui.js） */
+  /* 教材来源：年级 → 学期 → 册 → 单元，一键把本单元的字填进生字表。
+     数据来自 data/textbook-zh.js（window.TEXTBOOKS_ZH，14 册、1–9 年级）。
+     手动粘贴流程不变，这里只是多一条可选的取字通道；纯 ES5、不引外部库。
+     小学册带入写字表的字（一行一个字）；初中册没有写字表、只有「读读写写」，
+     带入词语（一行一个词），app.js 渲染时自动按词取字。 */
   (function () {
-    if (!window.TextbookUI) return;
-    var charsEl = document.getElementById('chars');
+    'use strict';
+    var BOOKS = window.TEXTBOOKS_ZH;
+    var GRADE_CN = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+    var TERM_ORD = { '上': 0, '下': 1 };
+    function $(id) { return document.getElementById(id); }
+    var gradeSel = $('tbGrade'), termSel = $('tbTerm'), bookSel = $('tbBook'),
+        unitSel = $('tbUnit'), noteEl = $('tbNote'),
+        fillBtn = $('tbFill'), addBtn = $('tbAdd');
+    var charsEl = $('chars');
+    if (!gradeSel || !termSel || !bookSel || !unitSel || !fillBtn || !charsEl) return;
+
+    function note(t) { if (noteEl) noteEl.textContent = t; }
     function fireInput(el) {
       var ev;
       try { ev = new Event('input', { bubbles: true }); }
       catch (e) { ev = document.createEvent('Event'); ev.initEvent('input', true, true); }
       el.dispatchEvent(ev);
     }
-    var tbZhUI = TextbookUI.mount({
-      source: 'zh',
-      policy: 'always',            /* 字帖没有自己的生字记忆，分享链接里有 book/unit 就照做 */
-      getWords: function () { return charsEl.value; },
-      setWords: function (text) {
-        charsEl.value = text;
-        fireInput(charsEl);          /* 触发 app.js 的 input 监听，立刻重绘 */
+
+    if (!BOOKS || !BOOKS.length) {
+      note('语文教材数据没加载（data/textbook-zh.js），可以先把生字直接贴进下面的生字表。');
+      gradeSel.disabled = termSel.disabled = bookSel.disabled = unitSel.disabled = true;
+      fillBtn.disabled = true;
+      if (addBtn) addBtn.disabled = true;
+      return;
+    }
+
+    function gradeOf(b) { var g = parseInt(b && b.grade, 10); return (g >= 1 && g <= 9) ? g : 1; }
+    function termOf(b) { return String((b && b.term) || '').charAt(0) === '下' ? '下' : '上'; }
+    function gradeName(g) { return (GRADE_CN[g] || String(g)) + '年级'; }
+    function grades() {
+      var seen = {}, out = [];
+      BOOKS.forEach(function (b) { var g = gradeOf(b); if (!seen[g]) { seen[g] = 1; out.push(g); } });
+      out.sort(function (a, b) { return a - b; });
+      return out;
+    }
+    function termsOf(g) {
+      var seen = {}, out = [];
+      BOOKS.forEach(function (b) {
+        if (gradeOf(b) !== g) return;
+        var t = termOf(b);
+        if (!seen[t]) { seen[t] = 1; out.push(t); }
+      });
+      out.sort(function (a, b) { return (TERM_ORD[a] || 0) - (TERM_ORD[b] || 0); });
+      return out;
+    }
+    function findBook(id) {
+      for (var i = 0; i < BOOKS.length; i++) if (BOOKS[i].id === id) return BOOKS[i];
+      return null;
+    }
+    function fillSel(sel, items, want) {
+      sel.textContent = '';
+      items.forEach(function (it) {
+        var o = document.createElement('option');
+        o.value = it.value; o.textContent = it.label;
+        sel.appendChild(o);
+      });
+      var ok = false, i;
+      for (i = 0; i < sel.options.length; i++) if (sel.options[i].value === String(want)) ok = true;
+      sel.value = ok ? String(want) : (sel.options.length ? sel.options[0].value : '');
+      if (sel.selectedIndex < 0 && sel.options.length) sel.selectedIndex = 0;
+      return sel.value;
+    }
+
+    /* 单元内容：写字表 chars 优先；初中册只有读读写写 rw，就取词语 */
+    function charsOf(u) {
+      var out = [];
+      ((u && u.chars) || []).forEach(function (it) {
+        var c = (typeof it === 'string') ? it : (it && it.c);
+        if (c) out.push(String(c));
+      });
+      return out;
+    }
+    function rwWordsOf(u) {
+      var out = [];
+      ((u && u.rw) || []).forEach(function (lesson) {
+        ((lesson && lesson.words) || []).forEach(function (it) {
+          var w = (typeof it === 'string') ? it : (it && it.w);
+          if (w) out.push(String(w));
+        });
+      });
+      return out;
+    }
+
+    function curBook() { return findBook(bookSel.value); }
+    function curUnit() {
+      var b = curBook();
+      var units = (b && b.units) || [];
+      for (var i = 0; i < units.length; i++) if (String(units[i].no) === unitSel.value) return units[i];
+      return units.length ? units[0] : null;
+    }
+    function unitLabel(u) { return (u && u.name) ? String(u.name) : ('第 ' + u.no + ' 单元'); }
+
+    function unitNote() {
+      var u = curUnit();
+      if (!u) { note('这本教材还没有单元。'); return; }
+      var cs = charsOf(u);
+      if (cs.length) {
+        note(unitLabel(u) + '（' + cs.length + ' 字）· 按课本写字表整理，和课本有出入以课本为准。');
+        return;
       }
-    });
-    tbZhUI.autoApply();
+      var ws = rwWordsOf(u);
+      if (ws.length) { note(unitLabel(u) + ' · 读读写写词语（' + ws.length + ' 个）· 带入后字帖按词取字。'); return; }
+      note(unitLabel(u) + ' · 这个单元还没有字和词。');
+    }
+
+    function refreshTerms(prefer) {
+      var ts = termsOf(parseInt(gradeSel.value, 10) || 1);
+      if (!ts.length) ts = ['上'];
+      fillSel(termSel, ts.map(function (t) { return { value: t, label: t === '上' ? '上册' : '下册' }; }),
+        prefer == null ? ts[0] : prefer);
+    }
+    function refreshBooks(preferId) {
+      var g = parseInt(gradeSel.value, 10) || 1;
+      var t = termSel.value;
+      var list = BOOKS.filter(function (b) { return gradeOf(b) === g && termOf(b) === t; });
+      fillSel(bookSel, list.map(function (b) { return { value: b.id, label: b.name }; }), preferId);
+      refreshUnits();
+    }
+    function refreshUnits(preferNo) {
+      var b = curBook();
+      var units = (b && b.units) || [];
+      fillSel(unitSel, units.map(function (u) {
+        return { value: String(u.no), label: unitLabel(u) };
+      }), preferNo);
+      unitNote();
+    }
+
+    /* 带入（覆盖，已有内容先问一次）/ 追加（接在后面，不问） */
+    function apply(mode, silent) {
+      var u = curUnit();
+      if (!u) { note('请先选择单元。'); return; }
+      var cs = charsOf(u), list = cs, kind = 'chars';
+      if (!list.length) { list = rwWordsOf(u); kind = 'rw'; }
+      if (!list.length) { note('这个单元还没有字和词，可以直接把生字贴进下面的生字表。'); return; }
+      var text = list.join('\n');
+      var cur = charsEl.value || '';
+      var tail = cur.replace(/\s+$/, '');
+      if (mode === 'add') {
+        charsEl.value = tail ? tail + '\n' + text : text;
+      } else {
+        if (!silent && cur.replace(/\s+/g, '') &&
+            !window.confirm('生字表里已经有内容，要用教材「' + unitLabel(u) + '」的' +
+              (kind === 'rw' ? '词语' : '生字') + '覆盖吗？')) return;
+        charsEl.value = text;
+      }
+      fireInput(charsEl);            /* 触发 app.js 的 input 监听，立刻重绘字帖 */
+      setParams();
+      var n = list.length;
+      note(mode === 'add'
+        ? '已追加「' + unitLabel(u) + '」的 ' + n + (kind === 'rw' ? ' 个读读写写词语' : ' 个生字') + '。'
+        : (kind === 'rw'
+          ? '已带入「' + unitLabel(u) + '」读读写写词语 ' + n + ' 个（初中册没有写字表，字帖按词取字）。'
+          : '已带入「' + unitLabel(u) + '」' + n + ' 个生字。'));
+    }
+
+    /* 地址栏记住选中的年级/学期/册/单元，分享链接打开时照铺 */
+    function setParams() {
+      try {
+        var q = new URLSearchParams(location.search);
+        q.set('grade', gradeSel.value);
+        q.set('term', termSel.value);
+        q.set('book', bookSel.value);
+        q.set('unit', unitSel.value);
+        history.replaceState(null, '', location.pathname + '?' + q.toString());
+      } catch (e) { /* file:// 下改不了地址栏就算了 */ }
+    }
+
+    gradeSel.addEventListener('change', function () { refreshTerms(); refreshBooks(); setParams(); });
+    termSel.addEventListener('change', function () { refreshBooks(); setParams(); });
+    bookSel.addEventListener('change', function () { refreshUnits(); setParams(); });
+    unitSel.addEventListener('change', function () { unitNote(); setParams(); });
+    fillBtn.addEventListener('click', function () { apply('replace'); });
+    if (addBtn) addBtn.addEventListener('click', function () { apply('add'); });
+
+    /* 初始化：地址栏里有 book 就照它定位并直接带入（分享链接），否则停在默认档 */
+    var q = null;
+    try { q = new URLSearchParams(location.search); } catch (e) { }
+    var book = q ? findBook(q.get('book') || '') : null;
+    var gs = grades();
+    fillSel(gradeSel, gs.map(function (g) { return { value: String(g), label: gradeName(g) }; }),
+      book ? gradeOf(book) : ((q && parseInt(q.get('grade'), 10)) || gs[0]));
+    refreshTerms(book ? termOf(book) : (q && q.get('term')));
+    refreshBooks(book ? book.id : '');
+    if (book && q) {
+      var uno = q.get('unit');
+      if (uno) {
+        for (var i = 0; i < unitSel.options.length; i++) {
+          if (unitSel.options[i].value === uno) { unitSel.value = uno; break; }
+        }
+        unitNote();
+      }
+      apply('replace', true);        /* 分享链接打开：直接铺，不弹覆盖确认 */
+    }
   })();
 </script>
 <script src="../assets/pwa.js"></script>
