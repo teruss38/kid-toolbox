@@ -248,7 +248,10 @@
     return n;
   }
 
-  /* 一、二年级题面带拼音（data/pinyin.js 的 PINYIN 表）；答案与思路不注音 */
+  /* 一、二年级题面带拼音（data/pinyin.js 的 PINYIN 表）；答案与思路不注音。
+     手写 ruby：原生 <ruby> 在 Chromium 里 rt 比rb 宽时会把整个 ruby 盒撑宽，
+     正文被挤出空隙、拼音串视觉粘连（「小明 从」错位）；改成每字一个
+     .zh 容器 + 绝对定位的拼音，盒宽恒等于字宽，拼音居中悬在字上方。 */
   function pyOf(ch) {
     var P = (typeof window !== 'undefined' && window.PINYIN) ||
       (typeof globalThis !== 'undefined' && globalThis.PINYIN);
@@ -261,12 +264,13 @@
       if (!/[一-龥]/.test(ch)) { parent.appendChild(document.createTextNode(ch)); return; }
       var py = pyOf(ch);
       if (!py) { parent.appendChild(document.createTextNode(ch)); return; }
-      var r = document.createElement('ruby');
-      r.appendChild(document.createTextNode(ch));
-      var rt = document.createElement('rt');
-      rt.textContent = py;
-      r.appendChild(rt);
-      parent.appendChild(r);
+      var w = document.createElement('span');
+      w.className = 'zh';
+      var i = document.createElement('i');
+      i.textContent = py;
+      w.appendChild(i);
+      w.appendChild(document.createTextNode(ch));
+      parent.appendChild(w);
     });
     return parent;
   }
@@ -325,7 +329,7 @@
     var body = el('div', 'q-body');
     var line = el('div', 'q-line');
     line.appendChild(qTextSpan(cfg.g, it.q));
-    if (!/（　　）/.test(it.q)) line.appendChild(el('span', 'blank', '（　　）'));
+    if (!/（　　）/.test(it.q)) line.appendChild(el('span', 'blank', ''));
     body.appendChild(line);
     if (it.svg) {
       var fig = el('div', 'q-fig');

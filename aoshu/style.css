@@ -55,11 +55,15 @@
 .q-item{display:flex;gap:3mm;margin:0 0 5mm;break-inside:avoid;page-break-inside:avoid}
 .qn{flex:0 0 auto;font-weight:700;font-size:11pt;line-height:1.5}
 .q-body{flex:1 1 auto;min-width:0}
-.q-line{font-size:11pt;line-height:1.55}
+.q-line{font-size:11pt;line-height:1.55;padding-top:.95em}
 .q-text{white-space:normal}
-.q-item ruby rt{font-size:6.5pt;color:#c0392b}
-.blank{display:inline-block;width:16mm;border-bottom:.4mm solid #333;height:1em;
-       vertical-align:-.15em;margin:0 1mm}
+/* 手写 ruby（见 app.js appendZh 注释）：盒宽恒等于字宽，拼音绝对定位居中悬顶 */
+.q-text .zh{position:relative;display:inline-block;white-space:nowrap}
+.q-text .zh > i{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);
+  margin-bottom:.18em;font-style:normal;font-weight:400;font-size:6.5pt;
+  color:#c0392b;line-height:1;letter-spacing:0;white-space:nowrap}
+.blank{display:inline-block;min-width:16mm;border-bottom:.4mm solid #333;
+       height:.9em;vertical-align:-.1em;margin:0 1mm}
 .q-fig{margin:2mm 0 0;color:#111}
 .q-fig svg{max-width:60mm}
 .q-idea{margin:1.5mm 0 0;font-size:9pt;color:#555;line-height:1.5;
