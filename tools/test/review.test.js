@@ -4,6 +4,8 @@
    到期清单与完成度。 */
 'use strict';
 
+var fs = require('fs');
+var path = require('path');
 var E = require('../../review/app.js');
 
 var count = 0;
@@ -94,11 +96,58 @@ function testMistakes() {
   eq(E.collectMistakes('[]', 'not json').length, 0, '坏生词 JSON 当没有');
 }
 
+/* ---------- 连续天数（assets/review-streak.js 共用模块） ---------- */
+function testStreak() {
+  var src = fs.readFileSync(path.join(__dirname, '../../assets/review-streak.js'), 'utf8');
+  new Function('window', src)(globalThis);
+  var S = globalThis.ReviewStreak;
+  check(!!S && typeof S.streak === 'function', 'ReviewStreak 模块加载');
+
+  /* 造三天时间戳：今天 / 昨天 / 三天前（中午 12 点 UTC，本地时区下不跨日） */
+  var now = new Date();
+  var iso = function (d) {
+    var m = d.getMonth() + 1, day = d.getDate();
+    return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (day < 10 ? '0' : '') + day;
+  };
+  var ts = function (offset) {
+    var d = new Date(now.getTime() - offset * 86400000);
+    d.setHours(12, 0, 0, 0);
+    return d.getTime();
+  };
+  var today = iso(now);
+  var yest = iso(new Date(now.getTime() - 86400000));
+
+  /* 今天 + 昨天 + 三天前 → 连续 2（今天、昨天），最好 2，累计 3 天 */
+  var done = { a: { 0: ts(0) }, b: { 1: ts(1) }, c: { 2: ts(3) } };
+  var s = S.streak(done, today);
+  eq(s.cur, 2, '连续 2 天');
+  eq(s.best, 2, '最好 2 天');
+  eq(s.days, 3, '累计 3 天');
+
+  /* 断签：末次是昨天往前 3 天 → 当前连续归零 */
+  var done2 = { a: { 0: ts(3) }, b: { 1: ts(4) } };
+  var s2 = S.streak(done2, today);
+  eq(s2.cur, 0, '断签当前连续归零');
+  eq(s2.best, 2, '最好仍 2');
+
+  /* 老格式值 1 不参与 */
+  eq(S.streak({ a: { 0: 1 } }, today).days, 0, '老格式不参与连续天数');
+
+  /* 空 / 坏数据 */
+  eq(S.streak(null, today).cur, 0, 'null done');
+  eq(S.streak({}, today).best, 0, '空 done');
+
+  /* 跨月边界：2 月末接 3 月初 */
+  eq(S.addDaysISO('2028-02-29', 1), '2028-03-01', '闰月末加一天');
+  eq(S.addDaysISO('2026-12-31', 1), '2027-01-01', '年末加一天');
+}
+
 function run() {
   testParse();
   testDates();
   testDue();
   testMistakes();
+  testStreak();
   console.log('review.test.js · ' + count + ' 项检查通过');
 }
 

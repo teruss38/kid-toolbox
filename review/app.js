@@ -172,7 +172,7 @@
       var btnOk = el('button', 'btn primary', '已复习');
       btnOk.addEventListener('click', function () {
         if (!state.done[d.item.id]) state.done[d.item.id] = {};
-        state.done[d.item.id][d.slot] = 1;
+        state.done[d.item.id][d.slot] = Date.now();
         save();
         render();
       });
@@ -268,6 +268,17 @@
     renderToday(items);
     renderSheet(items);
     renderCards(items);
+    /* 连续天数：assets/review-streak.js 提供（只读自己的 done 时间戳） */
+    var stEl = $('#rvStreak');
+    if (stEl && root.ReviewStreak) {
+      var s = root.ReviewStreak.streak(state.done);
+      stEl.hidden = s.days <= 0;
+      stEl.textContent = s.days
+        ? '🔁 累计复习 ' + s.days + ' 天' +
+          (s.cur > 0 ? ' · 连续 ' + s.cur + ' 天' : '（断过签，从今天重新连）') +
+          ' · 最好 ' + s.best + ' 天'
+        : '';
+    }
   }
 
   /* ---------- 错题本同步（只读不清不改） ---------- */
@@ -308,6 +319,109 @@
     renderWrong('已加进词表 ' + add.length + ' 条（重复的跳过了）。');
   }
 
+  /* ---------- 听写模式：出声读、纸上写、自评对错 ---------- */
+  var dv = { on: false, list: [], i: 0, wrong: [] };
+
+  function dvNote(msg) { $('#dvNote').textContent = msg || ''; }
+  function speak(it) {
+    if (!it) return;
+    try {
+      if (typeof speechSynthesis === 'undefined' || !speechSynthesis.speak) {
+        dvNote('这个浏览器不支持朗读：换 Chrome / Edge，或家长念；流程不受影响。');
+        return;
+      }
+      speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(it.cue);
+      u.lang = it.lang === 'en' ? 'en-US' : 'zh-CN';
+      u.rate = 0.85;
+      speechSynthesis.speak(u);
+      dvNote('');
+    } catch (e) {
+      dvNote('朗读失败：' + (e && e.message ? e.message : e) + '，请家长念。');
+    }
+  }
+  function dvBtns(on) {
+    $('#dvRepeat').hidden = !on;
+    $('#dvShow').hidden = !on;
+    $('#dvOk').hidden = !on;
+    $('#dvNo').hidden = !on;
+    $('#dvStop').hidden = !on;
+  }
+  /* 优先念今天到期的；没有到期就用全词表 */
+  function dvPick() {
+    var items = parseList(state.lines);
+    var due = itemsDueOn(items, state.done, state.start, todayISO());
+    var out = due.map(function (d) { return d.item; });
+    return out.length ? out : items;
+  }
+  function dvRender(auto) {
+    $('#dvProg').textContent = '第 ' + (dv.i + 1) + ' / ' + dv.list.length + ' 题';
+    /* 屏幕上不显示题面——孩子看屏幕就作弊了 */
+    $('#dvBox').textContent = '';
+    if (auto) speak(dv.list[dv.i]);
+  }
+  function dvStart() {
+    dv.list = dvPick();
+    if (!dv.list.length) {
+      dvNote('还没有可听写的条目：先粘词表，或从错题本同步。');
+      return;
+    }
+    dv.on = true;
+    dv.i = 0;
+    dv.wrong = [];
+    dvBtns(true);
+    dvRender(true);
+  }
+  function dvGrade(ok) {
+    if (!ok) dv.wrong.push(dv.list[dv.i].cue);
+    dv.i++;
+    if (dv.i >= dv.list.length) { dvFinish(); return; }
+    dvRender(true);
+  }
+  function dvFinish() {
+    dv.on = false;
+    dvBtns(false);
+    $('#dvProg').textContent = '听写完成';
+    var box = $('#dvBox');
+    while (box.firstChild) box.removeChild(box.firstChild);
+    box.appendChild(el('p', 'hint',
+      '共 ' + dv.list.length + ' 条，错 ' + dv.wrong.length +
+      (dv.wrong.length ? '：' + dv.wrong.join('、') : '。全对，厉害！')));
+    if (dv.wrong.length) {
+      var b = el('button', 'btn', '错的送错题本');
+      b.addEventListener('click', dvSendWrong);
+      box.appendChild(b);
+    }
+    dvNote('');
+  }
+  /* 错字走 Mistakes.add（描红错字同源），错词追加进生词本；都去错题本能看到 */
+  function dvSendWrong() {
+    var zh = [], en = [];
+    dv.wrong.forEach(function (cue) {
+      if (/[a-zA-Z]/.test(cue)) en.push(cue); else zh.push(cue);
+    });
+    zh.forEach(function (ch) {
+      if (root.Mistakes && root.Mistakes.add) root.Mistakes.add({ type: 'hanzi', ch: ch });
+    });
+    if (en.length) {
+      try {
+        var arr = JSON.parse(localStorage.getItem('words_wrong_v1') || '[]');
+        if (!Array.isArray(arr)) arr = [];
+        en.forEach(function (w) { if (arr.indexOf(w) < 0) arr.push(w); });
+        localStorage.setItem('words_wrong_v1', JSON.stringify(arr));
+      } catch (e) { /* 存不了就算了 */ }
+    }
+    dvNote('已送 ' + dv.wrong.length + ' 条错的：错字进错题本、生词进生词本。');
+  }
+  function dvStop() {
+    dv.on = false;
+    dvBtns(false);
+    $('#dvProg').textContent = '';
+    $('#dvBox').textContent = '';
+    dvNote('');
+    try { if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel(); } catch (e) { /* 忽略 */ }
+  }
+
   function bind() {
     var ta = $('#rvList');
     ta.value = state.lines;
@@ -326,6 +440,15 @@
     $('#rvPrint').addEventListener('click', function () { window.print(); });
     $('#rvSync').addEventListener('click', syncWrong);
     $('#rvImport').addEventListener('click', importWrong);
+    $('#dvStart').addEventListener('click', dvStart);
+    $('#dvRepeat').addEventListener('click', function () { speak(dv.list[dv.i]); });
+    $('#dvShow').addEventListener('click', function () {
+      var it = dv.list[dv.i];
+      $('#dvBox').textContent = it.cue + (it.hint ? '　' + it.hint : '');
+    });
+    $('#dvOk').addEventListener('click', function () { dvGrade(true); });
+    $('#dvNo').addEventListener('click', function () { dvGrade(false); });
+    $('#dvStop').addEventListener('click', dvStop);
   }
 
   function boot() {

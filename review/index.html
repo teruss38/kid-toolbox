@@ -51,7 +51,26 @@
 
 <div class="panel no-print">
   <h2>今天复习</h2>
+  <p class="hint" id="rvStreak" hidden></p>
   <div id="rvToday"></div>
+</div>
+
+<div class="panel no-print">
+  <h2>听写模式（出声读、纸上写）</h2>
+  <div class="rowline">
+    <button class="btn primary" id="dvStart" type="button">开始听写</button>
+    <button class="btn" id="dvRepeat" type="button" hidden>再念一遍</button>
+    <button class="btn" id="dvOk" type="button" hidden>写对了</button>
+    <button class="btn" id="dvNo" type="button" hidden>写错了</button>
+    <button class="btn" id="dvShow" type="button" hidden>看答案</button>
+    <button class="btn" id="dvStop" type="button" hidden>结束</button>
+    <span class="hint" id="dvProg"></span>
+  </div>
+  <div id="dvBox"></div>
+  <p class="hint" id="dvNote"></p>
+  <p class="hint">优先念今天到期的条目，没有到期就用全词表。中文念字、英文念词，孩子在纸上写，
+  再自评「写对了 / 写错了」；屏幕上不显示题面，避免偷看。结束后错的可以一键送错题本
+  （错字进错题本、错词进生词本）。浏览器不支持朗读时会提示，流程不受影响。</p>
 </div>
 
 <div id="rvSheet" class="sheets"></div>
@@ -86,6 +105,8 @@
   「背单词闯关」「笔顺描红」「家长听写」里错的字和词，重新粘进这个工具排进复习，错题就不白错。</p>
 </section>
 
+<script src="../assets/review-streak.js"></script>
+<script src="../assets/mistakes.js"></script>
 <script src="app.js"></script>
 <script src="../assets/pwa.js"></script>
 </body>
