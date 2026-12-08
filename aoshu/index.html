@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/theme.css">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>奥数思维 · 一至六年级（带解题思路）</title>
+<meta name="description" content="不按教材出奥数思维题：一至六年级分层，鸡兔同笼、巧算、行程、工程、抽屉原理等经典题型；每题附解题思路，答案页讲思路，A4 打印。">
+<link rel="canonical" href="https://teruss38.github.io/kid-toolbox/aoshu/">
+<meta name="theme-color" content="#2f6df6">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="小朋友工具箱">
+<meta property="og:title" content="奥数思维 · 一至六年级（带解题思路）">
+<meta property="og:description" content="不按教材出奥数思维题：一至六年级分层，鸡兔同笼、巧算、行程、工程、抽屉原理等经典题型；每题附解题思路，A4 打印。">
+<meta property="og:url" content="https://teruss38.github.io/kid-toolbox/aoshu/">
+<meta property="og:image" content="https://teruss38.github.io/kid-toolbox/docs/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="bar no-print">
+  <a class="btn" href="../index.html">← 看板</a>
+  <h1>奥数思维</h1>
+  <span class="sub">一至六年级 · 不按教材 · 每题带解题思路</span>
+  <span id="asStatus" role="status"></span>
+  <button class="btn" id="asCopy" type="button">复制分享链接</button>
+  <button class="btn primary" id="asPrint" type="button">打印 / 存 PDF</button>
+</div>
+
+<div class="panel no-print">
+  <h2>年级</h2>
+  <div class="seg" id="asGrade" role="group" aria-label="年级"></div>
+
+  <h2>题型与题量</h2>
+  <div class="rowline">
+    <label>题型 <select id="asType"></select></label>
+    <label>题量 <select id="asCount">
+      <option value="6">6 题</option>
+      <option value="10" selected>10 题</option>
+      <option value="14">14 题</option>
+      <option value="all">全部</option>
+    </select></label>
+  </div>
+  <p class="hint">题型选「全部」时会从题库和生成器里混着抽；选生成器题型（找规律 / 排队问题 / 等量代换 / 付钱枚举）则每次换一套都是新题。</p>
+
+  <h2>答案与思路</h2>
+  <div class="rowline">
+    <label class="checkline"><input type="checkbox" id="asIdea"> 题面印思路（亲子共读用）</label>
+    <label class="checkline"><input type="checkbox" id="asAns" checked> 附答案与思路页（单独一页）</label>
+  </div>
+  <p class="hint">答案页逐题给「答案 + 思路」：先让孩子讲思路，再核答案。</p>
+
+  <div class="rowline">
+    <span>seed <b id="asSeed">—</b></span>
+    <button class="btn" id="asRegen" type="button">换一套</button>
+    <span class="hint" id="asNote"></span>
+  </div>
+</div>
+
+<div id="sheets" class="sheets"></div>
+
+<script src="../data/pinyin.js"></script>
+<script src="bank.js"></script>
+<script src="app.js"></script>
+<script src="../assets/pwa.js"></script>
+</body>
+</html>

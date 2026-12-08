@@ -23,6 +23,7 @@
 | ⏱️ 舒尔特方格 | [/schulte/](https://teruss38.github.io/kid-toolbox/schulte/) | 按顺序点数字计时，练视觉专注力，可打印 |
 | ➕ 口算练习 | [/kousuan/](https://teruss38.github.io/kid-toolbox/kousuan/) | 10/20/100 以内加减、连加连减、连乘连除、表内乘除，出题打印 |
 | 🧮 数学练习纸 | [/mathpaper/](https://teruss38.github.io/kid-toolbox/mathpaper/) | 照学校练习卷一页出齐：口算 / 数的分解 / 看图列式 / 比大小 / 思维题，可加连加连减、按规律填数、相邻的数；带拼音、附答案页，链接能固定同一套题 |
+| 🧠 奥数思维 | [/aoshu/](https://teruss38.github.io/kid-toolbox/aoshu/) | 不按教材出奥数思维题，一至六年级分层：鸡兔同笼、巧算、行程、工程、抽屉原理等经典题型；每题附解题思路，答案页逐题讲思路 |
 | 🔟 凑十法演示 | [/make10/](https://teruss38.github.io/kid-toolbox/make10/) | 圆点搬家，三步看懂 20 以内进位加法，带 5 题小练习 |
 | 🎈 趣味数学 | [/mathfun/](https://teruss38.github.io/kid-toolbox/mathfun/) | 一次一题的互动练习：加减 / 比大小 / 数一数 / 找规律 / 认图形，答对放烟花，错题自动收 |
 | 📅 专注力打卡表 | [/daka/](https://teruss38.github.io/kid-toolbox/daka/) | 4 周习惯打卡，打印贴冰箱 |
