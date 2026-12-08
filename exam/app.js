@@ -1610,7 +1610,8 @@
   }
 
   function isCalcKind(kinds) {
-    return !!(kinds.add5 || kinds.sub5 || kinds.add10 || kinds.sub10 || kinds.mixed);
+    return !!(kinds.add5 || kinds.sub5 || kinds.add10 || kinds.sub10 || kinds.mixed ||
+      kinds.add20 || kinds.sub20 || kinds.mix100 || kinds.muldiv);
   }
   function hasPictureKind(kinds) {
     return !!(kinds.count || kinds.compare);
@@ -1905,6 +1906,40 @@
       b = ri(rnd, 1, a);
       return { a: a, op: '-', b: b, ans: a - b };
     }
+    /* 20 以内加法（含进位）：和不超过 20 */
+    if (op === 'add20') {
+      a = ri(rnd, 1, 19);
+      b = ri(rnd, 1, 20 - a);
+      return { a: a, op: '+', b: b, ans: a + b };
+    }
+    /* 20 以内退位减：十几减一位数且个位不够减（真退位） */
+    if (op === 'sub20') {
+      a = ri(rnd, 11, 20);
+      b = ri(rnd, (a % 10) + 1, 9);
+      return { a: a, op: '-', b: b, ans: a - b };
+    }
+    /* 100 以内加减：两位数加/减一位数或两位数，结果不超过 100 */
+    if (op === 'mix100') {
+      if (rnd() < 0.5) {
+        a = ri(rnd, 10, 99);
+        b = ri(rnd, 1, 100 - a);
+        return { a: a, op: '+', b: b, ans: a + b };
+      }
+      a = ri(rnd, 11, 100);
+      b = ri(rnd, 1, a - 1);
+      return { a: a, op: '-', b: b, ans: a - b };
+    }
+    /* 表内乘除：乘法 1~9；除法是乘法的逆（积除以乘数） */
+    if (op === 'muldiv') {
+      if (rnd() < 0.5) {
+        a = ri(rnd, 1, 9);
+        b = ri(rnd, 1, 9);
+        return { a: a, op: '×', b: b, ans: a * b };
+      }
+      a = ri(rnd, 1, 9);
+      b = ri(rnd, 1, 9);
+      return { a: a * b, op: '÷', b: a, ans: b };
+    }
     /* mixed：口算里的综合，仍限制在 10 以内加减 */
     if (rnd() < 0.5) {
       a = ri(rnd, 1, 9);
@@ -1923,6 +1958,10 @@
     if (kinds.add10) ops.push('add10');
     if (kinds.sub10) ops.push('sub10');
     if (kinds.mixed) ops.push('mixed');
+    if (kinds.add20) ops.push('add20');
+    if (kinds.sub20) ops.push('sub20');
+    if (kinds.mix100) ops.push('mix100');
+    if (kinds.muldiv) ops.push('muldiv');
     if (!ops.length) ops.push('add10');
 
     var items = [], used = {};
