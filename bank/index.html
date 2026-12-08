@@ -118,7 +118,7 @@
       <ul class="fmt-rules">
         <li><b>英语 en</b>：<code>words: [{ w, zh?, ipa? }]</code>，<code>w</code> 必填。英文卷按中文出题，所以建议写 <code>zh</code>；没有 <code>zh</code> 的词出卷时会被跳过。</li>
         <li><b>语文 zh</b>：<code>chars: [{ c, py?, words? }]</code>，<code>c</code> 必填且必须是单个汉字；<code>py</code> 建议写，没写时出卷会查内置拼音表，仍查不到就跳过该字。</li>
-        <li><b>数学 math</b>：<code>kinds: ['add5', ...]</code>，至少一种。可选值：<code>count</code>、<code>compare</code>、<code>order</code>、<code>add5</code>、<code>sub5</code>、<code>classify</code>、<code>add10</code>、<code>sub10</code>、<code>shapes</code>、<code>mixed</code>。</li>
+        <li><b>数学 math</b>：<code>kinds: ['add5', ...]</code>，至少一种。可选值共 56 个（一至六年级全套，完整表见 <code>docs/question-bank.md</code>），如 <code>count</code>、<code>add10</code>、<code>muldiv</code>、<code>mixOp</code>、<code>decCalc</code>、<code>frac</code>、<code>wordprob</code> 等。</li>
       </ul>
 
       <h3>校验规则</h3>

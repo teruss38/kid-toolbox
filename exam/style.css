@@ -125,6 +125,10 @@ select:disabled{opacity:.62;cursor:not-allowed}
 .blank{flex:0 0 auto;font-size:11pt;color:#333;letter-spacing:.4pt;white-space:nowrap}
 .fill-text{flex:0 1 auto;font-size:12.5pt;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fill-text.long{font-size:11pt}
+/* 三~六年级新填空 / 解决问题：不带拼音、可换行（旧填空区 nowrap 防截断，
+   plain 11pt 两行 ~11mm，12.5mm 行高放得下；word 行高 17mm 放三行） */
+.fill-text.plain{white-space:normal;font-size:11pt;line-height:1.4}
+.fill-text.word-text{white-space:normal;font-size:11pt;line-height:1.45}
 .expr{flex:0 0 auto;font-family:var(--num);font-size:13pt;white-space:nowrap}
 .circle{flex:0 0 auto;width:8mm;height:8mm;margin:0 2mm;border:.5mm solid #111;border-radius:50%;box-sizing:border-box}
 

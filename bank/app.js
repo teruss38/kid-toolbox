@@ -20,9 +20,21 @@
     ai: 'AI 生成',
     import: '外部导入'
   };
+  /* 数学题型白名单：和 exam/app.js 的 KIND_NAME 词表保持同步
+     （自定义题库的单元 kinds 按这张表校验；新增题型时两边一起加） */
   var MATH_KINDS = [
-    'count', 'compare', 'order', 'add5', 'sub5',
-    'classify', 'add10', 'sub10', 'shapes', 'mixed'
+    'count', 'compare', 'order',
+    'add5', 'sub5', 'add10', 'sub10', 'add20', 'sub20',
+    'mix100', 'mix10000', 'muldiv', 'muldivTen',
+    'mulDigit', 'divDigit', 'mulBig', 'divBig', 'divRem',
+    'decSense', 'decCalc', 'decMul', 'frac', 'fracCalc',
+    'chain10', 'chain20', 'chain100', 'chainMD', 'mixed', 'mixOp',
+    'shapes', 'shapes2d', 'classify', 'motion', 'angle', 'line',
+    'triangle', 'perim', 'area', 'polyArea', 'circle',
+    'ratio', 'percent',
+    'num100', 'num10000', 'numBig', 'measure', 'mass',
+    'mulMean', 'pattern', 'average', 'letters', 'subst', 'coord',
+    'factors', 'chance', 'wordprob'
   ];
 
   /* ---------------- 小工具 ---------------- */

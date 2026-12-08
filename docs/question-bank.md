@@ -95,20 +95,38 @@
 | `name` | 是 | 单元名称 |
 | `kinds` | 是 | 非空数组，重复项会自动去掉 |
 
-`kinds` 取值（和 `data/textbook-math.js` 同一套）：
+`kinds` 取值（和 `data/textbook-math.js`、`exam/app.js` 的 `KIND_NAME` 同一套，共 56 个）：
 
-| 值 | 含义 |
-|---|---|
-| `count` | 数数 |
-| `compare` | 比大小 |
-| `order` | 第几 / 顺序 |
-| `add5` | 5 以内加法 |
-| `sub5` | 5 以内减法 |
-| `classify` | 分类 |
-| `add10` | 10 以内加法 |
-| `sub10` | 10 以内减法 |
-| `shapes` | 立体图形 |
-| `mixed` | 连加连减 / 综合 |
+| 值 | 含义 | 值 | 含义 |
+|---|---|---|---|
+| `count` | 数数 | `compare` | 比大小 |
+| `order` | 第几 / 顺序 | `num100` | 100 以内数的认识 |
+| `num10000` | 万以内数的认识 | `numBig` | 更大的数（亿以内） |
+| `add5` | 5 以内加法 | `sub5` | 5 以内减法 |
+| `add10` | 10 以内加法 | `sub10` | 10 以内减法 |
+| `add20` | 20 以内加法 | `sub20` | 20 以内退位减 |
+| `mix100` | 100 以内加减 | `mix10000` | 万以内加减 |
+| `muldiv` | 表内乘除 | `muldivTen` | 整十整百数乘除一位数 |
+| `mulDigit` | 两三位数乘一位数 | `divDigit` | 一位数除法（含连除） |
+| `mulBig` | 三位数乘两位数 | `divBig` | 除数是两位数 |
+| `divRem` | 有余数的除法 | `decCalc` | 小数加减法 |
+| `decMul` | 小数乘法 | `decSense` | 小数的认识 |
+| `frac` | 分数的认识 | `fracCalc` | 分数乘除法 |
+| `chain10` | 10 以内连加连减 | `chain20` | 20 以内连加连减 |
+| `chain100` | 100 以内连加连减 | `chainMD` | 连乘连除 |
+| `mixed` | 加减综合 | `mixOp` | 四则混合运算 |
+| `shapes` | 立体图形 | `shapes2d` | 平面图形 |
+| `classify` | 分类 | `motion` | 平移·对称·旋转 |
+| `angle` | 角的认识 | `line` | 线与角 |
+| `triangle` | 三角形 | `perim` | 周长 |
+| `area` | 面积 | `polyArea` | 多边形的面积 |
+| `circle` | 圆 | `ratio` | 比的认识 |
+| `percent` | 百分数 | `measure` | 长度测量与换算 |
+| `mass` | 质量单位与换算 | `mulMean` | 乘法意义 |
+| `pattern` | 找规律 | `average` | 平均数 |
+| `letters` | 用字母表示数与运算律 | `subst` | 等量代换 |
+| `coord` | 数对与位置 | `factors` | 倍数与因数 |
+| `chance` | 可能性 | `wordprob` | 解决问题（数量关系） |
 
 ## 三、校验规则
 
@@ -132,7 +150,7 @@
 ```text
 导入失败：第 1 个单元第 2 个词条缺少 w（英文单词）。
 导入失败：第 1 个单元第 3 个字的 c 必须是单个汉字（现在是 “ab”）。
-导入失败：第 2 个单元的 kinds 第 2 项不是合法题型：“add3”；可选：count、compare、order、add5、sub5、classify、add10、sub10、shapes、mixed。
+导入失败：第 2 个单元的 kinds 第 2 项不是合法题型：“add3”；可选值见上面的 kinds 表（共 56 个）。
 导入失败：version 字段必须是 1（现在是 “1”）。
 导入失败：第 2 个题库：units 字段必须是非空数组（至少一个单元）。
 ```

@@ -119,15 +119,46 @@
     { key: 'eq', no: '三', title: '看图列式', cols: 2, rowH: 25.7, ansCols: 2 },
     /* 17mm：题干带拼音行 ~35px + 选项带拼音行 ~24px + 间隙，13mm 会把选项行挤扁裁掉上半 */
     { key: 'choose', no: '四', title: '选一选', cols: 1, rowH: 17.5, ansCols: 2 },
-    { key: 'chain', no: '五', title: '算一算', cols: 2, rowH: 11, ansCols: 5 }
+    { key: 'chain', no: '五', title: '算一算', cols: 2, rowH: 11, ansCols: 5 },
+    /* 解决问题（wordprob）：题干可换行、行高放大；题量/分值按档位 wordCounts/wordPts */
+    { key: 'word', no: '六', title: '解决问题', cols: 1, rowH: 18, ansCols: 2 }
   ];
 
   var KIND_NAME = {
     count: '数数', compare: '比大小', order: '第几 / 顺序',
     add5: '5 以内加法', sub5: '5 以内减法',
     add10: '10 以内加法', sub10: '10 以内减法',
-    classify: '分类', shapes: '立体图形', mixed: '连加连减'
+    add20: '20 以内加法', sub20: '20 以内退位减',
+    mix100: '100 以内加减', mix10000: '万以内加减',
+    muldiv: '表内乘除', muldivTen: '整十整百数乘除一位数',
+    mulDigit: '两三位数乘一位数', divDigit: '一位数除法',
+    mulBig: '三位数乘两位数', divBig: '两位数除法',
+    divRem: '有余数的除法',
+    decSense: '小数的认识', decCalc: '小数加减法', decMul: '小数乘法',
+    frac: '分数的认识', fracCalc: '分数乘除法',
+    chain10: '10 以内连加连减', chain20: '20 以内连加连减',
+    chain100: '100 以内连加连减', chainMD: '连乘连除',
+    mixed: '加减综合', mixOp: '四则混合运算',
+    shapes: '立体图形', shapes2d: '平面图形', classify: '分类',
+    motion: '平移·对称·旋转', angle: '角的认识', line: '线与角',
+    triangle: '三角形', perim: '周长', area: '面积', polyArea: '多边形的面积',
+    circle: '圆', ratio: '比的认识', percent: '百分数',
+    num100: '100 以内数的认识', num10000: '万以内数的认识', numBig: '更大的数',
+    measure: '长度测量与换算', mass: '质量单位与换算',
+    mulMean: '乘法意义', pattern: '找规律', average: '平均数',
+    letters: '用字母表示数与运算律', subst: '等量代换', coord: '数对与位置',
+    factors: '倍数与因数', chance: '可能性',
+    wordprob: '解决问题（数量关系）'
   };
+  /* 进「填一填」的新 kinds（每个 kind 对应一组填空模板，见 FILL_LIBS） */
+  var FILL_KINDS = [
+    'num100', 'num10000', 'numBig', 'measure', 'mass', 'mulMean', 'angle',
+    'pattern', 'decSense', 'perim', 'area', 'polyArea', 'frac', 'average',
+    'triangle', 'subst', 'letters', 'coord', 'factors', 'circle', 'ratio',
+    'percent'
+  ];
+  /* 进「选一选」的新 kinds（题库在 CHOOSE_BANK 里按 kind 过滤） */
+  var CHOOSE_KINDS = ['shapes2d', 'motion', 'line', 'triangle', 'factors', 'chance'];
 
   /* 看图题：图标名与 figures.js 对齐；题干里的名字带拼音（走 appendZh） */
   var PIC_ICONS = ['apple', 'ball', 'star', 'pencil', 'block', 'fish', 'flower'];
@@ -166,6 +197,7 @@
       sceneCounts: [8, 6, 4, 4, 2], scenePts: [5, 4, 4, 3, 4],
       sceneRowH: [10, 10.5, 11, 16, 16],
       zhCounts: [8, 5, 4, 4, 2, 2], zhPts: [5, 4, 4, 3, 3, 3],
+      wordCounts: 4, wordPts: 5,
       zhDesc: '目标 25 题，单题分值高，适合第一次做整卷',
       desc: '26 题，单题分值高，适合第一次做整卷' },
     { id: 'standard', name: '标准', counts: [10, 8, 6, 6, 6], pts: [4, 3, 3, 2, 1],
@@ -173,6 +205,7 @@
       sceneCounts: [10, 8, 6, 6, 3], scenePts: [4, 3, 3, 2, 2],
       sceneRowH: [10, 10.5, 11, 16, 16],
       zhCounts: [10, 6, 6, 6, 3, 3], zhPts: [4, 3, 3, 2, 2, 2],
+      wordCounts: 5, wordPts: 6,
       zhDesc: '目标 34 题，六种题型各就各位',
       desc: '36 题，五种题型各就各位' },
     { id: 'hard', name: '加强', counts: [12, 10, 8, 8, 8], pts: [4, 2, 2, 1, 1],
@@ -180,6 +213,7 @@
       sceneCounts: [12, 10, 8, 6, 5], scenePts: [4, 2, 2, 1, 2],
       sceneRowH: [8.2, 8.5, 9, 16, 16],
       zhCounts: [12, 8, 8, 8, 3, 3], zhPts: [4, 2, 2, 1, 2, 2],
+      wordCounts: 6, wordPts: 5,
       zhDesc: '目标 42 题，题量更大，单题分值低',
       desc: '46 题，题量更大，单题分值低' }
   ];
@@ -1611,10 +1645,22 @@
 
   function isCalcKind(kinds) {
     return !!(kinds.add5 || kinds.sub5 || kinds.add10 || kinds.sub10 || kinds.mixed ||
-      kinds.add20 || kinds.sub20 || kinds.mix100 || kinds.muldiv);
+      kinds.add20 || kinds.sub20 || kinds.mix100 || kinds.muldiv ||
+      kinds.mix10000 || kinds.muldivTen || kinds.mulDigit || kinds.divDigit ||
+      kinds.mulBig || kinds.divBig || kinds.divRem || kinds.decCalc || kinds.decMul);
+  }
+  /* 只有「一年级族的纯加减」才配看图列式：图里的图标是 1~10 的实物，
+     乘除 / 100 以内 / 万以内单元出这种图是超纲（之前 muldiv 单元会带上，已修）。 */
+  function isAddSubKind(kinds) {
+    return !!(kinds.add5 || kinds.sub5 || kinds.add10 || kinds.sub10 ||
+      kinds.add20 || kinds.sub20);
   }
   function hasPictureKind(kinds) {
     return !!(kinds.count || kinds.compare);
+  }
+  function anyKind(kinds, list) {
+    for (var i = 0; i < list.length; i++) if (kinds[list[i]]) return true;
+    return false;
   }
   /* 只有「数数 / 比多少」单元才补「填一填」：看图题固定 6×3=18，
      若除了比大小没有别的大题能吸收剩下的 82 分，就补一档填一填。
@@ -1626,15 +1672,26 @@
 
   function mathActive(key, kinds) {
     if (key === 'calc') return isCalcKind(kinds);
-    if (key === 'cmp') return !!kinds.compare;
+    /* 比大小：10 以内（compare）之外，数的认识 / 小数 / 分数也出比较题 */
+    if (key === 'cmp') {
+      return !!(kinds.compare || kinds.num100 || kinds.num10000 ||
+        kinds.numBig || kinds.decSense || kinds.frac);
+    }
     if (key === 'fill') {
       return (!hasPictureKind(kinds) && !!(kinds.count || kinds.order)) ||
-        needFillSupplement(kinds);
+        needFillSupplement(kinds) || anyKind(kinds, FILL_KINDS);
     }
     if (key === 'pic') return hasPictureKind(kinds);
-    if (key === 'eq') return isCalcKind(kinds) && !hasPictureKind(kinds);
-    if (key === 'choose') return !!(kinds.shapes || kinds.classify);
-    if (key === 'chain') return !!kinds.mixed;
+    if (key === 'eq') return isAddSubKind(kinds) && !hasPictureKind(kinds);
+    if (key === 'choose') {
+      return !!(kinds.shapes || kinds.classify) || anyKind(kinds, CHOOSE_KINDS);
+    }
+    /* 算一算：连加连减族（10/20/100、连乘连除）+ 四则混合运算 + 分数乘除 */
+    if (key === 'chain') {
+      return !!(kinds.mixed || kinds.chain10 || kinds.chain20 || kinds.chain100 ||
+        kinds.chainMD || kinds.mixOp || kinds.fracCalc);
+    }
+    if (key === 'word') return !!kinds.wordprob;
     return false;
   }
 
@@ -1644,9 +1701,14 @@
     if (key === 'cmp') return 1;
     if (key === 'fill' || key === 'pic' || key === 'eq') return 2;
     if (key === 'choose') return 3;
+    if (key === 'word') return 5;
     return 4; /* chain */
   }
   function mathBaseFor(level, key) {
+    /* 解决问题用单独的档位字段（counts/pts 是英语五大题的，不能动） */
+    if (key === 'word') {
+      return { count: level.wordCounts || 5, pts: level.wordPts || 6 };
+    }
     var i = mathSlot(key);
     return { count: level.counts[i], pts: level.pts[i] };
   }
@@ -1884,6 +1946,29 @@
     return out;
   }
 
+  /* 10^-dec 单位的整数转小数字符串，尾零裁掉（1000@dec=2 → "10"、105@dec=2 → "1.05"）。
+     小数题一律用整数缩放生成再转字符串，避开 0.1+0.2 式浮点误差。 */
+  function fmtDec(x, dec) {
+    var s = String(x);
+    while (s.length <= dec) s = '0' + s;
+    var int = s.slice(0, s.length - dec);
+    var frac = s.slice(s.length - dec).replace(/0+$/, '');
+    return frac ? int + '.' + frac : int;
+  }
+
+  function gcd2(a, b) {
+    a = Math.abs(a); b = Math.abs(b);
+    while (b) { var t = a % b; a = b; b = t; }
+    return a || 1;
+  }
+  /* 分数转最简字符串：分母为 1 出整数，否则 n/d（6a 分数乘除的答案） */
+  function fmtFrac(n, d) {
+    var g = gcd2(n, d);
+    n /= g; d /= g;
+    if (d < 0) { n = -n; d = -d; }
+    return d === 1 ? String(n) : n + '/' + d;
+  }
+
   function genCalc(op, rnd) {
     var a, b;
     if (op === 'add5') {
@@ -1940,6 +2025,124 @@
       b = ri(rnd, 1, 9);
       return { a: a * b, op: '÷', b: a, ans: b };
     }
+    /* 万以内加减（二下「大数加与减（一）」、三上「大数加与减（二）」）：
+       加法不超过 10000，减法不出现负数 */
+    if (op === 'mix10000') {
+      if (rnd() < 0.5) {
+        a = ri(rnd, 1000, 8999);
+        b = ri(rnd, 1000, 10000 - a);
+        return { a: a, op: '+', b: b, ans: a + b };
+      }
+      a = ri(rnd, 2000, 9999);
+      b = ri(rnd, 1000, a - 1000);
+      return { a: a, op: '-', b: b, ans: a - b };
+    }
+    /* 整十、整百数乘/除以一位数（三上「乘除法的应用（二）」） */
+    if (op === 'muldivTen') {
+      var mt = ri(rnd, 0, 3);
+      if (mt === 0) { a = ri(rnd, 1, 9) * 10; b = ri(rnd, 2, 9); return { a: a, op: '×', b: b, ans: a * b }; }
+      if (mt === 1) { a = ri(rnd, 1, 9) * 100; b = ri(rnd, 2, 9); return { a: a, op: '×', b: b, ans: a * b }; }
+      if (mt === 2) {
+        b = ri(rnd, 2, 9);
+        a = b * ri(rnd, 1, 9) * 10;
+        return { a: a, op: '÷', b: b, ans: a / b };
+      }
+      b = ri(rnd, 2, 9);
+      a = b * ri(rnd, 1, 9) * 100;
+      return { a: a, op: '÷', b: b, ans: a / b };
+    }
+    /* 两、三位数乘一位数（三下「整数乘法（一）」）：一半概率造出个位进位 */
+    if (op === 'mulDigit') {
+      b = ri(rnd, 2, 9);
+      a = rnd() < 0.5 ? ri(rnd, 102, 999) : ri(rnd, 12, 99);
+      if ((a % 10) * b < 10) a = a - (a % 10) + ri(rnd, 5, 9);
+      return { a: a, op: '×', b: b, ans: a * b };
+    }
+    /* 一位数除法（三下「整数除法（一）」）：都整除、被除数不超过 999；
+       25% 连除（买新书）、20% 商中间有 0（猴子的烦恼）、15% 商末尾有 0 */
+    if (op === 'divDigit') {
+      if (rnd() < 0.25) {
+        b = ri(rnd, 2, 9);
+        var dc = ri(rnd, 2, 9);
+        var dm = ri(rnd, 2, 9);
+        a = b * dc * dm;
+        return { a: a, op: '÷', b: b, expr: a + ' ÷ ' + b + ' ÷ ' + dc + ' =', ans: dm };
+      }
+      var dt = rnd();
+      if (dt < 0.2) {
+        var qm = ri(rnd, 1, 4) * 100 + ri(rnd, 1, 9);   /* 商 x0y */
+        b = ri(rnd, 2, Math.min(9, Math.floor(999 / qm)));
+        a = b * qm;
+        return { a: a, op: '÷', b: b, ans: qm };
+      }
+      if (dt < 0.35) {
+        b = ri(rnd, 2, 9);
+        a = b * ri(rnd, 1, 9) * 10;                     /* 商是整十数 */
+        return { a: a, op: '÷', b: b, ans: a / b };
+      }
+      b = ri(rnd, 2, 9);
+      a = b * ri(rnd, 12, 99);
+      return { a: a, op: '÷', b: b, ans: a / b };
+    }
+    /* 三位数乘两位数（四上「整数乘法（二）」） */
+    if (op === 'mulBig') {
+      a = ri(rnd, 102, 999);
+      b = ri(rnd, 11, 99);
+      return { a: a, op: '×', b: b, ans: a * b };
+    }
+    /* 除数是两位数（四下「整数除法（二）」）：七成整除、三成有余数 */
+    if (op === 'divBig') {
+      if (rnd() < 0.7) {
+        b = ri(rnd, 11, 99);
+        var bq = ri(rnd, 11, 99);
+        a = b * bq;
+        return { a: a, op: '÷', b: b, ans: bq };
+      }
+      b = ri(rnd, 11, 50);
+      var qr = ri(rnd, 11, 50);
+      var rr2 = ri(rnd, 1, b - 1);
+      a = b * qr + rr2;
+      return { a: a, op: '÷', b: b, ans: qr + '……' + rr2 };
+    }
+    /* 有余数的除法（二下）：被除数不超过 99、余数小于除数 */
+    if (op === 'divRem') {
+      b = ri(rnd, 2, 9);
+      var rr = ri(rnd, 1, b - 1);
+      var rq = ri(rnd, 1, Math.floor((99 - rr) / b));
+      a = b * rq + rr;
+      return { a: a, op: '÷', b: b, ans: rq + '……' + rr };
+    }
+    /* 小数加减（三上「认识小数」、五上「小数的再认识和加减法」）：
+       一位或两位小数、结果不超过 100，整数缩放生成 */
+    if (op === 'decCalc') {
+      var dec = rnd() < 0.5 ? 1 : 2;
+      var cap = 100 * (dec === 1 ? 10 : 100);
+      if (rnd() < 0.5) {
+        a = ri(rnd, 1, cap - 1);
+        b = ri(rnd, 1, cap - a);
+        return { a: fmtDec(a, dec), op: '+', b: fmtDec(b, dec), ans: fmtDec(a + b, dec) };
+      }
+      a = ri(rnd, 2, cap);
+      b = ri(rnd, 1, a - 1);
+      return { a: fmtDec(a, dec), op: '-', b: fmtDec(b, dec), ans: fmtDec(a - b, dec) };
+    }
+    /* 小数乘法（五上）：一位小数×整数 / 两位小数×整数 / 一位小数×一位小数，积不超过 100 */
+    if (op === 'decMul') {
+      var df = ri(rnd, 0, 2);
+      if (df === 0) {
+        var x1 = ri(rnd, 11, 99);
+        b = ri(rnd, 2, 9);
+        return { a: fmtDec(x1, 1), op: '×', b: b, ans: fmtDec(x1 * b, 1) };
+      }
+      if (df === 1) {
+        var x2 = ri(rnd, 11, 999);
+        b = ri(rnd, 2, 9);
+        return { a: fmtDec(x2, 2), op: '×', b: b, ans: fmtDec(x2 * b, 2) };
+      }
+      var x3 = ri(rnd, 11, 99);
+      var y3 = ri(rnd, 11, 99);
+      return { a: fmtDec(x3, 1), op: '×', b: fmtDec(y3, 1), ans: fmtDec(x3 * y3, 2) };
+    }
     /* mixed：口算里的综合，仍限制在 10 以内加减 */
     if (rnd() < 0.5) {
       a = ri(rnd, 1, 9);
@@ -1962,6 +2165,15 @@
     if (kinds.sub20) ops.push('sub20');
     if (kinds.mix100) ops.push('mix100');
     if (kinds.muldiv) ops.push('muldiv');
+    if (kinds.mix10000) ops.push('mix10000');
+    if (kinds.muldivTen) ops.push('muldivTen');
+    if (kinds.mulDigit) ops.push('mulDigit');
+    if (kinds.divDigit) ops.push('divDigit');
+    if (kinds.mulBig) ops.push('mulBig');
+    if (kinds.divBig) ops.push('divBig');
+    if (kinds.divRem) ops.push('divRem');
+    if (kinds.decCalc) ops.push('decCalc');
+    if (kinds.decMul) ops.push('decMul');
     if (!ops.length) ops.push('add10');
 
     var items = [], used = {};
@@ -1970,42 +2182,658 @@
       var q = null, key = '', tries = 0;
       while (tries < 80) {
         q = genCalc(op, rnd);
-        key = q.a + q.op + q.b;
+        key = q.expr || (q.a + q.op + q.b);
         if (!used[key]) break;
         tries++;
         q = null;
       }
-      if (!q) { q = genCalc(op, rnd); key = q.a + q.op + q.b; }
+      if (!q) { q = genCalc(op, rnd); key = q.expr || (q.a + q.op + q.b); }
       used[key] = 1;
       items.push({
         n: i + 1, a: q.a, op: q.op, b: q.b, ans: q.ans,
-        expr: q.a + ' ' + q.op + ' ' + q.b + ' ='
+        expr: q.expr || (q.a + ' ' + q.op + ' ' + q.b + ' =')
       });
     }
     return items;
   }
 
-  function makeCmpItems(count, rnd) {
+  /* 比大小按 kinds 选数族（优先级：分数 > 小数 > 更大的数 > 万以内 > 100 以内 > 10 以内）。
+     每个族都保持原来的结构：两成相等、四成 a>b、四成 a<b；
+     分数族的 a/b 是字符串（3/7 这种），渲染走 String() 不受影响。 */
+  function cmpPair(fam, rnd) {
+    var r = rnd(), a, b;
+    if (fam === 'frac') {
+      var d = ri(rnd, 2, 12);
+      if (r < 0.2) {
+        a = ri(rnd, 1, 9); b = a;
+      } else if (r < 0.6) {
+        a = ri(rnd, 2, 9); b = ri(rnd, 1, a - 1);
+      } else {
+        a = ri(rnd, 1, 8); b = ri(rnd, a + 1, 9);
+      }
+      return { a: a + '/' + d, b: b + '/' + d };
+    }
+    if (fam === 'dec') {
+      var dec = rnd() < 0.5 ? 1 : 2;
+      var sc = dec === 1 ? 10 : 100;
+      if (r < 0.2) {
+        a = ri(rnd, 0, 9) * sc + (dec === 1 ? ri(rnd, 0, 9) : ri(rnd, 0, 99));
+        b = a;
+      } else if (r < 0.6) {
+        a = ri(rnd, 1, 99) * sc + ri(rnd, 0, sc - 1);
+        b = ri(rnd, 0, a - 1);
+      } else {
+        a = ri(rnd, 0, 98) * sc + ri(rnd, 0, sc - 1);
+        b = Math.min(a + sc * ri(rnd, 1, 9) + ri(rnd, 0, sc - 1), 100 * sc);
+      }
+      return { a: fmtDec(a, dec), b: fmtDec(b, dec) };
+    }
+    var lo = fam === 'big' ? 10000 : (fam === 'w' ? 10 : (fam === 'h' ? 1 : 0));
+    var hi = fam === 'big' ? 99999999 : (fam === 'w' ? 9999 : (fam === 'h' ? 99 : 10));
+    if (r < 0.2) { a = ri(rnd, lo, hi); b = a; }
+    else if (r < 0.6) { a = ri(rnd, lo + 1, hi); b = ri(rnd, lo, a - 1); }
+    else { a = ri(rnd, lo, hi - 1); b = ri(rnd, a + 1, hi); }
+    return { a: a, b: b };
+  }
+
+  /* 比较取值：数字直接用；字符串小数 parseFloat；分数 "3/7" 按 n/d 算数值。
+     （不能直接 p.a > p.b——字符串会走字典序，"46.56" 会输于 "8.4"。） */
+  function cmpVal(x) {
+    if (typeof x === 'number') return x;
+    var m = /^(\d+)\/(\d+)$/.exec(String(x));
+    if (m) return parseInt(m[1], 10) / parseInt(m[2], 10);
+    return parseFloat(x);
+  }
+
+  function makeCmpItems(kinds, count, rnd) {
+    var fam = 'ten';
+    if (kinds && kinds.frac) fam = 'frac';
+    else if (kinds && kinds.decSense) fam = 'dec';
+    else if (kinds && kinds.numBig) fam = 'big';
+    else if (kinds && kinds.num10000) fam = 'w';
+    else if (kinds && kinds.num100) fam = 'h';
     var items = [], used = {};
     for (var i = 0; i < count; i++) {
-      var a = 0, b = 0, key = '', tries = 0, ans = '=';
+      var p = null, key = '', tries = 0, ans = '=';
       while (tries < 80) {
-        var r = rnd();
-        if (r < 0.2) { a = ri(rnd, 0, 10); b = a; }
-        else if (r < 0.6) { a = ri(rnd, 1, 10); b = ri(rnd, 0, a - 1); }
-        else { a = ri(rnd, 0, 9); b = ri(rnd, a + 1, 10); }
-        key = a + ':' + b;
+        p = cmpPair(fam, rnd);
+        key = p.a + ':' + p.b;
         if (!used[key]) break;
         tries++;
+        p = null;
       }
-      used[key] = 1;
-      ans = a > b ? '>' : (a < b ? '<' : '=');
-      items.push({ n: i + 1, a: a, b: b, ans: ans });
+      if (!p) p = cmpPair(fam, rnd);
+      used[key = p.a + ':' + p.b] = 1;
+      var av = cmpVal(p.a), bv = cmpVal(p.b);
+      ans = av > bv ? '>' : (av < bv ? '<' : '=');
+      items.push({ n: i + 1, a: p.a, b: p.b, ans: ans });
     }
     return items;
   }
 
+  /* ---------------- 填空模板库（三~六年级新 kind） ----------------
+     每个模板返回 { text, ans }；ans 可以是数字，也可以是「百位」「厘米」「3/7」
+     这类字符串（答案页 String(ans) 直接印）。新模板一律 plain 渲染（不带拼音），
+     长了自动换行（.fill-text.plain），避免旧填空区 nowrap 截断。
+     模板编号规律： kinds 缩写 + 题面关键词；FILL_LIBS 把 kind 映射到模板名。 */
+  var CN_DIG = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+
+  var FILL_GENS = {
+    /* --- 100 以内数的认识（一下） --- */
+    n100comp: function (rnd) {
+      var t = ri(rnd, 2, 9), o = ri(rnd, 1, 9);
+      return { text: t + ' 个十和 ' + o + ' 个一合起来是（　　）', ans: t * 10 + o };
+    },
+    n100next: function (rnd) {
+      var n = ri(rnd, 10, 98);
+      return rnd() < 0.5
+        ? { text: n + ' 后面一个数是（　　）', ans: n + 1 }
+        : { text: n + ' 前面一个数是（　　）', ans: n - 1 };
+    },
+    n100below: function (rnd) {
+      var n = ri(rnd, 10, 88);
+      return { text: '百数表中，' + n + ' 下面的数是（　　）', ans: n + 10 };
+    },
+    n100place: function (rnd) {
+      var t = ri(rnd, 2, 9), o = ri(rnd, 1, 9);
+      return { text: '个位是 ' + o + '、十位是 ' + t + ' 的数是（　　）', ans: t * 10 + o };
+    },
+    n100max: function (rnd) {
+      return rnd() < 0.5
+        ? { text: '最大的两位数是（　　）', ans: 99 }
+        : { text: '最小的两位数是（　　）', ans: 10 };
+    },
+    /* --- 万以内数的认识（二下） --- */
+    n1wplace: function (rnd) {
+      var names = ['千', '百', '十', '个'];
+      var n = ri(rnd, 1000, 9999), s = String(n), seen = {}, ok = false, guard = 0;
+      while (!ok && guard++ < 40) {          /* 数字互不相同，避免「3 在什么位」有歧义 */
+        s = String(n); seen = {}; ok = true;
+        for (var i = 0; i < 4; i++) {
+          if (seen[s.charAt(i)]) { ok = false; break; }
+          seen[s.charAt(i)] = 1;
+        }
+        if (!ok) n = ri(rnd, 1000, 9999);
+      }
+      var pos = ri(rnd, 0, 3);
+      return { text: s + ' 中的数字 ' + s.charAt(pos) + ' 在（　　）位上', ans: names[pos] };
+    },
+    n1wcomp: function (rnd) {
+      var th = ri(rnd, 2, 9), h = ri(rnd, 1, 9), o = ri(rnd, 1, 9);
+      return {
+        text: '由 ' + th + ' 个千、' + h + ' 个百和 ' + o + ' 个一组成的数是（　　）',
+        ans: th * 1000 + h * 100 + o
+      };
+    },
+    n1wnext: function (rnd) {
+      return rnd() < 0.5
+        ? { text: '9999 后面一个数是（　　）', ans: 10000 }
+        : { text: '10000 前面一个数是（　　）', ans: 9999 };
+    },
+    n1wminmax: function (rnd) {
+      return rnd() < 0.5
+        ? { text: '最小的四位数是（　　）', ans: 1000 }
+        : { text: '最大的四位数是（　　）', ans: 9999 };
+    },
+    /* --- 更大的数 / 亿以内（四上） --- */
+    nbrewrite: function (rnd) {
+      if (rnd() < 0.5) {
+        var w = ri(rnd, 2, 999);
+        return { text: w * 10000 + ' =（　　）万', ans: w };
+      }
+      var w2 = ri(rnd, 2, 9999);
+      return { text: w2 + ' 万是（　　）', ans: w2 * 10000 };
+    },
+    nbplace: function (rnd) {
+      return rnd() < 0.5
+        ? { text: '千万位左边一位是（　　）位', ans: '亿' }
+        : { text: '百万位右边一位是（　　）位', ans: '十万' };
+    },
+    nbround: function (rnd) {
+      var w = ri(rnd, 10, 99);
+      var n = w * 10000 + ri(rnd, 0, 9999);
+      return {
+        text: '把 ' + n + ' 四舍五入到万位约是（　　）万',
+        ans: Math.floor((n + 5000) / 10000)
+      };
+    },
+    nbcomp: function (rnd) {
+      var pow = [10000000, 1000000, 100000, 10000, 1000, 100];
+      var nm = ['千万', '百万', '十万', '万', '千', '百'];
+      var i1 = ri(rnd, 0, 5), i2 = ri(rnd, 0, 5);
+      if (i2 === i1) i2 = (i2 + 1) % 6;
+      var d1 = ri(rnd, 1, 9), d2 = ri(rnd, 1, 9);
+      return {
+        text: d1 + ' 个' + nm[i1] + '和 ' + d2 + ' 个' + nm[i2] + '组成的数是（　　）',
+        ans: d1 * pow[i1] + d2 * pow[i2]
+      };
+    },
+    /* --- 长度测量与换算（二上 / 三上） --- */
+    mconv: function (rnd) {
+      var f = ri(rnd, 0, 3);
+      if (f === 0) { var m = ri(rnd, 2, 9); return { text: m + ' 米 =（　　）厘米', ans: m * 100 }; }
+      if (f === 1) { var c = ri(rnd, 2, 9); return { text: c * 100 + ' 厘米 =（　　）米', ans: c }; }
+      if (f === 2) { var d = ri(rnd, 2, 9); return { text: d + ' 分米 =（　　）厘米', ans: d * 10 }; }
+      var km = ri(rnd, 2, 9);
+      return rnd() < 0.5
+        ? { text: km + ' 千米 =（　　）米', ans: km * 1000 }
+        : { text: km * 1000 + ' 米 =（　　）千米', ans: km };
+    },
+    mconv2: function (rnd) {
+      if (rnd() < 0.5) return { text: '1 厘米 =（　　）毫米', ans: 10 };
+      var c = ri(rnd, 2, 9);
+      return { text: c + ' 厘米 =（　　）毫米', ans: c * 10 };
+    },
+    munit: function (rnd) {
+      var pool = [
+        ['橡皮擦长约 3（　　）', '厘米'],
+        ['铅笔长约 18（　　）', '厘米'],
+        ['黑板长约 4（　　）', '米'],
+        ['教室门高约 2（　　）', '米'],
+        ['大树高约 9（　　）', '米'],
+        ['两个城市相距约 300（　　）', '千米']
+      ];
+      var p = pool[ri(rnd, 0, pool.length - 1)];
+      return { text: p[0], ans: p[1] };
+    },
+    /* --- 质量单位与换算（三下综合实践「动物体重」） --- */
+    massconv: function (rnd) {
+      var f = ri(rnd, 0, 2);
+      if (f === 0) return { text: '1 千克 =（　　）克', ans: 1000 };
+      if (f === 1) { var t = ri(rnd, 2, 5); return { text: t + ' 吨 =（　　）千克', ans: t * 1000 }; }
+      var g = ri(rnd, 2, 9);
+      return rnd() < 0.5
+        ? { text: g + ' 千克 =（　　）克', ans: g * 1000 }
+        : { text: g * 1000 + ' 克 =（　　）千克', ans: g };
+    },
+    massunit: function (rnd) {
+      var pool = [
+        ['一个苹果约重 200（　　）', '克'],
+        ['一袋盐约重 500（　　）', '克'],
+        ['小明的体重是 35（　　）', '千克'],
+        ['一个西瓜约重 8（　　）', '千克'],
+        ['一辆卡车载重 5（　　）', '吨'],
+        ['一头大象约重 4（　　）', '吨']
+      ];
+      var p = pool[ri(rnd, 0, pool.length - 1)];
+      return { text: p[0], ans: p[1] };
+    },
+    /* --- 乘法意义（二上「数一数与乘法」） --- */
+    mmulrep: function (rnd) {
+      var v = ri(rnd, 2, 9), k = ri(rnd, 3, 6), parts = [], i;
+      for (i = 0; i < k; i++) parts.push(v);
+      return { text: parts.join('+') + ' = ' + v + '×（　　）', ans: k };
+    },
+    mmulrows: function (rnd) {
+      var per = ri(rnd, 2, 6), rows = ri(rnd, 2, 6);
+      return { text: '每行有 ' + per + ' 朵花，' + rows + ' 行一共有（　　）朵', ans: per * rows };
+    },
+    mmulprod: function (rnd) {
+      if (rnd() < 0.5) {
+        var v = ri(rnd, 2, 9), k = ri(rnd, 2, 6);
+        return { text: k + ' 个 ' + v + ' 相加的乘法算式是 ' + v + '×' + k + '，积是（　　）', ans: v * k };
+      }
+      var d = ri(rnd, 2, 9), n = ri(rnd, 2, 6), parts = [], i;
+      for (i = 0; i < n; i++) parts.push(d);
+      return { text: parts.join('+') + '，相同加数是 ' + d + '，有（　　）个', ans: n };
+    },
+    /* --- 角的认识（三上 / 四上度量） --- */
+    angname: function (rnd) {
+      return rnd() < 0.5
+        ? { text: '比直角小的角叫（　　）角', ans: '锐' }
+        : { text: '比直角大的角叫（　　）角', ans: '钝' };
+    },
+    angrect: function (rnd) {
+      return rnd() < 0.5
+        ? { text: '长方形有（　　）个直角', ans: 4 }
+        : { text: '每个三角板上只有（　　）个直角', ans: 1 };
+    },
+    angdeg: function (rnd) {
+      var f = ri(rnd, 0, 3), deg;
+      if (f === 0) { deg = ri(rnd, 1, 89); return { text: '度数是 ' + deg + ' 度的角是（　　）角', ans: '锐' }; }
+      if (f === 1) return { text: '度数是 90 度的角是（　　）角', ans: '直' };
+      if (f === 2) { deg = ri(rnd, 91, 179); return { text: '度数是 ' + deg + ' 度的角是（　　）角', ans: '钝' }; }
+      return { text: '度数是 180 度的角是（　　）角', ans: '平' };
+    },
+    angfull: function (rnd) {
+      return rnd() < 0.5
+        ? { text: '1 平角 =（　　）度', ans: 180 }
+        : { text: '1 周角 =（　　）度', ans: 360 };
+    },
+    /* --- 找规律（三下「关系与规律」） --- */
+    patseq: function (rnd) {
+      var a = ri(rnd, 0, 9), d = ri(rnd, 2, 9);
+      return {
+        text: a + '、' + (a + d) + '、' + (a + 2 * d) + '、' + (a + 3 * d) + '、（　　）、' + (a + 5 * d),
+        ans: a + 4 * d
+      };
+    },
+    patseq2: function (rnd) {
+      var a = ri(rnd, 40, 60), d = ri(rnd, 3, 9);
+      return {
+        text: a + '、' + (a - d) + '、' + (a - 2 * d) + '、（　　）、' + (a - 4 * d),
+        ans: a - 3 * d
+      };
+    },
+    patseq3: function (rnd) {
+      return { text: '1、2、4、7、11、（　　）', ans: 16 };
+    },
+    patsum: function (rnd) {
+      var a = ri(rnd, 2, 9), b = ri(rnd, 2, 9), c = ri(rnd, 1, a + b - 1);
+      return { text: a + '+' + b + '=' + c + '+（　　）', ans: a + b - c };
+    },
+    /* --- 小数的认识（三上 / 五上） --- */
+    dsunit: function (rnd) {
+      if (rnd() < 0.5) {
+        var m = ri(rnd, 1, 3), dm = ri(rnd, 1, 9);
+        return { text: m + ' 米 ' + dm + ' 分米 =（　　）米', ans: fmtDec(m * 10 + dm, 1) };
+      }
+      var y = ri(rnd, 1, 9), j = ri(rnd, 1, 9);
+      return { text: y + ' 元 ' + j + ' 角 =（　　）元', ans: fmtDec(y * 10 + j, 1) };
+    },
+    dsplace: function (rnd) {
+      return rnd() < 0.5
+        ? { text: '0.6 中的 6 在（　　）位上', ans: '十分' }
+        : { text: '2.38 中的 8 在（　　）位上', ans: '百分' };
+    },
+    dsread: function (rnd) {
+      var i = ri(rnd, 1, 9), d = ri(rnd, 1, 9);
+      return { text: i + '.' + d + ' 读作（　　）', ans: CN_DIG[i] + '点' + CN_DIG[d] };
+    },
+    dslow: function (rnd) {
+      var d = ri(rnd, 2, 9);
+      return { text: '0.' + d + ' 是（　　）个 0.1', ans: d };
+    },
+    /* --- 周长（三下） --- */
+    perimrect: function (rnd) {
+      var l = ri(rnd, 4, 12), w = ri(rnd, 2, l - 1);
+      return { text: '长方形长 ' + l + ' 厘米、宽 ' + w + ' 厘米，周长是（　　）厘米', ans: 2 * (l + w) };
+    },
+    perimsq: function (rnd) {
+      var s = ri(rnd, 3, 12);
+      return { text: '正方形边长 ' + s + ' 厘米，周长是（　　）厘米', ans: 4 * s };
+    },
+    perimrev: function (rnd) {
+      var w = ri(rnd, 2, 8), l = w + ri(rnd, 1, 6);
+      return { text: '长方形周长 ' + 2 * (l + w) + ' 厘米、长 ' + l + ' 厘米，宽（　　）厘米', ans: w };
+    },
+    perimsqrev: function (rnd) {
+      var s = ri(rnd, 3, 12);
+      return { text: '正方形周长 ' + 4 * s + ' 厘米，边长是（　　）厘米', ans: s };
+    },
+    perimdef: function (rnd) {
+      return { text: '围成一个图形一周边线的长度，是这个图形的（　　）', ans: '周长' };
+    },
+    /* --- 面积（四下） --- */
+    arearect: function (rnd) {
+      var l = ri(rnd, 4, 12), w = ri(rnd, 2, 9);
+      return { text: '长方形长 ' + l + ' 分米、宽 ' + w + ' 分米，面积是（　　）平方分米', ans: l * w };
+    },
+    areasq: function (rnd) {
+      var s = ri(rnd, 3, 12);
+      return { text: '正方形边长 ' + s + ' 厘米，面积是（　　）平方厘米', ans: s * s };
+    },
+    areasqrev: function (rnd) {
+      var s = ri(rnd, 2, 9);
+      return { text: '正方形面积 ' + s * s + ' 平方厘米，边长是（　　）厘米', ans: s };
+    },
+    areaconv: function (rnd) {
+      var n = ri(rnd, 2, 9);
+      return rnd() < 0.5
+        ? { text: n + ' 平方分米 =（　　）平方厘米', ans: n * 100 }
+        : { text: n * 100 + ' 平方厘米 =（　　）平方分米', ans: n };
+    },
+    areaunit: function (rnd) {
+      var pool = [
+        ['手帕的面积约 400（　　）', '平方厘米'],
+        ['邮票的面积约 6（　　）', '平方厘米'],
+        ['教室的面积约 50（　　）', '平方米'],
+        ['黑板面的面积约 4（　　）', '平方米']
+      ];
+      var p = pool[ri(rnd, 0, pool.length - 1)];
+      return { text: p[0], ans: p[1] };
+    },
+    /* --- 多边形的面积（五上） --- */
+    papara: function (rnd) {
+      var b = ri(rnd, 3, 12), h = ri(rnd, 2, 9);
+      return { text: '平行四边形底 ' + b + ' 厘米、高 ' + h + ' 厘米，面积是（　　）平方厘米', ans: b * h };
+    },
+    patrit: function (rnd) {
+      var b = ri(rnd, 3, 12), h = ri(rnd, 2, 9);
+      if ((b * h) % 2) h = h + 1;              /* 保证面积是整数 */
+      return { text: '三角形底 ' + b + ' 厘米、高 ' + h + ' 厘米，面积是（　　）平方厘米', ans: b * h / 2 };
+    },
+    pattrap: function (rnd) {
+      var a = ri(rnd, 2, 8), b = a + ri(rnd, 1, 6), h = ri(rnd, 2, 9);
+      if (((a + b) * h) % 2) h = h + 1;
+      return { text: '梯形上底 ' + a + ' 厘米、下底 ' + b + ' 厘米、高 ' + h + ' 厘米，面积是（　　）平方厘米', ans: (a + b) * h / 2 };
+    },
+    pakheck: function (rnd) {
+      var n = ri(rnd, 2, 9);
+      return rnd() < 0.5
+        ? { text: n + ' 平方千米 =（　　）公顷', ans: n * 100 }
+        : { text: n * 100 + ' 公顷 =（　　）平方千米', ans: n };
+    },
+    /* --- 分数的认识（四下） --- */
+    fracmean: function (rnd) {
+      var d = ri(rnd, 4, 9), k = ri(rnd, 1, d - 1);
+      return { text: '把一块蛋糕平均分成 ' + d + ' 份，' + k + ' 份是它的（　　）', ans: k + '/' + d };
+    },
+    fracadd: function (rnd) {
+      var d = ri(rnd, 5, 9), a = ri(rnd, 1, d - 2), b = ri(rnd, 1, d - 1 - a);
+      return { text: a + '/' + d + ' + ' + b + '/' + d + ' =（　　）', ans: (a + b) + '/' + d };
+    },
+    fracdec: function (rnd) {
+      if (rnd() < 0.5) {
+        var k = ri(rnd, 1, 9);
+        return { text: '0.' + k + ' 化成分数是（　　）', ans: k + '/10' };
+      }
+      var k2 = ri(rnd, 1, 9);
+      return { text: k2 + '/10 写成小数是（　　）', ans: '0.' + k2 };
+    },
+    fracpart: function (rnd) {
+      var k = ri(rnd, 1, 9);
+      return { text: k + ' 分米是 1 米的（　　）', ans: k + '/10' };
+    },
+    /* --- 平均数（四下） --- */
+    avgtotal: function (rnd) {
+      var n = ri(rnd, 3, 6), avg = ri(rnd, 5, 20);
+      return { text: n + ' 个数的平均数是 ' + avg + '，这 ' + n + ' 个数的总和是（　　）', ans: n * avg };
+    },
+    avgdata: function (rnd) {
+      var m = ri(rnd, 60, 95);
+      var s1 = m + ri(rnd, -5, 5), s2 = m + ri(rnd, -5, 5);
+      var s3 = 3 * m - s1 - s2;
+      return {
+        text: '跳绳比赛第一次跳 ' + s1 + ' 下、第二次 ' + s2 + ' 下、第三次 ' + s3 + ' 下，平均每次跳（　　）下',
+        ans: m
+      };
+    },
+    avgdef: function (rnd) {
+      return { text: '平均数一定介于最大数与（　　）之间', ans: '最小数' };
+    },
+    /* --- 三角形（四下分类 / 五上内角和三边） --- */
+    tri180: function (rnd) {
+      return { text: '三角形的内角和是（　　）度', ans: 180 };
+    },
+    tri3: function (rnd) {
+      var a = ri(rnd, 20, 70), b = ri(rnd, 20, 150 - a);
+      return { text: '三角形中 ∠1=' + a + '°、∠2=' + b + '°，∠3=（　　）度', ans: 180 - a - b };
+    },
+    triRight: function (rnd) {
+      var a = ri(rnd, 10, 80);
+      return { text: '直角三角形中一个锐角是 ' + a + ' 度，另一个锐角是（　　）度', ans: 90 - a };
+    },
+    triEq: function (rnd) {
+      return { text: '等边三角形的每个内角都是（　　）度', ans: 60 };
+    },
+    triClass: function (rnd) {
+      var f = ri(rnd, 0, 2);
+      if (f === 0) return { text: '三个角都是锐角的三角形叫（　　）三角形', ans: '锐角' };
+      if (f === 1) return { text: '有一个角是直角的三角形叫（　　）三角形', ans: '直角' };
+      return { text: '有一个角是钝角的三角形叫（　　）三角形', ans: '钝角' };
+    },
+    /* --- 等量代换（四下） --- */
+    subEq1: function (rnd) {
+      var syms = ['●', '★', '▲', '■'];
+      var s = syms[ri(rnd, 0, 3)];
+      var n = ri(rnd, 2, 4), v = ri(rnd, 2, 9), parts = [], i;
+      for (i = 0; i < n; i++) parts.push(s);
+      return { text: '如果 ' + parts.join('+') + '=' + n * v + '，那么 ' + s + '=（　　）', ans: v };
+    },
+    subEq2: function (rnd) {
+      var v = ri(rnd, 3, 9);
+      return { text: '如果 ★+★+★=' + 3 * v + '，那么 ★+★=（　　）', ans: 2 * v };
+    },
+    subEq3: function (rnd) {
+      var s = ri(rnd, 2, 9), o = ri(rnd, 2, 9);
+      return { text: '如果 △+○=' + (s + o) + '，△=' + s + '，那么 ○=（　　）', ans: o };
+    },
+    subSub: function (rnd) {
+      var p = ri(rnd, 2, 4), a = ri(rnd, 2, 4);
+      return { text: '如果 1 个西瓜=' + p + ' 个菠萝，1 个菠萝=' + a + ' 个苹果，那么 1 个西瓜=（　　）个苹果', ans: p * a };
+    },
+    subCard: function (rnd) {
+      var n = ri(rnd, 4, 9), k = ri(rnd, 2, 5);
+      return { text: '集齐 ' + n + ' 个罐子换 1 张卡片，小明有 ' + n * k + ' 个罐子，能换（　　）张卡片', ans: k };
+    },
+    /* --- 用字母表示数与运算律（四上 / 五上 / 六上） --- */
+    letLawAdd: function (rnd) {
+      if (rnd() < 0.5) return { text: 'a+b=b+（　　）', ans: 'a' };
+      var a = ri(rnd, 11, 89), b = ri(rnd, 11, 89);
+      return { text: '加法交换律：' + a + '+' + b + ' 可以写成 ' + b + '+（　　）', ans: a };
+    },
+    letLawMul: function (rnd) {
+      if (rnd() < 0.5) return { text: '乘法结合律：(a×b)×c=（　　）', ans: 'a×(b×c)' };
+      var a = ri(rnd, 11, 49), b = ri(rnd, 11, 49);
+      return { text: '乘法交换律：' + a + '×' + b + ' 可以写成 ' + b + '×（　　）', ans: a };
+    },
+    letLawDis: function (rnd) {
+      if (rnd() < 0.5) return { text: '乘法分配律：(a+b)×c=（　　）', ans: 'a×c+b×c' };
+      var b = ri(rnd, 2, 9);
+      return { text: '101×' + b + ' = 100×' + b + '+（　　）', ans: b };
+    },
+    letSubst: function (rnd) {
+      if (rnd() < 0.5) {
+        var a = ri(rnd, 2, 9), n = ri(rnd, 2, 9);
+        return { text: '当 a=' + a + ' 时，a×' + n + '=（　　）', ans: a * n };
+      }
+      var x = ri(rnd, 2, 9);
+      return { text: '当 x=' + x + ' 时，2x=（　　）', ans: 2 * x };
+    },
+    letRel: function (rnd) {
+      if (rnd() < 0.5) return { text: '长方形长 a、宽 b，周长用字母表示是（　　）', ans: '2(a+b)' };
+      return { text: '长方形长 a、宽 b，面积用字母表示是（　　）', ans: 'ab' };
+    },
+    letEgg: function (rnd) {
+      return { text: '1 只青蛙 1 张嘴、4 条腿，a 只青蛙（　　）条腿', ans: '4a' };
+    },
+    /* --- 数对与位置（五上） --- */
+    coordPair: function (rnd) {
+      var c = ri(rnd, 1, 8), r = ri(rnd, 1, 8);
+      return { text: '小明坐在第 ' + c + ' 列第 ' + r + ' 行，用数对表示是（　　）', ans: '(' + c + ',' + r + ')' };
+    },
+    coordRead: function (rnd) {
+      var c = ri(rnd, 1, 9), r = ri(rnd, 1, 9);
+      return rnd() < 0.5
+        ? { text: '数对 (' + c + ',' + r + ') 表示第（　　）列', ans: c }
+        : { text: '数对 (' + c + ',' + r + ') 表示第（　　）行', ans: r };
+    },
+    coordAbove: function (rnd) {
+      var c = ri(rnd, 1, 8), r = ri(rnd, 1, 7);
+      return { text: '与 (' + c + ',' + r + ') 紧挨着上面的点，数对是（　　）', ans: '(' + c + ',' + (r + 1) + ')' };
+    },
+    /* --- 倍数与因数（五上） --- */
+    facMinPrime: function (rnd) {
+      return { text: '最小的质数是（　　）', ans: 2 };
+    },
+    facMinComp: function (rnd) {
+      return { text: '最小的合数是（　　）', ans: 4 };
+    },
+    facOne: function (rnd) {
+      return { text: '既不是质数也不是合数的数是（　　）', ans: 1 };
+    },
+    facMaxFactor: function (rnd) {
+      var n = ri(rnd, 12, 99);
+      return { text: n + ' 最大的因数是（　　）', ans: n };
+    },
+    facMinMultiple: function (rnd) {
+      var n = ri(rnd, 12, 99);
+      return { text: n + ' 最小的倍数是（　　）', ans: n };
+    },
+    facCount: function (rnd) {
+      var n = ri(rnd, 6, 48), cnt = 0, i;
+      for (i = 1; i <= n; i++) if (n % i === 0) cnt++;
+      return { text: n + ' 的因数有（　　）个', ans: cnt };
+    },
+    /* --- 圆（六上，π 取 3.14） --- */
+    cirDia: function (rnd) {
+      var r = ri(rnd, 1, 10);
+      return { text: '圆的半径 ' + r + ' 厘米，直径是（　　）厘米', ans: 2 * r };
+    },
+    cirRad: function (rnd) {
+      var r = ri(rnd, 1, 10);
+      return { text: '圆的直径 ' + 2 * r + ' 米，半径是（　　）米', ans: r };
+    },
+    cirC: function (rnd) {
+      var r = ri(rnd, 1, 5);
+      return { text: '圆的半径 ' + r + ' 厘米，周长约是（　　）厘米（π 取 3.14）', ans: fmtDec(628 * r, 2) };
+    },
+    cirCd: function (rnd) {
+      var d = ri(rnd, 1, 9);
+      return { text: '圆的直径 ' + d + ' 分米，周长约是（　　）分米（π 取 3.14）', ans: fmtDec(314 * d, 2) };
+    },
+    cirS: function (rnd) {
+      var r = ri(rnd, 1, 4);
+      return { text: '圆的半径 ' + r + ' 米，面积约是（　　）平方米（π 取 3.14）', ans: fmtDec(314 * r * r, 2) };
+    },
+    cirRev: function (rnd) {
+      var r = ri(rnd, 1, 4);
+      return { text: '圆的周长约 ' + fmtDec(628 * r, 2) + ' 米，半径是（　　）米（π 取 3.14）', ans: r };
+    },
+    cirCompass: function (rnd) {
+      return { text: '用圆规画圆时，两脚之间的距离是圆的（　　）', ans: '半径' };
+    },
+    /* --- 比的认识（六上） --- */
+    ratioAnt: function (rnd) {
+      var a = ri(rnd, 2, 9), b = ri(rnd, 2, 9);
+      return rnd() < 0.5
+        ? { text: a + ':' + b + ' 中，前项是（　　）', ans: a }
+        : { text: a + ':' + b + ' 中，后项是（　　）', ans: b };
+    },
+    ratioVal: function (rnd) {
+      var v = ri(rnd, 2, 6), b = ri(rnd, 1, 4);
+      return { text: v * b + ':' + b + ' 的比值是（　　）', ans: v };
+    },
+    ratioSimp: function (rnd) {
+      var g = ri(rnd, 2, 6), x = 0, y = 0, guard = 0;
+      do {
+        x = ri(rnd, 1, 5); y = ri(rnd, 1, 5);
+      } while ((gcd2(x, y) !== 1 || x === y) && guard++ < 40);
+      return { text: '把 ' + g * x + ':' + g * y + ' 化成最简整数比是（　　）', ans: x + ':' + y };
+    },
+    ratioMix: function (rnd) {
+      var n = ri(rnd, 3, 6), m = ri(rnd, 5, 20);
+      return { text: '奶糖和奶粉按 1:' + n + ' 搭配，' + m + ' 克奶糖需配（　　）克奶粉', ans: m * n };
+    },
+    /* --- 百分数（六上） --- */
+    pctDec: function (rnd) {
+      if (rnd() < 0.5) {
+        var k = ri(rnd, 1, 9);
+        return { text: '0.' + k + ' =（　　）%', ans: k * 10 };
+      }
+      var p = ri(rnd, 1, 9) * 10;
+      return { text: p + '% 写成小数是（　　）', ans: fmtDec(p, 2) };
+    },
+    pctFrac: function (rnd) {
+      var cases = [[1, 2], [1, 4], [3, 4], [1, 5], [2, 5], [3, 5], [4, 5],
+        [1, 10], [3, 10], [7, 10], [1, 20], [3, 20], [1, 25], [3, 25], [7, 25], [9, 25]];
+      var c = cases[ri(rnd, 0, cases.length - 1)];
+      return { text: c[0] + '/' + c[1] + ' =（　　）%', ans: c[0] * 100 / c[1] };
+    },
+    pctRate: function (rnd) {
+      var d = ri(rnd, 1, 4), k = [10, 20, 25, 50][ri(rnd, 0, 3)];
+      var total = d * k;
+      return { text: '抽检 ' + total + ' 件产品，' + d + ' 件不合格，合格率是（　　）%', ans: 100 - 100 * d / total };
+    },
+    pctInterest: function (rnd) {
+      var p = ri(rnd, 1, 9), r = ri(rnd, 2, 4);
+      return { text: '存入银行 ' + p * 100 + ' 元，年利率 ' + r + '%，一年到期利息是（　　）元', ans: p * r };
+    },
+    pctDef: function (rnd) {
+      return { text: '百分数表示一个数是另一个数的百分之（　　）', ans: 100 };
+    }
+  };
+
+  /* kind → 模板名列表（makeFillItems 按此组卷；FILL_KINDS 决定哪些 kind 进填空区） */
+  var FILL_LIBS = {
+    num100: ['n100comp', 'n100next', 'n100below', 'n100place', 'n100max'],
+    num10000: ['n1wplace', 'n1wcomp', 'n1wnext', 'n1wminmax'],
+    numBig: ['nbrewrite', 'nbplace', 'nbround', 'nbcomp'],
+    measure: ['mconv', 'mconv2', 'munit'],
+    mass: ['massconv', 'massunit'],
+    mulMean: ['mmulrep', 'mmulrows', 'mmulprod'],
+    angle: ['angname', 'angrect', 'angdeg', 'angfull'],
+    pattern: ['patseq', 'patseq2', 'patseq3', 'patsum'],
+    decSense: ['dsunit', 'dsplace', 'dsread', 'dslow'],
+    perim: ['perimrect', 'perimsq', 'perimrev', 'perimsqrev', 'perimdef'],
+    area: ['arearect', 'areasq', 'areasqrev', 'areaconv', 'areaunit'],
+    polyArea: ['papara', 'patrit', 'pattrap', 'pakheck'],
+    frac: ['fracmean', 'fracadd', 'fracdec', 'fracpart'],
+    average: ['avgtotal', 'avgdata', 'avgdef'],
+    triangle: ['tri180', 'tri3', 'triRight', 'triEq', 'triClass'],
+    subst: ['subEq1', 'subEq2', 'subEq3', 'subSub', 'subCard'],
+    letters: ['letLawAdd', 'letLawMul', 'letLawDis', 'letSubst', 'letRel', 'letEgg'],
+    coord: ['coordPair', 'coordRead', 'coordAbove'],
+    factors: ['facMinPrime', 'facMinComp', 'facOne', 'facMaxFactor', 'facMinMultiple', 'facCount'],
+    circle: ['cirDia', 'cirRad', 'cirC', 'cirCd', 'cirS', 'cirRev', 'cirCompass'],
+    ratio: ['ratioAnt', 'ratioVal', 'ratioSimp', 'ratioMix'],
+    percent: ['pctDec', 'pctFrac', 'pctRate', 'pctInterest', 'pctDef']
+  };
+
   function genFill(kind, rnd) {
+    var fg = FILL_GENS[kind];
+    if (fg) return fg(rnd);
     var a, b, total, part, s, n;
     if (kind === 'compose') {
       a = ri(rnd, 1, 9);
@@ -2046,7 +2874,14 @@
     var lib = [];
     if (kinds.count) lib.push('compose', 'split', 'more', 'less', 'after');
     if (kinds.order) lib.push('before', 'after', 'seq', 'ordinal');
+    var ki;
+    for (ki = 0; ki < FILL_KINDS.length; ki++) {
+      var fk = FILL_KINDS[ki];
+      if (kinds[fk] && FILL_LIBS[fk]) lib = lib.concat(FILL_LIBS[fk]);
+    }
     if (!lib.length) lib.push('compose');
+    /* 模板比题量多时洗一遍，避免期末卷总考排在库前面的 kinds */
+    if (lib.length > count) lib = shuffled(lib, rnd);
     var items = [], used = {};
     for (var i = 0; i < count; i++) {
       var kind = lib[i % lib.length];
@@ -2059,7 +2894,9 @@
       }
       if (!q) q = genFill(kind, rnd);
       used[q.text] = 1;
-      items.push({ n: i + 1, text: q.text, ans: q.ans, kind: kind });
+      var it = { n: i + 1, text: q.text, ans: q.ans, kind: kind };
+      if (FILL_GENS[kind]) it.plain = 1;   /* 新模板不带拼音、可换行 */
+      items.push(it);
     }
     return items;
   }
@@ -2090,12 +2927,51 @@
     { kind: 'classify', q: '下面哪个是交通工具？', opts: ['汽车', '书包', '苹果'], ans: 0 },
     { kind: 'classify', q: '下面哪个是玩具？', opts: ['积木', '课本', '水杯'], ans: 0 },
     { kind: 'classify', q: '下面哪个是衣服？', opts: ['上衣', '铅笔', '香蕉'], ans: 0 },
-    { kind: 'classify', q: '下面哪个是植物？', opts: ['大树', '小猫', '石头'], ans: 0 }
+    { kind: 'classify', q: '下面哪个是植物？', opts: ['大树', '小猫', '石头'], ans: 0 },
+    /* --- 平面图形（一下 / 二下） --- */
+    { kind: 'shapes2d', q: '下面哪个物品的面是长方形的？', opts: ['数学课本封面', '足球', '魔方'], ans: 0 },
+    { kind: 'shapes2d', q: '一元硬币的面上是什么形状？', opts: ['圆形', '长方形', '三角形'], ans: 0 },
+    { kind: 'shapes2d', q: '红领巾是什么形状？', opts: ['三角形', '圆形', '正方形'], ans: 0 },
+    { kind: 'shapes2d', q: '长方形有几条边？', opts: ['4 条', '3 条', '5 条'], ans: 0 },
+    { kind: 'shapes2d', q: '课桌面的形状近似于', opts: ['长方形', '圆形', '三角形'], ans: 0 },
+    { kind: 'shapes2d', q: '下面哪个物品的面是正方形的？', opts: ['方手帕', '乒乓球拍', '铅笔'], ans: 0 },
+    { kind: 'shapes2d', q: '正方形有几条相等的边？', opts: ['4 条都相等', '只有上下 2 条', '没有相等的边'], ans: 0 },
+    { kind: 'shapes2d', q: '平行四边形容易怎样？', opts: ['变形', '变成圆形', '变成正方形'], ans: 0 },
+    /* --- 平移·对称·旋转（二上 / 三下） --- */
+    { kind: 'motion', q: '下面哪个是平移现象？', opts: ['升国旗', '转动的风扇', '锯木头'], ans: 0 },
+    { kind: 'motion', q: '下面哪个是旋转现象？', opts: ['转动风车', '滑滑梯', '坐电梯'], ans: 0 },
+    { kind: 'motion', q: '下面哪个汉字是轴对称的？', opts: ['中', '之', '飞'], ans: 0 },
+    { kind: 'motion', q: '下面哪个是轴对称图形？', opts: ['蝴蝶的翅膀', '行驶的汽车', '流动的河水'], ans: 0 },
+    { kind: 'motion', q: '平移后，图形的什么不变？', opts: ['形状和大小', '位置', '颜色'], ans: 0 },
+    /* --- 线与角（四上） --- */
+    { kind: 'line', q: '线段有几个端点？', opts: ['2 个', '1 个', '0 个'], ans: 0 },
+    { kind: 'line', q: '射线有几个端点？', opts: ['1 个', '2 个', '0 个'], ans: 0 },
+    { kind: 'line', q: '直线有几个端点？', opts: ['0 个', '1 个', '2 个'], ans: 0 },
+    { kind: 'line', q: '过一点可以画几条直线？', opts: ['无数条', '只有 1 条', '只有 2 条'], ans: 0 },
+    { kind: 'line', q: '两条直线相交成直角时，它们互相', opts: ['垂直', '平行', '对称'], ans: 0 },
+    { kind: 'line', q: '下面哪个可以看作平行？', opts: ['铁轨的两条轨', '圆规的两只脚', '直角的两条边'], ans: 0 },
+    /* --- 三角形（四下 / 五上） --- */
+    { kind: 'triangle', q: '哪组小棒能围成三角形？', opts: ['3 厘米、4 厘米、5 厘米', '3 厘米、4 厘米、8 厘米', '2 厘米、2 厘米、4 厘米'], ans: 0 },
+    { kind: 'triangle', q: '等腰三角形的一个角是 100°，另外两个角各是', opts: ['40°', '50°', '20°'], ans: 0 },
+    { kind: 'triangle', q: '任何三角形中，锐角至少有', opts: ['2 个', '1 个', '3 个'], ans: 0 },
+    { kind: 'triangle', q: '等边三角形一定是', opts: ['等腰三角形', '钝角三角形', '直角三角形'], ans: 0 },
+    /* --- 倍数与因数（五上） --- */
+    { kind: 'factors', q: '下面哪个数是质数？', opts: ['29', '9', '21'], ans: 0 },
+    { kind: 'factors', q: '下面哪个数是合数？', opts: ['33', '3', '5'], ans: 0 },
+    { kind: 'factors', q: '下面哪个数既是 2 的倍数又是 5 的倍数？', opts: ['20', '15', '25'], ans: 0 },
+    { kind: 'factors', q: '下面哪个数是 3 的倍数？', opts: ['33', '26', '35'], ans: 0 },
+    { kind: 'factors', q: '最小的质数加上 1 等于', opts: ['3', '4', '5'], ans: 0 },
+    /* --- 可能性（五上） --- */
+    { kind: 'chance', q: '下面哪个事情一定会发生？', opts: ['太阳从东边升起', '明天下雨', '石头浮在水面'], ans: 0 },
+    { kind: 'chance', q: '下面哪个事情不可能发生？', opts: ['公鸡下蛋', '水往低处流', '人要呼吸'], ans: 0 },
+    { kind: 'chance', q: '盒子里有 3 个红球 1 个白球，摸到哪种球的可能性大？', opts: ['红球', '白球', '一样大'], ans: 0 },
+    { kind: 'chance', q: '抛一枚硬币一次，结果', opts: ['可能正面也可能反面', '一定是正面', '一定是反面'], ans: 0 }
   ];
 
   function makeChooseItems(kinds, count, rnd) {
+    /* 题库条目的 kind 字段与单元 kinds 一一对应，命中任何一个就入池 */
     var bank = CHOOSE_BANK.filter(function (q) {
-      return (kinds.shapes && q.kind === 'shapes') || (kinds.classify && q.kind === 'classify');
+      return !!kinds[q.kind];
     });
     if (!bank.length) bank = CHOOSE_BANK.slice();
     var items = [], used = {};
@@ -2261,40 +3137,233 @@
     return items;
   }
 
-  function genChain(rnd) {
-    var t = rnd();
-    var a, b, c, total;
-    if (t < 0.4) {
-      a = ri(rnd, 1, 4);
-      b = ri(rnd, 1, Math.min(4, 9 - a));
-      c = ri(rnd, 1, 10 - a - b);
+  /* 连加连减 / 加减混合：三数链式四形态（连加/连减/先加后减/先减后加），
+     中间量与得数全落 0~max、不出负数、每个数 ≥ 1（结果可以为 0）；
+     区间构造时收好，生成即合法。与口算工具的 chain10/20/100 同口径。 */
+  function genChainMax(rnd, max) {
+    var f = ri(rnd, 0, 3), a, b, c;
+    if (f === 0) {                       /* 连加：a+b+c ≤ max */
+      a = ri(rnd, 1, max - 2);
+      b = ri(rnd, 1, max - a - 1);
+      c = ri(rnd, 1, max - a - b);
       return { expr: a + ' + ' + b + ' + ' + c + ' =', ans: a + b + c };
     }
-    if (t < 0.75) {
-      total = ri(rnd, 5, 10);
-      b = ri(rnd, 1, Math.min(3, total - 2));
-      c = ri(rnd, 1, total - b);
-      return { expr: total + ' - ' + b + ' - ' + c + ' =', ans: total - b - c };
+    if (f === 1) {                       /* 连减：a-b-c ≥ 0 */
+      a = ri(rnd, 2, max);
+      b = ri(rnd, 1, a - 1);
+      c = ri(rnd, 1, a - b);
+      return { expr: a + ' - ' + b + ' - ' + c + ' =', ans: a - b - c };
     }
-    a = ri(rnd, 1, 5);
-    b = ri(rnd, 1, Math.min(5, 10 - a));
-    c = ri(rnd, 1, a + b);
-    return { expr: a + ' + ' + b + ' - ' + c + ' =', ans: a + b - c };
+    if (f === 2) {                       /* 先加后减：a+b ≤ max、a+b-c ≥ 0 */
+      a = ri(rnd, 1, max - 1);
+      b = ri(rnd, 1, max - a);
+      c = ri(rnd, 1, a + b);
+      return { expr: a + ' + ' + b + ' - ' + c + ' =', ans: a + b - c };
+    }
+    /* 先减后加：a-b ≥ 1、a-b+c ≤ max */
+    a = ri(rnd, 2, max);
+    b = ri(rnd, 1, a - 1);
+    c = ri(rnd, 1, max - a + b);
+    return { expr: a + ' - ' + b + ' + ' + c + ' =', ans: a - b + c };
   }
 
-  function makeChainItems(count, rnd) {
+  /* 连乘连除 / 乘除混合：四形态各 1/4——因数 2~9、积 ≤ 100、除法每步整除 */
+  function genChainMD(rnd) {
+    var f = ri(rnd, 0, 3), a, b, c;
+    if (f === 0) {                       /* 连乘：a×b×c ≤ 100 */
+      a = ri(rnd, 2, 9);
+      b = ri(rnd, 2, Math.min(9, Math.floor(50 / a)));
+      c = ri(rnd, 2, Math.min(9, Math.floor(100 / (a * b))));
+      return { expr: a + ' × ' + b + ' × ' + c + ' =', ans: a * b * c };
+    }
+    if (f === 1) {                       /* 连除：a÷b÷c，每步整除 */
+      b = ri(rnd, 2, 9);
+      c = ri(rnd, 2, Math.min(9, Math.floor(50 / b)));
+      var d = ri(rnd, 1, Math.min(9, Math.floor(100 / (b * c))));
+      return { expr: b * c * d + ' ÷ ' + b + ' ÷ ' + c + ' =', ans: d };
+    }
+    if (f === 2) {                       /* 先乘后除：a×b÷c，c 整除 a×b */
+      c = ri(rnd, 2, 9);
+      var q = ri(rnd, 1, 9);
+      var prod = c * q;
+      var pair = null, x;
+      for (x = 2; x <= 9 && !pair; x++) {
+        if (prod % x === 0 && prod / x >= 2 && prod / x <= 9) pair = [x, prod / x];
+      }
+      if (!pair) return genChainMD(rnd); /* 凑不出因数对：重抽 */
+      return { expr: pair[0] + ' × ' + pair[1] + ' ÷ ' + c + ' =', ans: q };
+    }
+    /* 先除后乘：a÷b×c，a = b×m 整除，m×c ≤ 100 */
+    c = ri(rnd, 2, 9);
+    var m = ri(rnd, 2, Math.min(9, Math.floor(100 / c)));
+    b = ri(rnd, 2, 9);
+    a = b * m;
+    return { expr: a + ' ÷ ' + b + ' × ' + c + ' =', ans: m * c };
+  }
+
+  /* 四则混合运算（三上「混合运算」）：两步算式，乘除在前、括号优先，
+     中间量都是整数、减法不出负数 */
+  function genMixOp(rnd) {
+    var f = ri(rnd, 0, 7), a, b, c;
+    if (f === 0) { a = ri(rnd, 2, 9); b = ri(rnd, 2, 9); c = ri(rnd, 1, 50); return { expr: a + ' × ' + b + ' + ' + c + ' =', ans: a * b + c }; }
+    if (f === 1) { a = ri(rnd, 2, 9); b = ri(rnd, 2, 9); c = ri(rnd, 1, a * b - 1); return { expr: a + ' × ' + b + ' - ' + c + ' =', ans: a * b - c }; }
+    if (f === 2) { b = ri(rnd, 2, 9); a = b * ri(rnd, 2, 9); c = ri(rnd, 1, 50); return { expr: a + ' ÷ ' + b + ' + ' + c + ' =', ans: a / b + c }; }
+    if (f === 3) { b = ri(rnd, 2, 9); var q = ri(rnd, 2, 9); a = b * q; c = ri(rnd, 1, q - 1); return { expr: a + ' ÷ ' + b + ' - ' + c + ' =', ans: q - c }; }
+    if (f === 4) { a = ri(rnd, 2, 30); b = ri(rnd, 2, 30); c = ri(rnd, 2, 5); return { expr: '(' + a + ' + ' + b + ') × ' + c + ' =', ans: (a + b) * c }; }
+    if (f === 5) { a = ri(rnd, 5, 30); b = ri(rnd, 2, a - 1); c = ri(rnd, 2, 5); return { expr: '(' + a + ' - ' + b + ') × ' + c + ' =', ans: (a - b) * c }; }
+    if (f === 6) { a = ri(rnd, 2, 50); b = ri(rnd, 2, 9); c = ri(rnd, 2, 9); return { expr: a + ' + ' + b + ' × ' + c + ' =', ans: a + b * c }; }
+    b = ri(rnd, 2, 9); c = ri(rnd, 2, 9); a = ri(rnd, b * c + 1, 99);
+    return { expr: a + ' - ' + b + ' × ' + c + ' =', ans: a - b * c };
+  }
+
+  /* 分数乘除（六上「分数除法」）：一律真分数，答案约成最简分数或整数 */
+  function genFracCalc(rnd) {
+    var f = ri(rnd, 0, 2);
+    var b = ri(rnd, 2, 12), a = ri(rnd, 1, b - 1);
+    var d = ri(rnd, 2, 12), c = ri(rnd, 1, d - 1);
+    if (f === 0) return { expr: a + '/' + b + ' × ' + c + '/' + d + ' =', ans: fmtFrac(a * c, b * d) };
+    if (f === 1) return { expr: a + '/' + b + ' ÷ ' + c + '/' + d + ' =', ans: fmtFrac(a * d, b * c) };
+    var n = ri(rnd, 2, 9);
+    return { expr: a + '/' + b + ' ÷ ' + n + ' =', ans: fmtFrac(a, b * n) };
+  }
+
+  /* 「算一算」按 kinds 选链式族，多族轮转（和口算的 ops 轮转同构） */
+  function makeChainItems(kinds, count, rnd) {
+    var fams = [];
+    if (kinds.mixed || kinds.chain10) fams.push(function (r) { return genChainMax(r, 10); });
+    if (kinds.chain20) fams.push(function (r) { return genChainMax(r, 20); });
+    if (kinds.chain100) fams.push(function (r) { return genChainMax(r, 100); });
+    if (kinds.chainMD) fams.push(genChainMD);
+    if (kinds.mixOp) fams.push(genMixOp);
+    if (kinds.fracCalc) fams.push(genFracCalc);
+    if (!fams.length) fams.push(function (r) { return genChainMax(r, 10); });
+
     var items = [], used = {};
     for (var i = 0; i < count; i++) {
+      var gen = fams[i % fams.length];
       var q = null, tries = 0;
       while (tries < 80) {
-        q = genChain(rnd);
+        q = gen(rnd);
         if (!used[q.expr]) break;
         tries++;
         q = null;
       }
-      if (!q) q = genChain(rnd);
+      if (!q) q = gen(rnd);
       used[q.expr] = 1;
       items.push({ n: i + 1, expr: q.expr, ans: q.ans });
+    }
+    return items;
+  }
+
+  /* ---------------- 解决问题（wordprob，三~六年级） ----------------
+     数量关系模板题：题干一行一空、可换行；ansText 在答案页给算式。 */
+  var WORD_TMPL = [
+    {
+      id: 'price',
+      make: function (rnd) {
+        var p = ri(rnd, 3, 12), n = ri(rnd, 3, 9);
+        return {
+          text: '一支钢笔 ' + p + ' 元，买 ' + n + ' 支这样的钢笔需要（　　）元',
+          ans: p * n, ansText: p + '×' + n + '=' + p * n + '（元）'
+        };
+      }
+    },
+    {
+      id: 'speed',
+      make: function (rnd) {
+        var v = ri(rnd, 4, 9) * 10, t = ri(rnd, 2, 5);
+        return {
+          text: '汽车每小时行 ' + v + ' 千米，' + t + ' 小时行（　　）千米',
+          ans: v * t, ansText: v + '×' + t + '=' + v * t + '（千米）'
+        };
+      }
+    },
+    {
+      id: 'change',
+      make: function (rnd) {
+        var p = ri(rnd, 20, 60), n = ri(rnd, 2, 4);
+        var cost = p * n;
+        var pay = (Math.floor(cost / 100) + 1) * 100;
+        return {
+          text: '妈妈买 ' + n + ' 个每个 ' + p + ' 元的书包，付 ' + pay + ' 元，应找回（　　）元',
+          ans: pay - cost, ansText: pay + '-' + p + '×' + n + '=' + (pay - cost) + '（元）'
+        };
+      }
+    },
+    {
+      id: 'meet',
+      make: function (rnd) {
+        var v1 = ri(rnd, 4, 8) * 10, v2 = ri(rnd, 2, 3) * 10, t = ri(rnd, 2, 4);
+        return {
+          text: '两车相对开出，一辆每小时行 ' + v1 + ' 千米，另一辆 ' + v2 + ' 千米，' + t + ' 小时后相遇。甲、乙两地相距（　　）千米',
+          ans: (v1 + v2) * t, ansText: '(' + v1 + '+' + v2 + ')×' + t + '=' + (v1 + v2) * t + '（千米）'
+        };
+      }
+    },
+    {
+      id: 'unitrev',
+      make: function (rnd) {
+        var p = ri(rnd, 5, 20), n = ri(rnd, 3, 9);
+        return {
+          text: '老师买 ' + n + ' 个同样的皮球一共付 ' + p * n + ' 元，每个皮球（　　）元',
+          ans: p, ansText: p * n + '÷' + n + '=' + p + '（元）'
+        };
+      }
+    },
+    {
+      id: 'boat',
+      make: function (rnd) {
+        var cap = ri(rnd, 3, 6), q = ri(rnd, 2, 8), r = ri(rnd, 1, cap - 1);
+        var n = q * cap + r;
+        return {
+          text: n + ' 人划船，每条船最多坐 ' + cap + ' 人，至少需要（　　）条船',
+          ans: q + 1,
+          ansText: n + '÷' + cap + '=' + q + '……' + r + '，至少需 ' + (q + 1) + ' 条'
+        };
+      }
+    },
+    {
+      id: 'fracUse',
+      make: function (rnd) {
+        var d = ri(rnd, 2, 5), k = ri(rnd, 2, 9);
+        return {
+          text: '一根绳子长 ' + d * k + ' 米，用去它的 1/' + d + '，用去（　　）米',
+          ans: k, ansText: d * k + '×1/' + d + '=' + k + '（米）'
+        };
+      }
+    },
+    {
+      id: 'fracUse2',
+      make: function (rnd) {
+        var d = ri(rnd, 2, 5), k = ri(rnd, 2, 9);
+        return {
+          text: '一根绳子用去它的 1/' + d + '，正好是 ' + k + ' 米，这根绳子长（　　）米',
+          ans: k * d, ansText: k + '÷1/' + d + '=' + k * d + '（米）'
+        };
+      }
+    }
+  ];
+
+  function makeWordItems(count, rnd) {
+    var items = [], used = {};
+    for (var i = 0; i < count; i++) {
+      var it = null, key = '', tries = 0, t;
+      while (tries < 60) {
+        t = WORD_TMPL[ri(rnd, 0, WORD_TMPL.length - 1)];
+        it = t.make(rnd);
+        key = t.id + ':' + it.ans;
+        if (!used[key]) break;
+        tries++;
+        it = null;
+      }
+      if (!it) {
+        t = WORD_TMPL[i % WORD_TMPL.length];
+        it = t.make(rnd);
+        key = t.id + ':' + it.ans;
+      }
+      used[key] = 1;
+      it.n = i + 1;
+      items.push(it);
     }
     return items;
   }
@@ -2363,12 +3432,13 @@
 
     secs.forEach(function (sec) {
       if (sec.key === 'calc') sec.items = makeCalcItems(kinds, sec.count, rnd);
-      else if (sec.key === 'cmp') sec.items = makeCmpItems(sec.count, rnd);
+      else if (sec.key === 'cmp') sec.items = makeCmpItems(kinds, sec.count, rnd);
       else if (sec.key === 'fill') sec.items = makeFillItems(kinds, sec.count, rnd);
       else if (sec.key === 'pic') sec.items = makePicItems(sec.count, rnd);
       else if (sec.key === 'eq') sec.items = makeEqItems(sec.count, rnd);
       else if (sec.key === 'choose') sec.items = makeChooseItems(kinds, sec.count, rnd);
-      else if (sec.key === 'chain') sec.items = makeChainItems(sec.count, rnd);
+      else if (sec.key === 'chain') sec.items = makeChainItems(kinds, sec.count, rnd);
+      else if (sec.key === 'word') sec.items = makeWordItems(sec.count, rnd);
       if (sec.key === 'pic' || sec.key === 'eq') sec.rowHeights = figureRowHeights(sec);
     });
 
@@ -2713,6 +3783,29 @@
         mathActive: mathActive,
         mathActiveList: mathActiveList,
         mathBaseFor: mathBaseFor,
+        isCalcKind: isCalcKind,
+        isAddSubKind: isAddSubKind,
+        KIND_NAME: KIND_NAME,
+        FILL_KINDS: FILL_KINDS,
+        CHOOSE_KINDS: CHOOSE_KINDS,
+        CHOOSE_BANK: CHOOSE_BANK,
+        FILL_GENS: FILL_GENS,
+        FILL_LIBS: FILL_LIBS,
+        WORD_TMPL: WORD_TMPL,
+        genCalc: genCalc,
+        makeCalcItems: makeCalcItems,
+        makeCmpItems: makeCmpItems,
+        genFill: genFill,
+        makeFillItems: makeFillItems,
+        makeChainItems: makeChainItems,
+        makeWordItems: makeWordItems,
+        makeChooseItems: makeChooseItems,
+        fmtDec: fmtDec,
+        fmtFrac: fmtFrac,
+        genChainMax: genChainMax,
+        genChainMD: genChainMD,
+        genMixOp: genMixOp,
+        genFracCalc: genFracCalc,
         PIC_ICONS: PIC_ICONS,
         PIC_ICON_CN: PIC_ICON_CN,
         PIC_COUNT: PIC_COUNT,
@@ -2801,14 +3894,17 @@ function el(tag, cls, txt) {
 
   /* ---------------- 年级 / 学期 ----------------
      老教材没有 grade/term 时按 1 / 上 处理；题库（bank）不参与过滤，
-     保持原来「我的题库」随时可选。 */
-  var GRADE_NAMES = ['', '一年级', '二年级', '三年级', '四年级', '五年级', '六年级'];
+     保持原来「我的题库」随时可选。
+     年级覆盖 1~9：语文初中册（7~9 年级读读写写卷）以前会被 clamp 到
+     一年级下拉里，现已按真实年级归位。 */
+  var GRADE_NAMES = ['', '一年级', '二年级', '三年级', '四年级', '五年级', '六年级',
+    '七年级', '八年级', '九年级'];
   var TERMS = ['上', '下'];
   var TERM_NAMES = { '上': '上册', '下': '下册' };
 
   function gradeOf(book) {
     var g = parseInt(book && book.grade, 10);
-    return (g >= 1 && g <= 6) ? g : 1;
+    return (g >= 1 && g <= 9) ? g : 1;
   }
   function termOf(book) {
     return String((book && book.term) || '').charAt(0) === '下' ? '下' : '上';
@@ -2914,7 +4010,7 @@ function el(tag, cls, txt) {
     var hasGrade = false, hasTerm = false;
     v = q.get('grade');
     var g = parseInt(v, 10);
-    if (g >= 1 && g <= 6) { cfg.grade = g; hasGrade = true; }
+    if (g >= 1 && g <= 9) { cfg.grade = g; hasGrade = true; }
     v = q.get('term');
     var t = String(v || '').charAt(0);
     if (t === '上' || t === '下') { cfg.term = t; hasTerm = true; }
@@ -2991,7 +4087,9 @@ function el(tag, cls, txt) {
   }
 
   function unitSelectable(u) {
-    /* 初中册单元没有写字表，但有「读读写写」词条也能出卷 */
+    /* 初中册单元没有写字表，但有「读读写写」词条也能出卷；
+       数学单元没有 kinds（纯实践/观察单元）出不了笔头卷，下拉里禁选 */
+    if (cfg.subject === 'math') return ((u && u.kinds) || []).length > 0;
     return cfg.subject !== 'zh' || unitHasChars(u) || unitHasRw(u);
   }
 
@@ -3013,11 +4111,13 @@ function el(tag, cls, txt) {
           (u && (u.title || u.name) ? '\u3000' + (u.title || u.name) : '');
       } else {
         var zhRwUnit = cfg.subject === 'zh' && !unitHasChars(u) && unitHasRw(u);
+        var mathEmpty = cfg.subject === 'math' && !((u && u.kinds) || []).length;
         o.textContent = (u && u.name ? u.name : ('第 ' + (i + 1) + ' 单元')) +
           (cfg.subject === 'zh' && !unitHasChars(u)
             ? (zhRwUnit ? '（读读写写）' : '（拼音单元 · 没有写字）')
-            : '');
+            : (mathEmpty ? '（实践单元 · 不出笔头题）' : ''));
         if (cfg.subject === 'zh' && !unitHasChars(u) && !unitHasRw(u)) o.disabled = true;
+        if (mathEmpty) o.disabled = true;
       }
       sel.appendChild(o);
     });
@@ -3152,7 +4252,9 @@ function el(tag, cls, txt) {
           ? ((!writableUnits(book).length && rwUnits(book).length)
             ? '初中册按「读读写写」出卷：期中＝前一半有词条的单元，期末＝全部有词条的单元。'
             : '期中＝有写字单元的前一半，期末＝全部写字单元；拼音单元不能出卷。')
-          : '期中＝前 3 个单元，期末＝全部 6 个单元。');
+          : '期中＝前 ' + Math.min(3, ((book && book.units) || []).length) +
+            ' 个单元，期末＝全部 ' + ((book && book.units) || []).length +
+            ' 个单元；没有 kinds 的实践单元自动不计入题型。');
     }
   }
 
@@ -3353,9 +4455,14 @@ function el(tag, cls, txt) {
       row.appendChild(el('span', 'circle', ''));
       row.appendChild(el('span', 'expr', String(it.b)));
     } else if (sec.key === 'fill') {
-      var fsp = zhSpan('fill-text', it.text);
+      /* 新模板（plain）不带拼音、可换行；旧模板保持拼音注音 */
+      var fsp = it.plain
+        ? el('span', 'fill-text plain', it.text)
+        : zhSpan('fill-text', it.text);
       if (String(it.text || '').length > 16) fsp.classList.add('long');
       row.appendChild(fsp);
+    } else if (sec.key === 'word') {
+      row.appendChild(el('span', 'fill-text word-text', it.text));
     } else if (sec.key === 'pic' || sec.key === 'eq') {
       row.className = 'item fig-item';
       var body = el('div', 'fig-body');
@@ -3434,6 +4541,9 @@ function el(tag, cls, txt) {
     }
     if (sec.key === 'zhlink') {
       return '（把汉字和读音连起来；每题 ' + sec.pts + ' 分，共 ' + sec.total + ' 分）';
+    }
+    if (sec.key === 'word') {
+      return '（列式解答；每题 ' + sec.pts + ' 分，共 ' + sec.total + ' 分）';
     }
     if (sec.key === 'zhdict') {
       return '（家长读，孩子写；每题 ' + sec.pts + ' 分，共 ' + sec.total + ' 分）';
@@ -3527,6 +4637,7 @@ function el(tag, cls, txt) {
     if (sec.key === 'calc' || sec.key === 'chain') return String(it.ans);
     if (sec.key === 'cmp') return it.ans;
     if (sec.key === 'fill') return String(it.ans);
+    if (sec.key === 'word') return it.ansText || String(it.ans);
     if (sec.key === 'pic' || sec.key === 'eq') return it.ansText;
     if (sec.key === 'choose') return it.ansLetter + '. ' + it.ansText;
     return it.w;
