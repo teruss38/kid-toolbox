@@ -1,11 +1,11 @@
-/* 小朋友工具箱 · Service Worker
+﻿/* 小朋友工具箱 · Service Worker
    目标：装上主屏后断网也能开；不缓存任何用户数据（本站本来也不收集）。
    策略：
    - 页面导航（HTML）：网络优先，断了用缓存兜底 → 内容永远新鲜，断网也能开
    - 静态资源（css/js/png/woff2）：缓存优先 + 后台更新 → 秒开
    - 只处理同源 GET
 */
-const VERSION = 'v3.69.0';
+const VERSION = 'v3.69.1';
 const CACHE = 'kt-' + VERSION;
 
 /* 首屏外壳：装 SW 时就抓下来 */
