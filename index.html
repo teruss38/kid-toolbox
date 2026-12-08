@@ -73,11 +73,12 @@
     </div>
     <a class="today-go" id="todayGo" href="#todayList">开始今日练习</a>
     <ul class="today-list" id="todayList"></ul>
+    <p class="today-extra">想再多练一点：<a href="review/">复习卡</a> · <a href="cuoti/">错题本</a> · <a href="exam/">测试卷</a>（不算连续天数，自选）</p>
     <p class="today-cheer" id="todayCheer" hidden></p>
   </section>
 
   <p class="sec-title" id="liveTitle">可用工具</p>
-  <div class="grid" id="live"></div>
+  <div id="live"></div>
 
   <p class="sec-title" id="planTitle">规划中</p>
   <div class="grid" id="plan"></div>
@@ -251,12 +252,37 @@ function card(t){
     : `<div class="card planned">${body}</div>`;
 }
 
+/* 学校分组：分学科，但工具墙是一张课表 */
+const GROUP_ORDER = ['语文课', '数学课', '英语课', '复习与成长', '作息与习惯', '打印与练习包', '我的数据'];
+const GROUPS = {
+  tianzige: '语文课', shizi: '语文课', readwrite: '语文课', bishun: '语文课', pinyin: '语文课', kongbi: '语文课',
+  kousuan: '数学课', mathpaper: '数学课', koujue: '数学课', make10: '数学课', mathfun: '数学课', aoshu: '数学课',
+  words: '英语课', learn: '英语课', phonics: '英语课', sheet: '英语课', dictation: '英语课',
+  exam: '复习与成长', cuoti: '复习与成长', review: '复习与成长', report: '复习与成长',
+  kebiao: '作息与习惯', zuoxi: '作息与习惯', daka: '作息与习惯', schulte: '作息与习惯',
+  week: '打印与练习包', blank: '打印与练习包',
+  bank: '我的数据', mydata: '我的数据'
+};
+
 function render(){
   const kw = $('#q').value.trim().toLowerCase();
   const live = TOOLS.filter(t => t.status === 'live' && match(t, kw));
   const plan = TOOLS.filter(t => t.status !== 'live' && match(t, kw));
 
-  $('#live').innerHTML = live.map(card).join('');
+  const liveWrap = $('#live');
+  liveWrap.innerHTML = '';
+  GROUP_ORDER.forEach(g => {
+    const list = live.filter(t => (GROUPS[t.id] || '我的数据') === g);
+    if (!list.length) return;
+    const h = document.createElement('p');
+    h.className = 'sec-title';
+    h.textContent = g;
+    liveWrap.appendChild(h);
+    const grid = document.createElement('div');
+    grid.className = 'grid';
+    grid.innerHTML = list.map(card).join('');
+    liveWrap.appendChild(grid);
+  });
   $('#plan').innerHTML = plan.map(card).join('');
   $('#liveTitle').hidden = !live.length;
   $('#planTitle').hidden = !plan.length;
@@ -323,10 +349,10 @@ $('#install').addEventListener('click', async () => {
    没有 statsTool 的任务（字帖、听写）靠手动打钩。 */
 const TODAY_KEY = 'kt.today.v1';
 const TODAY_TASKS = [
-  { id: 'tianzige', emoji: '✍️', label: '字帖 1 页', href: 'tianzige/' },
-  { id: 'kousuan', emoji: '➕', label: '口算 20 题', href: 'kousuan/?count=20', statsTool: 'kousuan' },
-  { id: 'words', emoji: '🎮', label: '背单词闯关', href: 'words/learn/', statsTool: 'words' },
-  { id: 'dictation', emoji: '🔊', label: '听写 1 次', href: 'dictation/' }
+  { id: 'tianzige', emoji: '✍️', label: '字帖 1 页', href: 'tianzige/', subj: '语文', subjId: 'zh' },
+  { id: 'kousuan', emoji: '➕', label: '口算 20 题', href: 'kousuan/?count=20', statsTool: 'kousuan', subj: '数学', subjId: 'math' },
+  { id: 'words', emoji: '🎮', label: '背单词闯关', href: 'words/learn/', statsTool: 'words', subj: '英语', subjId: 'en' },
+  { id: 'dictation', emoji: '🔊', label: '听写 1 次', href: 'dictation/', subj: '语文', subjId: 'zh' }
 ];
 function dayKey(offset) {
   const d = new Date(Date.now() - (offset || 0) * 864e5);
@@ -393,6 +419,12 @@ function renderToday() {
     li.className = 'today-item' + (todayState.done[t.id] ? ' done' : '');
     const em = document.createElement('span');
     em.className = 'emoji'; em.setAttribute('aria-hidden', 'true'); em.textContent = t.emoji;
+    if (t.subj) {
+      const sj = document.createElement('span');
+      sj.className = 'subj s-' + t.subjId;
+      sj.textContent = t.subj;
+      li.appendChild(sj);
+    }
     const a = document.createElement('a');
     a.href = t.href; a.textContent = t.label;
     const b = document.createElement('button');

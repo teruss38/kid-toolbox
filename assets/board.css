@@ -82,6 +82,19 @@ a.card:active{transform:translateY(0) scale(.997)}
 .today-item.done{border-color:#b9e3c8;background:#f2fbf5}
 .today-item.done .today-btn{background:var(--green);border-color:var(--green);color:#fff}
 
+/* 今天面板：学科小标签 + 选修入口 */
+.today-item .subj{font-size:11px;line-height:1;padding:3px 8px;border-radius:999px;
+                  border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.today-item .subj.s-zh{color:#c0392b;border-color:#e6b0aa}
+.today-item .subj.s-math{color:#2f6df6;border-color:#aed6f1}
+.today-item .subj.s-en{color:#1e8449;border-color:#a9dfbf}
+.today-extra{font-size:12.5px;color:var(--muted);margin:12px 0 0}
+.today-extra a{color:var(--accent);font-weight:600}
+
+/* 工具墙按课分组：组标题 + 组内网格 */
+#live .sec-title{margin:22px 0 10px}
+#live .grid{margin:0}
+
   :root[data-theme="dark"] .today-item.done{background:#12251a;border-color:#265c3b}
   :root[data-theme="dark"] .today-cheer{color:#5ed08a}
 
