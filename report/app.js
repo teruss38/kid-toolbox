@@ -4,6 +4,9 @@
    数据来源（只读）：
    - assets/stats.js 的 window.Stats：练习题量 / 正确数（kt.stats.v1）
    - 同一文件里的 Stats.topWrong()：本机错题（kt.mistakes.v1）
+   - 读读写写工具的本地存储（只读不写回）：
+     kt.readwrite.sessions 练习会话 [{ date, bookId, unitNo, total, miss, ts }]
+     kt.readwrite.miss     错词     [{ w, py, bookId, unitNo, date }]
 
    动态文字一律走 textContent，不拼 innerHTML。 */
 (function (global) {
@@ -19,7 +22,11 @@
     { key: 'words', name: '单词', subject: 'en' }
   ];
 
-  var TYPE_NAME = { kousuan: '口算', hanzi: '汉字', word: '单词' };
+  var TYPE_NAME = { kousuan: '口算', hanzi: '汉字', word: '单词', readwrite: '读读写写' };
+
+  /* 读读写写（readwrite 工具）的存储契约；本页只读，绝不写回 */
+  var RW_SESS_KEY = 'kt.readwrite.sessions';
+  var RW_MISS_KEY = 'kt.readwrite.miss';
   var WEEK_TITLE = ['本周', '上周'];
   /* 口算 / 趣味数学 / 自然拼读 / 拼音 / 单词（背单词闯关）会自动记成绩；听写等有记录才提「没练」，
      免得每周都提醒不会产生记录的入口。 */
@@ -81,6 +88,24 @@
   }
 
   /* ---------------- 计算（node 测试也能直接用） ---------------- */
+  /* 读 localStorage 里的 JSON 数组；不可用 / 坏了都当空数组，不报错 */
+  function lsReadArray(key) {
+    var s;
+    try { s = global.localStorage || null; } catch (e) { s = null; }
+    if (!s) return [];
+    var raw;
+    try { raw = s.getItem(key); } catch (e) { return []; }
+    if (!raw) return [];
+    var arr;
+    try { arr = JSON.parse(raw); } catch (e) { return []; }
+    return Array.isArray(arr) ? arr : [];
+  }
+
+  function safeNum(v) {
+    var n = Number(v);
+    return (isFinite(n) && n > 0) ? Math.floor(n) : 0;
+  }
+
   function emptySummary() {
     return { byTool: [], totalQ: 0, totalOk: 0, rate: 0 };
   }
@@ -148,6 +173,66 @@
     return n;
   }
 
+  /* 读读写写一周汇总（from / to 是 'YYYY-MM-DD'，ISO 字符串可直接比大小）：
+     练习次数 = 会话条数；覆盖词数 = sum(total)；错词数 = sum(miss)；
+     连续练习天数 = 有会话的自然日里的最长连续段（和打卡表口径一致）；
+     错词 Top 5 = 周内按词分组计天（错词条目按 w+date 去重，所以 count = 错了几天），
+     次数多的在前、同次数先出现的在前。 */
+  function rwStats(from, to) {
+    var out = { sessions: 0, words: 0, miss: 0, days: 0, streak: 0, wrongs: [] };
+    var sess = lsReadArray(RW_SESS_KEY);
+    var miss = lsReadArray(RW_MISS_KEY);
+    var days = {};
+    var i, e;
+
+    for (i = 0; i < sess.length; i++) {
+      e = sess[i];
+      if (!e || typeof e !== 'object') continue;
+      var d = String(e.date == null ? '' : e.date);
+      if (!parseISO(d) || d < from || d > to) continue;
+      out.sessions++;
+      out.words += safeNum(e.total);
+      out.miss += safeNum(e.miss);
+      days[d] = 1;
+    }
+    out.days = Object.keys(days).length;
+
+    var dayRecs = [];
+    var k;
+    for (k in days) {
+      if (Object.prototype.hasOwnProperty.call(days, k)) dayRecs.push({ day: k });
+    }
+    out.streak = longestStreak(dayRecs, from, to);
+
+    var groups = {}, order = [], idx = 0;
+    for (i = 0; i < miss.length; i++) {
+      e = miss[i];
+      if (!e || typeof e !== 'object') continue;
+      var md = String(e.date == null ? '' : e.date);
+      if (!parseISO(md) || md < from || md > to) continue;
+      var w = String(e.w == null ? '' : e.w).replace(/\s+/g, '');
+      if (!w) continue;
+      var py = String(e.py == null ? '' : e.py).replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
+      var g = groups[w];
+      if (!g) {
+        g = groups[w] = { w: w, py: py, count: 0, idx: idx++ };
+        order.push(w);
+      } else if (!g.py) {
+        g.py = py;
+      }
+      g.count++;
+    }
+    order.sort(function (a, b) {
+      if (groups[b].count !== groups[a].count) return groups[b].count - groups[a].count;
+      return groups[a].idx - groups[b].idx;
+    });
+    for (i = 0; i < order.length && i < 5; i++) {
+      var x = groups[order[i]];
+      out.wrongs.push({ label: x.w, py: x.py, count: x.count, type: 'readwrite' });
+    }
+    return out;
+  }
+
   /* 本周建议：返回 [{ text, link? }]，渲染时再拼 DOM */
   function buildAdvice(model) {
     var out = [];
@@ -175,14 +260,18 @@
       out.push({ text: '这周还没练' + missing.join('、') + '，有空补一组。' });
     }
 
-    if (!model.wrongs.length) {
+    var allWrongs = model.wrongAll || model.wrongs || [];
+    if (!allWrongs.length) {
       out.push({ text: '这一周没有错题，继续保持。' });
     } else {
       var link = { href: '../cuoti/', text: '打开错题本' };
       if (model.wrongTotal >= 3) {
         out.push({ text: '错题一共出现 ' + model.wrongTotal + ' 次，有点多，去错题本重练一遍：', link: link });
-      } else {
+      } else if (model.wrongTotal > 0) {
         out.push({ text: '有 ' + model.wrongTotal + ' 次错题，练完顺手看一遍：', link: link });
+      } else {
+        /* 只有读读写写错词、没有错题本记录 */
+        out.push({ text: '读读写写错了 ' + ((model.rw && model.rw.miss) || 0) + ' 个词，照着上面的错词列表多写几遍。' });
       }
     }
     return out;
@@ -208,6 +297,9 @@
     var wrongTotal = 0;
     for (var i = 0; i < wrongs.length; i++) wrongTotal += wrongs[i].count;
 
+    /* 读读写写单独走自己的存储契约，不进 Stats */
+    var rw = rwStats(range.from, range.to);
+
     var model = {
       offset: offset || 0,
       label: WEEK_TITLE[offset ? 1 : 0],
@@ -221,10 +313,13 @@
       tools: toolRows(records),
       wrongs: wrongs,
       wrongTotal: wrongTotal,
-      ever: ever
+      ever: ever,
+      rw: rw,
+      /* 错题 Top 10 后面追加读读写写错词（最多 5 个） */
+      wrongAll: wrongs.concat(rw.wrongs)
     };
     model.advice = buildAdvice(model);
-    model.empty = records.length === 0;
+    model.empty = records.length === 0 && !rw.sessions && !rw.wrongs.length;
     return model;
   }
 
@@ -271,21 +366,41 @@
     }
   }
 
+  function renderRw(model) {
+    var body = byId('rwRows');
+    if (!body) return;
+    clearNode(body);
+    var rw = model.rw || { sessions: 0, words: 0, miss: 0, streak: 0 };
+    if (!rw.sessions) {
+      setShown('rwEmpty', true);
+      return;
+    }
+    setShown('rwEmpty', false);
+    var tr = el('tr');
+    tr.appendChild(el('td', 'num', String(rw.sessions)));
+    tr.appendChild(el('td', 'num', String(rw.words)));
+    tr.appendChild(el('td', 'num', String(rw.miss)));
+    tr.appendChild(el('td', 'num', rw.streak + ' 天'));
+    body.appendChild(tr);
+  }
+
   function renderWrongs(model) {
     var list = byId('wrongList');
     if (!list) return;
     clearNode(list);
-    if (!model.wrongs.length) {
+    var all = model.wrongAll || model.wrongs || [];
+    if (!all.length) {
       setShown('wrongList', false);
       setShown('wrongEmpty', true);
       return;
     }
     setShown('wrongList', true);
     setShown('wrongEmpty', false);
-    for (var i = 0; i < model.wrongs.length; i++) {
-      var w = model.wrongs[i];
+    for (var i = 0; i < all.length; i++) {
+      var w = all[i];
       var li = el('li', 'wrong-item');
-      li.appendChild(el('span', 'wrong-label', w.label));
+      /* 读读写写错词带拼音：秋 qiū */
+      li.appendChild(el('span', 'wrong-label', w.py ? w.label + ' ' + w.py : w.label));
       li.appendChild(el('span', 'wrong-count', w.count + ' 次'));
       li.appendChild(el('span', 'wrong-type', TYPE_NAME[w.type] || w.type));
       list.appendChild(li);
@@ -333,6 +448,7 @@
     setShown('emptyState', false);
     renderCards(model);
     renderTable(model);
+    renderRw(model);
     renderWrongs(model);
     renderAdvice(model);
     setText('status', model.label + ' · ' + model.sessions + ' 次练习 · ' +
@@ -394,6 +510,7 @@
     longestStreak: longestStreak,
     toolRows: toolRows,
     sessionsOf: sessionsOf,
+    rwStats: rwStats,
     buildAdvice: buildAdvice,
     compute: compute,
     render: render,

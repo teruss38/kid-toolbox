@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>读读写写听写 · 小朋友工具箱</title>
-<meta name="description" content="初中语文每课「读读写写」词语表：看词、遮词默写、点词朗读、A4 打印，数据来自统编版教材整理，全程离线。">
+<meta name="description" content="初中语文每课「读读写写」词语表：看词、遮词默写、点词朗读、错词本、听写纸 A4 打印，数据来自统编版教材整理，全程离线。">
 <link rel="canonical" href="https://teruss38.github.io/kid-toolbox/readwrite/">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
 <link rel="manifest" href="../manifest.webmanifest">
 <meta name="theme-color" content="#4a6cf7">
 <style>
-  :root{--bg:#f6f7fb;--card:#fff;--fg:#22293a;--muted:#68718a;--line:#dfe3ee;--accent:#4a6cf7;--accent-soft:#e8edff}
+  :root{--bg:#f6f7fb;--card:#fff;--fg:#22293a;--muted:#68718a;--line:#dfe3ee;--accent:#4a6cf7;--accent-soft:#e8edff;--bad:#d64545}
   :root[data-theme="dark"]{--bg:#0f1216;--card:#171c23;--fg:#e7ebf0;--muted:#97a2af;--line:#28303a;--accent:#6b93ff;--accent-soft:#1c2739;color-scheme:dark}
   *{box-sizing:border-box}
   body{margin:0;font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--fg)}
@@ -26,21 +26,50 @@
   .lesson h2{font-size:15px;margin:0 0 8px}
   .lesson h2 .cnt{color:var(--muted);font-weight:normal;font-size:13px;margin-left:6px}
   .words{display:flex;flex-wrap:wrap;gap:8px}
-  .w{border:1px solid var(--line);border-radius:10px;padding:6px 10px;cursor:pointer;background:var(--bg)}
+  .w{position:relative;border:1px solid var(--line);border-radius:10px;padding:6px 10px;cursor:pointer;background:var(--bg)}
   .w .t{font-size:16px}
   .w .p{display:block;font-size:12px;color:var(--muted)}
   .w.hide .t{visibility:hidden;position:relative}
   .w.hide .t::after{content:"？";visibility:visible;position:absolute;left:0;color:var(--muted)}
   .w:hover{border-color:var(--accent)}
+  .w.missed{border-color:var(--bad)}
+  .w.missed .t{color:var(--bad)}
+  .missbtn{position:absolute;top:-9px;right:-7px;font-size:11px;line-height:1;padding:3px 6px;border:1px solid var(--bad);border-radius:999px;background:var(--card);color:var(--bad);cursor:pointer}
+  .missbtn:disabled{opacity:.45;cursor:default}
   .note{color:var(--muted);font-size:14px;padding:20px;text-align:center}
   .hint{color:var(--muted);font-size:13px;margin:4px 0 12px}
+  .missbox{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:12px 0 0}
+  .missbox h2{font-size:14px;margin:0 0 8px}
+  .missbox button{font-size:13px;padding:4px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);cursor:pointer}
+  .missbox button:disabled{opacity:.5;cursor:default}
+  .misslist{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+  .chip{border:1px solid var(--line);border-radius:8px;padding:2px 8px;font-size:13px;background:var(--bg)}
+  .chip .cd{color:var(--muted);font-size:11px;margin-left:4px}
+  .chip.more{color:var(--muted);border-style:dashed}
+  .sheet{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .sheet-head h2{font-size:16px;margin:0 0 4px}
+  .sheet-meta{color:var(--muted);font-size:13px;margin:0 0 4px;letter-spacing:1px}
+  .sheet-tip{color:var(--muted);font-size:12px;margin:0 0 10px}
+  .dl-lesson{margin:0 0 10px}
+  .dl-title{font-size:14px;margin:0 0 4px;border-bottom:1px solid var(--line);padding-bottom:2px}
+  .dl-row{display:flex;align-items:flex-end;gap:10px;padding:7px 0 2px}
+  .dl-no{font-size:12px;color:var(--muted);width:22px;flex:none;text-align:right}
+  .dl-py{font-size:15px;min-width:120px;flex:none}
+  .dl-blank{flex:1;border-bottom:1px solid var(--fg);min-height:1.5em}
   @media print{
-    .bar,.hint{display:none !important}
+    .bar,.hint,.sheet-tip{display:none !important}
+    #rwMissBox{display:none !important}
     body{background:#fff}
     main{max-width:none;padding:0}
     .lesson{border:none;border-radius:0;padding:4mm 0;page-break-inside:avoid}
     .w{border:1px solid #999}
     .w .p{color:#333}
+    .sheet{border:none;border-radius:0;padding:0}
+    .dl-lesson{page-break-inside:avoid;break-inside:avoid;margin:0 0 6mm}
+    .dl-title{border-bottom:1px solid #999}
+    .dl-row{page-break-inside:avoid;break-inside:avoid}
+    .dl-no,.dl-py{color:#000}
+    .dl-blank{border-bottom:1px solid #000}
     @page{size:A4 portrait;margin:14mm}
   }
 </style>
@@ -58,10 +87,16 @@
   <button id="mPy" class="on" type="button">拼音</button>
   <button id="mSay" type="button">朗读</button>
   <button id="mPrint" type="button">打印</button>
+  <button id="mSheet" type="button">打印听写纸</button>
 </div>
 <main>
-  <p class="hint" id="rwHint">初中语文每课课后「读读写写」词语表。遮词默写时点一下卡片 reveals 答案；朗读用浏览器自带中文语音，离线可用。数据按公开教辅整理，和课本有出入以课本为准。</p>
+  <p class="hint" id="rwHint">初中语文每课课后「读读写写」词语表。遮词默写时点一下卡片 reveals 答案，写错的点卡片角上「✗ 错」记进错词本；「打印听写纸」按课生成拼音 + 空行的 A4 听写纸。朗读用浏览器自带中文语音，离线可用。数据按公开教辅整理，和课本有出入以课本为准。</p>
   <div id="rwList"></div>
+  <section id="rwMissBox" class="missbox no-print">
+    <h2>错词本 <span id="rwMissCnt"></span></h2>
+    <div id="rwMissList" class="misslist"></div>
+    <button id="rwMissClear" type="button">清空错词本</button>
+  </section>
 </main>
 <script src="../data/textbook-zh.js"></script>
 <script>
@@ -69,10 +104,26 @@
   'use strict';
   var $ = function (s) { return document.querySelector(s); };
   var books = (window.TEXTBOOKS_ZH || []);
-  var state = { grade: '', term: '', book: '', unit: '', hide: false, py: true, say: false };
+  var MISS_KEY = 'kt.readwrite.miss';
+  var SESS_KEY = 'kt.readwrite.sessions';
+  var SESS_MAX = 200;
+  var MISS_SHOW_MAX = 80;
+  var state = { grade: '', term: '', book: '', unit: '', hide: false, py: true, say: false, sheet: false, sessTs: null };
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   function gradeOf(b) { var g = parseInt(b && b.grade, 10); return (g >= 1 && g <= 9) ? g : 1; }
   function termOf(b) { return String((b && b.term) || '').charAt(0) === '下' ? '下' : '上'; }
+  function today() {
+    var d = new Date();
+    var m = d.getMonth() + 1, day = d.getDate();
+    return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (day < 10 ? '0' : '') + day;
+  }
+  function lsGet(key) { try { return window.localStorage ? window.localStorage.getItem(key) : null; } catch (e) { return null; } }
+  function lsSet(key, val) { try { if (window.localStorage) window.localStorage.setItem(key, val); } catch (e) { /* 存储不可用就安静跳过 */ } }
+  function readArr(key) {
+    var a;
+    try { a = JSON.parse(lsGet(key) || '[]'); } catch (e) { a = []; }
+    return Array.isArray(a) ? a : [];
+  }
   function fill(sel, arr, val) {
     sel.textContent = '';
     arr.forEach(function (it) {
@@ -88,10 +139,114 @@
     var b = books.filter(function (x) { return x.id === state.book; })[0];
     return b ? (b.units || []) : [];
   }
+  function currentUnit() {
+    var us = unitList();
+    return us.filter(function (x) { return String(x.no) === state.unit; })[0] || null;
+  }
+  function unitWordCount() {
+    var u = currentUnit();
+    if (!u) return 0;
+    var n = 0;
+    (u.rw || []).forEach(function (lesson) { n += (lesson.words || []).length; });
+    return n;
+  }
+
+  /* ---------------- 错词记录 / 会话记录（为周报预留的契约） ----------------
+     kt.readwrite.miss   : [{ w, py, bookId, unitNo, date:'YYYY-MM-DD' }]，按 w+date 去重
+     kt.readwrite.sessions: [{ date, bookId, unitNo, total, miss, ts }]，滚动上限 200 条 */
+  function addMiss(w, py) {
+    if (!w) return false;
+    var arr = readArr(MISS_KEY);
+    var date = today();
+    for (var i = 0; i < arr.length; i++) {
+      if (arr[i] && arr[i].w === w && arr[i].date === date) return false;   /* 同一天同一个词只记一次 */
+    }
+    var un = parseInt(state.unit, 10);
+    arr.push({ w: w, py: py || '', bookId: state.book, unitNo: isFinite(un) ? un : state.unit, date: date });
+    lsSet(MISS_KEY, JSON.stringify(arr));
+    renderMiss();
+    return true;
+  }
+  function startSession() {
+    var total = unitWordCount();
+    if (!total) return;
+    var un = parseInt(state.unit, 10);
+    var s = { date: today(), bookId: state.book, unitNo: isFinite(un) ? un : state.unit, total: total, miss: 0, ts: Date.now() };
+    var arr = readArr(SESS_KEY);
+    arr.push(s);
+    if (arr.length > SESS_MAX) arr = arr.slice(arr.length - SESS_MAX);
+    lsSet(SESS_KEY, JSON.stringify(arr));
+    state.sessTs = s.ts;
+  }
+  function bumpSession() {
+    if (state.sessTs == null) return;
+    var arr = readArr(SESS_KEY);
+    for (var i = 0; i < arr.length; i++) {
+      if (arr[i] && arr[i].ts === state.sessTs) {
+        arr[i].miss = (Number(arr[i].miss) || 0) + 1;
+        break;
+      }
+    }
+    lsSet(SESS_KEY, JSON.stringify(arr));
+  }
+  function renderMiss() {
+    var arr = readArr(MISS_KEY);
+    var cnt = $('#rwMissCnt');
+    var box = $('#rwMissList');
+    var btn = $('#rwMissClear');
+    if (cnt) cnt.textContent = arr.length ? '（累计 ' + arr.length + ' 个）' : '';
+    if (btn) btn.disabled = !arr.length;
+    if (!box) return;
+    box.textContent = '';
+    var start = Math.max(0, arr.length - MISS_SHOW_MAX);
+    for (var i = arr.length - 1; i >= start; i--) {
+      var it = arr[i];
+      if (!it || !it.w) continue;
+      var chip = el('span', 'chip');
+      chip.appendChild(el('b', '', it.w));
+      if (it.date) chip.appendChild(el('span', 'cd', it.date));
+      box.appendChild(chip);
+    }
+    if (arr.length > MISS_SHOW_MAX) {
+      box.appendChild(el('span', 'chip more', '还有 ' + (arr.length - MISS_SHOW_MAX) + ' 个没显示…'));
+    }
+  }
+
+  /* ---------------- 听写纸（打印专用版式） ---------------- */
+  function buildSheet() {
+    var wrap = el('div', 'sheet');
+    var u = currentUnit();
+    var b = books.filter(function (x) { return x.id === state.book; })[0];
+    var head = el('div', 'sheet-head');
+    head.appendChild(el('h2', '', '听写纸 · ' + ((b && b.name) || '') + ' · ' + ((u && (u.name || ('第' + u.no + '单元'))) || '')));
+    head.appendChild(el('p', 'sheet-meta', '姓名＿＿＿＿＿＿　日期＿＿＿＿＿＿　得分＿＿＿＿＿＿'));
+    head.appendChild(el('p', 'sheet-tip', '按拼音写词语，写在横线上。点「看词」或「遮词默写」回到普通视图。'));
+    wrap.appendChild(head);
+    if (!u) { wrap.appendChild(el('div', 'note', '这个单元还没有读读写写数据。')); return wrap; }
+    (u.rw || []).forEach(function (lesson) {
+      var words = lesson.words || [];
+      if (!words.length) return;
+      var sec = el('section', 'dl-lesson');
+      sec.appendChild(el('h3', 'dl-title', lesson.lesson || '词语'));
+      words.forEach(function (w, idx) {
+        var row = el('div', 'dl-row');
+        row.appendChild(el('span', 'dl-no', (idx + 1) + '.'));
+        row.appendChild(el('span', 'dl-py', w.py || ''));
+        var blank = el('span', 'dl-blank');
+        blank.setAttribute('aria-hidden', 'true');
+        row.appendChild(blank);
+        sec.appendChild(row);
+      });
+      wrap.appendChild(sec);
+    });
+    return wrap;
+  }
+
+  /* ---------------- 渲染 ---------------- */
   function render() {
     var list = $('#rwList'); list.textContent = '';
-    var us = unitList();
-    var u = us.filter(function (x) { return String(x.no) === state.unit; })[0];
+    if (state.sheet) { list.appendChild(buildSheet()); return; }
+    var u = currentUnit();
     if (!u) { list.appendChild(el('div', 'note', '这个单元还没有读读写写数据。')); return; }
     var rw = u.rw || [];
     if (!rw.length) {
@@ -120,6 +275,17 @@
             } catch (e) { /* 没有语音引擎就安静跳过 */ }
           }
         });
+        if (state.hide) {
+          var mb = el('button', 'missbtn', '✗ 错');
+          mb.type = 'button';
+          mb.title = '这个词写错了？记进错词本';
+          mb.addEventListener('click', function (ev) {
+            ev.stopPropagation();
+            if (addMiss(w.w, w.py)) bumpSession();   /* 去重没记入就不算一次错 */
+            card.classList.add('missed');
+          });
+          card.appendChild(mb);
+        }
         wrap.appendChild(card);
       });
       box.appendChild(wrap);
@@ -156,16 +322,34 @@
     state.term = $('#rwTerm').value;
     syncBook();
     render();
+    renderMiss();
   }
-  $('#rwGrade').addEventListener('change', function () { state.grade = parseInt(this.value, 10); state.book = ''; state.unit = ''; syncBook(); render(); });
-  $('#rwTerm').addEventListener('change', function () { state.term = this.value; state.book = ''; state.unit = ''; syncBook(); render(); });
-  $('#rwBook').addEventListener('change', function () { state.book = this.value; state.unit = ''; syncUnit(); render(); });
-  $('#rwUnit').addEventListener('change', function () { state.unit = this.value; render(); });
-  $('#mView').addEventListener('click', function () { state.hide = false; this.classList.add('on'); $('#mHide').classList.remove('on'); render(); });
-  $('#mHide').addEventListener('click', function () { state.hide = true; this.classList.add('on'); $('#mView').classList.remove('on'); render(); });
+  $('#rwGrade').addEventListener('change', function () { state.grade = parseInt(this.value, 10); state.book = ''; state.unit = ''; state.sheet = false; state.sessTs = null; syncBook(); render(); });
+  $('#rwTerm').addEventListener('change', function () { state.term = this.value; state.book = ''; state.unit = ''; state.sheet = false; state.sessTs = null; syncBook(); render(); });
+  $('#rwBook').addEventListener('change', function () { state.book = this.value; state.unit = ''; state.sheet = false; state.sessTs = null; syncUnit(); render(); });
+  $('#rwUnit').addEventListener('change', function () { state.unit = this.value; state.sheet = false; state.sessTs = null; if (state.hide) startSession(); render(); });
+  $('#mView').addEventListener('click', function () { state.hide = false; state.sheet = false; state.sessTs = null; this.classList.add('on'); $('#mHide').classList.remove('on'); render(); });
+  $('#mHide').addEventListener('click', function () {
+    if (!state.hide) startSession();   /* 每次「开始一轮遮词」记一条会话 */
+    state.hide = true; state.sheet = false;
+    this.classList.add('on'); $('#mView').classList.remove('on');
+    render();
+  });
   $('#mPy').addEventListener('click', function () { state.py = !state.py; this.classList.toggle('on', state.py); render(); });
   $('#mSay').addEventListener('click', function () { state.say = !state.say; this.classList.toggle('on', state.say); });
   $('#mPrint').addEventListener('click', function () { window.print(); });
+  $('#mSheet').addEventListener('click', function () {
+    state.sheet = true;
+    render();
+    try { window.print(); } catch (e) { /* 打印不可用就留在屏幕版式 */ }
+  });
+  $('#rwMissClear').addEventListener('click', function () {
+    var n = readArr(MISS_KEY).length;
+    if (!n) return;
+    if (typeof window.confirm === 'function' && !window.confirm('清空错词本（' + n + ' 个）？清空后就找不回来了。')) return;
+    lsSet(MISS_KEY, '[]');
+    renderMiss();
+  });
   init();
 })();
 </script>

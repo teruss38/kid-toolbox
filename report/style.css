@@ -106,6 +106,9 @@ button{font:inherit}
 .tool-table th:nth-child(4), .tool-table td:nth-child(4){text-align:right}
 .tool-table tbody tr:last-child th, .tool-table tbody tr:last-child td{border-bottom:0}
 
+/* 读读写写一行全是数字，整行右对齐 */
+.rw-table th, .rw-table td{text-align:right}
+
 .wrong-list{
   list-style:none; margin:0; padding:0;
   display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px 16px;

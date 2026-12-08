@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="../assets/theme.css">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>学习周报 · 一周练习成绩（可打印）</title>
-<meta name="description" content="把口算、自然拼读、听写、单词的练习成绩汇总成一张学习周报：本周 / 上周切换、正确率、连续练习天数和错题 Top 10，A4 一页打印。">
+<meta name="description" content="把口算、自然拼读、听写、单词、读读写写的练习成绩汇总成一张学习周报：本周 / 上周切换、正确率、连续练习天数、错题和读读写写错词，A4 一页打印。">
 <link rel="canonical" href="https://teruss38.github.io/kid-toolbox/report/">
 <meta name="theme-color" content="#2f6df6">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
@@ -90,6 +90,25 @@
         </table>
       </div>
       <p class="muted" id="toolEmpty" hidden>这一周还没有分工具记录。</p>
+    </section>
+
+    <section class="block" aria-labelledby="rwTitle">
+      <h2 class="block-title" id="rwTitle">读读写写</h2>
+      <div class="tablewrap">
+        <table class="tool-table rw-table">
+          <caption class="sr-only">本周读读写写的练习次数、覆盖词数、错词数和连续练习天数</caption>
+          <thead>
+            <tr>
+              <th scope="col">练习次数</th>
+              <th scope="col">覆盖词数</th>
+              <th scope="col">错词数</th>
+              <th scope="col">连续练习天数</th>
+            </tr>
+          </thead>
+          <tbody id="rwRows"></tbody>
+        </table>
+      </div>
+      <p class="muted" id="rwEmpty" hidden>本周没练读读写写。</p>
     </section>
 
     <section class="block" aria-labelledby="wrongTitle">
