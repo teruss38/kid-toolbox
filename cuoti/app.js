@@ -98,9 +98,25 @@
       var b = Number(d.b);
       var op = String(d.op == null ? '' : d.op);
       if (!isFinite(a) || !isFinite(b) || !OPS[op]) continue;
-      out.push({ key: entry.key, a: a, op: op, b: b });
+      var item = { key: entry.key, a: a, op: op, b: b };
+      /* 链式题（连加连减/加减混合）多一节 op2 c，只认 +、-；
+         节数据坏了就整条跳过——只印前两个数会变成另一道题，误导孩子 */
+      if (d.c != null || d.op2 != null) {
+        var op2 = String(d.op2 == null ? '' : d.op2);
+        var c = Number(d.c);
+        if ((op2 !== '+' && op2 !== '-') || !isFinite(c) || c !== Math.floor(c) || c < 0) continue;
+        item.op2 = op2;
+        item.c = c;
+      }
+      out.push(item);
     }
     return out;
+  }
+
+  /* 口算题的算式文本：链式题带第二节（2 + 3 + 4 =）；末尾的 = 由调用方接 */
+  function kouExpr(q) {
+    return q.a + ' ' + q.op + ' ' + q.b +
+      (q.c != null && q.op2 ? ' ' + q.op2 + ' ' + q.c : '');
   }
 
   function readHanzi() {
@@ -329,7 +345,7 @@
       var n = Math.min(kou.length, LIST_MAX);
       for (var i = 0; i < n; i++) {
         var q = kou[i];
-        ul.appendChild(el('li', '', q.a + ' ' + q.op + ' ' + q.b + ' = ___'));
+        ul.appendChild(el('li', '', kouExpr(q) + ' = ___'));
       }
     }
 
@@ -558,7 +574,7 @@
     var line = el('div', 'q-line');
 
     line.appendChild(el('span', 'qn', CIRCLED[idx] || (idx + 1) + '.'));
-    line.appendChild(el('span', 'qe', q.a + ' ' + q.op + ' ' + q.b + ' ='));
+    line.appendChild(el('span', 'qe', kouExpr(q) + ' ='));
 
     var blank = el('span', 'qb');
     blank.setAttribute('aria-hidden', 'true');
@@ -772,6 +788,7 @@
     pageMetrics: pageMetrics,
     rowHeightOf: rowHeightOf,
     readKou: readKou,
+    kouExpr: kouExpr,
     readHanzi: readHanzi,
     readWords: readWords,
     readPhonics: readPhonics,

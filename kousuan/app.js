@@ -18,11 +18,13 @@
   var PAGE_BUDGET = PAPERS.a4.budget;  /* 兼容旧代码：默认题面可用高度 */
   var COPY_N = 20;                     /* 一页 2 份时，每份固定 20 题 */
   var ANS_COLS = 6;                    /* 答案页每行几个 */
-  var ORDER = ['add10', 'add20', 'sub20', 'mix100', 'muldiv'];
+  var ORDER = ['add10', 'chain10', 'add20', 'sub20', 'chain20', 'mix100', 'muldiv'];
   var TYPE_NAME = {
     add10: '10 以内加减',
+    chain10: '10 以内连加连减',
     add20: '20 以内加法',
     sub20: '20 以内减法',
+    chain20: '20 以内连加连减',
     mix100: '100 以内加减',
     muldiv: '表内乘除'
   };
@@ -38,8 +40,9 @@
 
   /* ------------------------------------------------------------------ *
    * 数学教材单元 → 口算设置
-   * kinds 词表见 data/textbook-math.js。口算只有「10 以内加减」这一种
-   * 10 以内题型，5 以内就用它把数值压到 5（不新增题型，旧链接/旧测试不变）。
+   * kinds 词表见 data/textbook-math.js。教材单元只映射两数题型：
+   * 10 以内就用 add10，5 以内把数值压到 5（不新增题型，旧链接/旧测试不变）。
+   * 连加连减（chain10/chain20）暂时只在手动勾选项里，教材数据没打标。
    * ------------------------------------------------------------------ */
   var KIND_MAP = {
     count:   { max: 10, note: '数数' },
@@ -149,7 +152,7 @@
   function ri(rnd, lo, hi) { return lo + Math.floor(rnd() * (hi - lo + 1)); }
 
   /* ------------------------------------------------------------------ *
-   * 五种题型：10 以内 → 20 以内 → 100 以内 → 乘除
+   * 七种题型：10 以内 → 连加连减 → 20 以内 → 100 以内 → 乘除
    * ------------------------------------------------------------------ */
 
   /* 10 以内加减：和 ≤ 10、被减数 ≤ 10、差 ≥ 0；max=5 时同样规则压到 5 以内。
@@ -247,16 +250,82 @@
     return { a: q * d, op: '÷', b: d, ans: q };
   }
 
+  /* 连加连减 / 加减混合：三个数的链式算式，四种形态各占 1/4——
+     连加 a+b+c、连减 a-b-c、先加后减 a+b-c、先减后加 a-b+c。
+     中间量和结果都落在 0~max、不出负数、每个数 ≥ 1（结果可以为 0）。
+     区间都是构造时收好的，生成即合法、不用重试；max=10 / 20 各一套。 */
+  function genChain(rnd, max) {
+    var f = ri(rnd, 0, 3), a, b, c;
+    if (f === 0) {                       /* 连加：a+b+c ≤ max */
+      a = ri(rnd, 1, max - 2);
+      b = ri(rnd, 1, max - a - 1);
+      c = ri(rnd, 1, max - a - b);
+      return { a: a, op: '+', b: b, op2: '+', c: c, ans: a + b + c };
+    }
+    if (f === 1) {                       /* 连减：a-b-c ≥ 0 */
+      a = ri(rnd, 2, max);
+      b = ri(rnd, 1, a - 1);
+      c = ri(rnd, 1, a - b);
+      return { a: a, op: '-', b: b, op2: '-', c: c, ans: a - b - c };
+    }
+    if (f === 2) {                       /* 先加后减：a+b ≤ max、a+b-c ≥ 0 */
+      a = ri(rnd, 1, max - 1);
+      b = ri(rnd, 1, max - a);
+      c = ri(rnd, 1, a + b);
+      return { a: a, op: '+', b: b, op2: '-', c: c, ans: a + b - c };
+    }
+    /* 先减后加：a-b ≥ 1、a-b+c ≤ max */
+    a = ri(rnd, 2, max);
+    b = ri(rnd, 1, a - 1);
+    c = ri(rnd, 1, max - a + b);
+    return { a: a, op: '-', b: b, op2: '+', c: c, ans: a - b + c };
+  }
+  function genChain10(rnd) { return genChain(rnd, 10); }
+  function genChain20(rnd) { return genChain(rnd, 20); }
+
   var GEN = {
     add10: gen10,
-    add20: genAdd20, sub20: genSub20, mix100: genMix100, muldiv: genMulDiv
+    chain10: genChain10,
+    add20: genAdd20, sub20: genSub20, chain20: genChain20,
+    mix100: genMix100, muldiv: genMulDiv
   };
-  function keyOf(q) { return q.a + q.op + q.b; }
+  /* 链式题（连加/连减/加减混合）多一节：{a, op, b, op2, c, ans}；两数题没有 op2/c。
+     渲染、去重、错题本、手输、补题全都走这三个小工具，口径只有一份。 */
+  function isChain(q) { return !!(q && q.c != null && q.op2); }
+  function exprBody(q) {
+    return isChain(q)
+      ? q.a + ' ' + q.op + ' ' + q.b + ' ' + q.op2 + ' ' + q.c
+      : q.a + ' ' + q.op + ' ' + q.b;
+  }
+  function exprText(q) { return exprBody(q) + ' ='; }
+  /* 去重键：链式题把第二节也拼进去（两节算式恰好 2 个运算符，
+     两数算式只有 1 个，字符串长度都对不上，不会撞） */
+  function keyOf(q) {
+    return isChain(q) ? q.a + q.op + q.b + q.op2 + q.c : q.a + q.op + q.b;
+  }
+  /* 题目对象搬运：把 a/op/b/ans（链式再带上 op2/c）复制到新对象并编号。
+     手输拆份、补题、错题重练、屏幕练习都经这里，链式字段不会再丢。 */
+  function cloneQ(q, n) {
+    var o = { a: q.a, op: q.op, b: q.b, ans: q.ans, n: n };
+    if (isChain(q)) { o.op2 = q.op2; o.c = q.c; }
+    return o;
+  }
+  /* 一页里最长算式的字符数（估字号用；链式题比两数题长一节） */
+  function maxCharsOf(items) {
+    var maxCh = 10;
+    (items || []).forEach(function (q) {
+      var len = String(q.a).length + 1 + String(q.b).length + 3;
+      if (isChain(q)) len += 1 + String(q.op2).length + 1 + String(q.c).length;
+      maxCh = Math.max(maxCh, len);
+    });
+    return maxCh;
+  }
 
   /* ------------------------------------------------------------------ *
    * 手输题目：家长自己出口算题
    * 一行一题；= 后面写不写答案都行（答案一律重算，防抄错印错）；
    * 运算符认 + - × ÷ 和 * x X / : ；减法不出负数、除法必须除得尽，
+   * 三个数的链式题（2+3+4、9-2-3、8-2+3）只认 + 和 -、中间不出负数；
    * 认不出的行跳过并在侧栏报行号。纯函数，不碰 DOM。
    * ------------------------------------------------------------------ */
   var OP_ALIAS = {
@@ -272,6 +341,19 @@
       if (!s) continue;
       s = s.replace(/[=＝].*$/, '');          /* 砍掉 "=…" 答案部分 */
       if (!s) { errs.push((i + 1) + '（只有等号）'); continue; }
+      /* 链式题（连加/连减/加减混合）：三个数、只认 + 和 -，从左往右算，
+         中间出负数或得数为负都报行号跳过（和两数题一个规矩） */
+      var mc = /^(\d+)([+\-])(\d+)([+\-])(\d+)$/.exec(s);
+      if (mc) {
+        var ca = parseInt(mc[1], 10), cb = parseInt(mc[3], 10), cc = parseInt(mc[5], 10);
+        var cop = mc[2], cop2 = mc[4];
+        var mid = cop === '+' ? ca + cb : ca - cb;
+        if (mid < 0) { errs.push((i + 1) + '（' + raw + ' 中间出负数）'); continue; }
+        var cans = cop2 === '+' ? mid + cc : mid - cc;
+        if (cans < 0) { errs.push((i + 1) + '（' + raw + ' 出负数）'); continue; }
+        list.push({ a: ca, op: cop, b: cb, op2: cop2, c: cc, ans: cans, n: 0 });
+        continue;
+      }
       var m = /^(\d+)([+\-*\/xX:÷×])(\d+)$/.exec(s);
       if (!m) { errs.push((i + 1) + '「' + raw + '」'); continue; }
       var a = parseInt(m[1], 10), b = parseInt(m[3], 10);
@@ -302,7 +384,7 @@
     var types = (cfg.types && cfg.types.length) ? cfg.types : ['add20'];
     var sheet = generateSheet(types, n, (rnd() * 1e9) >>> 0, cfg.max, cfg.paper);
     return flatten(sheet.pages).slice(0, n).map(function (q, i) {
-      return { a: q.a, op: q.op, b: q.b, ans: q.ans, n: i + 1 };
+      return cloneQ(q, i + 1);
     });
   }
   /* 手输 + 每页 2 份：手输题按 20 题一份拆；
@@ -329,7 +411,7 @@
     var pages = [];
     for (var i = 0; i < list.length; i += L.perPage) {
       var chunk = list.slice(i, i + L.perPage).map(function (q, k) {
-        return { a: q.a, op: q.op, b: q.b, ans: q.ans, n: i + k + 1 };
+        return cloneQ(q, i + k + 1);
       });
       pages.push(chunk);
     }
@@ -427,8 +509,9 @@
    * 纯函数，node 里也能直接测；不碰 DOM / localStorage。
    * ------------------------------------------------------------------ */
 
-  /* 错题本的一条记录 → 标准题目；兼容 { key,type,data:{a,op,b} } 和 {a,op,b} 两种形状。
-     答案一律按 a op b 重算，错题本里存坏了也不会印出错答案。 */
+  /* 错题本的一条记录 → 标准题目；兼容 { key,type,data:{a,op,b[,op2,c]} } 和
+     {a,op,b[,op2,c]} 两种形状（带 op2/c 的是链式题）。
+     答案一律按算式重算，错题本里存坏了也不会印出错答案。 */
   function unwrapWrong(entry) {
     if (!entry || typeof entry !== 'object') return null;
     if (entry.data && typeof entry.data === 'object') entry = entry.data;
@@ -437,6 +520,21 @@
     var op = String(entry.op == null ? '' : entry.op);
     if (!isFinite(a) || !isFinite(b) || !OPS[op]) return null;
     if (a !== Math.floor(a) || b !== Math.floor(b)) return null;
+    /* 链式题：多一节 op2 c，只认 +、-，从左往右重算；中间或结果出界/出负数
+       都当坏数据整条丢掉（口算链式题都在 20 以内，这里放宽到 100 收口） */
+    if (entry.c != null || entry.op2 != null) {
+      var op2 = String(entry.op2 == null ? '' : entry.op2);
+      var c = Number(entry.c);
+      if (op2 !== '+' && op2 !== '-') return null;
+      if (!isFinite(c) || c !== Math.floor(c) || c < 0 || c > 100) return null;
+      if (!(a >= 1 && a <= 100) || !(b >= 1 && b <= 100)) return null;
+      if (op !== '+' && op !== '-') return null;
+      var mid = op === '+' ? a + b : a - b;
+      if (mid < 0 || mid > 100) return null;
+      var ans2 = op2 === '+' ? mid + c : mid - c;
+      if (ans2 < 0 || ans2 > 100) return null;
+      return { a: a, op: op, b: b, op2: op2, c: c, ans: ans2 };
+    }
     /* 范围按工具能出的题收口：坏数据 / 旧数据里的怪题直接跳过，
        免得三位数算式把 4 列的打印版心撑破 */
     if (op === '+') {
@@ -478,6 +576,15 @@
   /* 一道题属于哪种题型：只用来决定「补题」用哪个生成器，范围与错题一致 */
   function classifyQuestion(q) {
     if (!q) return '';
+    /* 链式题按最大量级归到 chain10 / chain20；超出 20 的（手输存进来的）不归类。
+       op 不是 +/- 时 mid 是 NaN，比较全为 false，自然落到 ''，安全。 */
+    if (isChain(q)) {
+      var mid = q.op === '+' ? q.a + q.b : q.a - q.b;
+      var mx = Math.max(q.a, q.b, q.c, mid, q.ans);
+      if (mx <= 10) return 'chain10';
+      if (mx <= 20) return 'chain20';
+      return '';
+    }
     if (q.op === '×' || q.op === '÷') return 'muldiv';
     if (q.op === '+') {
       if (q.a <= 10 && q.b <= 10 && q.a + q.b <= 10) return 'add10';
@@ -536,7 +643,7 @@
         var q = null;
         if (idx < picked.length) {                  /* 错题按原顺序排在最前面 */
           var w = picked[idx++];
-          q = { a: w.a, op: w.op, b: w.b, ans: w.ans };
+          q = cloneQ(w, 0);
         } else {
           var want = types[(p * L.perPage + i) % types.length];
           var got = drawUnique(want, rnd, global, pageUsed, limit);
@@ -590,6 +697,12 @@
         classifyQuestion: classifyQuestion,
         retryMessage: retryMessage,
         buildRetrySheet: buildRetrySheet,
+        parseManual: parseManual,
+        isChain: isChain,
+        exprText: exprText,
+        exprBody: exprBody,
+        keyOf: keyOf,
+        maxCharsOf: maxCharsOf,
         KIND_MAP: KIND_MAP,
         KIND_SKIP: KIND_SKIP,
         mapKind: mapKind,
@@ -753,7 +866,7 @@
     items.forEach(function (q, i) {
       var row = el('div', 'q');
       row.appendChild(el('span', 'qn', (renumber ? i + 1 : q.n) + '.'));
-      row.appendChild(el('span', 'qe', q.a + ' ' + q.op + ' ' + q.b + ' ='));
+      row.appendChild(el('span', 'qe', exprText(q)));
       row.appendChild(el('span', 'qb'));
       grid.appendChild(row);
     });
@@ -771,12 +884,8 @@
     var rowh = rowHeightOf(L, items.length, info.budget);
     var wrap = el('div', 'sheet-wrap');
     var sheet = el('article', 'sheet');
-    var maxCh = 10;
-    items.forEach(function (q) {
-      maxCh = Math.max(maxCh, String(q.a).length + 1 + String(q.b).length + 3);
-    });
     sheet.style.setProperty('--rowh', rowh + 'mm');
-    sheet.style.setProperty('--qfs', fontPtOf(L, rowh, info.grid, maxCh) + 'pt');
+    sheet.style.setProperty('--qfs', fontPtOf(L, rowh, info.grid, maxCharsOf(items)) + 'pt');
     sheet.appendChild(pageHead('口算练习'));
     sheet.appendChild(questionGrid(items, L.cols, false));
     sheet.appendChild(pageFoot(pi + 1, total));
@@ -799,7 +908,7 @@
     var wrap = el('div', 'sheet-wrap');
     var sheet = el('article', 'sheet two-up');
     sheet.style.setProperty('--rowh', rowh + 'mm');
-    sheet.style.setProperty('--qfs', fontPtOf(L, rowh, info.grid) + 'pt');
+    sheet.style.setProperty('--qfs', fontPtOf(L, rowh, info.grid, maxCharsOf(items)) + 'pt');
     for (var g = 0; g < 2; g++) {
       var copy = el('div', 'copy');
       copy.appendChild(pageHead('口算练习'));
@@ -993,7 +1102,7 @@
   }
   function showQuestion() {
     var q = prac.list[prac.idx];
-    $('#pExpr').textContent = q.a + ' ' + q.op + ' ' + q.b + ' =';
+    $('#pExpr').textContent = exprText(q);
     $('#pIdx').textContent = String(prac.idx + 1);
     $('#pAns').value = '';
     setFeedback('', '');
@@ -1008,7 +1117,7 @@
     if (!plan.ok) return null;
     var out = [];
     flatten(plan.pages).forEach(function (q, i) {
-      out.push({ a: q.a, op: q.op, b: q.b, ans: q.ans, n: i + 1 });
+      out.push(cloneQ(q, i + 1));
     });
     return out;
   }
@@ -1039,7 +1148,7 @@
     /* 手输模式：屏幕练习也练家长自己出的题 */
     if (!list && cfg.manualOn && manualList.length) {
       list = manualList.map(function (q, i) {
-        return { a: q.a, op: q.op, b: q.b, ans: q.ans, n: i + 1 };
+        return cloneQ(q, i + 1);
       });
     }
     if (!list) {
@@ -1053,7 +1162,7 @@
     if (!prac.wrongs.length) return;
     var list = [];
     prac.wrongs.forEach(function (w, i) {
-      list.push({ a: w.a, op: w.op, b: w.b, ans: w.ans, n: i + 1 });
+      list.push(cloneQ(w, i + 1));
     });
     beginRound(list, true);
   }
@@ -1146,13 +1255,17 @@
       prac.right++;
       setFeedback('✓ 对了', 'ok');
     } else {
-      prac.wrongs.push({
+      var wrong = {
         n: q.n, a: q.a, op: q.op, b: q.b, ans: q.ans, mine: mine,
-        text: q.a + ' ' + q.op + ' ' + q.b
-      });
+        text: exprBody(q)
+      };
+      if (isChain(q)) { wrong.op2 = q.op2; wrong.c = q.c; }
+      prac.wrongs.push(wrong);
       /* 重练这一轮的错题时不再写回错题本，免得练一次多一层 */
       if (!prac.noStore && window.Mistakes) {
-        window.Mistakes.add({ type: 'kousuan', a: q.a, op: q.op, b: q.b, ans: q.ans });
+        var m = { type: 'kousuan', a: q.a, op: q.op, b: q.b, ans: q.ans };
+        if (isChain(q)) { m.op2 = q.op2; m.c = q.c; }
+        window.Mistakes.add(m);
       }
       setFeedback('✗ 应该是 ' + q.ans, 'no');
     }
@@ -1307,7 +1420,7 @@
       var txt = $('#manualTxt').value;
       var r = parseManual(txt);
       if (!r.list.length) {
-        $('#manualNote').textContent = '一道题都没认出来：一行一题，如 3+5= 、12-7、6×7、8÷2=';
+        $('#manualNote').textContent = '一道题都没认出来：一行一题，如 3+5= 、12-7、6×7、8÷2=、2+3+4';
         return;
       }
       manualList = r.list;

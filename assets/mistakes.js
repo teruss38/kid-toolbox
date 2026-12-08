@@ -3,6 +3,8 @@
    各工具答错时调 Mistakes.add()，错题本页面读 Mistakes.list()。
 
    口算：Mistakes.add({ type:'kousuan', a:9, op:'+', b:5, ans:14 })
+   口算链式题（连加连减/加减混合）多带一节：
+     Mistakes.add({ type:'kousuan', a:2, op:'+', b:3, op2:'+', c:4, ans:9 })
    汉字：Mistakes.add({ type:'hanzi', ch:'水' })
 
    存储：localStorage['kt.mistakes.v1'] = [{ key, type, ts, data }]
@@ -25,12 +27,21 @@
     try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) { /* 隐私模式存不了就算 */ }
   }
   function keyOf(e) {
-    if (e.type === 'kousuan') return 'kou:' + e.a + e.op + e.b;
+    if (e.type === 'kousuan') {
+      /* 链式题把第二节也拼进键里：2+3+4 和 2+3 是两道题，各留一条 */
+      var k = 'kou:' + e.a + e.op + e.b;
+      if (e.c != null && e.op2) k += e.op2 + e.c;
+      return k;
+    }
     if (e.type === 'hanzi') return 'han:' + e.ch;
     return 'x:' + Math.random().toString(36).slice(2);
   }
   function payloadOf(e) {
-    if (e.type === 'kousuan') return { a: e.a, op: e.op, b: e.b, ans: e.ans };
+    if (e.type === 'kousuan') {
+      var p = { a: e.a, op: e.op, b: e.b, ans: e.ans };
+      if (e.c != null && e.op2) { p.op2 = e.op2; p.c = e.c; }
+      return p;
+    }
     if (e.type === 'hanzi') return { ch: e.ch };
     return e.data || {};
   }
