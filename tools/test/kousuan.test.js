@@ -36,8 +36,9 @@ function only(type, seed, label, rule) {
 }
 
 function run() {
-  eq(K.ORDER.length, 7, 'ORDER 是 7 种题型');
-  var types = ['add10', 'chain10', 'add20', 'sub20', 'chain20', 'mix100', 'muldiv'];
+  eq(K.ORDER.length, 9, 'ORDER 是 9 种题型');
+  var types = ['add10', 'chain10', 'add20', 'sub20', 'chain20',
+    'mix100', 'chain100', 'muldiv', 'chainMD'];
   for (var i = 0; i < types.length; i++) {
     check(typeof K.GEN[types[i]] === 'function', 'GEN.' + types[i] + ' 是函数');
     check(typeof K.TYPE_NAME[types[i]] === 'string', 'TYPE_NAME.' + types[i] + ' 有中文名');
@@ -148,6 +149,74 @@ function run() {
   for (var cc = 0; cc < cflat.length; cc++) if (K.isChain(cflat[cc])) chainCount++;
   eq(chainCount, 100, '勾的两种都是链式，出的全是链式题');
 
+  /* 100 以内连加连减（北师大二上/二下第一单元）：中间量与得数 0~100 */
+  function chain100Rule(q) {
+    if (!K.isChain(q)) return '不是链式题';
+    if (q.op !== '+' && q.op !== '-') return '运算符只能是 + 或 -';
+    if (q.op2 !== '+' && q.op2 !== '-') return '第二个运算符只能是 + 或 -';
+    if (!(q.a >= 1 && q.a <= 100)) return '第一个数越界';
+    if (!(q.b >= 1 && q.b <= 100)) return '第二个数越界';
+    if (!(q.c >= 1 && q.c <= 100)) return '第三个数越界';
+    var mid = q.op === '+' ? q.a + q.b : q.a - q.b;
+    if (mid < 0 || mid > 100) return '中间量出界：' + mid;
+    if (q.ans !== (q.op2 === '+' ? mid + q.c : mid - q.c)) return '答案算错';
+    if (q.ans < 0 || q.ans > 100) return '得数出界';
+    return '';
+  }
+  only('chain100', SEED + 12, '100 以内连加连减 2000 题：中间量与得数在 0~100', chain100Rule);
+
+  /* 连乘连除：乘法因数 2~9、积 ≤ 100；除法每步整除、被除数 ≤ 100 */
+  function chainMDRule(q) {
+    if (!K.isChain(q)) return '不是链式题';
+    if (q.op !== '×' && q.op !== '÷') return '运算符只能是 × 或 ÷';
+    if (q.op2 !== '×' && q.op2 !== '÷') return '第二个运算符只能是 × 或 ÷';
+    if (q.op === '×' && !(q.a >= 2 && q.a <= 9 && q.b >= 2 && q.b <= 9)) return '乘数不在 2~9';
+    var mid;
+    if (q.op === '×') mid = q.a * q.b;
+    else {
+      if (!(q.b >= 1) || q.a % q.b !== 0) return '第一步除不尽';
+      mid = q.a / q.b;
+    }
+    if (q.op2 === '×' && !(q.c >= 2 && q.c <= 9)) return '乘数不在 2~9';
+    var ans;
+    if (q.op2 === '×') ans = mid * q.c;
+    else {
+      if (!(q.c >= 1) || mid % q.c !== 0) return '第二步除不尽';
+      ans = mid / q.c;
+    }
+    if (mid < 1 || mid > 100) return '中间量出界：' + mid;
+    if (ans < 1 || ans > 100) return '得数出界：' + ans;
+    if (q.op === '×' && mid > 100) return '积超过 100';
+    if (q.op === '÷' && q.a > 100) return '被除数超过 100';
+    return '';
+  }
+  only('chainMD', SEED + 13, '连乘连除 2000 题：每步整除、积/被除数 ≤ 100', chainMDRule);
+
+  /* 连乘连除四种形态（连乘 / 连除 / 先乘后除 / 先除后乘）都出得到 */
+  var mforms = {}, rndM = K.makeRnd(SEED + 14);
+  for (var mi = 0; mi < N; mi++) {
+    var mq = K.GEN.chainMD(rndM);
+    var mk = mq.op + mq.op2;
+    mforms[mk] = (mforms[mk] || 0) + 1;
+  }
+  check(mforms['××'] >= 100 && mforms['÷÷'] >= 100 && mforms['×÷'] >= 100 && mforms['÷×'] >= 100,
+    '连乘连除四种形态都出得到：' + JSON.stringify(mforms));
+
+  /* 100 以内连加连减 + 连乘连除 100 题：2 页、不重复、题号连续 */
+  var msheet = K.generateSheet(['chain100', 'chainMD'], 100, SEED + 15);
+  eq(msheet.pages.length, 2, 'chain100+chainMD 100 题 → 2 页');
+  var mflat = [];
+  msheet.pages.forEach(function (pg) { pg.forEach(function (q) { mflat.push(q); }); });
+  var mseen = {}, mdup = '', mnum = true;
+  mflat.forEach(function (q, i) {
+    var k = K.keyOf(q);
+    if (Object.prototype.hasOwnProperty.call(mseen, k)) mdup = k;
+    mseen[k] = 1;
+    if (q.n !== i + 1) mnum = false;
+  });
+  eq(mdup, '', '100 道 chain100/chainMD 不重复');
+  check(mnum, 'chain100/chainMD 题号从 1 连到 100');
+
   /* 100 题只勾「10 以内」：2 页 × 50 题，100 个算式不重复 */
   var sheet = K.generateSheet(['add10'], 100, SEED);
   eq(sheet.pages.length, 2, '100 题只勾 10 以内 → 2 页');
@@ -188,13 +257,16 @@ function run() {
   var up2 = K.unitPlan({ kinds: ['chain20'] });
   check(up2.ok && up2.types.join(',') === 'chain20', 'chain20 单独单元：' + up2.types.join(','));
   eq(up2.count, 40, 'chain20 单元题量 40');
+  var up3 = K.unitPlan({ kinds: ['mix100', 'chain100'] });
+  check(up3.ok && up3.types.indexOf('mix100') >= 0 && up3.types.indexOf('chain100') >= 0,
+    '二上/二下第一单元 kinds 两数+chain100 并出：' + up3.types.join(','));
   check(K.unitKindText(['add10', 'sub10', 'mixed', 'chain10']).indexOf('10 以内连加连减') >= 0,
     '单元提示带连加连减：' + K.unitKindText(['add10', 'sub10', 'mixed', 'chain10']));
 
   /* 手输题目：链式题认 +、-，中间出负数报行号；×÷ 链式不支持 */
   var pmr = K.parseManual('2+3+4=\n9-2-3\n8-2+3\n5+3-4\n5-8+2\n2×3×4\n12-7\n8÷2=');
-  eq(pmr.list.length, 6, '手输 8 行认出 6 题');
-  eq(pmr.errs.length, 2, '手输 2 行报错（中间负数 / 不支持的链式）');
+  eq(pmr.list.length, 7, '手输 8 行认出 7 题');
+  eq(pmr.errs.length, 1, '手输 1 行报错（中间负数）');
   var pmq = pmr.list[0];
   check(K.isChain(pmq), '手输链式题带 op2/c');
   eq(pmq.a + pmq.op + pmq.b + pmq.op2 + pmq.c, '2+3+4', '手输链式题字段');
@@ -202,8 +274,19 @@ function run() {
   eq(pmr.list[1].ans, 4, '手输 9-2-3 = 4');
   eq(pmr.list[2].ans, 9, '手输 8-2+3 = 9');
   eq(pmr.list[3].ans, 4, '手输 5+3-4 = 4');
-  eq(pmr.list[4].ans, 5, '手输 12-7 = 5（两数题不受影响）');
-  eq(pmr.list[5].ans, 4, '手输 8÷2 = 4（两数题不受影响）');
+  check(K.isChain(pmr.list[4]) && pmr.list[4].op === '×', '手输 2×3×4 认乘除链');
+  eq(pmr.list[4].ans, 24, '手输 2×3×4 = 24');
+  eq(pmr.list[5].ans, 5, '手输 12-7 = 5（两数题不受影响）');
+  eq(pmr.list[6].ans, 4, '手输 8÷2 = 4（两数题不受影响）');
+
+  /* 手输乘除链式：认同族连写、除不尽报行号；加减乘混写不认 */
+  var pmr2 = K.parseManual('2×3×4=\n24÷2÷3\n24÷4×3\n3÷6×2\n2+3×4\n8÷2');
+  eq(pmr2.list.length, 4, '手输 6 行认出 4 题（3 道乘除链 + 8÷2）');
+  eq(pmr2.errs.length, 2, '手输乘除链 2 行报错（除不尽 / 混写不认）');
+  eq(pmr2.list[0].ans, 24, '手输 2×3×4 = 24');
+  check(K.isChain(pmr2.list[0]), '手输乘除链带 op2/c');
+  eq(pmr2.list[1].ans, 4, '手输 24÷2÷3 = 4');
+  eq(pmr2.list[2].ans, 18, '手输 24÷4×3 = 18');
 
   /* 错题本：链式条目原样往返；坏链式（op2 不是 +/-）整条丢掉 */
   var wlist = K.normalizeWrongs([
@@ -217,10 +300,25 @@ function run() {
   eq(wlist[0].ans, 9, '链式错题答案重算');
   check(!K.isChain(wlist[1]), '两数错题不受影响');
 
+  /* 错题本乘除链往返；混族（加减+乘除）与除不尽的坏数据整条丢 */
+  var wl2 = K.normalizeWrongs([
+    { key: 'kou:2×3×4', type: 'kousuan', data: { a: 2, op: '×', b: 3, op2: '×', c: 4, ans: 24 } },
+    { key: 'kou:24÷2÷3', type: 'kousuan', data: { a: 24, op: '÷', b: 2, op2: '÷', c: 3, ans: 4 } },
+    { key: 'mix', type: 'kousuan', data: { a: 2, op: '+', b: 3, op2: '×', c: 4, ans: 14 } },
+    { key: 'bad-div', type: 'kousuan', data: { a: 3, op: '÷', b: 6, op2: '×', c: 2, ans: 1 } }
+  ]);
+  eq(wl2.length, 2, '错题本乘除链只留两条好的');
+  check(wl2[0].op === '×' && wl2[0].ans === 24, '乘链往返');
+  check(wl2[1].op === '÷' && wl2[1].ans === 4, '除链往返');
+
   /* 题型归类：链式按量级归 chain10 / chain20，超出不归类 */
   eq(K.classifyQuestion({ a: 2, op: '+', b: 3, op2: '+', c: 4, ans: 9 }), 'chain10', '小链式归 chain10');
   eq(K.classifyQuestion({ a: 12, op: '+', b: 5, op2: '-', c: 3, ans: 14 }), 'chain20', '中间量 17 归 chain20');
-  eq(K.classifyQuestion({ a: 50, op: '+', b: 30, op2: '-', c: 20, ans: 60 }), '', '超 20 的链式不归类');
+  eq(K.classifyQuestion({ a: 24, op: '+', b: 18, op2: '+', c: 25, ans: 67 }), 'chain100', '100 以内链式归 chain100');
+  eq(K.classifyQuestion({ a: 2, op: '×', b: 3, op2: '×', c: 4, ans: 24 }), 'chainMD', '乘链归 chainMD');
+  eq(K.classifyQuestion({ a: 24, op: '÷', b: 2, op2: '÷', c: 3, ans: 4 }), 'chainMD', '除链归 chainMD');
+  eq(K.classifyQuestion({ a: 2, op: '+', b: 3, op2: '×', c: 4, ans: 14 }), '', '混族链式不归类');
+  eq(K.classifyQuestion({ a: 200, op: '+', b: 30, op2: '-', c: 20, ans: 210 }), '', '超 100 的链式不归类');
 
   /* 重练卷：链式错题排最前且字段不丢，补题跟着出链式 */
   var rs = K.buildRetrySheet([

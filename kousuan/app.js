@@ -18,7 +18,8 @@
   var PAGE_BUDGET = PAPERS.a4.budget;  /* 兼容旧代码：默认题面可用高度 */
   var COPY_N = 20;                     /* 一页 2 份时，每份固定 20 题 */
   var ANS_COLS = 6;                    /* 答案页每行几个 */
-  var ORDER = ['add10', 'chain10', 'add20', 'sub20', 'chain20', 'mix100', 'muldiv'];
+  var ORDER = ['add10', 'chain10', 'add20', 'sub20', 'chain20',
+    'mix100', 'chain100', 'muldiv', 'chainMD'];
   var TYPE_NAME = {
     add10: '10 以内加减',
     chain10: '10 以内连加连减',
@@ -26,7 +27,9 @@
     sub20: '20 以内减法',
     chain20: '20 以内连加连减',
     mix100: '100 以内加减',
-    muldiv: '表内乘除'
+    chain100: '100 以内连加连减',
+    muldiv: '表内乘除',
+    chainMD: '连乘连除'
   };
   var COUNTS = [20, 40, 60, 100];
 
@@ -41,9 +44,11 @@
   /* ------------------------------------------------------------------ *
    * 数学教材单元 → 口算设置
    * kinds 词表见 data/textbook-math.js。10 以内就用 add10，5 以内把数值
-   * 压到 5（不新增题型，旧链接/旧测试不变）。连加连减 chain10/chain20
-   * 已接教材：北师大一上第四单元/总复习打了 chain10（课时「乘车」等，
-   * 多源互核）；chain20 暂无打标单元（一下课时清单里没有这门课）。
+   * 压到 5（不新增题型，旧链接/旧测试不变）。连加连减 chain10/chain20/chain100
+   * 已接教材：一上第四单元/总复习打 chain10、二上/二下第一单元打 chain100
+   * （课时「乘车」「谁的得分高」等，多源互核）；chain20 与 chainMD 暂无打标
+   * 单元（一、二教材没有连乘连除课，北师大连除在三下整数除法单元，超出口算
+   * 练习范围），手动勾选可用。
    * ------------------------------------------------------------------ */
   var KIND_MAP = {
     count:   { max: 10, note: '数数' },
@@ -59,12 +64,14 @@
     sub20:   { max: 0,  note: '20 以内退位减', types: ['sub20'] },
     chain20: { max: 0,  note: '20 以内连加连减', types: ['chain20'] },
     mix100:  { max: 0,  note: '100 以内加减', types: ['mix100'] },
-    muldiv:  { max: 0,  note: '表内乘除', types: ['muldiv'] }
+    chain100: { max: 0, note: '100 以内连加连减', types: ['chain100'] },
+    muldiv:  { max: 0,  note: '表内乘除', types: ['muldiv'] },
+    chainMD: { max: 0,  note: '连乘连除', types: ['chainMD'] }
   };
   var KIND_SKIP = { classify: '分类', shapes: '立体图形' };
   var NOTE_ORDER = ['比大小', '数数', '5 以内加减', '10 以内加减', '10 以内连加连减',
     '加减混合', '20 以内加法', '20 以内退位减', '20 以内连加连减',
-    '100 以内加减', '表内乘除', '分类', '立体图形'];
+    '100 以内加减', '100 以内连加连减', '表内乘除', '连乘连除', '分类', '立体图形'];
 
   /* 数学教材数据：data/textbook-math.js 没加载时安静降级成手动模式 */
   var MATH_BOOKS = [];
@@ -287,11 +294,79 @@
   function genChain10(rnd) { return genChain(rnd, 10); }
   function genChain20(rnd) { return genChain(rnd, 20); }
 
+  /* 100 以内连加连减 / 加减混合：三数链式四形态各 1/4，中间量与结果全落
+     0~100、不出负数；首数偏两位数（学校例题 24+18+25、90-25-30 这个样子）。
+     区间构造时收好，生成即合法。 */
+  function genChain100(rnd) {
+    var f = ri(rnd, 0, 3), a, b, c;
+    if (f === 0) {                       /* 连加：a+b+c ≤ 100 */
+      a = ri(rnd, 10, 50);
+      b = ri(rnd, 1, 99 - a);
+      c = ri(rnd, 1, 100 - a - b);
+      return { a: a, op: '+', b: b, op2: '+', c: c, ans: a + b + c };
+    }
+    if (f === 1) {                       /* 连减：a-b-c ≥ 0 */
+      a = ri(rnd, 30, 100);
+      b = ri(rnd, 1, a - 1);
+      c = ri(rnd, 1, a - b);
+      return { a: a, op: '-', b: b, op2: '-', c: c, ans: a - b - c };
+    }
+    if (f === 2) {                       /* 先加后减：a+b ≤ 100、a+b-c ≥ 0 */
+      a = ri(rnd, 10, 80);
+      b = ri(rnd, 1, 100 - a);
+      c = ri(rnd, 1, a + b);
+      return { a: a, op: '+', b: b, op2: '-', c: c, ans: a + b - c };
+    }
+    /* 先减后加：a-b ≥ 1、a-b+c ≤ 100 */
+    a = ri(rnd, 20, 100);
+    b = ri(rnd, 1, a - 1);
+    c = ri(rnd, 1, 100 - a + b);
+    return { a: a, op: '-', b: b, op2: '+', c: c, ans: a - b + c };
+  }
+
+  /* 连乘连除 / 乘除混合：三数链式四形态各 1/4——
+     连乘 a×b×c（因数 2~9、积 ≤ 100）、连除 a÷b÷c（每步整除、被除数 ≤ 100）、
+     先乘后除 a×b÷c（c 整除 a×b）、先除后乘 a÷b×c（a=b×m 整除）；
+     中间量与结果都是整数、≥ 1（连乘积 ≤ 100）。 */
+  function genChainMD(rnd) {
+    var f = ri(rnd, 0, 3), a, b, c;
+    if (f === 0) {                       /* 连乘：a×b×c ≤ 100 */
+      a = ri(rnd, 2, 9);
+      b = ri(rnd, 2, Math.min(9, Math.floor(50 / a)));
+      c = ri(rnd, 2, Math.min(9, Math.floor(100 / (a * b))));
+      return { a: a, op: '×', b: b, op2: '×', c: c, ans: a * b * c };
+    }
+    if (f === 1) {                       /* 连除：a÷b÷c，每步整除 */
+      b = ri(rnd, 2, 9);
+      c = ri(rnd, 2, Math.min(9, Math.floor(50 / b)));
+      var d = ri(rnd, 1, Math.min(9, Math.floor(100 / (b * c))));
+      return { a: b * c * d, op: '÷', b: b, op2: '÷', c: c, ans: d };
+    }
+    if (f === 2) {                       /* 先乘后除：a×b÷c，c 整除 a×b */
+      c = ri(rnd, 2, 9);
+      var q = ri(rnd, 1, 9);             /* 商 a×b÷c = q，a×b = c×q ≤ 81 */
+      var prod = c * q;
+      var pair = null, x;
+      for (x = 2; x <= 9 && !pair; x++) {
+        if (prod % x === 0 && prod / x >= 2 && prod / x <= 9) pair = [x, prod / x];
+      }
+      if (!pair) return genChainMD(rnd); /* c×q 是素数之类凑不出因数对：重抽 */
+      return { a: pair[0], op: '×', b: pair[1], op2: '÷', c: c, ans: q };
+    }
+    /* 先除后乘：a÷b×c，a = b×m 整除，m×c ≤ 100 */
+    c = ri(rnd, 2, 9);
+    var m = ri(rnd, 2, Math.min(9, Math.floor(100 / c)));
+    b = ri(rnd, 2, 9);
+    a = b * m;
+    return { a: a, op: '÷', b: b, op2: '×', c: c, ans: m * c };
+  }
+
   var GEN = {
     add10: gen10,
     chain10: genChain10,
     add20: genAdd20, sub20: genSub20, chain20: genChain20,
-    mix100: genMix100, muldiv: genMulDiv
+    mix100: genMix100, chain100: genChain100,
+    muldiv: genMulDiv, chainMD: genChainMD
   };
   /* 链式题（连加/连减/加减混合）多一节：{a, op, b, op2, c, ans}；两数题没有 op2/c。
      渲染、去重、错题本、手输、补题全都走这三个小工具，口径只有一份。 */
@@ -356,6 +431,27 @@
         var cans = cop2 === '+' ? mid + cc : mid - cc;
         if (cans < 0) { errs.push((i + 1) + '（' + raw + ' 出负数）'); continue; }
         list.push({ a: ca, op: cop, b: cb, op2: cop2, c: cc, ans: cans, n: 0 });
+        continue;
+      }
+      /* 乘除链式（连乘/连除/乘除混合）：三个数、只认 × 和 ÷，从左往右算，
+         除不尽报行号跳过；加减乘混写（2+3×4）不属于口算链式，认不出报行号 */
+      var mm = /^(\d+)([×÷*xX:/])(\d+)([×÷*xX:/])(\d+)$/.exec(s);
+      if (mm) {
+        var ma = parseInt(mm[1], 10), mb = parseInt(mm[3], 10), mcc = parseInt(mm[5], 10);
+        var mop = OP_ALIAS[mm[2]], mop2 = OP_ALIAS[mm[4]];
+        var mmid;
+        if (mop === '×') mmid = ma * mb;
+        else {
+          if (mb === 0 || ma % mb !== 0) { errs.push((i + 1) + '（' + raw + ' 除不尽）'); continue; }
+          mmid = ma / mb;
+        }
+        var mans;
+        if (mop2 === '×') mans = mmid * mcc;
+        else {
+          if (mcc === 0 || mmid % mcc !== 0) { errs.push((i + 1) + '（' + raw + ' 除不尽）'); continue; }
+          mans = mmid / mcc;
+        }
+        list.push({ a: ma, op: mop, b: mb, op2: mop2, c: mcc, ans: mans, n: 0 });
         continue;
       }
       var m = /^(\d+)([+\-*\/xX:÷×])(\d+)$/.exec(s);
@@ -524,20 +620,43 @@
     var op = String(entry.op == null ? '' : entry.op);
     if (!isFinite(a) || !isFinite(b) || !OPS[op]) return null;
     if (a !== Math.floor(a) || b !== Math.floor(b)) return null;
-    /* 链式题：多一节 op2 c，只认 +、-，从左往右重算；中间或结果出界/出负数
-       都当坏数据整条丢掉（口算链式题都在 20 以内，这里放宽到 100 收口） */
+    /* 链式题：多一节 op2 c，三数必须同一族（全加减或全乘除），从左往右重算；
+       中间或结果出界/出负数/除不尽都当坏数据整条丢掉。加减族收口 100（口算
+       链式都在 100 以内），乘除族收口 999（打印字号按最长算式自适应）。 */
     if (entry.c != null || entry.op2 != null) {
       var op2 = String(entry.op2 == null ? '' : entry.op2);
       var c = Number(entry.c);
-      if (op2 !== '+' && op2 !== '-') return null;
-      if (!isFinite(c) || c !== Math.floor(c) || c < 0 || c > 100) return null;
-      if (!(a >= 1 && a <= 100) || !(b >= 1 && b <= 100)) return null;
-      if (op !== '+' && op !== '-') return null;
-      var mid = op === '+' ? a + b : a - b;
-      if (mid < 0 || mid > 100) return null;
-      var ans2 = op2 === '+' ? mid + c : mid - c;
-      if (ans2 < 0 || ans2 > 100) return null;
-      return { a: a, op: op, b: b, op2: op2, c: c, ans: ans2 };
+      if (!isFinite(c) || c !== Math.floor(c)) return null;
+      var asFam = (op === '+' || op === '-') && (op2 === '+' || op2 === '-');
+      var mdFam = (op === '×' || op === '÷') && (op2 === '×' || op2 === '÷');
+      if (asFam) {
+        if (c < 0 || c > 100) return null;
+        if (!(a >= 1 && a <= 100) || !(b >= 1 && b <= 100)) return null;
+        var mid = op === '+' ? a + b : a - b;
+        if (mid < 0 || mid > 100) return null;
+        var ans2 = op2 === '+' ? mid + c : mid - c;
+        if (ans2 < 0 || ans2 > 100) return null;
+        return { a: a, op: op, b: b, op2: op2, c: c, ans: ans2 };
+      }
+      if (mdFam) {
+        if (c < 0 || c > 999) return null;
+        var mid2;
+        if (op === '×') mid2 = a * b;
+        else {
+          if (!(b >= 1) || a % b !== 0) return null;
+          mid2 = a / b;
+        }
+        if (mid2 < 0 || mid2 > 999) return null;
+        var ans3;
+        if (op2 === '×') ans3 = mid2 * c;
+        else {
+          if (!(c >= 1) || mid2 % c !== 0) return null;
+          ans3 = mid2 / c;
+        }
+        if (ans3 < 0 || ans3 > 999) return null;
+        return { a: a, op: op, b: b, op2: op2, c: c, ans: ans3 };
+      }
+      return null;
     }
     /* 范围按工具能出的题收口：坏数据 / 旧数据里的怪题直接跳过，
        免得三位数算式把 4 列的打印版心撑破 */
@@ -580,13 +699,22 @@
   /* 一道题属于哪种题型：只用来决定「补题」用哪个生成器，范围与错题一致 */
   function classifyQuestion(q) {
     if (!q) return '';
-    /* 链式题按最大量级归到 chain10 / chain20；超出 20 的（手输存进来的）不归类。
-       op 不是 +/- 时 mid 是 NaN，比较全为 false，自然落到 ''，安全。 */
+    /* 链式题按量级归到对应链式题型；超出的（手输存进来的）不归类。
+       op 不在认识的范围时 mid 是 NaN，比较全为 false，自然落到 ''，安全。 */
     if (isChain(q)) {
+      if (q.op === '×' || q.op === '÷') {
+        if (q.op2 !== '×' && q.op2 !== '÷') return '';
+        var mmd = q.op === '×' ? q.a * q.b : q.a / q.b;
+        var mxmd = Math.max(q.a, q.b, q.c, mmd, q.ans);
+        return mxmd <= 100 ? 'chainMD' : '';
+      }
+      if (q.op !== '+' && q.op !== '-') return '';
+      if (q.op2 !== '+' && q.op2 !== '-') return '';
       var mid = q.op === '+' ? q.a + q.b : q.a - q.b;
       var mx = Math.max(q.a, q.b, q.c, mid, q.ans);
       if (mx <= 10) return 'chain10';
       if (mx <= 20) return 'chain20';
+      if (mx <= 100) return 'chain100';
       return '';
     }
     if (q.op === '×' || q.op === '÷') return 'muldiv';
@@ -1424,7 +1552,7 @@
       var txt = $('#manualTxt').value;
       var r = parseManual(txt);
       if (!r.list.length) {
-        $('#manualNote').textContent = '一道题都没认出来：一行一题，如 3+5= 、12-7、6×7、8÷2=、2+3+4';
+        $('#manualNote').textContent = '一道题都没认出来：一行一题，如 3+5= 、12-7、6×7、8÷2=、2+3+4、24÷2÷3';
         return;
       }
       manualList = r.list;
@@ -1651,6 +1779,13 @@
       if (book) bookSel.value = book.id;
       fillUnits();
     }
+    /* 这个年级+学期册里有没有能出口算的单元（kinds 命中 KIND_MAP）：
+       一个都没有 = 整册超出口算练习范围（如三年级起），面板出提示不出卷 */
+    function scopeUnits() {
+      return units.filter(function (x) {
+        return (x.kinds || []).some(function (k) { return !!KIND_MAP[k]; });
+      });
+    }
     function refresh() {
       var u = currentUnit();
       if (!u) {
@@ -1660,11 +1795,21 @@
         fillBtn.disabled = true;
         return;
       }
+      var scope = scopeUnits();
+      if (!scope.length) {
+        note(unitLabel(u, unitIndex()));
+        warn('该年级不需口算练习：这一册没有口算能出的题型（口算主要是一、二年级的日常练习）。');
+        state('');
+        fillBtn.disabled = true;
+        return;
+      }
       var plan = unitPlan(u);
       var kt = unitKindText(u.kinds);
       note(unitLabel(u, unitIndex()) + (kt ? '（' + kt + '）' : ''));
       if (!plan.ok) {
-        warn('这一单元不出口算题，可以选第 2/4/6 单元');
+        var nos = [];
+        scope.forEach(function (x) { nos.push(units.indexOf(x) + 1); });
+        warn('这一单元不出口算题；本册能出的是第 ' + nos.join('、') + ' 单元。');
         state('');
         fillBtn.disabled = true;
         return;
