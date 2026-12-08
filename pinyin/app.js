@@ -1,6 +1,6 @@
 /* 拼音卡 / 拼读练习 —— 纯原生 JS：无框架、无 npm、不联网，全部在本机浏览器里生成。
    写法保持 ES5（var / function / IIFE），双击 file:// 也能直接用。
-   八种模式：
+   九种模式：
      card   拼音卡（声母 / 韵母 / 整体认读，剪开就能用）
      blend  拼读练习（b — a → ba，可带四声）
      tone   四声练习（bā bá bǎ bà 四线三格 + 例字）
@@ -8,7 +8,8 @@
      trace  拼音描红（每个字母 4 行：描红 + 自写 + 四声，每页 2 个字母）
      fill   音节填空（写声母 / 写韵母 / 拼一拼，屏幕 10 题、打印 20 题 + 答案）
      wordpy 词语注音（写字表 2 字词，屏幕 10 词、打印 10 词 + 答案）
-     daily  每日拼读（20 天，每天一页：四声 / 整体认读 / 音节词 / 拼一拼） */
+     daily  每日拼读（20 天，每天一页：四声 / 整体认读 / 音节词 / 拼一拼）
+     tbzh   教材生字拼写（按 TEXTBOOKS_ZH 写字表单元出两种练习纸 + 答案页） */
 (function () {
   'use strict';
 
@@ -69,6 +70,18 @@
   var DAILY_DAYS = 20;                       /* 每日拼读：20 天 */
   var DAILY_DAY_ROWS = 3;                    /* 音节词每天 6 个（2 列 × 3 行） */
   var DAILY_BLENDS = 10;                     /* 拼一拼每天 10 个 */
+  /* 教材生字拼写：题量 = 所选单元写字字数，每页 TBZH_ROWS 行，超一页自动分页。
+     行高 21mm × 12 行 = 252mm，落在 261mm 正文预算里。 */
+  var TBZH_ROW_H = 21;                       /* 每行高（mm） */
+  var TBZH_ROWS = Math.floor(BODY_H / TBZH_ROW_H);   /* 每页 12 行 */
+  var TBZH_TZ_A = 18;                        /* 看汉字写拼音：印字田字格边长（mm） */
+  var TBZH_TZ_B = 24;                        /* 看拼音写汉字：空田字格边长（mm），一格写一遍 */
+  var TBZH_PY_W = 148;                       /* 写拼音的四线三格宽（mm） */
+  var TBZH_PY_H = 12;                        /* 四线三格高（mm） */
+  var TBZH_ANS_ROW = 13;                     /* 答案条目高（mm） */
+  var TBZH_ANS_ROWS = Math.floor(BODY_H / TBZH_ANS_ROW);  /* 答案每页 20 行 × 2 列 = 40 条 */
+  var TBZH_GRADE_CN = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+  var HZ_SVG = '"KaiTi","STKaiti","Kaiti SC","Songti SC","SimSun",serif';
   /* Andika 的字形比例，measureFontRatios() 会用 canvas 实测覆盖；
      后备值只用于字体还没下载完的第一帧。fs = 目标高度 / 比例。 */
   var XR = 0.52;                             /* x 高 / 字号 */
@@ -492,6 +505,45 @@
   }
 
   /* ================================================================== *
+   * 三·五二、教材册子（TEXTBOOKS_ZH）：只认有写字表的册
+   *   小学册 units[].chars 有字；初中册没有 chars，这里直接跳过不出题。
+   * ================================================================== */
+  function tbAllBooks() {
+    var tb = (typeof window !== 'undefined') ? window.TEXTBOOKS_ZH : null;
+    var out = [], i, j;
+    if (!tb || !tb.length) return out;
+    for (i = 0; i < tb.length; i++) {
+      for (j = 0; j < (tb[i].units || []).length; j++) {
+        if ((tb[i].units[j].chars || []).length) { out.push(tb[i]); break; }
+      }
+    }
+    return out;
+  }
+  function tbBookById(id) {
+    var books = tbAllBooks(), i;
+    for (i = 0; i < books.length; i++) if (books[i].id === id) return books[i];
+    return null;
+  }
+  function tbGradeOf(book) { return parseInt(book && book.grade, 10) || 1; }
+  function tbTermOf(book) {
+    return String((book && book.term) || '').charAt(0) === '下' ? '下' : '上';
+  }
+  function tbUnitsOf(book) {
+    var out = [], units = (book && book.units) || [], i;
+    for (i = 0; i < units.length; i++) {
+      if ((units[i].chars || []).length) out.push(units[i]);
+    }
+    return out;
+  }
+  function tbzhBooksFor(grade, term) {
+    var books = tbAllBooks(), out = [], i;
+    for (i = 0; i < books.length; i++) {
+      if (tbGradeOf(books[i]) === grade && tbTermOf(books[i]) === term) out.push(books[i]);
+    }
+    return out;
+  }
+
+  /* ================================================================== *
    * 三·六、题目生成 + 判分（屏幕 / 打印共用）
    * ================================================================== */
   var KIND_LABEL = { random: '随机', initial: '写声母', final: '写韵母', blend: '拼一拼' };
@@ -666,6 +718,12 @@
     traceLetters: TRACE_ORDER.slice(),
     /* 每日拼读 */
     day: 1,
+    /* 教材生字拼写 */
+    tbzhGrade: 1,
+    tbzhTerm: '上',
+    tbzhBook: 'zh-tb-1a',
+    tbzhUnit: 1,
+    tbzhAns: 1,
     /* 音节填空 / 词语注音 */
     fillKind: 'random',
     view: 'screen',
@@ -677,6 +735,8 @@
   var letterOpts = null, fillOpts = null, wordOpts = null;
   var traceOpts = null, dailyOpts = null, daySel = null, dayPrev = null, dayNext = null;
   var sylInput = null, sylTimer = null;
+  var tbzhOpts = null, tbzhGradeSel = null, tbzhTermSel = null;
+  var tbzhBookSel = null, tbzhUnitSel = null;
 
   /* ================================================================== *
    * 六、URL：?mode=card|blend|tone&init=b,p,m&final=a,o&tone=1&per=15&blank=0
@@ -739,6 +799,32 @@
     return cfg.traceLetters.map(function (x) { return encodeURIComponent(x); }).join(',');
   }
 
+  /* URL 里（或默认值）的年级 / 学期 / 册 / 单元未必对得上数据：
+     年级没有写字表就退回第一个有的年级；册对不上就退回该学期第一册
+     （没有就置空，出空状态）；单元对不上就退回第一单元。 */
+  function tbzhValidate() {
+    var books = tbAllBooks(), book = null, match, units, i, ok = false;
+    var grades = [];
+    for (i = 0; i < books.length; i++) {
+      if (grades.indexOf(tbGradeOf(books[i])) < 0) grades.push(tbGradeOf(books[i]));
+    }
+    if (grades.length && grades.indexOf(cfg.tbzhGrade) < 0) {
+      cfg.tbzhGrade = grades[0];
+    }
+    book = tbBookById(cfg.tbzhBook);
+    if (book && (tbGradeOf(book) !== cfg.tbzhGrade || tbTermOf(book) !== cfg.tbzhTerm)) {
+      book = null;
+    }
+    if (!book) {
+      match = tbzhBooksFor(cfg.tbzhGrade, cfg.tbzhTerm);
+      book = match.length ? match[0] : null;
+      cfg.tbzhBook = book ? book.id : '';
+    }
+    units = tbUnitsOf(book);
+    for (i = 0; i < units.length; i++) if (units[i].no === cfg.tbzhUnit) ok = true;
+    if (!ok) cfg.tbzhUnit = units.length ? units[0].no : 0;
+  }
+
   function readURL() {
     var q = null, v, per;
     try { q = new URLSearchParams(location.search); } catch (e) { q = null; }
@@ -747,7 +833,7 @@
     v = q.get('mode');
     if (v === 'card' || v === 'blend' || v === 'tone' ||
       v === 'letter' || v === 'trace' || v === 'fill' ||
-      v === 'wordpy' || v === 'daily') cfg.mode = v;
+      v === 'wordpy' || v === 'daily' || v === 'tbzh') cfg.mode = v;
 
     if (q.has('cat')) cfg.cats = keepList(q.get('cat'), CATS);
     if (q.has('ex')) cfg.showEx = q.get('ex') === '0' ? 0 : 1;
@@ -776,6 +862,23 @@
 
     per = parseInt(q.get('day'), 10);
     if (per >= 1) cfg.day = Math.min(DAILY_DAYS, per);
+
+    if (q.has('grade')) {
+      per = parseInt(q.get('grade'), 10);
+      if (per >= 1 && per <= 9) cfg.tbzhGrade = per;
+    }
+    v = q.get('term');
+    if (v) {
+      v = String(v).charAt(0);
+      if (v === '上' || v === '下') cfg.tbzhTerm = v;
+    }
+    if (q.has('book')) cfg.tbzhBook = String(q.get('book') || '');
+    if (q.has('unit')) {
+      per = parseInt(q.get('unit'), 10);
+      if (per >= 1) cfg.tbzhUnit = per;
+    }
+    if (q.has('ans')) cfg.tbzhAns = q.get('ans') === '0' ? 0 : 1;
+    tbzhValidate();
 
     v = q.get('kind');
     if (v === 'random' || v === 'initial' || v === 'final' || v === 'blend') cfg.fillKind = v;
@@ -816,6 +919,12 @@
       qs = 'mode=trace&letters=' + traceLettersQS();
     } else if (cfg.mode === 'daily') {
       qs = 'mode=daily&day=' + cfg.day;
+    } else if (cfg.mode === 'tbzh') {
+      qs = 'mode=tbzh&grade=' + cfg.tbzhGrade +
+        '&term=' + encodeURIComponent(cfg.tbzhTerm) +
+        '&book=' + encodeURIComponent(cfg.tbzhBook) +
+        '&unit=' + cfg.tbzhUnit +
+        '&ans=' + (cfg.tbzhAns ? 1 : 0);
     } else if (cfg.mode === 'fill') {
       qs = 'mode=fill&kind=' + cfg.fillKind +
         '&view=' + cfg.view +
@@ -2245,7 +2354,8 @@
   /* ================================================================== *
    * 十·八、打印：词语注音 10 个词 + 答案页
    * ================================================================== */
-  function tianzi(size) {
+  /* 田字格：外框实线 + 十字虚线。ch 有值就在格子里印一个字（教材生字用）。 */
+  function tianzi(size, ch) {
     var s = svgTag('svg');
     s.setAttribute('class', 'tzgrid');
     s.setAttribute('viewBox', '0 0 ' + num(size) + ' ' + num(size));
@@ -2276,6 +2386,19 @@
     });
     s.appendChild(l1);
     s.appendChild(l2);
+    if (ch) {
+      var t = svgTag('text');
+      t.setAttribute('x', num(size / 2));
+      t.setAttribute('y', num(size / 2));
+      t.setAttribute('text-anchor', 'middle');
+      t.setAttribute('dominant-baseline', 'central');
+      t.setAttribute('font-family', HZ_SVG);
+      t.setAttribute('font-size', num(size * 0.62));
+      t.setAttribute('fill', '#111111');
+      t.setAttribute('lang', 'zh-Hans');
+      t.textContent = ch;
+      s.appendChild(t);
+    }
     return s;
   }
 
@@ -2338,6 +2461,142 @@
   }
 
   /* ================================================================== *
+   * 十·八二、打印：教材生字拼写（看汉字写拼音 + 看拼音写汉字 + 答案页）
+   *   数据来自 TEXTBOOKS_ZH 写字表；题量 = 所选单元字数，
+   *   每页 TBZH_ROWS 行，超一页自动分页（每张 .page 打印时 break-inside:avoid）。
+   * ================================================================== */
+  function tbzhChars() {
+    var book = tbBookById(cfg.tbzhBook);
+    var units = tbUnitsOf(book), u = null, i;
+    for (i = 0; i < units.length; i++) if (units[i].no === cfg.tbzhUnit) u = units[i];
+    if (!u && units.length) u = units[0];
+    return { book: book, unit: u, chars: (u && u.chars) || [] };
+  }
+
+  /* 看汉字写拼音：田字格里印字，旁边四线三格空着写拼音 */
+  function tbzhRowA(item, i) {
+    var r = el('div', 'tzrow');
+    r.setAttribute('data-kind', 'py');
+    r.setAttribute('data-c', item.c);
+    r.setAttribute('data-py', item.py);
+    r.style.height = num(TBZH_ROW_H) + 'mm';
+    r.appendChild(el('span', 'tzno', (i + 1) + '.'));
+    var cell = el('div', 'tzcell');
+    cell.appendChild(tianzi(TBZH_TZ_A, item.c));
+    r.appendChild(cell);
+    var g = el('div', 'tzpyw');
+    g.appendChild(fourLine(TBZH_PY_W, TBZH_PY_H));
+    r.appendChild(g);
+    return r;
+  }
+
+  /* 看拼音写汉字：印拼音，旁边两个空田字格（写一遍不过瘾，写两遍） */
+  function tbzhRowB(item, i) {
+    var r = el('div', 'tzrow');
+    r.setAttribute('data-kind', 'hz');
+    r.setAttribute('data-c', item.c);
+    r.setAttribute('data-py', item.py);
+    r.style.height = num(TBZH_ROW_H) + 'mm';
+    r.appendChild(el('span', 'tzno', (i + 1) + '.'));
+    var lab = el('div', 'tzpylab');
+    lab.setAttribute('lang', 'zh-Latn-pinyin');
+    lab.textContent = item.py;
+    r.appendChild(lab);
+    var c1 = el('div', 'tzcell');
+    c1.appendChild(tianzi(TBZH_TZ_B));
+    r.appendChild(c1);
+    var c2 = el('div', 'tzcell');
+    c2.appendChild(tianzi(TBZH_TZ_B));
+    r.appendChild(c2);
+    return r;
+  }
+
+  function tbzhAnsItem(item, i) {
+    var it = el('div', 'tzansitem');
+    it.setAttribute('data-c', item.c);
+    it.setAttribute('data-py', item.py);
+    it.appendChild(el('span', 'ansno', (i + 1) + '.'));
+    var hz = el('span', 'tzanshz', item.c);
+    hz.setAttribute('lang', 'zh-Hans');
+    var py = el('span', 'tzanspy', item.py);
+    py.setAttribute('lang', 'zh-Latn-pinyin');
+    it.appendChild(hz);
+    it.appendChild(py);
+    return it;
+  }
+
+  function renderTbZh() {
+    var got = tbzhChars();
+    var chars = got.chars;
+    if (!got.book || !got.unit || !chars.length) {
+      showEmpty('这一册还没有写字表',
+        '只有收了写字表的小学册能出纸；初中册和还没收录的学期不出题，换个年级 / 学期 / 单元试试。');
+      setInfo('共 0 题 · 0 页', '先选年级 / 学期 / 单元');
+      setNote('');
+      return;
+    }
+    var meta = got.book.name + ' · ' + got.unit.name;
+    var p, page, box, k, idx, totalA, totalB, totalAns;
+    var perAns = TBZH_ANS_ROWS * 2;
+
+    /* 第一种纸：看汉字写拼音 */
+    totalA = Math.ceil(chars.length / TBZH_ROWS);
+    for (p = 0; p < totalA; p++) {
+      page = newPage();
+      page.appendChild(sheetHead('教材生字 · 看汉字写拼音',
+        meta + ' · 第 ' + (p + 1) + ' / ' + totalA + ' 页'));
+      box = el('div', 'tzrows');
+      box.style.height = num(BODY_H) + 'mm';
+      for (k = 0; k < TBZH_ROWS; k++) {
+        idx = p * TBZH_ROWS + k;
+        if (idx < chars.length) box.appendChild(tbzhRowA(chars[idx], idx));
+      }
+      page.appendChild(box);
+    }
+
+    /* 第二种纸：看拼音写汉字 */
+    totalB = Math.ceil(chars.length / TBZH_ROWS);
+    for (p = 0; p < totalB; p++) {
+      page = newPage();
+      page.appendChild(sheetHead('教材生字 · 看拼音写汉字',
+        meta + ' · 第 ' + (p + 1) + ' / ' + totalB + ' 页'));
+      box = el('div', 'tzrows');
+      box.style.height = num(BODY_H) + 'mm';
+      for (k = 0; k < TBZH_ROWS; k++) {
+        idx = p * TBZH_ROWS + k;
+        if (idx < chars.length) box.appendChild(tbzhRowB(chars[idx], idx));
+      }
+      page.appendChild(box);
+    }
+
+    /* 答案页（可勾选）：一页 40 条，放不下接着分页 */
+    totalAns = 0;
+    if (cfg.tbzhAns) {
+      totalAns = Math.ceil(chars.length / perAns);
+      for (p = 0; p < totalAns; p++) {
+        page = newPage();
+        page.appendChild(sheetHead('教材生字 · 答案',
+          meta + ' · 第 ' + (p + 1) + ' / ' + totalAns + ' 页'));
+        box = el('div', 'tzansbox');
+        box.style.height = num(BODY_H) + 'mm';
+        var grid = el('div', 'tzansgrid');
+        var slice = chars.slice(p * perAns, (p + 1) * perAns);
+        for (k = 0; k < slice.length; k++) {
+          grid.appendChild(tbzhAnsItem(slice[k], p * perAns + k));
+        }
+        box.appendChild(grid);
+        page.appendChild(box);
+      }
+    }
+
+    setInfo('共 ' + chars.length + ' 题 · ' + (totalA + totalB + totalAns) + ' 页',
+      '看汉字写拼音 ' + totalA + ' 页 + 看拼音写汉字 ' + totalB + ' 页' +
+      (cfg.tbzhAns ? ' + 答案页 ' + totalAns + ' 页' : '') +
+      ' · 每页 ' + TBZH_ROWS + ' 题 · A4 纵向');
+    setNote('');
+  }
+
+  /* ================================================================== *
    * 十一、纸张 / 状态 / 空状态
    * ================================================================== */
   function newPage() {
@@ -2386,6 +2645,8 @@
     } else if (cfg.mode === 'wordpy') {
       if (cfg.view === 'print') renderWordPrint();
       else renderWordScreen();
+    } else if (cfg.mode === 'tbzh') {
+      renderTbZh();
     }
     fit();
   }
@@ -2404,7 +2665,7 @@
   function setMode(mode) {
     if (mode !== 'card' && mode !== 'blend' && mode !== 'tone' &&
       mode !== 'letter' && mode !== 'trace' && mode !== 'fill' &&
-      mode !== 'wordpy' && mode !== 'daily') return;
+      mode !== 'wordpy' && mode !== 'daily' && mode !== 'tbzh') return;
     if (cfg.mode === mode) return;
     cfg.mode = mode;
     onChange();
@@ -2515,6 +2776,69 @@
     });
   }
 
+  /* ---- 教材生字：年级 / 学期 / 册 / 单元 四个下拉 ----
+     年级只列有写字表的册（初中册没 chars，tbAllBooks 已经滤掉）；
+     学期固定上 / 下；册按年级 + 学期过滤；单元列有字的单元并标字数。 */
+  function fillTbzhOptions(sel, items) {
+    clearNode(sel);
+    for (var i = 0; i < items.length; i++) {
+      var o = document.createElement('option');
+      o.value = items[i][0];
+      o.textContent = items[i][1];
+      sel.appendChild(o);
+    }
+  }
+
+  function fillTbzhGrade() {
+    var books = tbAllBooks(), seen = [], items = [], i, g;
+    for (i = 0; i < books.length; i++) {
+      g = tbGradeOf(books[i]);
+      if (seen.indexOf(g) < 0) {
+        seen.push(g);
+        items.push([String(g), (TBZH_GRADE_CN[g] || g) + '年级']);
+      }
+    }
+    items.sort(function (a, b) { return parseInt(a[0], 10) - parseInt(b[0], 10); });
+    if (!items.length) items.push(['', '暂无教材数据']);
+    fillTbzhOptions(tbzhGradeSel, items);
+  }
+
+  function fillTbzhTerm() {
+    fillTbzhOptions(tbzhTermSel, [['上', '上册'], ['下', '下册']]);
+  }
+
+  function fillTbzhBooks() {
+    var books = tbzhBooksFor(cfg.tbzhGrade, cfg.tbzhTerm);
+    var items = [], ok = false, i;
+    for (i = 0; i < books.length; i++) {
+      items.push([books[i].id, books[i].name]);
+      if (books[i].id === cfg.tbzhBook) ok = true;
+    }
+    if (!items.length) {
+      items.push(['', '这一学期暂无写字表']);
+      cfg.tbzhBook = '';
+    } else if (!ok) {
+      cfg.tbzhBook = books[0].id;
+    }
+    fillTbzhOptions(tbzhBookSel, items);
+  }
+
+  function fillTbzhUnits() {
+    var units = tbUnitsOf(tbBookById(cfg.tbzhBook));
+    var items = [], ok = false, i;
+    for (i = 0; i < units.length; i++) {
+      items.push([String(units[i].no), units[i].name + '（' + units[i].chars.length + ' 字）']);
+      if (units[i].no === cfg.tbzhUnit) ok = true;
+    }
+    if (!items.length) {
+      items.push(['', '暂无写字表']);
+      cfg.tbzhUnit = 0;
+    } else if (!ok) {
+      cfg.tbzhUnit = units[0].no;
+    }
+    fillTbzhOptions(tbzhUnitSel, items);
+  }
+
   function syncUI() {
     var i, b, on, btns;
 
@@ -2569,6 +2893,13 @@
     fillOpts.hidden = cfg.mode !== 'fill';
     wordOpts.hidden = cfg.mode !== 'wordpy';
     dailyOpts.hidden = cfg.mode !== 'daily';
+    tbzhOpts.hidden = cfg.mode !== 'tbzh';
+
+    tbzhGradeSel.value = String(cfg.tbzhGrade);
+    tbzhTermSel.value = cfg.tbzhTerm;
+    tbzhBookSel.value = cfg.tbzhBook;
+    tbzhUnitSel.value = String(cfg.tbzhUnit || '');
+    document.getElementById('tbzhAns').checked = !!cfg.tbzhAns;
 
     if (sylInput.value !== cfg.sylText) sylInput.value = cfg.sylText;
   }
@@ -2635,6 +2966,15 @@
     dayPrev = document.getElementById('dayPrev');
     dayNext = document.getElementById('dayNext');
     sylInput = document.getElementById('syl');
+    tbzhOpts = document.getElementById('tbzhOpts');
+    tbzhGradeSel = document.getElementById('tbzhGrade');
+    tbzhTermSel = document.getElementById('tbzhTerm');
+    tbzhBookSel = document.getElementById('tbzhBook');
+    tbzhUnitSel = document.getElementById('tbzhUnit');
+    fillTbzhGrade();
+    fillTbzhTerm();
+    fillTbzhBooks();
+    fillTbzhUnits();
 
     buildChips(document.getElementById('initChips'), INITIALS, 'init', '声母');
     buildChips(document.getElementById('finChips'), FINALS, 'fin', '韵母');
@@ -2707,6 +3047,30 @@
     daySel.addEventListener('change', function () { setDay(daySel.value); });
     dayPrev.addEventListener('click', function () { setDay(cfg.day - 1); });
     dayNext.addEventListener('click', function () { setDay(cfg.day + 1); });
+    tbzhGradeSel.addEventListener('change', function () {
+      cfg.tbzhGrade = parseInt(tbzhGradeSel.value, 10) || 1;
+      fillTbzhBooks();
+      fillTbzhUnits();
+      onChange();
+    });
+    tbzhTermSel.addEventListener('change', function () {
+      cfg.tbzhTerm = tbzhTermSel.value === '下' ? '下' : '上';
+      fillTbzhBooks();
+      fillTbzhUnits();
+      onChange();
+    });
+    tbzhBookSel.addEventListener('change', function () {
+      cfg.tbzhBook = tbzhBookSel.value;
+      fillTbzhUnits();
+      onChange();
+    });
+    tbzhUnitSel.addEventListener('change', function () {
+      cfg.tbzhUnit = parseInt(tbzhUnitSel.value, 10) || 0;
+      onChange();
+    });
+    document.getElementById('tbzhAns').addEventListener('change', function () {
+      setBool('tbzhAns', this.checked);
+    });
     document.getElementById('fillNew').addEventListener('click', function () {
       cfg.seed++;
       onChange();
@@ -2832,7 +3196,10 @@
         buildSylPool: buildSylPool, buildWordPool: buildWordPool,
         buildQuestions: buildQuestions, buildWordQuestions: buildWordQuestions,
         normalizeTyped: normalizeTyped, lettersOf: lettersOf, judgeAnswer: judgeAnswer,
-        WORD_PY_FIX: WORD_PY_FIX
+        WORD_PY_FIX: WORD_PY_FIX,
+        tbAllBooks: tbAllBooks, tbBookById: tbBookById, tbGradeOf: tbGradeOf,
+        tbTermOf: tbTermOf, tbUnitsOf: tbUnitsOf, tbzhBooksFor: tbzhBooksFor,
+        TBZH_ROW_H: TBZH_ROW_H, TBZH_ROWS: TBZH_ROWS, TBZH_ANS_ROWS: TBZH_ANS_ROWS
       };
     }
     return;

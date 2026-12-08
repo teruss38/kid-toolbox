@@ -365,6 +365,24 @@ select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 .wanshz{font-family:var(--p-hanzi);font-size:18pt;color:var(--p-ink);letter-spacing:1mm}
 .wanspy{font-family:var(--p-pinyin);font-size:15pt;color:var(--p-ink-2)}
 
+/* ---------------- 教材生字拼写 ---------------- */
+.tzrows{overflow:hidden}
+.tzrow{display:flex;align-items:center;width:100%;
+       break-inside:avoid;page-break-inside:avoid}
+.tzno{flex:0 0 8mm;width:8mm;font-size:9pt;color:var(--p-muted);
+      font-variant-numeric:tabular-nums}
+.tzcell{flex:0 0 auto;line-height:0}
+.tzpyw{flex:0 0 auto;line-height:0;margin-left:4mm}
+.tzpylab{flex:1 1 auto;min-width:0;font-family:var(--p-pinyin);font-size:17pt;
+         color:var(--p-ink);text-align:center;white-space:nowrap;overflow:hidden;
+         padding:0 3mm}
+.tzansbox{overflow:hidden}
+.tzansgrid{display:grid;grid-template-columns:1fr 1fr;column-gap:10mm}
+.tzansitem{display:flex;align-items:baseline;gap:2.5mm;height:13mm;padding:0 2mm;
+           border-bottom:.2mm dashed var(--p-line);box-sizing:border-box;overflow:hidden}
+.tzanshz{font-family:var(--p-hanzi);font-size:15pt;color:var(--p-ink)}
+.tzanspy{font-family:var(--p-pinyin);font-size:12pt;color:var(--p-ink-2)}
+
 /* ---------------- 页脚 ---------------- */
 .site-foot{max-width:1040px;margin:0 auto;padding:18px 20px 44px;border-top:1px solid var(--line);
            color:var(--muted);font-size:12.5px;text-align:center}
@@ -453,14 +471,15 @@ select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
   /* 纸上一律深色，避免深色模式或彩色字影响打印 */
   .sh-title,.kbig,.kex-hz,.beq-a,.beq-syl,.tlab,.tpy,.thz,
   .llab-u,.llab-l,.fprompt,.fclue,.ansmain,
-  .whz,.wanshz,.wanspy,
+  .whz,.wanshz,.wanspy,.tzpylab,.tzanshz,
   .trace-title,.trace-letter,.daily-head-title,.daily-day,.daily-sec-title,
   .daily-tone-lab,.daily-tone-val,.whole-py,.daily-word-py,.daily-blend,.dc-syl{color:#000 !important}
   .sh-meta,.kex-py,.beq-op,.beq-tone,.thlab,.thcol,
-  .fno,.fop,.ansno,.ansfull,
+  .fno,.fop,.ansno,.ansfull,.tzno,.tzanspy,
   .trace-pos,.whole-tone,.daily-word-hz,.dc-op,.dc-hz,.daily-head-info,
   .daily-parent-tag,.daily-sign,.daily-sign-line{color:#333 !important}
   .kgrid text{fill:#000 !important}
+  .tzgrid text{fill:#000 !important}
   .ltrace text{fill:#e8a9a9 !important}
   .trace-model text{fill:#e8a9a9 !important}
   .lgrid line,.tzgrid line,.tzgrid rect{stroke:#333 !important}

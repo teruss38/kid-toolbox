@@ -6,14 +6,14 @@
 <link rel="stylesheet" href="../assets/theme.css">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>拼音卡 / 拼读 / 描红 / 每日拼读</title>
-<meta name="description" content="声母、韵母、整体认读音节卡一键打印；还有拼读、四声、字母书写、拼音描红和每日拼读 20 天，A4 打印就能用。">
+<meta name="description" content="声母、韵母、整体认读音节卡一键打印；还有拼读、四声、字母书写、拼音描红、每日拼读 20 天和教材生字拼写，A4 打印就能用。">
 <link rel="canonical" href="https://teruss38.github.io/kid-toolbox/pinyin/">
 <meta name="theme-color" content="#2f6df6">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="小朋友工具箱">
 <meta property="og:title" content="拼音卡 / 拼读 / 描红 / 每日拼读">
-<meta property="og:description" content="声母、韵母、整体认读音节卡一键打印；还有拼读、四声、字母书写、拼音描红和每日拼读 20 天，A4 打印就能用。">
+<meta property="og:description" content="声母、韵母、整体认读音节卡一键打印；还有拼读、四声、字母书写、拼音描红、每日拼读 20 天和教材生字拼写，A4 打印就能用。">
 <meta property="og:url" content="https://teruss38.github.io/kid-toolbox/pinyin/">
 <meta property="og:image" content="https://teruss38.github.io/kid-toolbox/docs/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -25,7 +25,7 @@
 <div class="bar no-print">
   <a class="btn" href="../index.html">← 看板</a>
   <h1>拼音卡 / 拼读练习</h1>
-  <span class="sub">拼音卡 · 拼读 · 四声 · 字母书写 · 拼音描红 · 音节填空 · 词语注音 · 每日拼读</span>
+  <span class="sub">拼音卡 · 拼读 · 四声 · 字母书写 · 拼音描红 · 音节填空 · 词语注音 · 每日拼读 · 教材生字</span>
   <span class="spacer"></span>
   <span id="status"></span>
   <button class="btn primary" id="print">打印 / 存 PDF</button>
@@ -41,8 +41,9 @@
     <button type="button" data-mode="fill" aria-pressed="false">音节填空</button>
     <button type="button" data-mode="wordpy" aria-pressed="false">词语注音</button>
     <button type="button" data-mode="daily" aria-pressed="false">每日拼读</button>
+    <button type="button" data-mode="tbzh" aria-pressed="false">教材生字</button>
   </div>
-  <span class="modebar-hint">拼音卡 / 拼读 / 四声 / 字母书写 / 拼音描红 / 音节填空 / 词语注音 / 每日拼读 · A4 打印就能用</span>
+  <span class="modebar-hint">拼音卡 / 拼读 / 四声 / 字母书写 / 拼音描红 / 音节填空 / 词语注音 / 每日拼读 / 教材生字 · A4 打印就能用</span>
 </div>
 
 <div class="layout">
@@ -227,6 +228,30 @@
       </div>
       <p class="hint">每天一页（共 20 天）：一、熟读单韵母四声；二、整体认读音节；三、音节词；四、拼一拼 10 个。难度一天一天往上走，打印一页正好 A4。</p>
       <p class="hint">屏幕上看时，点「读一读」只按汉字朗读（一、四声请家长带读）；每节标题旁的小喇叭只读那一节。打印时朗读条自动隐藏，拼音照常显示。</p>
+    </div>
+
+    <div class="grp" id="tbzhOpts" hidden>
+      <h2>教材生字拼写</h2>
+      <div class="ctl">
+        <span class="lbl" for="tbzhGrade">年级</span>
+        <select id="tbzhGrade" aria-label="选择年级"></select>
+      </div>
+      <div class="ctl">
+        <span class="lbl" for="tbzhTerm">学期</span>
+        <select id="tbzhTerm" aria-label="选择学期"></select>
+      </div>
+      <div class="ctl">
+        <span class="lbl" for="tbzhBook">册</span>
+        <select id="tbzhBook" aria-label="选择册"></select>
+      </div>
+      <div class="ctl">
+        <span class="lbl" for="tbzhUnit">单元</span>
+        <select id="tbzhUnit" aria-label="选择单元"></select>
+      </div>
+      <div class="checks">
+        <label><input type="checkbox" id="tbzhAns" checked> 附答案页（另起一页）</label>
+      </div>
+      <p class="hint">按统编版语文写字表出两种 A4 练习纸：看汉字写拼音（田字格里印字，旁边四线三格写拼音）、看拼音写汉字（印拼音，旁边田字格写字）。题量就是单元的写字字数，超一页自动分页，最后可附答案页。初中册没有写字表，不在这里出。</p>
     </div>
 
     <div class="grp">
