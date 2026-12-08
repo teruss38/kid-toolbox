@@ -198,12 +198,19 @@
     var type = opts.type || 'all';
     var count = opts.count == null ? 10 : opts.count;
     var rnd = makeRnd(opts.seed || 1);
-    var curated = bank().filter(function (b) {
-      return b.g === g && (type === 'all' || b.type === type);
+    var curatedAll = bank().filter(function (b) { return b.g === g; });
+    var genType = GEN_META[type];
+    /* 题型名对不上（既不在题库也不在生成器）时兜底回全部，别出空卷 */
+    if (type !== 'all' && !genType) {
+      var hit = false;
+      curatedAll.forEach(function (b) { if (b.type === type) hit = true; });
+      if (!hit) type = 'all';
+    }
+    var curated = type === 'all' ? curatedAll : curatedAll.filter(function (b) {
+      return b.type === type;
     });
     var items = shuffle(rnd, curated.slice()).map(norm);
     var note = '';
-    var genType = GEN_META[type];
     if (genType && g >= genType.min && g <= genType.max) {
       /* 指定了生成器题型：全用生成器出，题量随 count */
       items = [];
@@ -310,8 +317,11 @@
     var sel = $('#asType');
     var keep = cfg.t;
     while (sel.firstChild) sel.removeChild(sel.firstChild);
-    sel.appendChild(el('option', '', '全部题型'));
-    sel.value = 'all';
+    /* option 不设 value 时 value 会等于文字，「全部题型」必须显式给 'all'，
+       否则选它之后 cfg.t='全部题型' 在组卷里匹配不到题 → 空卷 */
+    var oAll = el('option', '', '全部题型');
+    oAll.value = 'all';
+    sel.appendChild(oAll);
     var types = curatedTypes(cfg.g);
     genTypesFor(cfg.g).forEach(function (t) { if (types.indexOf(t) < 0) types.push(t); });
     types.forEach(function (t) {
