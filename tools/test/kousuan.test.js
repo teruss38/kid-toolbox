@@ -177,6 +177,20 @@ function run() {
   var twice = JSON.stringify(K.generateSheet(['add20', 'muldiv'], 60, SEED));
   eq(once, twice, '同 seed 两次生成完全一致');
 
+  /* 教材单元映射：chain10 kind 与 add10 并列出卷（北师大一上 U4/总复习）；
+     chain20 单独单元也通（暂无打标单元，映射先就位） */
+  var up1 = K.unitPlan({ kinds: ['add10', 'sub10', 'mixed', 'chain10'] });
+  check(up1.ok, 'U4 kinds 的 unitPlan 可用');
+  check(up1.types.indexOf('add10') >= 0 && up1.types.indexOf('chain10') >= 0,
+    'U4 kinds 两数+链式并出：' + up1.types.join(','));
+  eq(up1.max, 10, 'U4 范围 10');
+  eq(up1.count, 40, 'U4 题量 40');
+  var up2 = K.unitPlan({ kinds: ['chain20'] });
+  check(up2.ok && up2.types.join(',') === 'chain20', 'chain20 单独单元：' + up2.types.join(','));
+  eq(up2.count, 40, 'chain20 单元题量 40');
+  check(K.unitKindText(['add10', 'sub10', 'mixed', 'chain10']).indexOf('10 以内连加连减') >= 0,
+    '单元提示带连加连减：' + K.unitKindText(['add10', 'sub10', 'mixed', 'chain10']));
+
   /* 手输题目：链式题认 +、-，中间出负数报行号；×÷ 链式不支持 */
   var pmr = K.parseManual('2+3+4=\n9-2-3\n8-2+3\n5+3-4\n5-8+2\n2×3×4\n12-7\n8÷2=');
   eq(pmr.list.length, 6, '手输 8 行认出 6 题');

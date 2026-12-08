@@ -36,7 +36,7 @@ window.TEXTBOOKS_MATH = [
     "grade": 1,
     "term": "上",
     "publisher": "北师大版",
-    "note": "6 个单元 · 数与代数 + 图形与几何",
+    "note": "6 个单元 · 数与代数 + 图形与几何。第四单元 topics 含「连加连减」「加减混合」（课时「乘车」等），kinds 打 chain10 标供口算链式题型出题；总复习照全册汇总惯例同打。经 21世纪教育网第四单元教学设计（http://doc.21cnjy.com/p-21040077 ）、整理与复习教案（http://zy.21cnjy.com/23380367 ）、51jiaoxi 整理与复习课件（https://www.51jiaoxi.com/doc-16434574.html ）互核，均列「连加、连减和加减混合」为单元内容。一年级下册各单元课时清单无连加连减/加减混合课，故一下不打 chain20 标。",
     "units": [
       {
         "name": "第一单元 · 生活中的数",
@@ -91,7 +91,8 @@ window.TEXTBOOKS_MATH = [
         "kinds": [
           "add10",
           "sub10",
-          "mixed"
+          "mixed",
+          "chain10"
         ]
       },
       {
@@ -124,7 +125,8 @@ window.TEXTBOOKS_MATH = [
           "add10",
           "sub10",
           "shapes",
-          "mixed"
+          "mixed",
+          "chain10"
         ]
       }
     ]
