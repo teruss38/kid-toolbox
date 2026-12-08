@@ -279,7 +279,11 @@
       phonicsSheetHref: phonicsHref('../sheet/', phoShown),
       phonicsWordsHref: phonicsHref('../words/', phoShown),
       /* 口算错题 → 口算练习的错题重练模式（没题就不给链接） */
-      retryHref: kou.length ? '../kousuan/?wrong=1' : ''
+      retryHref: kou.length ? '../kousuan/?wrong=1' : '',
+      /* 弱项扫描：口算错题按技能点聚合 + 补法（assets/mistakes.js 纯函数） */
+      kouWeak: (global.Mistakes && global.Mistakes.skillSummary)
+        ? global.Mistakes.skillSummary(mistakeList('kousuan'))
+        : []
     };
   }
 
@@ -362,6 +366,23 @@
 
     var btn = byId('clearKou');
     if (btn) btn.disabled = kou.length === 0;
+
+    /* 弱项扫描一行：错得最多的技能点 + 补法（屏幕版，打印版在卷首另有一块） */
+    var weakEl = byId('kouWeak');
+    if (weakEl) {
+      var wk = model.kouWeak || [];
+      if (wk.length) {
+        var parts = wk.slice(0, 3).map(function (w) { return w.skill + ' ×' + w.n; });
+        var tips = wk.slice(0, 2).filter(function (w) { return w.tip; })
+          .map(function (w) { return w.skill + '：' + w.tip; });
+        weakEl.textContent = '弱项扫描：' + parts.join(' · ') +
+          (tips.length ? '。补法：' + tips.join('；') : '');
+        weakEl.hidden = false;
+      } else {
+        weakEl.textContent = '';
+        weakEl.hidden = true;
+      }
+    }
 
     /* 口算错题 → 一键生成重练卷（没题时链接禁用，并在下面一行说明） */
     var retryLink = byId('goRetry');
@@ -633,6 +654,18 @@
     return wrap;
   }
 
+  function weakBlock(weak) {
+    var box = el('div', 'weak');
+    box.appendChild(el('h2', '', '弱项扫描'));
+    box.appendChild(el('p', 'weak-line', weak.slice(0, 4).map(function (w) {
+      return w.skill + ' ×' + w.n;
+    }).join(' · ')));
+    weak.slice(0, 3).forEach(function (w) {
+      if (w.tip) box.appendChild(el('p', 'weak-tip', w.skill + '：' + w.tip));
+    });
+    return box;
+  }
+
   function renderPreview(model) {
     var host = byId('preview');
     var info = byId('previewInfo');
@@ -644,6 +677,7 @@
       return;
     }
 
+    if (model.kouWeak && model.kouWeak.length && host) host.appendChild(weakBlock(model.kouWeak));
     var sm = sheetMetrics(model.kou.length);
     for (var p = 0; p < sm.pages; p++) {
       var chunk = model.kou.slice(p * PER_PAGE, (p + 1) * PER_PAGE);

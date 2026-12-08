@@ -32,7 +32,7 @@
 | 👆 笔顺描红（互动） | [/bishun/](https://teruss38.github.io/kid-toolbox/bishun/) | 在屏幕上跟着笔顺描红，可打印笔顺纸 |
 | 🗓️ 课程表 / 作息表 | [/kebiao/](https://teruss38.github.io/kid-toolbox/kebiao/) | 填课程表和作息表，打印贴墙 |
 | 💾 我的数据 | [/mydata/](https://teruss38.github.io/kid-toolbox/mydata/) | 导出 / 导入 / 清空本机数据 |
-| 📕 错题本 | [/cuoti/](https://teruss38.github.io/kid-toolbox/cuoti/) | 口算错题 / 错字 / 生词汇总成专项练习 |
+| 📕 错题本 | [/cuoti/](https://teruss38.github.io/kid-toolbox/cuoti/) | 口算错题 / 错字 / 生词汇总成专项练习；弱项扫描按技能点给补法 |
 | 🔊 家长听写模式 | [/dictation/](https://teruss38.github.io/kid-toolbox/dictation/) | 电脑报词，孩子在本子上写 |
 | 🔡 拼音卡 / 拼读 / 字母书写 / 音节填空 / 词语注音 / 拼音描红 / 每日拼读 | [/pinyin/](https://teruss38.github.io/kid-toolbox/pinyin/) | 声母韵母卡 + 拼读 + 四声练习 |
 | 🔠 自然拼读 | [/phonics/](https://teruss38.github.io/kid-toolbox/phonics/) | 26 个字母音 + 22 个词族 + 10 题拼读练习 |
@@ -148,6 +148,7 @@
 口算练习里答错的题、笔顺描红里写错过的字、背单词/单词卡的生词本，会自动汇总到一页：
 
 - **口算错题**：两列排版的 A4 错题纸，点右上角直接打印；清零就翻篇
+- **弱项扫描**：口算错题按技能点归类（加进位 / 减退位 / 口诀 / 余数 / 连算…），卷首和屏幕都给计数 + 补法——错一道题知道先补哪一环，不罚做十道同类型
 - **写错的字**：点「生成字帖」跳到田字格，字已经填好
 - **英语生词**：点「生成默写纸」跳到抄写默写纸，词表已经填好
 
