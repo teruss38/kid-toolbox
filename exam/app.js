@@ -3729,6 +3729,7 @@
         SCENE_BLANK: SCENE_BLANK,
         ZH_SECTIONS: ZH_SECTIONS,
         MATH_SECTIONS: MATH_SECTIONS,
+        KIND_NAME: KIND_NAME,
         EXAM_NAME: EXAM_NAME,
         SUBJECT_META: SUBJECT_META,
         BANK_KEY: BANK_KEY,
@@ -4643,6 +4644,33 @@ function el(tag, cls, txt) {
     return it.w;
   }
 
+  /* 答案页的先修提示块：卷子里出现的 kind → 「先补什么」。
+     kind 来源：题面带 kind 的题 + 本卷单元的 kinds 并集（口算/比大小等题不带 kind，
+     但单元 kinds 就是这份卷子的知识点，兜底保证提示块不空）。 */
+  function prereqBlock() {
+    if (cfg.subject !== 'math') return null;
+    var map = (typeof window !== 'undefined' && window.PREREQ) || null;
+    if (!map) return null;
+    var seen = {}, names = [];
+    var addKind = function (k) {
+      if (!k || seen[k] || !map[k]) return;
+      seen[k] = 1;
+      names.push({ name: KIND_NAME[k] || k, pre: map[k].join('、') });
+    };
+    paper.sections.forEach(function (sec) {
+      (sec.items || []).forEach(function (it) { addKind(it.kind); });
+    });
+    var mk = (paper.meta && paper.meta.kinds) || {};
+    Object.keys(mk).forEach(function (k) { if (mk[k]) addKind(k); });
+    if (!names.length) return null;
+    var box = el('div', 'ans-prereq');
+    box.appendChild(el('h3', '', '错了先补这些知识点'));
+    names.forEach(function (n) {
+      box.appendChild(el('p', '', n.name + '：' + n.pre));
+    });
+    return box;
+  }
+
   function answerSection(sec) {
     var box = el('section', 'ans-sec');
     var h = el('h3', 'ans-sec-h');
@@ -4670,6 +4698,10 @@ function el(tag, cls, txt) {
     head.appendChild(el('p', '', paper.meta.bookName + ' · ' + paper.meta.rangeLabel +
       ' · ' + paper.meta.levelName + ' · 满分 ' + paper.meta.score + ' 分 · seed ' + paper.meta.seed));
     page.appendChild(head);
+
+    /* 先修知识点：错了先补哪一环（data/prereq.js，文案自拟；非数学或没条目就不显示） */
+    var pb = prereqBlock();
+    if (pb) page.appendChild(pb);
 
     paper.sections.forEach(function (sec) { page.appendChild(answerSection(sec)); });
 

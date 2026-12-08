@@ -5,7 +5,7 @@
    - 静态资源（css/js/png/woff2）：缓存优先 + 后台更新 → 秒开
    - 只处理同源 GET
 */
-const VERSION = 'v3.71.1';
+const VERSION = 'v3.71.2';
 const CACHE = 'kt-' + VERSION;
 
 /* 首屏外壳：装 SW 时就抓下来 */
@@ -108,6 +108,7 @@ const PRECACHE = [
   'report/style.css',
   'assets/pwa.js',
   'assets/share.js',
+  'data/prereq.js',
   'assets/mistakes.js',
   'assets/review-streak.js',
   'assets/stats.js'

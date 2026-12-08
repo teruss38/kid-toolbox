@@ -521,6 +521,29 @@ function testRegression() {
   eq(ep.sections.length, 5, '英语一上期末五大题');
 }
 
+/* ---------- 先修知识点表（data/prereq.js） ---------- */
+function testPrereq() {
+  var P = loadBook('prereq.js', 'PREREQ');
+  check(P && typeof P === 'object', 'PREREQ 表加载');
+  var keys = Object.keys(P);
+  check(keys.length >= 40, '先修表覆盖 ' + keys.length + ' 个知识点');
+  keys.forEach(function (k) {
+    /* 键必须是 exam 数学的 kind，否则答案页永远显示不出来 */
+    check(!!E.KIND_NAME[k], '先修键在 KIND_NAME 里：' + k);
+    var pre = P[k];
+    check(Array.isArray(pre) && pre.length > 0, k + ' 先修非空');
+    pre.forEach(function (s) {
+      check(typeof s === 'string' && s.length > 1 && s.length < 30, k + ' 先修文案长度：' + s);
+    });
+  });
+  /* 先修文案不该互相指向自己 */
+  keys.forEach(function (k) {
+    P[k].forEach(function (s) {
+      check(s !== (E.KIND_NAME[k] || ''), k + ' 先修不等于自己');
+    });
+  });
+}
+
 function run() {
   testVocab();
   testData();
@@ -530,6 +553,7 @@ function run() {
   testChainFams();
   testCmpFams();
   testWord();
+  testPrereq();
   testRegression();
   console.log('exam.test.js · ' + count + ' 项检查通过');
 }

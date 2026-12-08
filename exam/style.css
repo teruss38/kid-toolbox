@@ -183,6 +183,12 @@ select:disabled{opacity:.62;cursor:not-allowed}
 .ans-head p{margin:1.2mm 0 0;font-size:8.5pt;color:#444;white-space:nowrap;
             overflow:hidden;text-overflow:ellipsis}
 .ans-sec{margin:0 0 3mm;flex:0 0 auto}
+/* 先修知识点提示块（答案页）：错了先补哪一环 */
+.ans-prereq{border:.35mm solid #999;border-radius:1.5mm;padding:2.5mm 3.5mm;margin:0 0 4mm;
+            background:#f6f7f9;flex:0 0 auto;break-inside:avoid;page-break-inside:avoid}
+.ans-prereq h3{margin:0 0 1.5mm;font-size:10.5pt}
+.ans-prereq p{margin:0 0 1mm;font-size:9pt;line-height:1.5}
+.ans-prereq p:last-child{margin-bottom:0}
 .ans-sec-h{height:6mm;line-height:6mm;margin:0 0 1mm;font-size:10.5pt;
            display:flex;align-items:baseline;gap:1mm;border-bottom:.8px dotted #888;
            white-space:nowrap;overflow:hidden}
