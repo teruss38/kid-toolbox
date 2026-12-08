@@ -49,10 +49,15 @@
     sub5:    { max: 5,  note: '5 以内加减' },
     add10:   { max: 10, note: '10 以内加减' },
     sub10:   { max: 10, note: '10 以内加减' },
-    mixed:   { max: 10, note: '加减混合' }
+    mixed:   { max: 10, note: '加减混合' },
+    add20:   { max: 0,  note: '20 以内加法', types: ['add20'] },
+    sub20:   { max: 0,  note: '20 以内退位减', types: ['sub20'] },
+    mix100:  { max: 0,  note: '100 以内加减', types: ['mix100'] },
+    muldiv:  { max: 0,  note: '表内乘除', types: ['muldiv'] }
   };
   var KIND_SKIP = { classify: '分类', shapes: '立体图形' };
-  var NOTE_ORDER = ['比大小', '数数', '5 以内加减', '10 以内加减', '加减混合', '分类', '立体图形'];
+  var NOTE_ORDER = ['比大小', '数数', '5 以内加减', '10 以内加减', '加减混合',
+    '20 以内加法', '20 以内退位减', '100 以内加减', '表内乘除', '分类', '立体图形'];
 
   /* 数学教材数据：data/textbook-math.js 没加载时安静降级成手动模式 */
   var MATH_BOOKS = [];
@@ -64,7 +69,7 @@
   function mapKind(kind) {
     var m = KIND_MAP[kind];
     if (!m) return null;
-    return { kind: kind, types: ['add10'], max: m.max, note: m.note };
+    return { kind: kind, types: m.types || ['add10'], max: m.max, note: m.note };
   }
   function noteRank(n) {
     var i = NOTE_ORDER.indexOf(n);
@@ -80,31 +85,38 @@
     notes.sort(function (a, b) { return noteRank(a) - noteRank(b); });
     return notes.join('、');
   }
-  /* 单元的 kinds → 出一页口算的设置（并集：有 10 以内就按 10，只有 5 才按 5） */
+  /* 单元的 kinds → 出一页口算的设置（并集：有 10 以内就按 10，只有 5 才按 5；
+     add20/sub20/mix100/muldiv 各自带生成器，与 add10 并列出卷） */
   function unitPlan(unit) {
     var kinds = (unit && Array.isArray(unit.kinds)) ? unit.kinds : [];
-    var mapped = [], skipped = [], max = 0;
+    var mapped = [], skipped = [], max = 0, types = [], notes = [];
     kinds.forEach(function (k) {
       if (KIND_MAP[k]) {
         mapped.push(k);
         if (KIND_MAP[k].max > max) max = KIND_MAP[k].max;
+        (KIND_MAP[k].types || ['add10']).forEach(function (t) {
+          if (types.indexOf(t) < 0) types.push(t);
+        });
+        if (notes.indexOf(KIND_MAP[k].note) < 0) notes.push(KIND_MAP[k].note);
       } else if (skipped.indexOf(k) < 0) {
         skipped.push(k);
       }
     });
     if (!mapped.length) {
       return { ok: false, kinds: kinds, mapped: mapped, skipped: skipped,
-        types: [], max: 0, count: 0 };
+        types: [], max: 0, count: 0, notes: [] };
     }
     /* 5 以内一共只有 25 道不同算式，题量降到 20，保证同一页不重复 */
-    if (max !== 5) max = 10;
+    if (max && max !== 5) max = 10;
+    notes.sort(function (a, b) { return noteRank(a) - noteRank(b); });
     return {
       ok: true, kinds: kinds, mapped: mapped, skipped: skipped,
-      types: ['add10'], max: max, count: max === 5 ? 20 : 40
+      types: types, max: max, count: max === 5 ? 20 : 40, notes: notes
     };
   }
   function planText(plan) {
     if (!plan || !plan.ok) return '';
+    if (plan.notes && plan.notes.length) return plan.notes.join('、');
     return plan.max === 5 ? '5 以内加减' : '10 以内加减';
   }
 
