@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/theme.css">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>间隔复习卡 · 语文 / 英文（艾宾浩斯五轮 + 家长引导）</title>
+<meta name="description" content="粘贴语文生字词语或英文单词，生成艾宾浩斯 1/2/4/7/15 天五轮复习计划表和自测卡，附家长引导：小步快奖、不吼不催，孩子记得牢也不厌学。A4 打印。">
+<link rel="canonical" href="https://teruss38.github.io/kid-toolbox/review/">
+<meta name="theme-color" content="#2f6df6">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="小朋友工具箱">
+<meta property="og:title" content="间隔复习卡 · 语文 / 英文（艾宾浩斯五轮 + 家长引导）">
+<meta property="og:description" content="粘贴词表就出 1/2/4/7/15 天五轮复习计划表和自测卡，附家长引导；屏幕上有今天复习清单，进度存本机。">
+<meta property="og:url" content="https://teruss38.github.io/kid-toolbox/review/">
+<meta property="og:image" content="https://teruss38.github.io/kid-toolbox/docs/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="bar no-print">
+  <a class="btn" href="../index.html">← 看板</a>
+  <h1>间隔复习卡</h1>
+  <span class="sub">语文 / 英文 · 艾宾浩斯五轮复习 · 附家长引导</span>
+  <button class="btn primary" id="rvPrint" type="button">打印 / 存 PDF</button>
+</div>
+
+<div class="panel no-print">
+  <h2>词表（一行一条）</h2>
+  <textarea id="rvList" rows="6" placeholder="一行一条：汉字/词语 组词或意思，或英文单词 中文意思&#10;例：&#10;猫 小猫、猫咪&#10;apple 苹果&#10;海 大海、海洋"></textarea>
+  <p class="hint">cue 里有字母就按英文算，否则按中文；重复的自动去掉，最多 <b id="rvCount">—</b>。</p>
+  <div class="rowline">
+    <label>起始日（学习日） <input type="date" id="rvStart"></label>
+    <span class="hint">第一轮复习 = 学习日 +1 天，之后 +2 / +4 / +7 / +15 天。</span>
+  </div>
+</div>
+
+<div class="panel no-print">
+  <h2>今天复习</h2>
+  <div id="rvToday"></div>
+</div>
+
+<div id="rvSheet" class="sheets"></div>
+<div id="rvCards" class="sheets"></div>
+
+<!-- 家长引导页：跟着卷一起打印 -->
+<section class="page guide">
+  <div class="p-head">
+    <h1>家长引导 · 怎么学又不厌学</h1>
+    <div class="p-meta">这一页建议贴在冰箱上，或打印时单独给孩子看也行的。</div>
+  </div>
+
+  <h2>为什么是 1 / 2 / 4 / 7 / 15 天</h2>
+  <p>忘得最快的是刚学完的一两天：当天记牢的东西，过一天可能只剩三成。在「快忘还没忘光」的时机复习一次，最省力气也最牢。
+  计划表上的五格就是五个复习时机，每格只要几分钟——五次加起来不到半小时，换的是长期记得住。</p>
+
+  <h2>每天怎么用（10~15 分钟）</h2>
+  <p>① 看自测卡上半面，孩子先回忆，再放下半面核对（或家长报意思、孩子写词 / 回忆字）；<br>
+  ② 自评三档：掌握 / 差不多 / 忘了——「忘了」的进第二天加复习，不批评、不补债；<br>
+  ③ 复习完在计划表和网页「今天复习」里打勾，看得见的连续天数比催促管用。</p>
+
+  <h2>夸法对了，孩子才不烦</h2>
+  <p>夸努力和方法（「你这五天都坚持复习了」「你这个口诀编得好」），不夸聪明、不跟别家孩子比；<br>
+  允许停：那天累或生病就跳过或减半，不补债不埋怨，从断的地方接着来；<br>
+  角色反转当「小老师」：每天让孩子挑一条讲给你听，你装不懂多问几句「为什么」——讲一遍比写十遍记得牢；<br>
+  只和昨天的自己比：记「今天比昨天多记住几条」，连续记录就是成就；<br>
+  <b>在孩子还想再来的时候停</b>——留一点「明天还想碰一下」的感觉，比练到烦明天才愿意继续。</p>
+
+  <h2>分科小窍门</h2>
+  <p>语文：字 → 组词 → 一口气组一个句子；给字编个小故事或口诀（配合笔顺描红、识字卡用）；<br>
+  英文：先读出声再写（音和形绑在一起）；按自然拼读拆音节记拼写；最后用进一个句子里；<br>
+  「背单词闯关」「笔顺描红」「家长听写」里错的字和词，重新粘进这个工具排进复习，错题就不白错。</p>
+</section>
+
+<script src="app.js"></script>
+<script src="../assets/pwa.js"></script>
+</body>
+</html>

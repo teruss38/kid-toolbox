@@ -1,0 +1,269 @@
+/* 间隔复习卡 —— 艾宾浩斯五轮复习（语文 / 英文通用）。
+   粘贴词表（一行一条：`cue 提示`，cue 含字母按英文、否则按中文），选起始日期，
+   生成：复习计划表（1/2/4/7/15 天打勾格）+ 自测卡（上半面看 cue 回忆、下半面核对）+ 家长引导页（index.html 静态）。
+   屏幕上有「今天复习」清单：到期未复习的条目，揭提示、打勾，进度存 localStorage。
+   纯 ES5、无构建；node 里可 require 测纯逻辑（document 不存在时只导出逻辑）。 */
+(function (root) {
+  'use strict';
+
+  /* ---------- 纯逻辑 ---------- */
+  var OFFSETS = [0, 1, 2, 4, 7, 15];
+  var OFFSET_LABELS = ['学习日', '+1 天', '+2 天', '+4 天', '+7 天', '+15 天'];
+  var MAX_ITEMS = 60;
+
+  /* 一行一条：cue 提示（空格 / 制表 / 逗号分隔）；cue 含字母 = 英文，否则中文；去重去空 */
+  function parseList(text) {
+    var items = [], seen = {};
+    String(text == null ? '' : text).split(/\r?\n/).forEach(function (line) {
+      var t = line.trim();
+      if (!t) return;
+      var parts = t.split(/[ \t,，]+/);
+      var cue = parts[0];
+      var hint = parts.slice(1).join(' ');
+      if (!cue || seen[cue]) return;
+      seen[cue] = 1;
+      items.push({
+        id: cue, cue: cue, hint: hint,
+        lang: /[a-zA-Z]/.test(cue) ? 'en' : 'zh'
+      });
+    });
+    return items.slice(0, MAX_ITEMS);
+  }
+
+  function addDays(startISO, n) {
+    var d = new Date(startISO + 'T00:00:00Z');
+    d.setUTCDate(d.getUTCDate() + n);
+    return d.toISOString().slice(0, 10);
+  }
+  function dueDate(startISO, slot) { return addDays(startISO, OFFSETS[slot]); }
+
+  /* 某天到期待复习的条目（每个条目只报最早未打勾的那一格） */
+  function itemsDueOn(items, done, startISO, dateISO) {
+    var out = [];
+    items.forEach(function (it) {
+      var d = done[it.id] || {};
+      for (var k = 0; k < OFFSETS.length; k++) {
+        if (!d[k] && dueDate(startISO, k) === dateISO) { out.push({ item: it, slot: k }); break; }
+      }
+    });
+    return out;
+  }
+
+  /* 某条目完成格数（0~6） */
+  function progressOf(it, done) {
+    var d = done[it.id] || {}, n = 0;
+    for (var k = 0; k < OFFSETS.length; k++) if (d[k]) n++;
+    return n;
+  }
+
+  function stars(n) {
+    var s = '';
+    for (var i = 0; i < OFFSETS.length; i++) s += i < n ? '★' : '☆';
+    return s;
+  }
+
+  /* ---------- 浏览器部分 ---------- */
+  if (typeof document === 'undefined') {
+    if (typeof module !== 'undefined' && module.exports) {
+      module.exports = {
+        parseList: parseList, addDays: addDays, dueDate: dueDate,
+        itemsDueOn: itemsDueOn, progressOf: progressOf, stars: stars,
+        OFFSETS: OFFSETS, OFFSET_LABELS: OFFSET_LABELS, MAX_ITEMS: MAX_ITEMS
+      };
+    }
+    return;
+  }
+
+  var STORE = 'kt.review.v1';
+  var state = { lines: '', start: '', done: {} };
+
+  function $(s) { return document.querySelector(s); }
+  function el(tag, cls, txt) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (txt != null) n.textContent = txt;
+    return n;
+  }
+
+  function todayISO() {
+    var d = new Date();
+    var m = d.getMonth() + 1, day = d.getDate();
+    return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (day < 10 ? '0' : '') + day;
+  }
+  function load() {
+    try {
+      var raw = localStorage.getItem(STORE);
+      if (raw) {
+        var o = JSON.parse(raw);
+        if (o && typeof o === 'object') {
+          state.lines = o.lines || '';
+          state.start = o.start || '';
+          state.done = o.done || {};
+        }
+      }
+    } catch (e) { /* 坏数据就当没有 */ }
+    if (!state.start) state.start = todayISO();
+  }
+  function save() {
+    try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) { /* 存不下就算了 */ }
+  }
+
+  /* ---------- 渲染 ---------- */
+  function renderToday(items) {
+    var box = $('#rvToday');
+    while (box.firstChild) box.removeChild(box.firstChild);
+    var due = itemsDueOn(items, state.done, state.start, todayISO());
+    if (!items.length) {
+      box.appendChild(el('p', 'hint', '先把词表粘进来，一行一条。'));
+      return;
+    }
+    if (!due.length) {
+      box.appendChild(el('p', 'hint',
+        '今天（' + todayISO() + '）没有到期的复习——按卡片上的日期来，别提前也别跳。'));
+      return;
+    }
+    box.appendChild(el('p', 'hint', '今天 ' + todayISO() + ' 到期 ' + due.length +
+      ' 条：先自己回忆，再点「揭提示」核对；复习完点「已复习」。'));
+    due.forEach(function (d) {
+      var row = el('div', 'due-row');
+      row.appendChild(el('span', 'due-cue', d.item.cue));
+      row.appendChild(el('span', 'due-lang', d.item.lang === 'en' ? '英' : '中'));
+      row.appendChild(el('span', 'due-slot', OFFSET_LABELS[d.slot]));
+      var hintSp = el('span', 'due-hint', d.item.hint || '（自己补：组词 / 意思 / 口诀）');
+      hintSp.style.visibility = 'hidden';
+      row.appendChild(hintSp);
+      var btnRe = el('button', 'btn', '揭提示');
+      btnRe.addEventListener('click', function () {
+        hintSp.style.visibility = hintSp.style.visibility === 'hidden' ? 'visible' : 'hidden';
+      });
+      row.appendChild(btnRe);
+      var btnOk = el('button', 'btn primary', '已复习');
+      btnOk.addEventListener('click', function () {
+        if (!state.done[d.item.id]) state.done[d.item.id] = {};
+        state.done[d.item.id][d.slot] = 1;
+        save();
+        render();
+      });
+      row.appendChild(btnOk);
+      box.appendChild(row);
+    });
+  }
+
+  function renderSheet(items) {
+    var box = $('#rvSheet');
+    while (box.firstChild) box.removeChild(box.firstChild);
+    if (!items.length) return;
+    var page = el('section', 'page');
+    var head = el('div', 'p-head');
+    head.appendChild(el('h1', '', '间隔复习计划表'));
+    head.appendChild(el('div', 'p-meta',
+      '起始日 ' + state.start + ' · 共 ' + items.length + ' 条 · 每轮复习几分钟就够'));
+    var nameLine = el('div', 'p-name');
+    nameLine.appendChild(el('span', '', '姓名：'));
+    nameLine.appendChild(el('span', 'name-fill', ''));
+    nameLine.appendChild(el('span', '', '起始日：'));
+    nameLine.appendChild(el('span', 'name-fill2', state.start));
+    head.appendChild(nameLine);
+    page.appendChild(head);
+
+    var table = el('table', 'plan');
+    var thead = el('thead');
+    var hr = el('tr');
+    hr.appendChild(el('th', '', '复习内容'));
+    OFFSET_LABELS.forEach(function (l) { hr.appendChild(el('th', '', l)); });
+    hr.appendChild(el('th', '', '完成'));
+    thead.appendChild(hr);
+    table.appendChild(thead);
+    var tb = el('tbody');
+    items.forEach(function (it) {
+      var tr = el('tr');
+      var td = el('td', 'cell-cue');
+      td.appendChild(el('span', '', it.cue));
+      if (it.hint) td.appendChild(el('span', 'cell-hint', it.hint));
+      tr.appendChild(td);
+      OFFSETS.forEach(function (_, k) { tr.appendChild(el('td', 'cell-tick')); });
+      var done = progressOf(it, state.done);
+      tr.appendChild(el('td', 'cell-stars', stars(done)));
+      tb.appendChild(tr);
+    });
+    table.appendChild(tb);
+    page.appendChild(table);
+    page.appendChild(el('p', 'p-foot',
+      '用法：每到一格，孩子先回忆再核对，打勾或画星；画 × 的条目进第二天加复习。网页上的「今天复习」和这张表同步。'));
+    box.appendChild(page);
+  }
+
+  function renderCards(items) {
+    var box = $('#rvCards');
+    while (box.firstChild) box.removeChild(box.firstChild);
+    if (!items.length) return;
+    var per = 4;
+    for (var p = 0; p < items.length; p += per) {
+      var page = el('section', 'page cards-page');
+      var head = el('div', 'p-head');
+      head.appendChild(el('h1', '', '自测卡'));
+      head.appendChild(el('div', 'p-meta',
+        '沿虚线剪开 · 先遮住下半面看上面回忆 · 或家长报意思、孩子写词'));
+      page.appendChild(head);
+      var grid = el('div', 'card-grid');
+      items.slice(p, p + per).forEach(function (it) {
+        var card = el('div', 'card');
+        var top = el('div', 'card-top');
+        top.appendChild(el('span', 'card-cue', it.cue));
+        top.appendChild(el('span', 'card-lang', it.lang === 'en' ? '英文' : '汉字'));
+        card.appendChild(top);
+        var bot = el('div', 'card-bot');
+        bot.appendChild(el('div', 'card-hint', it.hint || '（家长补充：组词 / 中文意思）'));
+        bot.appendChild(el('div', 'card-ask',
+          '讲给爸爸妈妈听：你是怎么记住它的？（故事 / 口诀 / 哪一块）'));
+        bot.appendChild(el('div', 'card-rate', '自评：○ 掌握　○ 差不多　○ 忘了'));
+        card.appendChild(bot);
+        grid.appendChild(card);
+      });
+      page.appendChild(grid);
+      box.appendChild(page);
+    }
+  }
+
+  function render() {
+    var items = parseList(state.lines);
+    var zhN = 0, enN = 0;
+    items.forEach(function (i) { if (i.lang === 'en') enN++; else zhN++; });
+    $('#rvCount').textContent = items.length
+      ? items.length + ' 条（中文 ' + zhN + ' / 英文 ' + enN +
+        (items.length >= MAX_ITEMS ? '；已达上限 ' + MAX_ITEMS + ' 条' : '') + '）'
+      : '（还没粘词表）';
+    renderToday(items);
+    renderSheet(items);
+    renderCards(items);
+  }
+
+  function bind() {
+    var ta = $('#rvList');
+    ta.value = state.lines;
+    ta.addEventListener('input', function () {
+      state.lines = ta.value;
+      save();
+      render();
+    });
+    var dt = $('#rvStart');
+    dt.value = state.start;
+    dt.addEventListener('change', function () {
+      state.start = dt.value || todayISO();
+      save();
+      render();
+    });
+    $('#rvPrint').addEventListener('click', function () { window.print(); });
+  }
+
+  function boot() {
+    load();
+    bind();
+    render();
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})(typeof window !== 'undefined' ? window : this);
