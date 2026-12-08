@@ -4,6 +4,7 @@
    三科共用一套「五大题 + 档位 + 排版」框架：
      英语  read / mask / sort / pair / dict          （原有题型，行为不改）
      语文  zhread / zhsound / zhwordpy(优先) / zhword(回退) / zhradical / zhplus / zhlink
+           初中册（无写字表）读读写写卷：zhrwpy / zhrwsound / zhrwfill
      数学  calc / cmp / fill / pic / eq / choose / chain （按单元 kinds 决定哪些大题出现）
 
    node 里只导出出题和排版逻辑（不碰 DOM），方便跑逻辑测试。
@@ -93,6 +94,18 @@
   var ZH_WORD_KEY = 'zhwordpy';
   var ZH_WORD_TITLE = '看拼音写词语';
   var ZH_WORD_MIN = 6;
+
+  /* 初中语文（7~9 年级）教材没有「写字表」，词语在 units[].rw「读读写写」里：
+     rw = [{ lesson: '第1课 …', words: [{ w: '朗润', py: 'lǎng rùn' }] }]。
+     选卷范围的 chars 池为空、但有 rw 词条时，buildZhPaper 改走 buildZhRwPaper
+     （读读写写卷）：全部题型只由 rw 的 w/py 派生，不编造数据之外的词。
+     题量 / 分值沿用档位 zhCounts / zhPts，按词条数封顶后交给 planPoints 配分。 */
+  var RW_SECTIONS = [
+    { key: 'zhrwpy', no: '一', title: '看拼音写词语', cols: 2, rowH: 11, ansCols: 4 },
+    { key: 'zhrwsound', no: '二', title: '选正确读音', cols: 1, rowH: 10.5, ansCols: 2 },
+    { key: 'zhrwfill', no: '三', title: '补全词语', cols: 2, rowH: 11.5, ansCols: 3 }
+  ];
+  var RW_MIN_WORDS = 2;   /* 词条少于这个数连两个大题都填不满，按空卷处理 */
 
   /* 数学：按单元 kinds 决定哪些大题出现；跳过的题号按出现顺序重排。
      pic / eq 是看图题：pic 顶替「填一填」的位置（数一数、比多少、看图列式），
@@ -223,6 +236,14 @@
     return !!(u && u.pinyin && (!u.chars || !u.chars.length));
   }
   function unitHasChars(u) { return !!(u && u.chars && u.chars.length >= 6); }
+  /* 初中册单元：没有 chars，但有非空的「读读写写」词条 */
+  function unitHasRw(u) {
+    var rw = (u && u.rw) || [];
+    for (var i = 0; i < rw.length; i++) {
+      if (((rw[i] && rw[i].words) || []).length) return true;
+    }
+    return false;
+  }
 
   /* ------------------------------------------------------------------ *
    * 英语词条：字符串 / 对象都收；缺中文时用 cn、en 兜底，都没有就跳过
@@ -707,9 +728,15 @@
   function writableUnits(book) {
     return allUnits(book).filter(function (p) { return unitHasChars(p.unit); });
   }
+  /* 初中册：有「读读写写」词条的单元（整册都没有写字表时用） */
+  function rwUnits(book) {
+    return allUnits(book).filter(function (p) { return unitHasRw(p.unit); });
+  }
 
   /* 语文选单元：期中＝有写字单元的前一半；期末＝全部有写字单元；
-     单元测试如果点到拼音单元，退到第一个有写字的单元（拼音单元不能出卷）。 */
+     单元测试如果点到拼音单元，退到第一个有写字的单元（拼音单元不能出卷）。
+     初中册整册没有写字单元时，退到「读读写写」单元（rw 分支出卷）。
+     小学册一定有写字单元，走不到 rw 回退，行为不变。 */
   function pickZhUnits(book, examType, unitIndex) {
     var list = allUnits(book);
     if (!list.length) return [];
@@ -719,10 +746,20 @@
       if (k >= list.length) k = list.length - 1;
       if (unitHasChars(list[k].unit)) return [list[k]];
       var w = writableUnits(book);
-      return w.length ? [w[0]] : [];
+      if (w.length) return [w[0]];
+      if (unitHasRw(list[k].unit)) return [list[k]];
+      var rwl = rwUnits(book);
+      return rwl.length ? [rwl[0]] : [];
     }
     var wlist = writableUnits(book);
-    if (!wlist.length) return [];
+    if (!wlist.length) {
+      var rlist = rwUnits(book);
+      if (!rlist.length) return [];
+      if (examType === 'mid') {
+        return rlist.slice(0, Math.max(1, Math.ceil(rlist.length / 2)));
+      }
+      return rlist;
+    }
     if (examType === 'mid') {
       return wlist.slice(0, Math.max(1, Math.ceil(wlist.length / 2)));
     }
@@ -1081,6 +1118,13 @@
     var seed = normSeed(opts.seed);
 
     if (!pool.length) {
+      /* 初中册（7~9 年级）没有「写字表」，只有 units[].rw「读读写写」词条：
+         chars 池为空但 rw 词条够数时走「读读写写卷」分支；
+         小学册 chars 池非空（或 rw 也没有）时行为不变。 */
+      var rwSeedPool = zhRwPool(picked);
+      if (rwSeedPool.length >= RW_MIN_WORDS) {
+        return buildZhRwPaper(book, opts, level, examType, picked, rwSeedPool, seed);
+      }
       return emptyPaper('zh', book, examType, level, seed, picked, opts);
     }
 
@@ -1203,6 +1247,331 @@
         radicalCount: radCandidates.length,
         plusCount: plusBank.length,
         rangeLabel: zhRangeLabel(picked, examType),
+        rangeShort: zhRangeShort(picked, examType),
+        score: score,
+        totalQ: totalQ
+      },
+      sections: secs,
+      pages: layoutPages(secs),
+      answer: { height: answerHeight(secs), pages: 1 },
+      totalQ: totalQ,
+      score: score
+    };
+  }
+
+  /* ================================================================== *
+   * 语文 · 读读写写卷（初中册：units[].rw，无 chars）
+   * ================================================================== */
+
+  /* 「读读写写」词库：[{ w, py, lesson }]，按出现顺序去重。
+     w 必须是纯汉字、py 非空，否则整条跳过（宁缺毋错，不编造词）。 */
+  function zhRwPool(picked) {
+    var out = [], seen = {};
+    (picked || []).forEach(function (p) {
+      var rw = (p.unit && p.unit.rw) || [];
+      rw.forEach(function (L) {
+        var words = (L && L.words) || [];
+        var lesson = String((L && L.lesson) || '').trim();
+        words.forEach(function (raw) {
+          if (!raw) return;
+          var w = String(raw.w == null ? '' : raw.w).replace(/\s+/g, '');
+          var py = String(raw.py == null ? '' : raw.py).trim();
+          if (!w || !/^[\u4e00-\u9fa5]+$/.test(w) || !py || seen[w]) return;
+          seen[w] = 1;
+          out.push({ w: w, py: py, lesson: lesson });
+        });
+      });
+    });
+    return out;
+  }
+
+  /* 词库覆盖了几课（侧栏「本次覆盖」提示用） */
+  function zhRwLessonCount(pool) {
+    var seen = {}, n = 0;
+    (pool || []).forEach(function (it) {
+      var key = it && it.lesson ? it.lesson : '';
+      if (!key || seen[key]) return;
+      seen[key] = 1;
+      n++;
+    });
+    return n;
+  }
+
+  /* 补全词语候选：字数和音节数一一对应（挖掉一个字才能给出它的拼音提示） */
+  function zhRwFillable(it) {
+    if (!it || !it.w) return false;
+    var chars = it.w.split('');
+    if (chars.length < 2) return false;
+    var syls = String(it.py || '').split(/\s+/).filter(Boolean);
+    return syls.length === chars.length;
+  }
+
+  /* 拼音声调表：基本元音 → 四声。读读写写卷的干扰项合成用。 */
+  var RW_TONE_FORMS = {
+    a: ['ā', 'á', 'ǎ', 'à'],
+    e: ['ē', 'é', 'ě', 'è'],
+    i: ['ī', 'í', 'ǐ', 'ì'],
+    o: ['ō', 'ó', 'ǒ', 'ò'],
+    u: ['ū', 'ú', 'ǔ', 'ù'],
+    'ü': ['ǖ', 'ǘ', 'ǚ', 'ǜ']
+  };
+  var RW_VOWELS = 'aeiouü';
+  var RW_TONE_MAP = {};   /* 带调元音字符 → { base, tone }；tone=-1 表示轻声 */
+  (function () {
+    Object.keys(RW_TONE_FORMS).forEach(function (base) {
+      RW_TONE_FORMS[base].forEach(function (ch, tone) {
+        RW_TONE_MAP[ch] = { base: base, tone: tone };
+      });
+    });
+    RW_TONE_MAP['ü'] = { base: 'ü', tone: -1 };
+    RW_TONE_MAP['v'] = { base: 'ü', tone: -1 };
+  })();
+
+  /* 改一个音节：mode 'tone'＝换声调，'vowel'＝同调换韵母（主要元音）。
+     轻声音节（没标调）给第一个没标的元音硬加一个声调，造出「误读」。
+     合成失败返回 null。 */
+  function rwSylMutate(syl, mode, rnd) {
+    var chars = String(syl).split('');
+    var i, t;
+    if (mode === 'tone' || mode === 'vowel') {
+      for (i = 0; i < chars.length; i++) {
+        t = RW_TONE_MAP[chars[i]];
+        if (!t || t.tone < 0) continue;
+        var alts = [], k;
+        if (mode === 'tone') {
+          for (k = 0; k < 4; k++) if (k !== t.tone) alts.push(RW_TONE_FORMS[t.base][k]);
+        } else {
+          var bases = ['a', 'e', 'i', 'o', 'u', 'ü'];
+          for (k = 0; k < bases.length; k++) {
+            if (bases[k] !== t.base) alts.push(RW_TONE_FORMS[bases[k]][t.tone]);
+          }
+        }
+        if (!alts.length) continue;
+        var rep = alts[Math.floor(rnd() * alts.length) % alts.length];
+        var out = chars.slice();
+        out[i] = rep;
+        return out.join('');
+      }
+    }
+    for (i = 0; i < chars.length; i++) {
+      var base2 = chars[i] === 'v' ? 'ü' : chars[i];
+      if (RW_VOWELS.indexOf(base2) < 0 || !RW_TONE_FORMS[base2]) continue;
+      var forms = RW_TONE_FORMS[base2];
+      var rep2 = forms[Math.floor(rnd() * forms.length) % forms.length];
+      var out2 = chars.slice();
+      out2[i] = rep2;
+      return out2.join('');
+    }
+    return null;
+  }
+
+  /* 「选正确读音」的干扰项——quiz 机制：由正确拼音改声调 / 换韵母合成
+     两个「误读」（不是数据里的真实读音），保证每题三个互不相同的选项、
+     且都不等于正确读音；音节实在没得改时，退回用本词库其它词的
+     真实拼音兜底（仍是数据派生，不编造词）。 */
+  function zhRwSoundDistractors(py, bank, rnd) {
+    var syls = String(py || '').split(/\s+/).filter(Boolean);
+    var seen = {};
+    seen[py] = 1;
+    var out = [];
+    function push(v) {
+      if (v && v !== py && !seen[v]) { seen[v] = 1; out.push(v); return true; }
+      return false;
+    }
+    var tonedIdx = [], plainIdx = [];
+    syls.forEach(function (s, i) {
+      var hasToned = false, hasPlain = false;
+      s.split('').forEach(function (ch) {
+        var t = RW_TONE_MAP[ch];
+        if (t && t.tone >= 0) hasToned = true;
+        else if (RW_VOWELS.indexOf(ch === 'v' ? 'ü' : ch) >= 0) hasPlain = true;
+      });
+      if (hasToned) tonedIdx.push(i);
+      else if (hasPlain) plainIdx.push(i);
+    });
+    var modes = ['tone', 'vowel', 'tone', 'vowel'];
+    var mi = 0, li, k;
+    var lists = [shuffled(tonedIdx, rnd), shuffled(plainIdx, rnd)];
+    for (li = 0; li < lists.length && out.length < 2; li++) {
+      var idxList = lists[li];
+      for (k = 0; k < idxList.length && out.length < 2; k++) {
+        var si = idxList[k];
+        var mutated = rwSylMutate(syls[si], modes[mi % modes.length], rnd);
+        mi++;
+        if (!mutated || mutated === syls[si]) continue;
+        var ns = syls.slice();
+        ns[si] = mutated;
+        push(ns.join(' '));
+      }
+    }
+    if (out.length < 2) {
+      var others = shuffled((bank || []).map(function (it) { return it && it.py; }), rnd);
+      for (k = 0; k < others.length && out.length < 2; k++) push(others[k]);
+    }
+    return out;
+  }
+
+  function buildZhRwSoundItem(it, n, bank, rnd) {
+    var ds = zhRwSoundDistractors(it.py, bank, rnd);
+    var opts = [{ py: it.py, ok: true }];
+    if (ds[0]) opts.push({ py: ds[0], ok: false });
+    if (ds[1]) opts.push({ py: ds[1], ok: false });
+    shuffleInPlace(opts, rnd);
+    var correctOpt = null;
+    opts.forEach(function (o, j) {
+      o.letter = LETTERS.charAt(j);
+      if (o.ok) correctOpt = o;
+    });
+    return {
+      n: n, w: it.w, py: it.py, opts: opts,
+      ansLetter: correctOpt ? correctOpt.letter : 'A'
+    };
+  }
+
+  /* 补全词语：随机挖掉一个字（□ 占位），给出该字拼音提示，孩子填回 */
+  function buildZhRwFillItem(it, n, rnd) {
+    var chars = it.w.split('');
+    var syls = String(it.py || '').split(/\s+/).filter(Boolean);
+    var idx = Math.floor(rnd() * chars.length);
+    if (idx >= chars.length) idx = chars.length - 1;
+    var disp = chars.map(function (c, i) { return i === idx ? '□' : c; }).join('');
+    return {
+      n: n, w: it.w, py: it.py, display: disp,
+      hintPy: syls[idx] || '', miss: chars[idx]
+    };
+  }
+
+  /* 读读写写抽词：优先没用过的词（跨大题不重复）；词不够时允许复用，
+     同一题内不重复出现同一个词。和 drawChars 同一套「先不重复、再循环」策略。 */
+  function drawRwWords(bank, rnd, count, used) {
+    var picked = [], local = {};
+    function take(list) {
+      for (var i = 0; i < list.length && picked.length < count; i++) {
+        var it = list[i];
+        if (!it || local[it.w]) continue;
+        local[it.w] = 1;
+        picked.push(it);
+      }
+    }
+    if (!bank.length || count <= 0) return picked;
+    take(shuffled(bank.filter(function (it) { return it && !used[it.w]; }), rnd));
+    take(shuffled(bank, rnd));
+    var guard = 0;
+    while (picked.length < count && guard < 40) {
+      guard++;
+      var before = picked.length;
+      take(shuffled(bank, rnd));
+      if (picked.length === before) {
+        /* 词太少：循环补齐（极端数据兜底，正常单元碰不到） */
+        var src = shuffled(bank, rnd);
+        for (var i = 0; i < src.length && picked.length < count; i++) picked.push(src[i]);
+      }
+    }
+    picked.forEach(function (it) { if (it) used[it.w] = 1; });
+    return picked.slice(0, count);
+  }
+
+  function zhRwRangeLabel(picked, examType) {
+    if (!picked.length) return '没有可出卷的读读写写单元';
+    function nm(p) { return p.unit.name || ('第 ' + (p.idx + 1) + ' 单元'); }
+    var first = nm(picked[0]);
+    var last = nm(picked[picked.length - 1]);
+    if (examType === 'unit') return first + '（读读写写）';
+    if (examType === 'mid') {
+      return first + ' ～ ' + last + '（前 ' + picked.length + ' 个单元 · 读读写写）';
+    }
+    return '全册 ' + picked.length + ' 个单元（读读写写）';
+  }
+
+  /* 读读写写卷：三大题全部由 rw 的 w/py 派生——
+     一、看拼音写词语（给 py 写 w）；
+     二、选正确读音（给 w，三选一选对 py，干扰项是改声调/换韵母合成的 quiz 机制）；
+     三、补全词语（挖一字 + 该字 py 提示填回；没有可挖的词就跳过，题号顺延）。
+     题量按档位 zhCounts 封顶词条数，分值交给 planPoints 配平到 100。 */
+  function buildZhRwPaper(book, opts, level, examType, picked, rwPool, seed) {
+    var rnd = makeRnd(seed);
+    var used = {};
+    var zhCounts = level.zhCounts || [10, 6, 6, 6, 3, 3];
+    var zhPts = level.zhPts || [4, 3, 3, 2, 2, 2];
+    var fillBank = rwPool.filter(zhRwFillable);
+
+    var active = [];
+    RW_SECTIONS.forEach(function (def, i) {
+      var baseCount = zhCounts[i] || 1;
+      var a = { key: def.key, def: def, baseCount: baseCount, basePts: zhPts[i] || 1 };
+      if (def.key === 'zhrwfill') {
+        if (!fillBank.length) return;   /* 没有可挖填的词就不出这一大题 */
+        a.maxCount = Math.min(baseCount, fillBank.length);
+      } else {
+        a.maxCount = Math.min(baseCount, rwPool.length);
+      }
+      active.push(a);
+    });
+
+    var plan = planPoints(active, level);
+    var secs = active.map(function (a, j) {
+      var p = plan[j];
+      var def = a.def;
+      return {
+        key: def.key, no: CN_NO.charAt(j), title: def.title,
+        cols: def.cols, rowH: def.rowH, ansCols: def.ansCols,
+        count: p.count, pts: p.pts, total: p.total,
+        items: [], right: null
+      };
+    });
+
+    function rwSec(key) {
+      for (var i = 0; i < secs.length; i++) {
+        if (secs[i].key === key) return secs[i];
+      }
+      return null;
+    }
+
+    /* 一、看拼音写词语 */
+    var pySec = rwSec('zhrwpy');
+    if (pySec) {
+      pySec.items = drawRwWords(rwPool, rnd, pySec.count, used).map(function (it, i) {
+        return { n: i + 1, w: it.w, py: it.py };
+      });
+    }
+
+    /* 二、选正确读音 */
+    var sndSec = rwSec('zhrwsound');
+    if (sndSec) {
+      sndSec.items = drawRwWords(rwPool, rnd, sndSec.count, used).map(function (it, i) {
+        return buildZhRwSoundItem(it, i + 1, rwPool, rnd);
+      });
+    }
+
+    /* 三、补全词语 */
+    var fillSec = rwSec('zhrwfill');
+    if (fillSec) {
+      fillSec.items = drawRwWords(fillBank, rnd, fillSec.count, used).map(function (it, i) {
+        return buildZhRwFillItem(it, i + 1, rnd);
+      });
+    }
+
+    var totalQ = 0, score = 0;
+    secs.forEach(function (sec) { totalQ += sec.items.length; score += sec.total; });
+
+    return {
+      meta: {
+        subject: 'zh',
+        examType: examType,
+        examName: EXAM_NAME[examType],
+        levelId: level.id,
+        levelName: level.name,
+        seed: seed,
+        withAnswers: !!opts.answers,
+        bookId: (book && book.id) || '',
+        bookName: (book && book.name) || '教材',
+        unitCount: picked.length,
+        charCount: 0,
+        rwCount: rwPool.length,
+        lessonCount: zhRwLessonCount(rwPool),
+        radicalCount: 0,
+        plusCount: 0,
+        rangeLabel: zhRwRangeLabel(picked, examType),
         rangeShort: zhRangeShort(picked, examType),
         score: score,
         totalQ: totalQ
@@ -2281,6 +2650,16 @@
         zhPool: zhPool,
         ZH_WORD_KEY: ZH_WORD_KEY,
         ZH_WORD_MIN: ZH_WORD_MIN,
+        RW_SECTIONS: RW_SECTIONS,
+        RW_MIN_WORDS: RW_MIN_WORDS,
+        unitHasRw: unitHasRw,
+        rwUnits: rwUnits,
+        zhRwPool: zhRwPool,
+        zhRwLessonCount: zhRwLessonCount,
+        zhRwFillable: zhRwFillable,
+        zhRwRangeLabel: zhRwRangeLabel,
+        drawRwWords: drawRwWords,
+        buildZhRwPaper: buildZhRwPaper,
         zhRadicalTable: zhRadicalTable,
         zhPlusBank: zhPlusBank,
         zhRadicalCandidates: zhRadicalCandidates,
@@ -2573,7 +2952,8 @@ function el(tag, cls, txt) {
   }
 
   function unitSelectable(u) {
-    return cfg.subject !== 'zh' || unitHasChars(u);
+    /* 初中册单元没有写字表，但有「读读写写」词条也能出卷 */
+    return cfg.subject !== 'zh' || unitHasChars(u) || unitHasRw(u);
   }
 
   function fillUnits() {
@@ -2593,9 +2973,12 @@ function el(tag, cls, txt) {
         o.textContent = 'Unit ' + (u && u.no != null ? u.no : i + 1) +
           (u && (u.title || u.name) ? '\u3000' + (u.title || u.name) : '');
       } else {
+        var zhRwUnit = cfg.subject === 'zh' && !unitHasChars(u) && unitHasRw(u);
         o.textContent = (u && u.name ? u.name : ('第 ' + (i + 1) + ' 单元')) +
-          (cfg.subject === 'zh' && !unitHasChars(u) ? '（拼音单元 · 没有写字）' : '');
-        if (cfg.subject === 'zh' && !unitHasChars(u)) o.disabled = true;
+          (cfg.subject === 'zh' && !unitHasChars(u)
+            ? (zhRwUnit ? '（读读写写）' : '（拼音单元 · 没有写字）')
+            : '');
+        if (cfg.subject === 'zh' && !unitHasChars(u) && !unitHasRw(u)) o.disabled = true;
       }
       sel.appendChild(o);
     });
@@ -2619,6 +3002,8 @@ function el(tag, cls, txt) {
     var cover = $('#coverHint');
     var isBank = !!(book && book.bank);
     var bankNote = isBank ? '（来自「我的题库」，只在本机）' : '';
+    /* 初中册「读读写写卷」的提示数据（chars 池为空但 rw 词条存在时非 null） */
+    var zrwInfo = null;
 
     if (cfg.subject === 'en') {
       var picked = pickUnits(book, cfg.examType, cfg.unitIndex);
@@ -2638,14 +3023,28 @@ function el(tag, cls, txt) {
       var zpool = zhPool(zp);
       var totalUnits = ((book && book.units) || []).length;
       var writableCount = writableUnits(book).length;
-      range.textContent = '范围：' + zhRangeLabel(zp, cfg.examType) +
-        (cfg.examType === 'unit'
-          ? '（单元测试只考这一单元的写字）'
-          : '（' + (cfg.examType === 'mid' ? '期中' : '期末') + '范围，单元选择已锁定）');
-      cover.textContent = '本次覆盖 ' + zpool.length + ' 个会写字、' + zp.length + ' 个写字单元' +
-        '（偏旁数据覆盖 ' + zhRadicalCandidates(zpool).length + ' 字）' +
-        (totalUnits > writableCount ? '（已跳过 ' + (totalUnits - writableCount) + ' 个拼音单元）' : '') +
-        bankNote + '。';
+      var zrw = zpool.length ? [] : zhRwPool(zp);
+      if (zrw.length) {
+        /* 初中册「读读写写卷」：范围提示和覆盖提示都按词条 / 课数说 */
+        var zfillN = zrw.filter(zhRwFillable).length;
+        zrwInfo = { n: zrw.length, fillN: zfillN, lessons: zhRwLessonCount(zrw) };
+        range.textContent = '范围：' + zhRwRangeLabel(zp, cfg.examType) +
+          (cfg.examType === 'unit'
+            ? '（单元测试只考这一单元的读读写写）'
+            : '（' + (cfg.examType === 'mid' ? '期中' : '期末') + '范围，单元选择已锁定）');
+        cover.textContent = '本次覆盖 ' + zrw.length + ' 个读读写写词条、' +
+          zrwInfo.lessons + ' 课（读读写写卷：看拼音写词语 / 选正确读音' +
+          (zfillN ? ' / 补全词语' : '') + '）' + bankNote + '。';
+      } else {
+        range.textContent = '范围：' + zhRangeLabel(zp, cfg.examType) +
+          (cfg.examType === 'unit'
+            ? '（单元测试只考这一单元的写字）'
+            : '（' + (cfg.examType === 'mid' ? '期中' : '期末') + '范围，单元选择已锁定）');
+        cover.textContent = '本次覆盖 ' + zpool.length + ' 个会写字、' + zp.length + ' 个写字单元' +
+          '（偏旁数据覆盖 ' + zhRadicalCandidates(zpool).length + ' 字）' +
+          (totalUnits > writableCount ? '（已跳过 ' + (totalUnits - writableCount) + ' 个拼音单元）' : '') +
+          bankNote + '。';
+      }
     } else {
       var mp = pickMathUnits(book, cfg.examType, cfg.unitIndex);
       var kinds = kindsOf(mp);
@@ -2670,6 +3069,17 @@ function el(tag, cls, txt) {
       });
       lh = '本次题量：' + (segs.length ? segs.join('；') : '无') +
         '；总分 100。缺少的题型自动跳过，分值按比例分给其它大题。' + lv.desc + '。';
+    } else if (cfg.subject === 'zh' && zrwInfo) {
+      /* 读读写写卷：题量按档位封顶词条数，题号顺延 */
+      var rwSegs = [];
+      RW_SECTIONS.forEach(function (def, i) {
+        if (def.key === 'zhrwfill' && !zrwInfo.fillN) return;
+        var bankN = def.key === 'zhrwfill' ? zrwInfo.fillN : zrwInfo.n;
+        var c = Math.min((lv.zhCounts || [])[i] || 1, bankN);
+        rwSegs.push(def.title + ' ' + c + '×' + ((lv.zhPts || [])[i] || 1) + ' 分');
+      });
+      lh = '读读写写卷（目标题量，按词条数封顶）：' + rwSegs.join('；') + '；总分 100。' +
+        '全部题目由本范围「读读写写」词条派生，没有的词条不会编造。';
     } else if (cfg.subject === 'zh') {
       var zsegs = [];
       var zc = lv.zhCounts || [];
@@ -2700,7 +3110,9 @@ function el(tag, cls, txt) {
       eh.textContent = cfg.subject === 'en'
         ? '期中＝前一半单元，期末＝全册。单元测试只出所选单元的词。'
         : (cfg.subject === 'zh'
-          ? '期中＝有写字单元的前一半，期末＝全部写字单元；拼音单元不能出卷。'
+          ? ((!writableUnits(book).length && rwUnits(book).length)
+            ? '初中册按「读读写写」出卷：期中＝前一半有词条的单元，期末＝全部有词条的单元。'
+            : '期中＝有写字单元的前一半，期末＝全部写字单元；拼音单元不能出卷。')
           : '期中＝前 3 个单元，期末＝全部 6 个单元。');
     }
   }
@@ -2864,16 +3276,20 @@ function el(tag, cls, txt) {
       row.appendChild(zhSpan('zh', '（' + it.zh + '）'));
     } else if (sec.key === 'dict') {
       row.appendChild(el('span', 'line'));
-    } else if (sec.key === 'zhread' || sec.key === 'zhwordpy') {
+    } else if (sec.key === 'zhread' || sec.key === 'zhwordpy' || sec.key === 'zhrwpy') {
       row.appendChild(el('span', 'py', it.py));
       row.appendChild(el('span', 'line'));
-    } else if (sec.key === 'zhsound') {
-      row.appendChild(el('span', 'char', it.c));
+    } else if (sec.key === 'zhsound' || sec.key === 'zhrwsound') {
+      /* 读读写写卷的选读音题干是词语：纯文本显示，不加 ruby 注音（会泄答案） */
+      row.appendChild(el('span', 'char', it.c || it.w));
       var opts = el('span', 'opts');
       it.opts.forEach(function (o) {
         opts.appendChild(el('span', 'opt', o.letter + '. ' + o.py));
       });
       row.appendChild(opts);
+    } else if (sec.key === 'zhrwfill') {
+      row.appendChild(el('span', 'char', it.display));
+      row.appendChild(el('span', 'py', '（' + it.hintPy + '）'));
     } else if (sec.key === 'zhword') {
       row.appendChild(el('span', 'char', it.c));
       row.appendChild(el('span', 'blank', '（　　　　）'));
@@ -2970,6 +3386,9 @@ function el(tag, cls, txt) {
     if (sec.key === 'zhradical') {
       return '（写出下面汉字的偏旁；每题 ' + sec.pts + ' 分，共 ' + sec.total + ' 分）';
     }
+    if (sec.key === 'zhrwfill') {
+      return '（根据拼音提示把缺的字填回词语里；每题 ' + sec.pts + ' 分，共 ' + sec.total + ' 分）';
+    }
     if (sec.key === 'zhplus') {
       return '（加一笔变成新字，再组一个词；答案页给出一种；每题 ' + sec.pts +
         ' 分，共 ' + sec.total + ' 分）';
@@ -3059,7 +3478,9 @@ function el(tag, cls, txt) {
     if (sec.key === 'sceneFill') return it.ansText;
     if (sec.key === 'zhread' || sec.key === 'zhdict') return it.c;
     if (sec.key === 'zhwordpy') return it.w;
+    if (sec.key === 'zhrwpy' || sec.key === 'zhrwfill') return it.w;
     if (sec.key === 'zhsound') return it.c + ' ' + it.ansLetter + '. ' + it.py;
+    if (sec.key === 'zhrwsound') return it.w + ' ' + it.ansLetter + '. ' + it.py;
     if (sec.key === 'zhword') return it.c + '：' + it.words.join('、');
     if (sec.key === 'zhradical') return it.name;
     if (sec.key === 'zhplus') return it.to + '（' + it.word + '）';
@@ -3161,7 +3582,7 @@ function el(tag, cls, txt) {
 
     var noData = !paper.sections.length ||
       (cfg.subject === 'en' && !paper.meta.wordCount) ||
-      (cfg.subject === 'zh' && !paper.meta.charCount);
+      (cfg.subject === 'zh' && !paper.meta.charCount && !paper.meta.rwCount);
     if (noData) host.appendChild(el('p', 'empty', subjectMeta(cfg.subject).empty));
 
     paper.pages.forEach(function (pg) { host.appendChild(sheetPage(pg)); });
