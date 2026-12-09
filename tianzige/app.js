@@ -795,10 +795,8 @@
     for (var k = 1; k <= strokes; k++) {
       var sc = el('div', 'zcell zstep');
       sc.setAttribute('data-step', String(k));
-      /* 最后一格是完整字；前面每一格都是「前 k 笔」的红色累加 */
-      sc.appendChild(k === strokes
-        ? svgCell(data, 'red', 0, { noGrid: true, number: cfg.numbers ? k : 0 })
-        : svgCell(data, 'redstep', k, { noGrid: true, number: cfg.numbers ? k : 0 }));
+      /* 每格都是「前 k 笔」累加：之前的笔黑、新一笔红；最后一格 k=总笔画 即整字 */
+      sc.appendChild(svgCell(data, 'redstep', k, { noGrid: true, number: cfg.numbers ? k : 0 }));
       row.appendChild(sc);
     }
     return row;
