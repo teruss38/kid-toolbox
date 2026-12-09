@@ -250,8 +250,8 @@ body.paper-b5{ --paper-w:176mm; --paper-h:250mm; }
           background:#fff !important; color:#000 !important; break-inside:avoid;
           --p-bg:#fff; --p-fg:#000; --p-muted:#333; --p-line:#c8c8c8;
           --p-ink:#000; --p-rule:#000; }
-  /* 2 份：一张纸正好一页，上下两份按裁切带平分 */
-  .sheet.two-up{ height:calc(var(--paper-h) - 24mm) !important; overflow:hidden !important; }
+  /* 2 份：一张纸正好一页，上下两份按裁切带平分；留 1mm 余量防 mm→px 舍入溢出 */
+  .sheet.two-up{ height:calc(var(--paper-h) - 25mm) !important; overflow:hidden !important; }
 }
 
 /* 手输题目：等宽字体方便对齐算式；颜色走主题变量，深色模式自动适配 */

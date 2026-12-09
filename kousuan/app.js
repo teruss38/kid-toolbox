@@ -1614,7 +1614,10 @@
     document.body.className = b5 ? 'paper-b5' : 'paper-a4';
     var st = $('#paperPageStyle');
     if (st) {
-      st.textContent = '@page{size:' + (b5 ? 'B5' : 'A4') + ' portrait;margin:12mm}';
+      /* 纸型用显式毫米、跟 --paper-w/--paper-h 对齐：CSS 关键字 B5 会被浏览器
+         解析成 JIS B5（182×257mm），比版心的 ISO B5（176×250mm）大，打印机
+         会判「版面比纸大」而 misfeed / 卡纸。A4 同理写死 210×297 避免歧义。 */
+      st.textContent = '@page{size:' + (b5 ? '176mm 250mm' : '210mm 297mm') + ' portrait;margin:12mm}';
     }
   }
   function onChange() {
