@@ -150,14 +150,17 @@
     factors: '倍数与因数', chance: '可能性',
     wordprob: '解决问题（数量关系）',
     hsSet: '集合的运算', hsIneq: '不等式', hsVec: '平面向量',
-    hsSeq: '数列', hsDeriv: '导数', hsCpx: '复数'
+    hsSeq: '数列', hsDeriv: '导数', hsCpx: '复数',
+    phyCalc: '物理计算', phyConcept: '物理概念',
+    chemCalc: '化学计算', chemConcept: '化学概念'
   };
   /* 进「填一填」的新 kinds（每个 kind 对应一组填空模板，见 FILL_LIBS） */
   var FILL_KINDS = [
     'num100', 'num10000', 'numBig', 'measure', 'mass', 'mulMean', 'angle',
     'pattern', 'decSense', 'perim', 'area', 'polyArea', 'frac', 'average',
     'triangle', 'subst', 'letters', 'coord', 'factors', 'circle', 'ratio',
-    'percent', 'hsSet', 'hsIneq', 'hsVec', 'hsSeq', 'hsDeriv', 'hsCpx'
+    'percent', 'hsSet', 'hsIneq', 'hsVec', 'hsSeq', 'hsDeriv', 'hsCpx',
+    'phyCalc', 'phyConcept', 'chemCalc', 'chemConcept'
   ];
   /* 进「选一选」的新 kinds（题库在 CHOOSE_BANK 里按 kind 过滤） */
   var CHOOSE_KINDS = ['shapes2d', 'motion', 'line', 'triangle', 'factors', 'chance'];
@@ -2294,7 +2297,63 @@
     return '(' + re + (im > 0 ? '+' : '-') + Math.abs(im) + 'i)';
   }
 
+  /* 物理 / 化学概念填空的题库（自整理、宁缺毋错；题面单空、答案唯一） */
+  var PHY_CONCEPT = [
+    { text: '光反射时，反射角（　　）入射角', ans: '等于' },
+    { text: '平面镜所成的像是（　　）像', ans: '虚' },
+    { text: '二力平衡的条件：同体、等值、（　　）、共线', ans: '反向' },
+    { text: '阿基米德原理：F浮 = （　　）', ans: 'ρ液gV排' },
+    { text: '欧姆定律的表达式是 I = （　　）', ans: 'U/R' },
+    { text: '串联电路中电流（　　）', ans: '处处相等' },
+    { text: '并联电路中各支路两端电压（　　）', ans: '相等' },
+    { text: '声音是由物体的（　　）产生的', ans: '振动' },
+    { text: '凸透镜对光有（　　）作用', ans: '会聚' }
+  ];
+  var CHEM_CONCEPT = [
+    { text: '质量守恒定律：参加反应的各物质质量总和等于反应后生成的各物质质量（　　）', ans: '总和' },
+    { text: '燃烧需要三个条件：可燃物、氧气（或空气）、温度达到（　　）', ans: '着火点' },
+    { text: '空气中氧气的体积分数约为（　　）', ans: '21%' },
+    { text: '酸性溶液使紫色石蕊试液变（　　）色', ans: '红' },
+    { text: '金属活动性顺序中，位置越（　　）的金属活动性越强', ans: '前' },
+    { text: '中和反应的实质是 H⁺ 与（　　）结合生成水', ans: 'OH⁻' },
+    { text: '二氧化碳能使澄清石灰水变（　　）', ans: '浑浊' },
+    { text: '电解水时正极产生的是（　　）', ans: '氧气' }
+  ];
+  var CHEM_MASS = [['H₂O', 18], ['CO₂', 44], ['NaCl', 58.5], ['CaCO₃', 100],
+    ['H₂SO₄', 98], ['O₂', 32], ['NaOH', 40], ['CaO', 56]];
+
   var FILL_GENS = {
+    /* --- 物理计算 / 概念（接图谱 phy- 节点） --- */
+    phyDen: function (rnd) {
+      var rho = ri(rnd, 1, 9), V = ri(rnd, 2, 9);
+      if (rnd() < 0.5) {
+        return { text: '某种物质的密度是 ' + rho + ' g/cm³，体积是 ' + V + ' cm³，它的质量是（　　）g', ans: rho * V };
+      }
+      return { text: '某物体质量 ' + (rho * V) + ' g、体积 ' + V + ' cm³，它的密度是（　　）g/cm³', ans: rho };
+    },
+    phyOhm: function (rnd) {
+      var I = ri(rnd, 1, 9), R = ri(rnd, 2, 9), U = I * R;
+      if (rnd() < 0.5) {
+        return { text: '导体两端电压 ' + U + ' V，电阻 ' + R + ' Ω，通过它的电流是（　　）A', ans: I };
+      }
+      return { text: '导体中电流 ' + I + ' A、两端电压 ' + U + ' V，它的电阻是（　　）Ω', ans: R };
+    },
+    phyPow: function (rnd) {
+      var U = [6, 12, 24, 36, 110, 220][ri(rnd, 0, 5)], I = ri(rnd, 1, 5);
+      return { text: '用电器两端电压 ' + U + ' V、通过的电流 ' + I + ' A，它的电功率是（　　）W', ans: U * I };
+    },
+    phyConc: function (rnd) { return PHY_CONCEPT[ri(rnd, 0, PHY_CONCEPT.length - 1)]; },
+    /* --- 化学计算 / 概念（接图谱 chem- 节点） --- */
+    chemMass: function (rnd) {
+      var m = CHEM_MASS[ri(rnd, 0, CHEM_MASS.length - 1)];
+      return { text: m[0] + ' 的相对分子质量是（　　）', ans: m[1] };
+    },
+    chemPct: function (rnd) {
+      var w = [10, 20, 25, 50][ri(rnd, 0, 3)], m = ri(rnd, 1, 9);
+      var water = m * (100 / w - 1);
+      return { text: '把 ' + m + ' g 盐溶入 ' + water + ' g 水，所得溶液的溶质质量分数是（　　）', ans: w + '%' };
+    },
+    chemConc: function (rnd) { return CHEM_CONCEPT[ri(rnd, 0, CHEM_CONCEPT.length - 1)]; },
     /* --- 高中数学（10-12，接图谱 hs- 节点的先修链） --- */
     hsSetUnion: function (rnd) {
       var A = randSet(rnd, 3), B = randSet(rnd, 3), u = {}, out = [];
@@ -2916,7 +2975,11 @@
     hsVec: ['hsVecDot', 'hsVecLen'],
     hsSeq: ['hsSeqAn', 'hsSeqSn'],
     hsDeriv: ['hsDerivAt', 'hsDerivPow'],
-    hsCpx: ['hsCpxAdd', 'hsCpxMul']
+    hsCpx: ['hsCpxAdd', 'hsCpxMul'],
+    phyCalc: ['phyDen', 'phyOhm', 'phyPow'],
+    phyConcept: ['phyConc'],
+    chemCalc: ['chemMass', 'chemPct'],
+    chemConcept: ['chemConc']
   };
 
   function genFill(kind, rnd) {

@@ -35,7 +35,8 @@
     'num100', 'num10000', 'numBig', 'measure', 'mass',
     'mulMean', 'pattern', 'average', 'letters', 'subst', 'coord',
     'factors', 'chance', 'wordprob',
-    'hsSet', 'hsIneq', 'hsVec', 'hsSeq', 'hsDeriv', 'hsCpx'
+    'hsSet', 'hsIneq', 'hsVec', 'hsSeq', 'hsDeriv', 'hsCpx',
+    'phyCalc', 'phyConcept', 'chemCalc', 'chemConcept'
   ];
 
   /* ---------------- 小工具 ---------------- */

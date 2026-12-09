@@ -68,7 +68,7 @@ function testVocab() {
   var kn = E.KIND_NAME;
   var n = 0;
   for (var k in kn) if (Object.prototype.hasOwnProperty.call(kn, k)) n++;
-  eq(n, 62, 'KIND_NAME 共 62 个题型');
+  eq(n, 66, 'KIND_NAME 共 66 个题型');
 
   /* 数据里出现的 kinds 必须全在词表里 */
   var unknown = [];
@@ -571,6 +571,30 @@ function testHsFill() {
   });
 }
 
+/* 物理 / 化学填空：生成器产出题面 / 答案完好（接图谱 phy-/chem- 节点） */
+function testPhyChemFill() {
+  var seed = 20261210;
+  var rnd = function () {
+    seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+    var t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+  var kinds = { phyCalc: 1, phyConcept: 1, chemCalc: 1, chemConcept: 1 };
+  var items = E.makeFillItems(kinds, 48, rnd);
+  check(items.length === 48, 'phy/chem 填空出 48 题');
+  var seen = {};
+  items.forEach(function (it, i) {
+    check(typeof it.text === 'string' && it.text.indexOf('（　　）') >= 0, '第' + (i + 1) + '题题面含空');
+    check(it.ans !== undefined && String(it.ans) !== 'NaN' && String(it.ans) !== 'undefined',
+      '第' + (i + 1) + '题答案完好：' + it.ans);
+    seen[it.kind] = 1;
+  });
+  check(seen.phyDen && seen.phyOhm && seen.phyPow, '物理计算三个模板都出过题');
+  check(seen.chemMass && seen.chemPct, '化学计算两个模板都出过题');
+  check(seen.phyConc && seen.chemConc, '概念题库有出题');
+}
+
 function run() {
   testVocab();
   testData();
@@ -578,6 +602,7 @@ function run() {
   testCalcOps();
   testFillGens();
   testHsFill();
+  testPhyChemFill();
   testChainFams();
   testCmpFams();
   testWord();
