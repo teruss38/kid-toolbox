@@ -1208,13 +1208,14 @@
     var z = cfg.layout === 'zonghe';
     var zc = isZCompact();
     var bh = cfg.layout === 'bihua';
+    var cp = cfg.layout === 'copy';
     [['perPage', ''], ['perRow', ''], ['cell', 'mm'], ['gap', 'mm'], ['trace', ''], ['rows', ''], ['pySize', 'pt']].forEach(function (p) {
       var v = $('#' + p[0] + 'V'); if (v) v.textContent = cfg[p[0]] + p[1];
       var n = $('#' + p[0]);
       if (n && +n.value !== +cfg[p[0]]) n.value = cfg[p[0]];    // 自动调整后同步滑块位置
       if (n && p[0] === 'perPage') setDis(n, !!cfg.autoPage || bh);
-      if (n && p[0] === 'trace') setDis(n, !!cfg.strokeTrace || z || bh);
-      if (n && p[0] === 'rows') setDis(n, z || bh);
+      if (n && p[0] === 'trace') setDis(n, !!cfg.strokeTrace || z || bh || cp);
+      if (n && p[0] === 'rows') setDis(n, z || bh || cp);
     });
     var tv = $('#traceV'); if (tv) tv.textContent = (z || bh) ? '固定' : (cfg.strokeTrace ? '按笔顺' : cfg.trace);   /* 放在循环之后，别被覆盖 */
     $$('.seg[data-grid]').forEach(function (x) { x.classList.toggle('on', x.dataset.grid === cfg.grid); });
@@ -1229,26 +1230,29 @@
         + Math.ceil(bhN / BIHUA_PER_PAGE) + ' 页；格子 ' + bhCellMM().toFixed(1) + 'mm（按纸张固定）')
       : z
         ? ('综合练习：一字一块（' + (zc ? '紧凑：10mm 格 + 笔顺描红 + 整字 + 1 个组词' : '信息条 + 笔顺 + 笔顺描红 + 笔顺空白 + 整字 + 组词') + '），每行 ' + zCols(zCellMM()) + ' 格（按版心补满），每页 ' + (cfg.autoPage ? '约 ' : '') + cfg.perPage + ' 块' + (cfg.autoPage ? '（按块高自动分页）' : ''))
-        : (cfg.autoCell
+        : cp
+          ? '课堂抄写：拼音 + 3 格（首格描红、后两格空白）+ (词)(词) 描红组词；描红数 / 行数 / 每行格数固定，可调格子大小、间距、组词、拼音。'
+          : (cfg.autoCell
           ? '格子自动铺满：每格 ' + cellMM(p).toFixed(1) + 'mm（' + (cfg.perRow) + ' 格/行）'
           : (maxRow < 16 ? (cfg.paper + (cfg.orient === 'landscape' ? ' 横向' : ' 纵向') + ' 每行最多 ' + maxRow + ' 格') : ''));
     setDis($('#cell'), bh ? true : (z ? zc : !!cfg.autoCell));
-    setDis($('#perRow'), z || bh);
-    setDis($('#autoCell'), z || bh);
+    setDis($('#perRow'), z || bh || cp);
+    setDis($('#autoCell'), z || bh || cp);
     setDis($('#autoPage'), bh);
-    setDis($('#strokeTrace'), z || bh);
+    setDis($('#strokeTrace'), z || bh || cp);
     /* 基础笔画是固定版式：只留拼音、格型、纸张可用，其余显示开关对它没有意义 */
-    setDis($('#numbers'), bh);
-    setDis($('#strokes'), bh);
+    setDis($('#numbers'), bh || cp);
+    setDis($('#strokes'), bh || cp);
     setDis($('#words'), bh);
-    setDis($('#idioms'), bh);
+    setDis($('#idioms'), bh || cp);
     setDis($('#pySize'), bh);
     /* 「笔顺条」「笔画标号」在综合练习里同样可用，不再禁用 */
     var znote = $('#zongheNote'); if (znote) znote.hidden = !z;
     var zrow = $('#zongheCompactRow'); if (zrow) zrow.hidden = !z;
     var zcnote = $('#zongheCompactNote'); if (zcnote) zcnote.hidden = !(z && zc);
     var bnote = $('#bihuaNote'); if (bnote) bnote.hidden = !bh;
-    var th = $('#traceHint'); if (th) th.hidden = z || bh;
+    var rg = $('#reciteGrp'); if (rg) rg.hidden = !cp;   /* 背诵区块只在课堂抄写有意义 */
+    var th = $('#traceHint'); if (th) th.hidden = z || bh || cp;
     var cv = $('#cellV');
     if (cv) {
       if (bh) {
