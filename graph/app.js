@@ -128,7 +128,9 @@
       row.addEventListener('click', function () { select(n.id); });
       list.appendChild(row);
     });
-    $('#kCount').textContent = vis.length + ' 个知识点';
+    var cnt = vis.length + ' 个知识点';
+    var kc = $('#kCount'); if (kc) kc.textContent = cnt;
+    var ks = $('#kCountSide'); if (ks) ks.textContent = cnt;
     renderChain();
   }
 
@@ -188,6 +190,18 @@
       render();
     });
     $('#kPrint').addEventListener('click', function () { global.print(); });
+    /* 侧边栏目录收起 / 展开；手机默认收起 */
+    var sideToggle = $('#kSideToggle'), side = $('#kSide');
+    if (sideToggle && side) {
+      var setSide = function (collapsed) {
+        side.classList.toggle('collapsed', collapsed);
+        sideToggle.textContent = collapsed ? '展开目录' : '收起目录';
+      };
+      sideToggle.addEventListener('click', function () {
+        setSide(!side.classList.contains('collapsed'));
+      });
+      if (window.matchMedia && window.matchMedia('(max-width:760px)').matches) setSide(true);
+    }
   }
 
   /* ?node=<id> 深链：从错题本 / 测试卷的诊断锚点跳过来时直接选中该节点

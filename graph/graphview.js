@@ -7,7 +7,7 @@
   'use strict';
 
   var SVGNS = 'http://www.w3.org/2000/svg';
-  var NODE_W = 132, NODE_H = 34, COL_W = 176, ROW_H = 52;
+  var NODE_W = 132, NODE_H = 52, COL_W = 176, ROW_H = 64;
   var VB_W = 1000, VB_H = 460;
 
   var state = { sel: '', layers: 2, scale: 1, tx: 0, ty: 0 };
@@ -120,12 +120,19 @@
         fill: n.isSel ? '#2f6df6' : '#fff',
         stroke: n.isSel ? '#2f6df6' : bandColor(n.grade), 'stroke-width': n.isSel ? 2.4 : 1.6
       }));
-      var label = n.name.length > 10 ? n.name.slice(0, 10) + '…' : n.name;
+      /* 名字不省略：超 8 字自动断成两行，保证看全 */
+      var name = n.name;
+      var half = Math.ceil(name.length / 2);
+      var lines = name.length > 8 ? [name.slice(0, half), name.slice(half)] : [name];
       var t = el('text', {
-        x: 0, y: 4, 'text-anchor': 'middle', 'font-size': 12,
+        x: 0, 'text-anchor': 'middle', 'font-size': 12,
         fill: n.isSel ? '#fff' : '#24303c'
       });
-      t.textContent = label;
+      lines.forEach(function (ln, i) {
+        var ts = el('tspan', { x: 0, y: lines.length === 1 ? 4 : (i === 0 ? -4 : 12) });
+        ts.textContent = ln;
+        t.appendChild(ts);
+      });
       g.appendChild(t);
       var ti = el('title', {});
       ti.textContent = n.name;

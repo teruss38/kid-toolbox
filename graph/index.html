@@ -91,37 +91,46 @@
       <option>语法</option>
     </select>
   </div>
-  <p class="hint" id="kCount" style="margin:8px 0 0"></p>
+  <p class="hint" id="kCount" style="margin:8px 0 0" hidden></p>
 
-  <div class="gv-panel">
-    <div class="rowline gv-bar">
-      <strong class="gv-title">图视图</strong>
-      <span class="hint" id="gvSel"></span>
-      <div class="seg" id="gvLayers" role="group" aria-label="先修层数">
-        <button type="button" data-layers="1" aria-pressed="false">1 层</button>
-        <button type="button" data-layers="2" class="on" aria-pressed="true">2 层</button>
-        <button type="button" data-layers="3" aria-pressed="false">3 层</button>
-        <button type="button" data-layers="all" aria-pressed="false">全部</button>
-      </div>
-      <button class="btn" id="gvZoomOut" type="button" aria-label="缩小">−</button>
-      <button class="btn" id="gvZoomIn" type="button" aria-label="放大">＋</button>
-      <button class="btn" id="gvFit" type="button">适配</button>
-    </div>
-    <svg id="gvSvg" role="img" aria-label="知识图谱邻域图：以选中知识点为中心的先修与下游关系"></svg>
-    <p class="gv-legend">
-      <span><i class="sw" style="background:#2f9e63"></i>小学</span>
-      <span><i class="sw" style="background:#2f6df6"></i>初中 / 当前</span>
-      <span><i class="ln"></i>硬先修</span>
-      <span><i class="ln dash"></i>软先修</span>
-    </p>
-    <p class="hint" id="gvHint"></p>
-  </div>
-  <p class="hint">点一个知识点看它的先修链和下游；「先修」chip 可以直接点过去。数据是自整理的先修地图，不引外部数据集；边宁缺毋错，拿不准的不写。</p>
 </div>
 
 <div class="wrap">
-  <div id="kList"></div>
-  <aside id="kChain" class="chain" hidden></aside>
+  <div class="maincol">
+    <div class="gv-panel">
+      <div class="rowline gv-bar">
+        <strong class="gv-title">图视图</strong>
+        <span class="hint" id="gvSel"></span>
+        <div class="seg" id="gvLayers" role="group" aria-label="先修层数">
+          <button type="button" data-layers="1" aria-pressed="false">1 层</button>
+          <button type="button" data-layers="2" class="on" aria-pressed="true">2 层</button>
+          <button type="button" data-layers="3" aria-pressed="false">3 层</button>
+          <button type="button" data-layers="all" aria-pressed="false">全部</button>
+        </div>
+        <button class="btn" id="gvZoomOut" type="button" aria-label="缩小">−</button>
+        <button class="btn" id="gvZoomIn" type="button" aria-label="放大">＋</button>
+        <button class="btn" id="gvFit" type="button">适配</button>
+      </div>
+      <svg id="gvSvg" role="img" aria-label="知识图谱邻域图：以选中知识点为中心的先修与下游关系"></svg>
+      <p class="gv-legend">
+        <span><i class="sw" style="background:#2f9e63"></i>小学</span>
+        <span><i class="sw" style="background:#2f6df6"></i>初中 / 当前</span>
+        <span><i class="ln"></i>硬先修</span>
+        <span><i class="ln dash"></i>软先修</span>
+      </p>
+      <p class="hint" id="gvHint"></p>
+    </div>
+    <p class="hint">点一个知识点看它的先修链和下游；「先修」chip 可以直接点过去。数据是自整理的先修地图，不引外部数据集；边宁缺毋错，拿不准的不写。</p>
+    <aside id="kChain" class="chain" hidden></aside>
+  </div>
+  <aside id="kSide" class="side">
+    <div class="side-head">
+      <strong>知识点目录</strong>
+      <span class="hint" id="kCountSide"></span>
+      <button class="btn" id="kSideToggle" type="button">收起目录</button>
+    </div>
+    <div id="kList" class="side-list"></div>
+  </aside>
 </div>
 
 <script src="../data/kmap.js"></script>

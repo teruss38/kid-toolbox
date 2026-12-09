@@ -35,6 +35,19 @@
 .hint{font-size:12px;color:var(--muted);margin:8px 0 0;line-height:1.65}
 
 .wrap{max-width:1040px;margin:0 auto;padding:0 16px 32px;display:flex;gap:16px;align-items:flex-start}
+/* 知识点目录做侧边栏：独立滚动 + 可收起，图视图占主区，列表不再把页面拉得超长 */
+.maincol{flex:1 1 auto;min-width:0}
+.side{width:300px;flex:0 0 300px;position:sticky;top:56px;max-height:calc(100vh - 70px);overflow:auto;
+      background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:10px}
+.side.collapsed{display:none}
+.side-head{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.side-head strong{font-size:14px}
+.side-head .btn{min-height:30px;font-size:12px;padding:0 10px;margin-left:auto}
+.side-list{width:100%}
+@media (max-width:760px){
+  .wrap{flex-direction:column}
+  .side{width:100%;flex:1 1 auto;position:static;max-height:none}
+}
 #kList{flex:1 1 auto;min-width:0}
 #kCount{display:block;font-size:12px;color:var(--muted);margin:0 0 8px}
 
