@@ -233,6 +233,14 @@
     </div>
 
     <div class="grp">
+      <h2>背诵课文（课堂抄写可选）</h2>
+      <div class="ctl"><label><input type="checkbox" id="reciteOn"> 印在抄写上方</label></div>
+      <div class="ctl"><label for="recitePick">内置篇目</label><select id="recitePick"><option value="">— 选篇目或自己贴 —</option></select></div>
+      <textarea id="reciteText" rows="4" spellcheck="false" aria-label="背诵内容" placeholder="选内置篇目，或自己贴背诵内容（每行一句）。勾了「印在抄写上方」才上纸。"></textarea>
+      <div class="hint">内置只收公版古诗；现代文课文有版权不内置，自己贴。内容只存本机浏览器，不上传。</div>
+    </div>
+
+    <div class="grp">
       <h2>纸张与格型</h2>
       <div class="segrow"><span class="lbl" id="gridLbl">格型</span>
         <div class="seg" role="group" aria-labelledby="gridLbl"><button class="seg" data-grid="tian">田字格</button><button class="seg" data-grid="mi">米字格</button></div>
@@ -304,6 +312,7 @@
 <script src="../data/lesson.js"></script>
 <script src="../data/hanzi.js"></script>
 <script src="../data/textbook-zh.js"></script>
+<script src="../data/recite.js"></script>
 <script src="../data/zh-detail.js"></script>
 <script src="app.js"></script>
 <script>

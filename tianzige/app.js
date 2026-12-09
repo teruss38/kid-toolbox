@@ -68,6 +68,7 @@
     chars: DEFAULT_CHARS, preset: 'one', layout: '', grid: 'tian', paper: 'A4', orient: 'portrait',
     perPage: 6, perRow: 10, cell: 15, gap: 1.6, trace: 2, rows: 1,
     numbers: 0, strokes: 1, pinyin: 1, words: 1, idioms: 1, autoPage: 1, autoCell: 0, strokeTrace: 0, compact: 0,
+    reciteOn: 0, recite: '',
     pySize: 18,
     headText: '写字练习', footText: '描红 → 临写 → 自查：这一笔是不是压在横中线上？'
   };
@@ -88,7 +89,7 @@
   var svgTag = function (t) { return document.createElementNS(SVGNS, t); };
 
   /* ---------------- 配置 <-> URL ---------------- */
-  var NUMK = ['perPage', 'perRow', 'cell', 'trace', 'rows', 'pySize'], BOOLK = ['numbers', 'strokes', 'pinyin', 'words', 'idioms', 'autoPage', 'autoCell', 'strokeTrace'];
+  var NUMK = ['perPage', 'perRow', 'cell', 'trace', 'rows', 'pySize'], BOOLK = ['numbers', 'strokes', 'pinyin', 'words', 'idioms', 'autoPage', 'autoCell', 'strokeTrace', 'reciteOn'];
   function readURL() {
     var q = new URLSearchParams(location.search);
     if (q.has('chars')) cfg.chars = q.get('chars');
@@ -1381,6 +1382,17 @@
     document.documentElement.style.setProperty('--fit', s);
   }
 
+  /* 背诵课文区块：标题 + 每行一句（楷体），印在课堂抄写最上方 */
+  function buildReciteBlock(text) {
+    var b = el('section', 'block reciteblock');
+    b.appendChild(el('div', 'recitehead', '背诵课文'));
+    text.split(/\n+/).forEach(function (ln) {
+      ln = ln.replace(/\s+$/g, '');
+      if (ln) b.appendChild(el('div', 'reciteline', ln));
+    });
+    return b;
+  }
+
   function render() {
     if (cfg.layout === 'bihua') { renderBihua(); return; }
     var chars = [];
@@ -1407,7 +1419,11 @@
     Promise.all(needed.map(loadChar)).then(function (list) {
       var data = {};
       needed.forEach(function (c, i) { data[c] = list[i]; });
-      paint(chars.map(function (c, i) { return buildBlock(c, data, i); }));
+      var blocks = chars.map(function (c, i) { return buildBlock(c, data, i); });
+      if (cfg.layout === 'copy' && cfg.reciteOn && cfg.recite && cfg.recite.replace(/\s+/g, '')) {
+        blocks.unshift(buildReciteBlock(cfg.recite.trim()));
+      }
+      paint(blocks);
       var fail = chars.filter(function (c) { return !data[c].s; });
       if (!fail.length) {
         retryLeft = 2;
@@ -1501,6 +1517,41 @@
     $('#footText').value = cfg.footText;
     $('#footText').addEventListener('input', function () { cfg.footText = this.value; onChange(); });
     $('#print').addEventListener('click', function () { window.print(); });
+    /* 背诵课文（课堂抄写可选）：内置篇目下拉 + 自定义粘贴，存本机不上传 */
+    var recOn = $('#reciteOn'), recPick = $('#recitePick'), recTxt = $('#reciteText'), recTimer = null;
+    function saveRecite() {
+      try { window.localStorage.setItem('tz-recite', cfg.recite); } catch (e) {}
+    }
+    if (recOn && recTxt) {
+      try { cfg.recite = window.localStorage.getItem('tz-recite') || ''; } catch (e) { cfg.recite = ''; }
+      recTxt.value = cfg.recite;
+      if (recPick && window.RECITE) {
+        window.RECITE.forEach(function (r) {
+          var o = el('option', '', r.title + (r.by ? ' · ' + r.by : '') + (r.unit ? ' · ' + r.unit : ''));
+          o.value = r.id;
+          recPick.appendChild(o);
+        });
+        recPick.addEventListener('change', function () {
+          var r = null;
+          window.RECITE.forEach(function (x) { if (x.id === recPick.value) r = x; });
+          if (!r) return;
+          recTxt.value = r.title + (r.by ? ' · ' + r.by : '') + '\n' + r.lines.join('\n');
+          cfg.recite = recTxt.value;
+          saveRecite();
+          render();
+        });
+      }
+      recOn.addEventListener('change', function () {
+        cfg.reciteOn = recOn.checked ? 1 : 0;
+        render();
+      });
+      recTxt.addEventListener('input', function () {
+        cfg.recite = recTxt.value;
+        saveRecite();
+        clearTimeout(recTimer);
+        recTimer = setTimeout(render, 200);
+      });
+    }
     $('#copy').addEventListener('click', function () {
       var btn = this;
       (navigator.clipboard ? navigator.clipboard.writeText(location.href) : Promise.reject())
