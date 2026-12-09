@@ -68,7 +68,7 @@ function testVocab() {
   var kn = E.KIND_NAME;
   var n = 0;
   for (var k in kn) if (Object.prototype.hasOwnProperty.call(kn, k)) n++;
-  eq(n, 56, 'KIND_NAME 共 56 个题型');
+  eq(n, 62, 'KIND_NAME 共 62 个题型');
 
   /* 数据里出现的 kinds 必须全在词表里 */
   var unknown = [];
@@ -544,12 +544,40 @@ function testPrereq() {
   });
 }
 
+/* 高中数学填空：生成器产出的题面 / 答案完好（接图谱 hs- 节点的先修链） */
+function testHsFill() {
+  var seed = 20261209;
+  var rnd = function () {
+    seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+    var t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+  var kinds = { hsSet: 1, hsIneq: 1, hsVec: 1, hsSeq: 1, hsDeriv: 1, hsCpx: 1 };
+  var items = E.makeFillItems(kinds, 60, rnd);
+  check(items.length === 60, 'hs 填空出 60 题');
+  var seenKinds = {};
+  items.forEach(function (it, i) {
+    check(typeof it.text === 'string' && it.text.indexOf('（　　）') >= 0, '第' + (i + 1) + '题题面含空');
+    check(it.ans !== undefined && it.ans !== null &&
+      String(it.ans) !== 'NaN' && String(it.ans) !== 'undefined',
+      '第' + (i + 1) + '题答案完好：' + it.ans);
+    seenKinds[it.kind] = 1;
+  });
+  ['hsSet', 'hsIneq', 'hsVec', 'hsSeq', 'hsDeriv', 'hsCpx'].forEach(function (k) {
+    (E.FILL_LIBS[k] || []).forEach(function (t) {
+      check(seenKinds[t], 'hs kind ' + k + ' 的模板有出题：' + t);
+    });
+  });
+}
+
 function run() {
   testVocab();
   testData();
   testFullScan();
   testCalcOps();
   testFillGens();
+  testHsFill();
   testChainFams();
   testCmpFams();
   testWord();

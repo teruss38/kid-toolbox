@@ -148,14 +148,16 @@
     mulMean: '乘法意义', pattern: '找规律', average: '平均数',
     letters: '用字母表示数与运算律', subst: '等量代换', coord: '数对与位置',
     factors: '倍数与因数', chance: '可能性',
-    wordprob: '解决问题（数量关系）'
+    wordprob: '解决问题（数量关系）',
+    hsSet: '集合的运算', hsIneq: '不等式', hsVec: '平面向量',
+    hsSeq: '数列', hsDeriv: '导数', hsCpx: '复数'
   };
   /* 进「填一填」的新 kinds（每个 kind 对应一组填空模板，见 FILL_LIBS） */
   var FILL_KINDS = [
     'num100', 'num10000', 'numBig', 'measure', 'mass', 'mulMean', 'angle',
     'pattern', 'decSense', 'perim', 'area', 'polyArea', 'frac', 'average',
     'triangle', 'subst', 'letters', 'coord', 'factors', 'circle', 'ratio',
-    'percent'
+    'percent', 'hsSet', 'hsIneq', 'hsVec', 'hsSeq', 'hsDeriv', 'hsCpx'
   ];
   /* 进「选一选」的新 kinds（题库在 CHOOSE_BANK 里按 kind 过滤） */
   var CHOOSE_KINDS = ['shapes2d', 'motion', 'line', 'triangle', 'factors', 'chance'];
@@ -2278,7 +2280,87 @@
      模板编号规律： kinds 缩写 + 题面关键词；FILL_LIBS 把 kind 映射到模板名。 */
   var CN_DIG = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
 
+  /* 高中数学填空的小工具：随机不重复集合 / 复数格式化 */
+  function randSet(rnd, n) {
+    var seen = {}, out = [], guard = 0;
+    while (out.length < n && guard++ < 200) {
+      var v = ri(rnd, 1, 20);
+      if (!seen[v]) { seen[v] = 1; out.push(v); }
+    }
+    return out.sort(function (a, b) { return a - b; });
+  }
+  function fmtCpx(re, im) {
+    if (im === 0) return String(re);
+    return '(' + re + (im > 0 ? '+' : '-') + Math.abs(im) + 'i)';
+  }
+
   var FILL_GENS = {
+    /* --- 高中数学（10-12，接图谱 hs- 节点的先修链） --- */
+    hsSetUnion: function (rnd) {
+      var A = randSet(rnd, 3), B = randSet(rnd, 3), u = {}, out = [];
+      A.concat(B).forEach(function (x) { if (!u[x]) { u[x] = 1; out.push(x); } });
+      out.sort(function (a, b) { return a - b; });
+      return { text: '设 A={' + A.join(',') + '}，B={' + B.join(',') + '}，则 A∪B=（　　）',
+        ans: '{' + out.join(',') + '}' };
+    },
+    hsSetInter: function (rnd) {
+      var A = randSet(rnd, 3), B = randSet(rnd, 3), inB = {}, out = [];
+      A.forEach(function (x) { if (B.indexOf(x) >= 0) out.push(x); });
+      out.sort(function (a, b) { return a - b; });
+      if (!out.length) return { text: '设 A={1,3,5}，B={3,5,7}，则 A∩B=（　　）', ans: '{3,5}' };
+      return { text: '设 A={' + A.join(',') + '}，B={' + B.join(',') + '}，则 A∩B=（　　）',
+        ans: '{' + out.join(',') + '}' };
+    },
+    hsIneqLin: function (rnd) {
+      var a = ri(rnd, 2, 6), x0 = ri(rnd, 1, 9), b = a * x0;
+      return { text: '不等式 ' + a + 'x − ' + b + ' > 0 的解集是（　　）', ans: 'x>' + x0 };
+    },
+    hsIneqInt: function (rnd) {
+      var a = ri(rnd, 2, 5), k = ri(rnd, 2, 9), r = ri(rnd, 1, a - 1), lim = a * k + r;
+      return { text: '不等式 ' + a + 'x < ' + lim + ' 的最大整数解是（　　）', ans: k };
+    },
+    hsVecDot: function (rnd) {
+      var x1 = ri(rnd, -5, 6), y1 = ri(rnd, -5, 6), x2 = ri(rnd, -5, 6), y2 = ri(rnd, -5, 6);
+      return { text: '已知向量 a=(' + x1 + ',' + y1 + ')，b=(' + x2 + ',' + y2 + ')，则 a·b=（　　）',
+        ans: x1 * x2 + y1 * y2 };
+    },
+    hsVecLen: function (rnd) {
+      var tri = [[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17], [7, 24, 25]];
+      var t = tri[ri(rnd, 0, tri.length - 1)];
+      return { text: '向量 a=(' + t[0] + ',' + t[1] + ') 的模 |a| =（　　）', ans: t[2] };
+    },
+    hsSeqAn: function (rnd) {
+      var a1 = ri(rnd, 1, 9), d = ri(rnd, 2, 9), n = ri(rnd, 3, 10);
+      return { text: '等差数列 {aₙ} 中 a₁=' + a1 + '、公差 d=' + d + '，则第 ' + n + ' 项为（　　）',
+        ans: a1 + (n - 1) * d };
+    },
+    hsSeqSn: function (rnd) {
+      var a1 = ri(rnd, 1, 9), d = ri(rnd, 2, 9), n = ri(rnd, 3, 10);
+      var sn = n * (2 * a1 + (n - 1) * d) / 2;
+      return { text: '等差数列 {aₙ} 中 a₁=' + a1 + '、公差 d=' + d + '，前 ' + n + ' 项和 Sₙ=（　　）', ans: sn };
+    },
+    hsDerivAt: function (rnd) {
+      var a = ri(rnd, 1, 4), b = ri(rnd, -5, 6), k = ri(rnd, 1, 5);
+      var expr = a + 'x²' + (b >= 0 ? ' + ' + b + 'x' : ' − ' + (-b) + 'x');
+      return { text: 'f(x)=' + expr + '，则 f′(' + k + ')=（　　）', ans: 2 * a * k + b };
+    },
+    hsDerivPow: function (rnd) {
+      var k = ri(rnd, 1, 4);
+      return { text: 'f(x)=x³，则 f′(' + k + ')=（　　）', ans: 3 * k * k };
+    },
+    hsCpxAdd: function (rnd) {
+      var a = ri(rnd, 1, 9), b = ri(rnd, 1, 9), c = ri(rnd, 1, 9), d = ri(rnd, 1, 9);
+      return { text: '计算 (' + a + '+' + b + 'i) + (' + c + '+' + d + 'i) =（　　）',
+        ans: fmtCpx(a + c, b + d) };
+    },
+    hsCpxMul: function (rnd) {
+      var a, b, c, d, re, im, guard = 0;
+      do {
+        a = ri(rnd, 1, 5); b = ri(rnd, 1, 5); c = ri(rnd, 1, 5); d = ri(rnd, 1, 5);
+        re = a * c - b * d; im = a * d + b * c;
+      } while (im === 0 && guard++ < 20);
+      return { text: '计算 (' + a + '+' + b + 'i)·(' + c + '+' + d + 'i) =（　　）', ans: fmtCpx(re, im) };
+    },
     /* --- 100 以内数的认识（一下） --- */
     n100comp: function (rnd) {
       var t = ri(rnd, 2, 9), o = ri(rnd, 1, 9);
@@ -2828,7 +2910,13 @@
     factors: ['facMinPrime', 'facMinComp', 'facOne', 'facMaxFactor', 'facMinMultiple', 'facCount'],
     circle: ['cirDia', 'cirRad', 'cirC', 'cirCd', 'cirS', 'cirRev', 'cirCompass'],
     ratio: ['ratioAnt', 'ratioVal', 'ratioSimp', 'ratioMix'],
-    percent: ['pctDec', 'pctFrac', 'pctRate', 'pctInterest', 'pctDef']
+    percent: ['pctDec', 'pctFrac', 'pctRate', 'pctInterest', 'pctDef'],
+    hsSet: ['hsSetUnion', 'hsSetInter'],
+    hsIneq: ['hsIneqLin', 'hsIneqInt'],
+    hsVec: ['hsVecDot', 'hsVecLen'],
+    hsSeq: ['hsSeqAn', 'hsSeqSn'],
+    hsDeriv: ['hsDerivAt', 'hsDerivPow'],
+    hsCpx: ['hsCpxAdd', 'hsCpxMul']
   };
 
   function genFill(kind, rnd) {

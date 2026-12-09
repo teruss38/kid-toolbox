@@ -34,7 +34,8 @@
     'ratio', 'percent',
     'num100', 'num10000', 'numBig', 'measure', 'mass',
     'mulMean', 'pattern', 'average', 'letters', 'subst', 'coord',
-    'factors', 'chance', 'wordprob'
+    'factors', 'chance', 'wordprob',
+    'hsSet', 'hsIneq', 'hsVec', 'hsSeq', 'hsDeriv', 'hsCpx'
   ];
 
   /* ---------------- 小工具 ---------------- */
