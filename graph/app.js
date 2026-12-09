@@ -12,10 +12,14 @@
     });
   });
 
-  var SUBJ_NAME = { math: '数学', zh: '语文', en: '英语' };
+  var SUBJ_NAME = {
+    math: '数学', zh: '语文', en: '英语', sci: '科学', phys: '物理', chem: '化学',
+    bio: '生物', hist: '历史', geo: '地理', mor: '道法', pol: '政治'
+  };
   var GRADE_NAME = {
     1: '一年级', 2: '二年级', 3: '三年级', 4: '四年级', 5: '五年级',
-    6: '六年级', 7: '七年级', 8: '八年级', 9: '九年级'
+    6: '六年级', 7: '七年级', 8: '八年级', 9: '九年级',
+    10: '高一', 11: '高二', 12: '高三'
   };
 
   var state = { subj: 'all', grade: 'all', domain: 'all', q: '', sel: '' };
@@ -32,8 +36,9 @@
     var q = state.q.trim();
     return (global.KMAP.nodes || []).filter(function (n) {
       if (state.subj !== 'all' && n.subj !== state.subj) return false;
-      /* 'elem' = 小学整体（1~6 年级）；其余按精确年级匹配 */
+      /* 'elem' = 小学整体（1~6 年级）、'hs' = 高中整体（10~12 年级）；其余按精确年级匹配 */
       if (state.grade === 'elem') { if (!(n.grade <= 6)) return false; }
+      else if (state.grade === 'hs') { if (!(n.grade >= 10)) return false; }
       else if (state.grade !== 'all' && String(n.grade) !== state.grade) return false;
       /* 领域筛选：domainOf 是视图层归类（graphview.js），GV 没加载时不筛 */
       if (state.domain !== 'all' && global.GV && global.GV.domainOf &&

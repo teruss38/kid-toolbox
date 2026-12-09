@@ -24,8 +24,9 @@ nodes.forEach(function (n) {
   check(!byId[n.id], 'id 唯一：' + n.id);
   byId[n.id] = n;
   check(typeof n.name === 'string' && n.name.length >= 1, n.id + ' name 非空');
-  check(['math', 'zh', 'en'].indexOf(n.subj) >= 0, n.id + ' subj 合法：' + n.subj);
-  check([1, 2, 3, 4, 5, 6, 7, 8, 9].indexOf(n.grade) >= 0, n.id + ' grade 合法：' + n.grade);
+  check(['math', 'zh', 'en', 'sci', 'phys', 'chem', 'bio', 'hist', 'geo', 'mor', 'pol']
+    .indexOf(n.subj) >= 0, n.id + ' subj 合法：' + n.subj);
+  check([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].indexOf(n.grade) >= 0, n.id + ' grade 合法：' + n.grade);
   check(Array.isArray(n.prereq), n.id + ' prereq 数组');
   (n.prereq || []).forEach(function (p) {
     check(!!byId[p], n.id + ' 先修指向存在的节点：' + p);
