@@ -850,10 +850,19 @@
     row.setAttribute('data-py', py);
     row.setAttribute('aria-label', ch + ' ' + py);
     var i;
-    for (i = 0; i < 3; i++) {
-      row.appendChild(zUnit(py, i === 0 ? zTraceCell(ch, data) : zTianBlankCell(true), PY_TRACE_INK));
-    }
+    /* 拼音跟字走：只有描红的那格带描红拼音；空白格连拼音一起留空，给孩子抄 */
+    row.appendChild(zUnit(py, zTraceCell(ch, data), PY_TRACE_INK));
+    row.appendChild(zUnit('', zTianBlankCell(true)));
+    row.appendChild(zUnit('', zTianBlankCell(true)));
+    /* 组词：滤掉笔画过多的字（一年级写不动，如「喝」12 画），滤空就不出组词段 */
     var words = cfg.words ? practiceWords(ch).slice(0, 2) : [];
+    words = words.filter(function (w) {
+      for (var k = 0; k < w.length; k++) {
+        var d = allData[w.charAt(k)];
+        if (d && d.s && d.s.length > 10) return false;
+      }
+      return true;
+    });
     words.forEach(function (w) {
       var g = el('div', 'zcopyword');
       g.setAttribute('data-word', w);
@@ -861,6 +870,9 @@
       g.appendChild(el('span', 'zparen', '（'));
       for (var k = 0; k < w.length; k++) g.appendChild(zTraceCell(w.charAt(k), allData[w.charAt(k)]));
       g.appendChild(el('span', 'zparen', '）'));
+      /* 组词描红比主字描红再淡一档，避免一年级觉得太深 */
+      var ps = g.querySelectorAll('path');
+      for (var pi = 0; pi < ps.length; pi++) ps[pi].setAttribute('fill', '#f8d7d7');
       row.appendChild(g);
     });
     b.appendChild(row);
