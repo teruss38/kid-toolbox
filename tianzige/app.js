@@ -932,6 +932,8 @@
       t.setAttribute('y', (2 * ZPYSPACE).toFixed(3));   /* 第三条线 = 基线 */
       t.setAttribute('text-anchor', 'middle');
       t.setAttribute('font-size', pyFontMM().toFixed(4));
+      /* 拼音加粗：细笔画在打印/灯光下容易发虚 */
+      t.setAttribute('font-weight', '700');
       t.setAttribute('fill', ink);
       /* 内联 style 优先于 .zpytext-trace 的 CSS fill，传自定义色才压得住 */
       t.style.fill = ink;
