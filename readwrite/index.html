@@ -26,6 +26,13 @@
   .tabs button{font:inherit;font-size:13.5px;min-height:38px;padding:0 14px;border-radius:9px;
                border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
   .tabs button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  /* 壳顶栏按钮统一样式（.btn/.primary 只在模式页有定义，壳里得自己给） */
+  .bar .btn{display:inline-flex;align-items:center;font:inherit;font-size:13.5px;min-height:38px;
+            padding:0 12px;border-radius:9px;border:1px solid var(--line);background:var(--card);
+            color:var(--fg);text-decoration:none}
+  #shellPrint{font:inherit;font-size:13.5px;min-height:38px;padding:0 14px;border-radius:9px;
+              border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer;font-weight:600}
+  #shellPrint:hover{filter:brightness(1.06)}
   .hint-bar{flex:0 0 auto;font-size:12px;color:var(--muted);text-align:center;padding:5px 12px;
             background:var(--card);border-bottom:1px solid var(--line);margin:0}
   #modeFrame{flex:1 1 auto;width:100%;border:0;background:var(--bg)}
