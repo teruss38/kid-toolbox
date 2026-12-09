@@ -2,7 +2,8 @@
    节点：{ id, name, subj: math|zh|en, grade: 6=小学 / 7 / 8 / 9, prereq: [id,…] }
    语义：prereq 里的节点是学本节点前该先练熟的「先修」；空数组 = 根节点。
    小学锚点（grade 6 及以下的 elem-*）让中学链有根；中学节点按课本常见顺序挂边。
-   用途：graph/ 查看页（自查自学计划）；以后 cuoti / exam / review 接它做诊断。
+   用途：graph/ 查看页（自查自学计划）；cuoti / exam 经 assets/kmap-diag.js 接它做诊断
+   （kind / 技能点 → 节点 → 先修链提示；review 词表是自由文本，映射不了节点，不接）。
    边宁缺毋错：拿不准的先修不写，错边比没边更误导。 */
 (function (global) {
   'use strict';

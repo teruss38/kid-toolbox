@@ -39,6 +39,11 @@ OPTIONAL_CLOSE = {"p", "li", "td", "th", "tr", "option", "thead", "tbody",
                   "tfoot", "dt", "dd", "colgroup", "caption", "optgroup"}
 SKIP_DIRS = {".git", ".github", "node_modules", "tools", "docs", ".preview"}
 
+# 深链页豁免：夜十三合并壳时，模式伙伴页（kongbi/kebiao/dictation/koujue）
+# 留原 URL 当深链（老书签、cuoti/week 里的链接不失效），真工具移进同目录
+# <名>.html；这些目录不再上看板 TOOLS，但 index.html 还在 → 不算漏登记。
+DEEP_LINK_DIRS = {"kongbi", "kebiao", "dictation", "koujue"}
+
 errors, warnings, notes = [], [], []
 
 
@@ -267,6 +272,8 @@ def check_tools_registry():
             continue
         dirs.add(p.relative_to(ROOT).as_posix())
     for d in sorted(dirs - {"tools"}):
+        if d.split("/")[0] in DEEP_LINK_DIRS:
+            continue
         if d not in listed:
             err("index.html", "工具目录 %s 没有登记到 TOOLS 清单里（用户找不到）" % d)
     for path in sorted(listed):

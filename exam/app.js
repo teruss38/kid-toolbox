@@ -4646,16 +4646,23 @@ function el(tag, cls, txt) {
 
   /* 答案页的先修提示块：卷子里出现的 kind → 「先补什么」。
      kind 来源：题面带 kind 的题 + 本卷单元的 kinds 并集（口算/比大小等题不带 kind，
-     但单元 kinds 就是这份卷子的知识点，兜底保证提示块不空）。 */
+     但单元 kinds 就是这份卷子的知识点，兜底保证提示块不空）。
+     每行再挂图谱锚点（assets/kmap-diag.js → data/kmap.js 节点 + 先修链）：
+     「图谱：节点名（先修：上游…）」；对不上的 kind 不挂，不硬凑。 */
   function prereqBlock() {
     if (cfg.subject !== 'math') return null;
     var map = (typeof window !== 'undefined' && window.PREREQ) || null;
     if (!map) return null;
+    var diag = (typeof window !== 'undefined' && window.KDIAG) || null;
     var seen = {}, names = [];
     var addKind = function (k) {
       if (!k || seen[k] || !map[k]) return;
       seen[k] = 1;
-      names.push({ name: KIND_NAME[k] || k, pre: map[k].join('、') });
+      names.push({
+        name: KIND_NAME[k] || k,
+        pre: map[k].join('、'),
+        anch: (diag && diag.anchorOf) ? diag.anchorOf(k) : ''
+      });
     };
     paper.sections.forEach(function (sec) {
       (sec.items || []).forEach(function (it) { addKind(it.kind); });
@@ -4666,7 +4673,7 @@ function el(tag, cls, txt) {
     var box = el('div', 'ans-prereq');
     box.appendChild(el('h3', '', '错了先补这些知识点'));
     names.forEach(function (n) {
-      box.appendChild(el('p', '', n.name + '：' + n.pre));
+      box.appendChild(el('p', '', n.name + '：' + n.pre + (n.anch ? ' · ' + n.anch : '')));
     });
     return box;
   }
@@ -4699,7 +4706,8 @@ function el(tag, cls, txt) {
       ' · ' + paper.meta.levelName + ' · 满分 ' + paper.meta.score + ' 分 · seed ' + paper.meta.seed));
     page.appendChild(head);
 
-    /* 先修知识点：错了先补哪一环（data/prereq.js，文案自拟；非数学或没条目就不显示） */
+    /* 先修知识点：错了先补哪一环（data/prereq.js 文案 + kmap-diag 图谱锚点；
+       非数学或没条目就不显示） */
     var pb = prereqBlock();
     if (pb) page.appendChild(pb);
 

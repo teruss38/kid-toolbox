@@ -367,7 +367,8 @@
     var btn = byId('clearKou');
     if (btn) btn.disabled = kou.length === 0;
 
-    /* 弱项扫描一行：错得最多的技能点 + 补法（屏幕版，打印版在卷首另有一块） */
+    /* 弱项扫描一行：错得最多的技能点 + 补法（屏幕版，打印版在卷首另有一块）；
+       末尾挂图谱锚点（assets/kmap-diag.js：口算弱项都落在四则运算节点） */
     var weakEl = byId('kouWeak');
     if (weakEl) {
       var wk = model.kouWeak || [];
@@ -375,8 +376,11 @@
         var parts = wk.slice(0, 3).map(function (w) { return w.skill + ' ×' + w.n; });
         var tips = wk.slice(0, 2).filter(function (w) { return w.tip; })
           .map(function (w) { return w.skill + '：' + w.tip; });
+        var anch = (global.KDIAG && global.KDIAG.skillAnchor)
+          ? global.KDIAG.skillAnchor(wk[0].skill) : '';
         weakEl.textContent = '弱项扫描：' + parts.join(' · ') +
-          (tips.length ? '。补法：' + tips.join('；') : '');
+          (tips.length ? '。补法：' + tips.join('；') : '') +
+          (anch ? '。' + anch : '');
         weakEl.hidden = false;
       } else {
         weakEl.textContent = '';
@@ -663,6 +667,10 @@
     weak.slice(0, 3).forEach(function (w) {
       if (w.tip) box.appendChild(el('p', 'weak-tip', w.skill + '：' + w.tip));
     });
+    /* 图谱锚点：口算弱项都落在「四则运算与运算顺序」节点（kmap-diag 映射） */
+    var anch = (global.KDIAG && global.KDIAG.skillAnchor && weak.length)
+      ? global.KDIAG.skillAnchor(weak[0].skill) : '';
+    if (anch) box.appendChild(el('p', 'weak-tip', anch));
     return box;
   }
 
