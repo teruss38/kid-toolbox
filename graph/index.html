@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/theme.css">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>知识图谱 · 先修地图（小学 + 初中 语数英）</title>
+<meta name="description" content="手工整理的先修地图：一个知识点要先练熟什么、往下接什么，一眼看清；初中生可以自己照着排自学计划。数据为自整理，不引外部数据集。">
+<link rel="canonical" href="https://teruss38.github.io/kid-toolbox/graph/">
+<meta name="theme-color" content="#2f6df6">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="小朋友工具箱">
+<meta property="og:title" content="知识图谱 · 先修地图（小学 + 初中 语数英）">
+<meta property="og:description" content="先修链一眼看清：学一元二次方程前要先练熟什么、往下接什么；初中生自查自学计划用。">
+<meta property="og:url" content="https://teruss38.github.io/kid-toolbox/graph/">
+<meta property="og:image" content="https://teruss38.github.io/kid-toolbox/docs/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="bar no-print">
+  <a class="btn" href="../index.html">← 看板</a>
+  <h1>知识图谱</h1>
+  <span class="sub">先修地图 · 自学计划自查</span>
+  <button class="btn" id="kPrint" type="button">打印 / 存 PDF</button>
+</div>
+
+<div class="panel no-print">
+  <div class="rowline">
+    <div class="seg" id="kSubj" role="group" aria-label="学科">
+      <button type="button" data-subj="all" class="on" aria-pressed="true">全部</button>
+      <button type="button" data-subj="math" aria-pressed="false">数学</button>
+      <button type="button" data-subj="zh" aria-pressed="false">语文</button>
+      <button type="button" data-subj="en" aria-pressed="false">英语</button>
+    </div>
+    <div class="seg" id="kGrade" role="group" aria-label="学段">
+      <button type="button" data-grade="all" class="on" aria-pressed="true">全部</button>
+      <button type="button" data-grade="6" aria-pressed="false">小学</button>
+      <button type="button" data-grade="7" aria-pressed="false">七年级</button>
+      <button type="button" data-grade="8" aria-pressed="false">八年级</button>
+      <button type="button" data-grade="9" aria-pressed="false">九年级</button>
+    </div>
+    <input type="search" id="kq" placeholder="搜知识点，例如：方程" autocomplete="off">
+  </div>
+  <p class="hint" id="kCount" style="margin:8px 0 0"></p>
+  <p class="hint">点一个知识点看它的先修链和下游；「先修」chip 可以直接点过去。数据是自整理的先修地图，不引外部数据集；边宁缺毋错，拿不准的不写。</p>
+</div>
+
+<div class="wrap">
+  <div id="kList"></div>
+  <aside id="kChain" class="chain" hidden></aside>
+</div>
+
+<script src="../data/kmap.js"></script>
+<script src="app.js"></script>
+<script src="../assets/pwa.js"></script>
+</body>
+</html>

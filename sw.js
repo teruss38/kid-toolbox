@@ -5,7 +5,7 @@
    - 静态资源（css/js/png/woff2）：缓存优先 + 后台更新 → 秒开
    - 只处理同源 GET
 */
-const VERSION = 'v3.74.0';
+const VERSION = 'v3.75.0';
 const CACHE = 'kt-' + VERSION;
 
 /* 首屏外壳：装 SW 时就抓下来 */
@@ -109,6 +109,10 @@ const PRECACHE = [
   'assets/pwa.js',
   'assets/share.js',
   'data/prereq.js',
+  'data/kmap.js',
+  'graph/index.html',
+  'graph/app.js',
+  'graph/style.css',
   'tianzige/tianzige.html',
   'zuoxi/zuoxi.html',
   'readwrite/readwrite.html',
