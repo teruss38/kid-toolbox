@@ -70,6 +70,15 @@
     box.appendChild(el('p', 'chain-meta',
       (SUBJ_NAME[n.subj] || '') + ' · ' + (GRADE_NAME[n.grade] || '')));
 
+    /* 语数英知识点 → 测试卷深链（exam 支持 ?subject=&grade=&exam=unit） */
+    if (n.subj === 'math' || n.subj === 'zh' || n.subj === 'en') {
+      var go = el('a', 'btn', '去测试卷出这一档的题');
+      go.href = '../exam/?subject=' + n.subj + '&grade=' + n.grade + '&exam=unit';
+      go.style.textDecoration = 'none';
+      go.style.marginTop = '6px';
+      box.appendChild(go);
+    }
+
     box.appendChild(el('h3', '', '先学这些（先修链）'));
     var up = [];
     upstream(n.id, 1, up, {});
