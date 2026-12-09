@@ -37,7 +37,7 @@
 | 🔡 拼音卡 / 拼读 / 字母书写 / 音节填空 / 词语注音 / 拼音描红 / 每日拼读 | [/pinyin/](https://teruss38.github.io/kid-toolbox/pinyin/) | 声母韵母卡 + 拼读 + 四声练习 |
 | 🔠 自然拼读 | [/phonics/](https://teruss38.github.io/kid-toolbox/phonics/) | 26 个字母音 + 22 个词族 + 10 题拼读练习 |
 | 📄 空白练习纸 | [/blank/](https://teruss38.github.io/kid-toolbox/blank/) | 四线三格 / 作文方格 / 田字格 / 竖式 |
-| 📚 一周练习包 | [/week/](https://teruss38.github.io/kid-toolbox/week/) | 一份词表生成周一到周五 5 页 |
+| 📚 一周练习包 | [/week/](https://teruss38.github.io/kid-toolbox/week/) | 一份词表生成周一到周五 5 页；「按课程表」模式每天只排当天有课的科目，三科都没课排自习日页 |
 | 🧪 测试卷（语数英） | [/exam/](https://teruss38.github.io/kid-toolbox/exam/) | 按教材单元出单元 / 期中 / 期末卷 |
 | 🗃️ 我的题库 | [/bank/](https://teruss38.github.io/kid-toolbox/bank/) | 导入 / 导出自己整理的题库 |
 | 📊 学习周报 | [/report/](https://teruss38.github.io/kid-toolbox/report/) | 汇总一周练习成绩，正确率 / 错题 Top 10，可打印 |

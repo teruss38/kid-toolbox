@@ -1,0 +1,5 @@
+﻿
+/* 按课程表排：自习日页 + 课程表概览行 */
+.self-study{padding:6mm 2mm}
+.self-study p{font-size:10.5pt;line-height:1.8;margin:0 0 3mm}
+.kb-day{font-size:12.5px;margin:2px 0;color:var(--fg)}

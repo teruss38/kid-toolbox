@@ -194,6 +194,7 @@
     <button type="button" data-mode="en" class="on" aria-pressed="true">英语</button>
     <button type="button" data-mode="zh" aria-pressed="false">语文</button>
     <button type="button" data-mode="math" aria-pressed="false">数学</button>
+    <button type="button" data-mode="kb" aria-pressed="false">按课程表</button>
   </div>
   <span class="sub" id="barSub">一份词表 → 周一到周五 5 页</span>
   <span class="spacer"></span>
@@ -203,7 +204,13 @@
 
 <div class="layout">
   <aside class="panel no-print">
-    <section id="panelEn">
+    <section id="panelKb" hidden>
+  <h2>按课程表排</h2>
+  <div id="kbSum"></div>
+  <p class="hint">科目从「课程表 / 作息」第一个标签读；没填课程表会提示去填。某天语数英都没课 = 自习日页。词表 / 字词 / 数学档位用下面三个面板的设置。</p>
+</section>
+
+<section id="panelEn">
       <h2>教材词表</h2>
       <div class="tbrow">
         <select id="tbBook" aria-label="选择教材"></select>

@@ -517,7 +517,7 @@
     var q = null;
     try { q = new URLSearchParams(location.search); } catch (e) { return; }
     var mode = q.get('mode');
-    if (mode === 'en' || mode === 'zh' || mode === 'math') cfg.mode = mode;
+    if (mode === 'en' || mode === 'zh' || mode === 'math' || mode === 'kb') cfg.mode = mode;
 
     var r = parseInt(q.get('rows'), 10);
     if (r === 15 || r === 20) cfg.rows = r;
@@ -814,12 +814,114 @@
   /* ================================================================
    * 渲染 / 自适应缩放
    * ================================================================ */
+  /* ================================================================
+   * 按课程表排：每天只排课程表上有课的科目；三科都没课 = 自习日页。
+   * 课程表数据读 kebiao 的本机存储（kt.kebiao.v1，7 天 × 8 节科目字符串）。
+   * ================================================================ */
+  var KB_KEY = 'kt.kebiao.v1';
+  var KB_DAYS5 = ['周一', '周二', '周三', '周四', '周五'];
+  var KB_SUBJ = { '语文': 'zh', '数学': 'math', '英语': 'en' };
+
+  function kbCells() {
+    try {
+      var o = JSON.parse(localStorage.getItem(KB_KEY) || 'null');
+      var cells = o && o.kb && o.kb.cells;
+      return Array.isArray(cells) ? cells : null;
+    } catch (e) { return null; }
+  }
+  function kbSubjectsOf(cells, d) {
+    var row = (cells && cells[d]) || [];
+    var has = {};
+    row.forEach(function (name) {
+      var m = KB_SUBJ[name];
+      if (m) has[m] = 1;
+    });
+    return ['zh', 'math', 'en'].filter(function (m) { return has[m]; });
+  }
+  function selfStudyPage(d) {
+    var page = el('div', 'page');
+    page.appendChild(headHTML('自习日 · ' + KB_DAYS5[d]));
+    var box = el('div', 'self-study');
+    box.appendChild(el('p', '', '课程表上今天没有语文 / 数学 / 英语课，练习包就不排这三科的练习。'));
+    box.appendChild(el('p', '', '自习建议：① 「间隔复习卡」把到期的复习过一遍；② 「错题本」看弱项扫描，错得最多的先补哪一环；③ 想写点东西就用空白练习纸，把这周的字词默一遍。'));
+    page.appendChild(box);
+    return page;
+  }
+  function renderKb(preview) {
+    var cells = kbCells();
+    var sum = $('#kbSum');
+    if (sum) {
+      while (sum.firstChild) sum.removeChild(sum.firstChild);
+      if (cells) {
+        for (var d2 = 0; d2 < 5; d2++) {
+          var names = kbSubjectsOf(cells, d2).map(function (m) {
+            return m === 'en' ? '英语' : m === 'zh' ? '语文' : '数学';
+          });
+          sum.appendChild(el('p', 'kb-day', KB_DAYS5[d2] + '：' + (names.length ? names.join(' + ') : '自习日')));
+        }
+      } else {
+        sum.appendChild(el('p', 'kb-day', '课程表还没填。'));
+      }
+    }
+    if (!cells) {
+      preview.appendChild(el('p', 'hint',
+        '课程表还没填：先去「课程表 / 作息」第一个标签填好，再回这里就自动按天排。'));
+      $('#count').textContent = '';
+      $('#status').textContent = '';
+      return;
+    }
+
+    var words = parseWords(cfg.words).slice(0, MAX_WORDS);
+    var zhItems = parseZh(cfg.zhWords).slice(0, MAX_ZH);
+    /* 语文页要拼音时动态加载，加载完重渲染一次 */
+    if (needPinyin(zhItems) && !pinyinQueued) {
+      pinyinQueued = true;
+      loadPinyin().then(function () {
+        pinyinQueued = false;
+        render();
+      });
+    }
+    var mathPlan = null;
+    var pages = 0, notes = [];
+    for (var d = 0; d < 5; d++) {
+      var subs = kbSubjectsOf(cells, d);
+      if (!subs.length) {
+        var w0 = el('div', 'sheet-wrap');
+        w0.appendChild(selfStudyPage(d));
+        preview.appendChild(w0);
+        pages++;
+        continue;
+      }
+      subs.forEach(function (m) {
+        var wrap = el('div', 'sheet-wrap');
+        if (m === 'en') {
+          if (!words.length) { notes.push(KB_DAYS5[d] + ' 英语没贴词表，跳过'); return; }
+          wrap.appendChild(enPageHTML(d, words));
+        } else if (m === 'zh') {
+          if (!zhItems.length) { notes.push(KB_DAYS5[d] + ' 语文没填字词，跳过'); return; }
+          wrap.appendChild(zhPageHTML(d, zhItems));
+        } else {
+          if (!mathPlan) {
+            if (!cfg.seed) cfg.seed = newSeed();
+            mathPlan = buildMathPlan(cfg.range, cfg.count, cfg.seed);
+          }
+          wrap.appendChild(mathPageHTML(mathPlan[d]));
+        }
+        preview.appendChild(wrap);
+        pages++;
+      });
+    }
+    $('#count').textContent = '共 ' + pages + ' 页' + (notes.length ? ' · ' + notes.join('；') : '');
+    $('#status').textContent = '已按课程表排好';
+  }
+
   function render() {
     var preview = $('#preview');
     if (!preview) return;
     preview.innerHTML = '';
     if (cfg.mode === 'zh') renderZh(preview);
     else if (cfg.mode === 'math') renderMath(preview);
+    else if (cfg.mode === 'kb') renderKb(preview);
     else renderEn(preview);
     fit();
   }
@@ -861,9 +963,12 @@
 
   function syncModeUI() {
     var mode = cfg.mode;
-    $('#panelEn').hidden = mode !== 'en';
-    $('#panelZh').hidden = mode !== 'zh';
-    $('#panelMath').hidden = mode !== 'math';
+    /* 按课程表模式：三个输入面板都露着（词表 / 字词 / 数学档位都要填），另加课程表概览 */
+    $('#panelEn').hidden = !(mode === 'en' || mode === 'kb');
+    $('#panelZh').hidden = !(mode === 'zh' || mode === 'kb');
+    $('#panelMath').hidden = !(mode === 'math' || mode === 'kb');
+    var pk = $('#panelKb');
+    if (pk) pk.hidden = mode !== 'kb';
 
     $$('#modeSeg button').forEach(function (b) {
       var on = b.getAttribute('data-mode') === mode;
@@ -873,7 +978,8 @@
 
     var sub = $('#barSub');
     if (sub) {
-      sub.textContent = mode === 'en' ? '一份词表 → 周一到周五 5 页'
+      sub.textContent = mode === 'kb' ? '按课程表：每天只排当天有课的科目'
+        : mode === 'en' ? '一份词表 → 周一到周五 5 页'
         : mode === 'zh' ? '8 个字 → 描红到自测 5 页'
           : '选范围 → 口算、竖式、自测 5 页';
     }
@@ -882,13 +988,14 @@
     var rowsCtl = $('#rowsCtl');
     if (rowsCtl) rowsCtl.hidden = (mode === 'math');
     if (rowsSel) {
-      if (mode === 'zh') {
+      var pm = mode === 'kb' ? 'en' : mode;
+      if (pm === 'zh') {
         if (rowsSel.options.length !== 1 || rowsSel.options[0].value !== '8') {
           rowsSel.innerHTML = '<option value="8">8 行（固定）</option>';
         }
         rowsSel.value = '8';
         rowsSel.disabled = true;
-      } else if (mode === 'en') {
+      } else if (pm === 'en') {
         if (rowsSel.options.length !== 2 || rowsSel.options[0].value !== '15') {
           rowsSel.innerHTML = '<option value="15">15 行</option><option value="20">20 行</option>';
         }
@@ -901,7 +1008,9 @@
 
     var hint = $('#modeHint');
     if (hint) {
-      hint.textContent = mode === 'en'
+      hint.textContent = mode === 'kb'
+        ? '每天按课程表排当天有课的科目的练习页；语数英都没课排自习日页。词表 / 字词 / 数学档位用下面面板的设置，课程表没填会提示去填。'
+        : mode === 'en'
         ? '5 页对应周一到周五：抄写 → 默写 → 听写 → 补全 → 自测。词表只存在本机。'
         : mode === 'zh'
           ? '5 页对应周一到周五：描红 → 临写 → 看拼音写 → 听写 → 自测。字词只存在本机；拼音表第一次用时会临时加载。'
@@ -932,7 +1041,7 @@
   }
 
   function setMode(mode) {
-    if (mode !== 'en' && mode !== 'zh' && mode !== 'math') return;
+    if (mode !== 'en' && mode !== 'zh' && mode !== 'math' && mode !== 'kb') return;
     if (cfg.mode === mode) return;
     cfg.mode = mode;
     if (mode === 'math') {
