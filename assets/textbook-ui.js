@@ -139,6 +139,21 @@
     return (unit && unit.name) ? String(unit.name) : ('第 ' + unit.no + ' 单元');
   }
 
+  /* 语文全册字表（识字表/写字表）：有 data/zh-charlist-*.js 时作为两个合成单元
+     插进单元下拉，消费端（charsOf / 填入）零改动就能用。 */
+  function charlistUnits(bookId, isZh) {
+    var cl = global.ZH_CHARLIST_G1A;
+    if (!isZh || !cl || cl.book !== bookId) return [];
+    function mk(no, name, groups) {
+      var chars = [];
+      (groups || []).forEach(function (g) {
+        String(g.chars || '').split('').forEach(function (c) { chars.push(c); });
+      });
+      return { no: no, name: name, title: name, chars: chars };
+    }
+    return [mk('__recog', '识字表·全册', cl.recog), mk('__write', '写字表·全册', cl.write)];
+  }
+
   function mount(opts) {
     opts = opts || {};
     var q = function (s) { return document.querySelector(s); };
@@ -236,7 +251,7 @@
         return custom.map(function (u) { return { no: u.id, title: u.name, words: u.words }; });
       }
       var b = findBook(bookId);
-      return (b && b.units) || [];
+      return ((b && b.units) || []).concat(charlistUnits(bookId, isZh));
     }
     function note(text) { if (noteEl) noteEl.textContent = text; }
 
