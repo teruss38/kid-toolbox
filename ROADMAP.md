@@ -70,6 +70,8 @@
 | [喵字帖](https://miaozitie.80wdb.com/) | 工具箱：练字 + 听写 + 古诗 + 朗读 | 无占格讲解 |
 | [ibeilly](https://ibeilly.github.io/hanzi-practice/) | github.io 可用，笔顺动画 + 朗读 | 无打印排版 |
 
+**互补工具（不并入本站，作者期 / agent 用）**：[wy51ai/edulab](https://github.com/wy51ai/edulab)（Apache-2.0）——agent 技能集，把学科题变成交互教学网页（立体几何 / 解析几何 / 化学反应，sympy 精确计算 + Three.js/Canvas）或带配音讲解视频（数 / 理 / 化）。偏高中、产出网页需联网拉 three.js / MathJax，与本站「纯离线、打印优先」互补而非替代，故不并入。2026-12 本机已验证可用：python 3.12 + sympy 1.14 在，`generate.py` 直接产出自包含交互 HTML（样例与结论见 HANDOFF 夜十九）。
+
 数据来源：拼音 [pinyin-data](https://github.com/mozillazg/pinyin-data)（MIT）· 笔顺/字形/中心线 [hanzi-writer-data](https://github.com/chanind/hanzi-writer-data)（Arphic PL）· 顿挫无开源数据，按笔画类型模板化自建。
 
 ## 3. 容量规划（1 GB / 100 GB 是需要盯的两个数）
