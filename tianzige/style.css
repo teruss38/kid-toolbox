@@ -87,8 +87,8 @@
 }
 /* 课堂抄写（对韵歌格式）：左 3 格（拼音+描红/空白）底边对齐，右侧 (词)(词) 描红组 */
 .zcopyrow{align-items:flex-end;flex-wrap:wrap;row-gap:2mm}
-.zcopyword{display:flex;align-items:center;gap:0.6mm;margin-left:2mm}
-.zcopyrow .zparen{font-size:var(--zcell,12mm);line-height:1;color:var(--fg,#333)}
+.zcopyword{display:flex;align-items:center;gap:0.4mm;margin-left:1mm}
+.zcopyrow .zparen{font-size:calc(var(--zcell,12mm) * 0.8);line-height:1;color:var(--fg,#333)}
 /* 背诵课文区块（课堂抄写可选，印在抄写上方） */
 .reciteblock{border:1px dashed #b9c0c8;border-radius:2mm;padding:3mm 4mm;margin-bottom:3mm;break-inside:avoid}
 .recitehead{font-weight:700;font-size:14px;margin-bottom:2mm}

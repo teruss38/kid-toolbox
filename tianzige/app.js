@@ -847,12 +847,19 @@
     var data = allData[ch] || { s: null, m: [] };
     var py = pyOf(ch);
     var b = el('section', 'block');
-    var row = zRow('copy', 'zcopyrow', 3);
+    /* 笔画行：范字 + 逐笔累加（红），放在抄写行上方，先看笔顺再抄 */
+    var nStroke = (data && data.s && data.s.length) || 0;
+    if (nStroke) {
+      var pw = paperInfo();
+      b.appendChild(buildStrokeRow(data, nStroke, pw.cw));
+    }
+    var row = zRow('copy', 'zcopyrow', 4);
     row.setAttribute('data-py', py);
     row.setAttribute('aria-label', ch + ' ' + py);
     var i;
     /* 拼音跟字走：只有描红的那格带描红拼音；空白格连拼音一起留空，给孩子抄 */
     row.appendChild(zUnit(py, zTraceCell(ch, data), PY_TRACE_INK));
+    row.appendChild(zUnit('', zTianBlankCell(true)));
     row.appendChild(zUnit('', zTianBlankCell(true)));
     row.appendChild(zUnit('', zTianBlankCell(true)));
     /* 组词：滤掉笔画过多的字（一年级写不动，如「喝」12 画），滤空就不出组词段 */
@@ -1231,7 +1238,7 @@
       : z
         ? ('综合练习：一字一块（' + (zc ? '紧凑：10mm 格 + 笔顺描红 + 整字 + 1 个组词' : '信息条 + 笔顺 + 笔顺描红 + 笔顺空白 + 整字 + 组词') + '），每行 ' + zCols(zCellMM()) + ' 格（按版心补满），每页 ' + (cfg.autoPage ? '约 ' : '') + cfg.perPage + ' 块' + (cfg.autoPage ? '（按块高自动分页）' : ''))
         : cp
-          ? '课堂抄写：拼音 + 3 格（首格描红、后两格空白）+ (词)(词) 描红组词；描红数 / 行数 / 每行格数固定，可调格子大小、间距、组词、拼音。'
+          ? '课堂抄写：笔顺分解（范字+逐笔）+ 拼音 + 4 格（首格描红、后三格空白）+ (词)(词) 描红组词；描红数 / 行数固定，可调格子大小、间距、组词、拼音。'
           : (cfg.autoCell
           ? '格子自动铺满：每格 ' + cellMM(p).toFixed(1) + 'mm（' + (cfg.perRow) + ' 格/行）'
           : (maxRow < 16 ? (cfg.paper + (cfg.orient === 'landscape' ? ' 横向' : ' 纵向') + ' 每行最多 ' + maxRow + ' 格') : ''));
