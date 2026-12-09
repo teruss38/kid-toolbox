@@ -851,7 +851,10 @@
     var nStroke = (data && data.s && data.s.length) || 0;
     if (nStroke) {
       var pw = paperInfo();
-      b.appendChild(buildStrokeRow(data, nStroke, pw.cw));
+      var srow = buildStrokeRow(data, nStroke, pw.cw);
+      /* 笔顺行是辅助行，格子收小（不超过 9mm），别跟抄写行一样大 */
+      srow.style.setProperty('--zcell', Math.min(zCellMM(), 9).toFixed(2) + 'mm');
+      b.appendChild(srow);
     }
     var row = zRow('copy', 'zcopyrow', 4);
     row.setAttribute('data-py', py);
