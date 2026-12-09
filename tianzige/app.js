@@ -864,8 +864,8 @@
     if (data && data.s) mc.appendChild(svgCell(data, 'model'));
     else mc.appendChild(el('span', 'zcharink', ch));
     row.appendChild(zUnit(py, mc, '#1c1c1c'));
-    /* 描红格：字淡红可描，拼音用黑（灯光下看得清）；空白格连拼音一起留空 */
-    row.appendChild(zUnit(py, zTraceCell(ch, data), '#1c1c1c'));
+    /* 描红格：字淡红可描，拼音也淡红配套；只有最前范字格用黑拼音 */
+    row.appendChild(zUnit(py, zTraceCell(ch, data), PY_TRACE_INK));
     row.appendChild(zUnit('', zTianBlankCell(true)));
     row.appendChild(zUnit('', zTianBlankCell(true)));
     /* 组词：滤掉笔画过多的字（一年级写不动，如「喝」12 画），滤空就不出组词段 */
