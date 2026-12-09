@@ -97,10 +97,15 @@
   #gvSvg{height:320px}
 }
 
+@page{size:A4 portrait;margin:12mm}
+
 @media print{
   .no-print{display:none !important}
   body{background:#fff}
   .wrap{display:block;padding:0}
   .chain{display:none}
+  /* 筛选条 / 图视图 / 侧边栏都是宽组件，打印只留知识点清单，避免超宽版面 */
+  .panel,.gv-panel,.side,.side-head,.gv-legend{display:none !important}
   .k-row{break-inside:avoid;border-color:#999;background:#fff}
+  .k-row .k-pre .chain-link{border-color:#999}
 }

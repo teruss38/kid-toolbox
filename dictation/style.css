@@ -176,6 +176,8 @@
 }
 
 /* ---------------- 打印：这页本身不打印，拦一下别打出侧栏 ---------------- */
+@page{size:A4 portrait;margin:12mm}
+
 @media print{
   html,body{background:#fff;color:#000}
   .no-print{display:none !important}
