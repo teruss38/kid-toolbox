@@ -630,7 +630,8 @@ window.TEXTBOOKS_MATH = [
           "整理与复习"
         ],
         "kinds": [
-          "angle"
+          "angle",
+          "shapes2d"
         ]
       },
       {
@@ -684,6 +685,7 @@ window.TEXTBOOKS_MATH = [
           "measure",
           "mix10000",
           "angle",
+          "shapes2d",
           "muldivTen",
           "decSense",
           "decCalc"
@@ -1085,6 +1087,7 @@ window.TEXTBOOKS_MATH = [
           "divBig",
           "mixOp",
           "triangle",
+          "shapes2d",
           "subst",
           "area",
           "frac",
@@ -1127,7 +1130,8 @@ window.TEXTBOOKS_MATH = [
           "整理与复习"
         ],
         "kinds": [
-          "triangle"
+          "triangle",
+          "shapes2d"
         ]
       },
       {
