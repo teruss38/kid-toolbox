@@ -47,6 +47,24 @@
     <input type="search" id="kq" placeholder="搜知识点，例如：方程" autocomplete="off">
   </div>
   <p class="hint" id="kCount" style="margin:8px 0 0"></p>
+
+  <div class="gv-panel">
+    <div class="rowline gv-bar">
+      <strong class="gv-title">图视图</strong>
+      <span class="hint" id="gvSel"></span>
+      <div class="seg" id="gvLayers" role="group" aria-label="先修层数">
+        <button type="button" data-layers="1" aria-pressed="false">1 层</button>
+        <button type="button" data-layers="2" class="on" aria-pressed="true">2 层</button>
+        <button type="button" data-layers="3" aria-pressed="false">3 层</button>
+        <button type="button" data-layers="all" aria-pressed="false">全部</button>
+      </div>
+      <button class="btn" id="gvZoomOut" type="button" aria-label="缩小">−</button>
+      <button class="btn" id="gvZoomIn" type="button" aria-label="放大">＋</button>
+      <button class="btn" id="gvFit" type="button">适配</button>
+    </div>
+    <svg id="gvSvg" role="img" aria-label="知识图谱邻域图：以选中知识点为中心的先修与下游关系"></svg>
+    <p class="hint" id="gvHint"></p>
+  </div>
   <p class="hint">点一个知识点看它的先修链和下游；「先修」chip 可以直接点过去。数据是自整理的先修地图，不引外部数据集；边宁缺毋错，拿不准的不写。</p>
 </div>
 
@@ -57,6 +75,7 @@
 
 <script src="../data/kmap.js"></script>
 <script src="app.js"></script>
+<script src="graphview.js"></script>
 <script src="../assets/pwa.js"></script>
 </body>
 </html>

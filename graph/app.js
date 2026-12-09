@@ -127,6 +127,8 @@
   function select(id) {
     state.sel = (state.sel === id) ? '' : id;
     render();
+    /* 列表选中 → 图视图跟着换中心 */
+    if (state.sel && global.GV) global.GV.select(state.sel);
   }
 
   function markSeg(sel, attr, val) {
@@ -164,10 +166,12 @@
   (function () {
     try {
       var m = /[?&]node=([a-zA-Z0-9-]+)/.exec(location.search || '');
-      if (m && byId[m[1]]) state.sel = m[1];
+      if (m && byId[m[1]]) { state.sel = m[1]; global.KGV_DEFAULT = m[1]; }
     } catch (e) { /* 忽略坏参数 */ }
   })();
 
   bind();
+  /* 图视图点节点 → 列表 / 侧栏跟着选（graphview.js 后加载，init 时该钩子已就位） */
+  global.KGV_ONSELECT = function (id) { state.sel = id; render(); };
   render();
 })(typeof window !== 'undefined' ? window : globalThis);
