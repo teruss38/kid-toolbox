@@ -26,7 +26,7 @@ globalThis.KMAP.nodes.forEach(function (n) { nodeIds[n.id] = 1; });
 
 function testApi() {
   check(K && typeof K === 'object', 'KDIAG 导出');
-  ['chainOf', 'nodeOf', 'anchorOf', 'skillAnchor', 'anchorOfNode'].forEach(function (fn) {
+  ['chainOf', 'nodeOf', 'nodeOfSkill', 'anchorOf', 'skillAnchor', 'anchorOfNode'].forEach(function (fn) {
     check(typeof K[fn] === 'function', 'KDIAG.' + fn + ' 是函数');
   });
   check(K.KIND_NODE && typeof K.KIND_NODE === 'object', 'KIND_NODE 表');
@@ -60,6 +60,10 @@ function testSkillNode() {
   });
   eq(K.skillAnchor('不存在的技能'), '', '不存在的技能锚点空');
   eq(K.skillAnchor(''), '', '空技能锚点空');
+  eq(K.nodeOfSkill('加进位'), 'elem-ops', 'nodeOfSkill 加进位 → elem-ops');
+  eq(K.nodeOfSkill('连算'), 'elem-ops', 'nodeOfSkill 连算 → elem-ops');
+  eq(K.nodeOfSkill('不存在的技能'), '', 'nodeOfSkill 不存在空串');
+  eq(K.nodeOfSkill(''), '', 'nodeOfSkill 空串');
 }
 
 function testChain() {

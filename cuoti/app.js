@@ -378,9 +378,16 @@
           .map(function (w) { return w.skill + '：' + w.tip; });
         var anch = (global.KDIAG && global.KDIAG.skillAnchor)
           ? global.KDIAG.skillAnchor(wk[0].skill) : '';
+        var nid = (global.KDIAG && global.KDIAG.nodeOfSkill)
+          ? global.KDIAG.nodeOfSkill(wk[0].skill) : '';
         weakEl.textContent = '弱项扫描：' + parts.join(' · ') +
-          (tips.length ? '。补法：' + tips.join('；') : '') +
-          (anch ? '。' + anch : '');
+          (tips.length ? '。补法：' + tips.join('；') : '') + (anch ? '。' : '');
+        /* 屏幕版锚点做成链接跳图谱（graph/?node= 深链）；打印卷首那块仍是纯文本 */
+        if (anch && nid) {
+          var a = el('a', 'maplink', anch);
+          a.href = '../graph/?node=' + encodeURIComponent(nid);
+          weakEl.appendChild(a);
+        }
         weakEl.hidden = false;
       } else {
         weakEl.textContent = '';

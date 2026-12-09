@@ -154,6 +154,15 @@
     $('#kPrint').addEventListener('click', function () { global.print(); });
   }
 
+  /* ?node=<id> 深链：从错题本 / 测试卷的诊断锚点跳过来时直接选中该节点
+     （默认筛选是全学科全学段，选中即可见；id 不存在就当没带） */
+  (function () {
+    try {
+      var m = /[?&]node=([a-zA-Z0-9-]+)/.exec(location.search || '');
+      if (m && byId[m[1]]) state.sel = m[1];
+    } catch (e) { /* 忽略坏参数 */ }
+  })();
+
   bind();
   render();
 })(typeof window !== 'undefined' ? window : globalThis);

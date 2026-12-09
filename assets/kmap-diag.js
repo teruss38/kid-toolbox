@@ -80,12 +80,14 @@
   }
 
   function nodeOf(kind) { return KIND_NODE[kind] || ''; }
+  function nodeOfSkill(skill) { return SKILL_NODE[skill] || ''; }
   function anchorOf(kind) { return anchorOfNode(nodeOf(kind)); }
-  function skillAnchor(skill) { return anchorOfNode(SKILL_NODE[skill] || ''); }
+  function skillAnchor(skill) { return anchorOfNode(nodeOfSkill(skill)); }
 
   global.KDIAG = {
     chainOf: chainOf,
     nodeOf: nodeOf,
+    nodeOfSkill: nodeOfSkill,
     anchorOf: anchorOf,
     skillAnchor: skillAnchor,
     anchorOfNode: anchorOfNode,
