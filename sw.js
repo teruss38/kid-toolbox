@@ -30,6 +30,7 @@ const PRECACHE = [
   'sheet/index.html',
   'data/textbook.js',
   'data/textbook-zh.js',
+  'data/zh-charlist-g1a.js',
   'data/recite.js',
   'data/zh-detail.js',
   'data/zh-radical.js',
