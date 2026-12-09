@@ -18,7 +18,7 @@
     6: '六年级', 7: '七年级', 8: '八年级', 9: '九年级'
   };
 
-  var state = { subj: 'all', grade: 'all', q: '', sel: '' };
+  var state = { subj: 'all', grade: 'all', domain: 'all', q: '', sel: '' };
 
   function $(s) { return document.querySelector(s); }
   function el(tag, cls, txt) {
@@ -35,6 +35,9 @@
       /* 'elem' = 小学整体（1~6 年级）；其余按精确年级匹配 */
       if (state.grade === 'elem') { if (!(n.grade <= 6)) return false; }
       else if (state.grade !== 'all' && String(n.grade) !== state.grade) return false;
+      /* 领域筛选：domainOf 是视图层归类（graphview.js），GV 没加载时不筛 */
+      if (state.domain !== 'all' && global.GV && global.GV.domainOf &&
+          global.GV.domainOf(n) !== state.domain) return false;
       if (q && n.name.indexOf(q) < 0) return false;
       return true;
     });
@@ -156,6 +159,11 @@
     });
     $('#kq').addEventListener('input', function () {
       state.q = this.value;
+      render();
+    });
+    var dom = $('#kDomain');
+    if (dom) dom.addEventListener('change', function () {
+      state.domain = this.value;
       render();
     });
     $('#kPrint').addEventListener('click', function () { global.print(); });

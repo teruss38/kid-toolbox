@@ -49,10 +49,43 @@ function testMissing() {
   check(lay.nodes.length === 0 && lay.edges.length === 0, '不存在选中返回空');
 }
 
+/* 软先修表：每条 [先修, 本点] 必须对应一条真实存在的边、id 都存在 */
+function testSoft() {
+  var K = globalThis.KMAP, byId = {};
+  K.nodes.forEach(function (n) { byId[n.id] = n; });
+  var soft = K.soft || [];
+  check(soft.length > 0, '有软先修表');
+  soft.forEach(function (p) {
+    check(!!byId[p[0]] && !!byId[p[1]], '软先修 id 存在：' + p.join('>'));
+    check((byId[p[1]].prereq || []).indexOf(p[0]) >= 0,
+      '软先修对应真实边：' + p.join(' → '));
+  });
+}
+
+/* 领域归类：视图层规则，抽查各学科各领域 */
+function testDomain() {
+  var byId = {};
+  globalThis.KMAP.nodes.forEach(function (n) { byId[n.id] = n; });
+  function d(id) { return GV.domainOf(byId[id]); }
+  check(d('elem-ops') === '数与代数', 'elem-ops → 数与代数：' + d('elem-ops'));
+  check(d('g6-circle') === '图形与几何', 'g6-circle → 图形与几何');
+  check(d('g4-bar') === '统计与概率', 'g4-bar → 统计与概率');
+  check(d('g6-review') === '综合与实践', 'g6-review → 综合与实践');
+  check(d('zh-class-read') === '文言文', 'zh-class-read → 文言文');
+  check(d('zh-mater') === '习作', 'zh-mater → 习作');
+  check(d('zh-vocab') === '积累运用', 'zh-vocab → 积累运用');
+  check(d('zh-read') === '阅读', 'zh-read → 阅读');
+  check(d('en-vocab') === '词汇', 'en-vocab → 词汇');
+  check(d('en-read') === '语篇', 'en-read → 语篇');
+  check(d('en-sent') === '语法', 'en-sent → 语法');
+}
+
 function run() {
   testLayout();
   testLayers();
   testMissing();
+  testSoft();
+  testDomain();
   console.log('graphview.test.js · ' + count + ' 项检查通过');
 }
 

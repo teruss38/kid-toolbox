@@ -45,6 +45,20 @@
       <button type="button" data-grade="9" aria-pressed="false">九年级</button>
     </div>
     <input type="search" id="kq" placeholder="搜知识点，例如：方程" autocomplete="off">
+    <select id="kDomain" aria-label="领域">
+      <option value="all">全部领域</option>
+      <option>数与代数</option>
+      <option>图形与几何</option>
+      <option>统计与概率</option>
+      <option>综合与实践</option>
+      <option>积累运用</option>
+      <option>阅读</option>
+      <option>习作</option>
+      <option>文言文</option>
+      <option>词汇</option>
+      <option>语篇</option>
+      <option>语法</option>
+    </select>
   </div>
   <p class="hint" id="kCount" style="margin:8px 0 0"></p>
 
@@ -63,6 +77,12 @@
       <button class="btn" id="gvFit" type="button">适配</button>
     </div>
     <svg id="gvSvg" role="img" aria-label="知识图谱邻域图：以选中知识点为中心的先修与下游关系"></svg>
+    <p class="gv-legend">
+      <span><i class="sw" style="background:#2f9e63"></i>小学</span>
+      <span><i class="sw" style="background:#2f6df6"></i>初中 / 当前</span>
+      <span><i class="ln"></i>硬先修</span>
+      <span><i class="ln dash"></i>软先修</span>
+    </p>
     <p class="hint" id="gvHint"></p>
   </div>
   <p class="hint">点一个知识点看它的先修链和下游；「先修」chip 可以直接点过去。数据是自整理的先修地图，不引外部数据集；边宁缺毋错，拿不准的不写。</p>

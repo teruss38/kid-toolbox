@@ -151,6 +151,18 @@
       { id: 'en-attr', name: '定语从句', subj: 'en', grade: 9, prereq: ['en-obj'] },
       { id: 'en-vocab', name: '中学词汇积累', subj: 'en', grade: 7, prereq: [] },
       { id: 'en-read', name: '阅读与完形', subj: 'en', grade: 8, prereq: ['en-vocab', 'en-tense2'] }
+    ],
+    /* 软先修（[先修, 本点]）：有帮助但不卡脖子的边，图视图画虚线；不列的默认硬先修（实线）。
+       宁缺毋错：拿不准硬软的按硬先修处理、不进这个表。 */
+    soft: [
+      ['g4-law', 'elem-ops'],
+      ['g6-multfrac', 'g6-review'],
+      ['g6-divfrac', 'g6-review'],
+      ['g6-pct', 'g6-review'],
+      ['g6-circle', 'g6-review'],
+      ['zh-struct', 'zh-mater'],
+      ['en-tense2', 'en-read'],
+      ['g2-gram', 'g5-solid']
     ]
   };
 })(typeof window !== 'undefined' ? window : globalThis);

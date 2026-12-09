@@ -12,14 +12,15 @@
 
   var state = { sel: '', layers: 2, scale: 1, tx: 0, ty: 0 };
   var svg, gRoot, hintEl, selLabelEl;
-  var byId = {}, children = {};
+  var byId = {}, children = {}, softSet = {};
 
   function index() {
-    byId = {}; children = {};
+    byId = {}; children = {}; softSet = {};
     ((global.KMAP && global.KMAP.nodes) || []).forEach(function (n) { byId[n.id] = n; });
     ((global.KMAP && global.KMAP.nodes) || []).forEach(function (n) {
       (n.prereq || []).forEach(function (p) { (children[p] = children[p] || []).push(n.id); });
     });
+    ((global.KMAP && global.KMAP.soft) || []).forEach(function (p) { softSet[p[0] + '>' + p[1]] = 1; });
   }
 
   /* ---------- 纯布局：以 sel 为中心的邻域，列 = 带符号深度（先修往左、下游往右） ---------- */
@@ -103,10 +104,13 @@
       if (!a || !b) return;
       var x1 = a.x + NODE_W / 2, y1 = a.y, x2 = b.x - NODE_W / 2, y2 = b.y;
       var mx = (x1 + x2) / 2;
-      gRoot.appendChild(el('path', {
+      var attrs = {
         d: 'M' + x1 + ' ' + y1 + ' C' + mx + ' ' + y1 + ' ' + mx + ' ' + y2 + ' ' + x2 + ' ' + y2,
         fill: 'none', stroke: '#b9c4cf', 'stroke-width': 1.6
-      }));
+      };
+      /* 软先修画虚线、硬先修实线（同 cn-math-taxonomy 图例口径） */
+      if (softSet[e.from + '>' + e.to]) attrs['stroke-dasharray'] = '5 4';
+      gRoot.appendChild(el('path', attrs));
     });
     /* 节点 */
     lay.nodes.forEach(function (n) {
@@ -161,6 +165,36 @@
   function zoom(f) {
     state.scale = Math.max(0.3, Math.min(3, state.scale * f));
     applyTransform();
+  }
+
+  /* ---------- 领域归类（视图筛选用，不落数据；规则内联、拿不准归主领域） ---------- */
+  var GEO = {
+    'g1-solid': 1, 'g1-shape2': 1, 'g2-observe': 1, 'g2-move': 1, 'g3-perim': 1, 'g3-area': 1,
+    'g4-angle': 1, 'g4-trap': 1, 'g4-tri': 1, 'g5-area': 1, 'g5-solid': 1, 'g5-move3': 1,
+    'g6-circle': 1, 'g6-solid3': 1, 'elem-angle': 1, 'elem-shape': 1,
+    'coord': 1, 'lines': 1, 'tri': 1, 'congr': 1, 'iso': 1, 'axis': 1, 'circle': 1, 'proj': 1
+  };
+  var STAT = { 'g1-classify': 1, 'g2-data': 1, 'g4-bar': 1, 'g4-avg': 1, 'g5-line': 1 };
+  function domainOf(n) {
+    if (!n) return '';
+    if (n.subj === 'math') {
+      if (n.id === 'g6-review') return '综合与实践';
+      if (GEO[n.id]) return '图形与几何';
+      if (STAT[n.id]) return '统计与概率';
+      return '数与代数';
+    }
+    if (n.subj === 'zh') {
+      if (n.id.indexOf('zh-class') === 0) return '文言文';
+      if (n.id === 'zh-mater') return '习作';
+      if (n.id === 'zh-vocab') return '积累运用';
+      return '阅读';
+    }
+    if (n.subj === 'en') {
+      if (n.id === 'en-vocab') return '词汇';
+      if (n.id === 'en-read') return '语篇';
+      return '语法';
+    }
+    return '';
   }
 
   function pick(id) {
@@ -223,6 +257,7 @@
 
   global.GV = {
     layout: layout,
+    domainOf: domainOf,
     select: select,
     pick: pick,
     getSel: function () { return state.sel; },
@@ -231,7 +266,7 @@
 
   /* node 单测用：layout 是纯函数，先 require data/kmap.js 再 _setIndex() 即可跑 */
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { layout: layout, _setIndex: index, _state: state };
+    module.exports = { layout: layout, domainOf: domainOf, _setIndex: index, _state: state };
   }
 
   if (typeof document !== 'undefined') {
