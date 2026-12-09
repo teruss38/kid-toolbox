@@ -74,6 +74,7 @@
     <a class="today-go" id="todayGo" href="#todayList">开始今日练习</a>
     <ul class="today-list" id="todayList"></ul>
     <p class="today-extra">想再多练一点：<a href="review/">复习卡</a> · <a href="cuoti/">错题本</a> · <a href="exam/">测试卷</a>（不算连续天数，自选）</p>
+    <p class="today-weak" id="todayWeak" hidden></p>
     <p class="today-cheer" id="todayCheer" hidden></p>
   </section>
 
@@ -93,6 +94,7 @@
   <p id="repoLine"></p>
 </div></footer>
 
+<script src="assets/mistakes.js"></script>
 <script>
 /* ===== 站点配置：改这里就换名字 / 换仓库 ===== */
 const SITE = {
@@ -464,18 +466,63 @@ function renderToday() {
   }
 }
 
+/* ===== 今天留意：错题本攒了多少、口算弱项是什么（只读聚合，assets/mistakes.js） =====
+   看板是每天的入口，把诊断 surfaced 到这一行：有错题才显示，没错题不打扰。
+   口算弱项取错得最多的前两个技能点（Mistakes.skillSummary，和错题本页同一口径）。 */
+function renderWeak() {
+  const box = $('#todayWeak');
+  if (!box) return;
+  let kou = [], han = 0, words = 0;
+  try {
+    if (typeof Mistakes !== 'undefined') {
+      kou = Mistakes.list('kousuan');
+      han = Mistakes.count('hanzi');
+    }
+    const w = JSON.parse(localStorage.getItem('words_wrong_v1') || '[]');
+    if (Array.isArray(w)) words = w.length;
+  } catch (e) { /* 坏数据当没有 */ }
+  const total = kou.length + han + words;
+  if (!total) { box.hidden = true; box.textContent = ''; return; }
+  box.textContent = '';
+  box.appendChild(document.createTextNode('今天留意：错题本攒了 ' + total + ' 条（'));
+  const seg = [];
+  if (kou.length) seg.push('口算 ' + kou.length);
+  if (han) seg.push('错字 ' + han);
+  if (words) seg.push('生词 ' + words);
+  box.appendChild(document.createTextNode(seg.join(' · ')));
+  box.appendChild(document.createTextNode('）'));
+  if (typeof Mistakes !== 'undefined') {
+    const summ = Mistakes.skillSummary(kou);
+    if (summ.length) {
+      box.appendChild(document.createTextNode('；口算弱项 ' +
+        summ.slice(0, 2).map(s => s.skill + ' ×' + s.n).join('、')));
+    }
+  }
+  const a = document.createElement('a');
+  a.href = 'cuoti/';
+  a.textContent = '去处理 →';
+  box.appendChild(document.createTextNode(' '));
+  box.appendChild(a);
+  box.hidden = false;
+}
+
 /* 从工具页练完回到看板（切回标签页 / 另一标签页写了 Stats）时，重新自动打钩 */
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && applyAutoCheckin()) renderToday();
+  if (!document.hidden) {
+    if (applyAutoCheckin()) renderToday();
+    renderWeak();
+  }
 });
 window.addEventListener('storage', e => {
   if (e.key === 'kt.stats.v1' && applyAutoCheckin()) renderToday();
+  if (e.key === 'kt.mistakes.v1' || e.key === 'words_wrong_v1') renderWeak();
 });
 
 /* 离线 / Service Worker：统一在 assets/pwa.js 里处理（所有页面都引同一份） */
 
 applyAutoCheckin();
 renderToday();
+renderWeak();
 render();
 </script>
 <script src="assets/pwa.js"></script>
