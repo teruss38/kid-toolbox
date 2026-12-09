@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/theme.css">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>图形运动 · 平移 / 旋转 / 轴对称（动态交互）</title>
+<meta name="description" content="拖一拖、转一转，看图形怎么动：平移靠拖、旋转靠角度、轴对称靠对称轴，原图留影子对比；小学读大白话、初中给数值。纯网页离线可用。">
+<link rel="canonical" href="https://teruss38.github.io/kid-toolbox/geom/">
+<meta name="theme-color" content="#2f6df6">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="小朋友工具箱">
+<meta property="og:title" content="图形运动 · 平移 / 旋转 / 轴对称">
+<meta property="og:description" content="动态交互学图形变换：平移 / 旋转 / 轴对称，原图留影子对比，小学初中两档读法。">
+<meta property="og:url" content="https://teruss38.github.io/kid-toolbox/geom/">
+<meta property="og:image" content="https://teruss38.github.io/kid-toolbox/docs/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="bar no-print">
+  <a class="btn" href="../index.html">← 看板</a>
+  <h1>图形运动</h1>
+  <span class="sub">平移 · 旋转 · 轴对称</span>
+</div>
+
+<div class="panel no-print">
+  <div class="rowline">
+    <div class="seg" id="modeSeg" role="group" aria-label="变换方式">
+      <button type="button" data-mode="move" class="on" aria-pressed="true">平移</button>
+      <button type="button" data-mode="rot" aria-pressed="false">旋转</button>
+      <button type="button" data-mode="sym" aria-pressed="false">轴对称</button>
+    </div>
+    <div class="seg" id="gradeSeg" role="group" aria-label="学段读法">
+      <button type="button" data-grade="elem" class="on" aria-pressed="true">小学</button>
+      <button type="button" data-grade="junior" aria-pressed="false">初中</button>
+    </div>
+    <label class="lbl">图形
+      <select id="shapeSel" aria-label="选择图形">
+        <option value="tri">三角形</option>
+        <option value="rect">长方形</option>
+      </select>
+    </label>
+    <button class="btn" id="reset" type="button">复位</button>
+  </div>
+
+  <div class="ctl" id="ctlAngle" hidden>
+    <label for="angleRange">旋转角度</label>
+    <input type="range" id="angleRange" min="0" max="360" step="15" value="90" aria-label="旋转角度">
+    <span class="val" id="angleVal">90°</span>
+  </div>
+
+  <div class="ctl" id="ctlAxis" hidden>
+    <label for="axisType">对称轴</label>
+    <select id="axisType" aria-label="对称轴方向">
+      <option value="x">竖线</option>
+      <option value="y">横线</option>
+    </select>
+    <input type="range" id="axisRange" min="0" max="12" step="1" value="6" aria-label="对称轴位置">
+    <span class="val" id="axisVal">第 6 格</span>
+  </div>
+
+  <p id="readout" role="status"></p>
+</div>
+
+<div class="stage-wrap">
+  <svg id="stage" viewBox="0 0 12 12" role="img"
+       aria-label="图形运动画布：淡灰虚线是原图，彩色是变换后的像"></svg>
+</div>
+
+<script src="app.js"></script>
+<script src="../assets/pwa.js"></script>
+</body>
+</html>
