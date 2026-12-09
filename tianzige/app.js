@@ -42,7 +42,10 @@
     /* 基础笔画：32 个笔画，每页 8 块（4 行 × 2 列），一块 = 序号 / 笔画名 / 例字
        → 描红例字里的那一笔（淡红）→ 2 个空田字格。版式固定：格子大小、每行格数、
        每页块数都不跟滑块走（按纸张反推格子大小），所以这里把 perPage 锁成 8。 */
-    bihua: { layout: 'bihua', autoPage: 0, label: '基础笔画', perPage: 8, trace: 0, rows: 1, numbers: 0, pinyin: 1, strokes: 0, words: 0, autoCell: 0, strokeTrace: 0 }
+    bihua: { layout: 'bihua', autoPage: 0, label: '基础笔画', perPage: 8, trace: 0, rows: 1, numbers: 0, pinyin: 1, strokes: 0, words: 0, autoCell: 0, strokeTrace: 0 },
+    /* 课堂抄写（对韵歌格式）：每字一行 = 拼音四线格 + 3 格（首格描红、后两格空白抄写）
+       + 右侧 (词)(词) 描红组词（不带拼音，跟课本抄写纸一致）。组词缺失只出字行。 */
+    ketang: { layout: 'copy', autoPage: 1, label: '课堂抄写', perPage: 6, trace: 0, rows: 1, numbers: 0, pinyin: 1, strokes: 0, words: 1, autoCell: 0, strokeTrace: 0, compact: 0 }
   };
 
   /* 基础笔画：TEXTBOOKS_ZH 书级 strokes = [{name:'横', example:'一 十'}]；
@@ -548,6 +551,7 @@
   /* ---------------- 单字块 ---------------- */
   function buildBlock(ch, allData, idx) {
     if (cfg.layout === 'zonghe') return buildZongheBlock(ch, allData, idx);
+    if (cfg.layout === 'copy') return buildCopyBlock(ch, allData, idx);
     var data = allData[ch] || { s: null, m: [] };
     var info = (window.LESSON && window.LESSON[ch]) || null;
     var py = (info && info.py) || (window.PINYIN && window.PINYIN[ch]) || '';
@@ -834,6 +838,33 @@
         : zPracticeUnit());
     }
     return row;
+  }
+
+  /* 课堂抄写（对韵歌格式）块：一行 = 拼音四线格 + 3 格（首格描红、后两格空白抄写）
+     + 右侧 (词)(词) 描红组词（不带拼音）。组词数据缺失时只出字行，不硬造词。 */
+  function buildCopyBlock(ch, allData, idx) {
+    var data = allData[ch] || { s: null, m: [] };
+    var py = pyOf(ch);
+    var b = el('section', 'block');
+    var row = zRow('copy', 'zcopyrow', 3);
+    row.setAttribute('data-py', py);
+    row.setAttribute('aria-label', ch + ' ' + py);
+    var i;
+    for (i = 0; i < 3; i++) {
+      row.appendChild(zUnit(py, i === 0 ? zTraceCell(ch, data) : zTianBlankCell(true), PY_TRACE_INK));
+    }
+    var words = cfg.words ? practiceWords(ch).slice(0, 2) : [];
+    words.forEach(function (w) {
+      var g = el('div', 'zcopyword');
+      g.setAttribute('data-word', w);
+      g.setAttribute('aria-label', w);
+      g.appendChild(el('span', 'zparen', '（'));
+      for (var k = 0; k < w.length; k++) g.appendChild(zTraceCell(w.charAt(k), allData[w.charAt(k)]));
+      g.appendChild(el('span', 'zparen', '）'));
+      row.appendChild(g);
+    });
+    b.appendChild(row);
+    return b;
   }
 
   function zRow(kind, cls, cells) {
@@ -1354,7 +1385,7 @@
     if (!chars.length) { $('#preview').innerHTML = '<p class="empty">请输入要练的生字</p>'; $('#count').textContent = ''; return; }
     /* 综合练习的组词行还要用到词里的其它字，一起预取笔画数据；
        拼音表也按这些字判断，避免「一 → 一个」这种组词拼音缺失 */
-    var extra = (cfg.layout === 'zonghe' && cfg.words) ? wordChars(chars) : [];
+    var extra = ((cfg.layout === 'zonghe' || cfg.layout === 'copy') && cfg.words) ? wordChars(chars) : [];
     var needed = chars.concat(extra);
     /* 用到课本 16 字以外的字时才去拉拼音表，拉完再渲染一次 */
     if (needPinyin(needed)) {
