@@ -450,14 +450,15 @@
     });
     return g;
   }
-  /* 笔顺描红：第 step 格画前 step 笔，最新一笔深、之前的浅（其它模板的「按笔顺拆」用） */
+  /* 笔顺分解累加格：画前 step 笔；**最后一笔红、之前的笔黑**（跟手抄习惯一致），
+     不是全淡红——淡红是描红（glyphTrace）的事。 */
   function glyphStep(strokes, step) {
     var g = svgTag('g');
     g.setAttribute('transform', 'translate(0,900) scale(1,-1)');
     strokes.slice(0, step).forEach(function (d, i) {
       var p = svgTag('path');
       p.setAttribute('d', d);
-      p.setAttribute('fill', i === step - 1 ? '#f2adad' : '#f8dcdc');
+      p.setAttribute('fill', i === step - 1 ? '#d0342c' : '#1c1c1c');
       g.appendChild(p);
     });
     return g;
