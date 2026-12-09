@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -42,13 +42,18 @@
     <button type="button" data-tab="kb">课程表</button>
     <button type="button" data-tab="zx">放学后作息</button>
   </div>
+  <button type="button" class="btn primary" id="shellPrint">打印 / 存 PDF</button>
 </div>
-<p class="hint-bar">打印 / 存 PDF 在模式页右上角；切换标签不丢填的内容（各模式数据存本机）。</p>
+<p class="hint-bar">打印 / 存 PDF 用顶栏按钮（打当前标签的模式页）；切换标签不丢填的内容（各模式数据存本机）。</p>
 <iframe id="modeFrame" title="课程表 / 作息模式页"></iframe>
 
 <script>
   var MODES = { kb: '../kebiao/index.html', zx: 'zuoxi.html' };
   var frame = document.getElementById('modeFrame');
+  var shellPrint = document.getElementById('shellPrint');
+  if (shellPrint) shellPrint.addEventListener('click', function () {
+    try { frame.contentWindow.print(); } catch (e) {}
+  });
   var btns = [].slice.call(document.querySelectorAll('.tabs button'));
   function first() { return Object.keys(MODES)[0]; }
   function setTab(id, push) {
