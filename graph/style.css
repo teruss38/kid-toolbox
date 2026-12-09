@@ -16,6 +16,16 @@
 .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
        padding:12px 16px;margin:14px auto;max-width:1040px}
 .rowline{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+/* 手机 / 平板：学科 + 年级收成紧凑下拉（按钮组 wrap 太占竖向空间、年级被挤到下面） */
+.mfilter{display:none;font:inherit;font-size:14px;min-height:40px;border-radius:9px;
+         border:1px solid var(--line);background:var(--bg);color:var(--fg);padding:0 8px}
+@media (max-width:760px){
+  #kSubj,#kGrade{display:none}
+  .mfilter{display:inline-block}
+  .rowline{gap:8px}
+  .rowline input[type=search]{flex:1 1 100%;order:5}
+  #kDomain{flex:1 1 100%;order:6}
+}
 .seg{display:inline-flex;gap:6px;flex-wrap:wrap}
 .seg button{font:inherit;font-size:13px;min-height:34px;padding:0 12px;border-radius:9px;
             border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer}

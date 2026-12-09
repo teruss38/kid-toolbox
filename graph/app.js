@@ -152,6 +152,7 @@
       b.addEventListener('click', function () {
         state.subj = b.getAttribute('data-subj');
         markSeg('#kSubj', 'data-subj', state.subj);
+        var ss = $('#kSubjSel'); if (ss) ss.value = state.subj;
         render();
       });
     });
@@ -159,9 +160,24 @@
       b.addEventListener('click', function () {
         state.grade = b.getAttribute('data-grade');
         markSeg('#kGrade', 'data-grade', state.grade);
+        var gs = $('#kGradeSel'); if (gs) gs.value = state.grade;
         render();
       });
     });
+    /* 手机 / 平板的下拉与按钮组双向同步 */
+    var subjSel = $('#kSubjSel'), gradeSel = $('#kGradeSel');
+    if (subjSel) subjSel.addEventListener('change', function () {
+      state.subj = this.value;
+      markSeg('#kSubj', 'data-subj', state.subj);
+      render();
+    });
+    if (gradeSel) gradeSel.addEventListener('change', function () {
+      state.grade = this.value;
+      markSeg('#kGrade', 'data-grade', state.grade);
+      render();
+    });
+    if (subjSel) subjSel.value = state.subj;
+    if (gradeSel) gradeSel.value = state.grade;
     $('#kq').addEventListener('input', function () {
       state.q = this.value;
       render();
