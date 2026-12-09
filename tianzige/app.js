@@ -933,6 +933,8 @@
       t.setAttribute('text-anchor', 'middle');
       t.setAttribute('font-size', pyFontMM().toFixed(4));
       t.setAttribute('fill', ink);
+      /* 内联 style 优先于 .zpytext-trace 的 CSS fill，传自定义色才压得住 */
+      t.style.fill = ink;
       t.setAttribute('lang', 'zh-Latn-pinyin');
       t.textContent = py;
       s.appendChild(t);
