@@ -76,7 +76,12 @@
     var n = nodeMap()[id];
     if (!n) return '';
     var chain = chainOf(id).map(function (c) { return c.name; });
-    return '图谱：' + n.name + (chain.length ? '（先修：' + chain.join('、') + '）' : '');
+    if (!chain.length) return '图谱：' + n.name;
+    /* 先修链可能很长（小学细链接进来后），锚点只列最近 3 项 + 「等 N 项」，
+       全链去 graph/ 查看页看；诊断提示要短才读得下去 */
+    var head = chain.slice(0, 3).join('、');
+    var tail = chain.length > 3 ? ' 等 ' + chain.length + ' 项' : '';
+    return '图谱：' + n.name + '（先修：' + head + tail + '）';
   }
 
   function nodeOf(kind) { return KIND_NODE[kind] || ''; }

@@ -67,20 +67,23 @@ function testSkillNode() {
 }
 
 function testChain() {
-  /* 根节点：空链 */
-  eq(K.chainOf('elem-ops').length, 0, 'elem-ops 根节点空链');
+  /* 不存在节点：空链 */
   eq(K.chainOf('不存在的节点').length, 0, '不存在节点空链');
-  /* 一层：elem-frac → elem-ops */
+  /* elem-ops 不再是孤根：接了小学细链，上游非空且都在图谱里 */
+  var ce = K.chainOf('elem-ops');
+  check(ce.length > 0, 'elem-ops 有小学上游链（' + ce.length + ' 项）');
+  ce.forEach(function (c) { check(!!nodeIds[c.id], 'elem-ops 链上节点存在：' + c.id); });
+  /* elem-frac 的直接先修 = elem-ops + 分数细节点（深度 1） */
   var c1 = K.chainOf('elem-frac');
-  eq(c1.length, 1, 'elem-frac 链长 1');
-  eq(c1[0].id, 'elem-ops', 'elem-frac 先修 elem-ops');
-  eq(c1[0].depth, 1, 'elem-frac 先修深度 1');
-  /* 多层 + 去重 + 按深度排：elem-pct → {elem-frac, elem-dec} → elem-ops */
-  var c2 = K.chainOf('elem-pct');
-  eq(c2.length, 3, 'elem-pct 链长 3（去重后）');
-  eq(c2.map(function (c) { return c.id; }).join(','), 'elem-frac,elem-dec,elem-ops',
-    'elem-pct 链按深度排：先修两个并列、再共同上游');
-  eq(c2[2].depth, 2, 'elem-pct 第三层深度 2');
+  eq(c1[0].depth, 1, 'elem-frac 首层深度 1');
+  var d1 = c1.filter(function (c) { return c.depth === 1; }).map(function (c) { return c.id; });
+  check(d1.indexOf('elem-ops') >= 0 && d1.indexOf('g3-frac0') >= 0 && d1.indexOf('g5-frac') >= 0,
+    'elem-frac 直接先修含 elem-ops / g3-frac0 / g5-frac：' + d1.join(','));
+  /* 小学细节点：g6-circle 的直接先修 = g4-angle + g3-area */
+  var cc = K.chainOf('g6-circle');
+  var cd = cc.filter(function (c) { return c.depth === 1; }).map(function (c) { return c.id; });
+  check(cd.indexOf('g4-angle') >= 0 && cd.indexOf('g3-area') >= 0,
+    'g6-circle 直接先修含 g4-angle / g3-area：' + cd.join(','));
   /* 深层节点不爆深度：quad 的上游链存在且都在图谱里 */
   var c3 = K.chainOf('quad');
   check(c3.length > 0, 'quad 有上游链');
@@ -89,16 +92,26 @@ function testChain() {
 }
 
 function testAnchorText() {
-  eq(K.anchorOf('fracCalc'), '图谱：分数的意义与运算（先修：四则运算与运算顺序）',
-    'fracCalc 锚点带先修链');
-  eq(K.anchorOf('add10'), '图谱：四则运算与运算顺序', 'add10 根节点只挂锚点');
-  eq(K.anchorOf('percent'),
-    '图谱：百分数的意义（先修：分数的意义与运算、小数的意义与运算、四则运算与运算顺序）',
-    'percent 锚点带完整先修链');
-  eq(K.skillAnchor('加进位'), '图谱：四则运算与运算顺序', '技能点锚点');
-  eq(K.anchorOfNode('elem-lcm'), '图谱：最小公倍数与最大公因数（先修：四则运算与运算顺序）',
-    'anchorOfNode 带先修链（elem-lcm 的先修是 elem-ops）');
-  eq(K.anchorOfNode('elem-shape'), '图谱：平面与立体图形的认识', 'anchorOfNode 根节点');
+  /* 锚点 = 图谱：节点名（先修：最近 3 项 [+ 等 N 项]）；不绑死全链文案 */
+  function headOf(anchor) {
+    return anchor.split('（先修：')[1].split('）')[0].split(' 等')[0];
+  }
+  var a1 = K.anchorOf('fracCalc');
+  check(a1.indexOf('图谱：分数的意义与运算（先修：') === 0, 'fracCalc 锚点前缀：' + a1);
+  check(headOf(a1).split('、').length <= 3, 'fracCalc 锚点先修只列 ≤3 项');
+  check(headOf(a1).indexOf('四则运算与运算顺序') >= 0, 'fracCalc 锚点含 elem-ops');
+
+  var a2 = K.anchorOf('add10');
+  check(a2.indexOf('图谱：四则运算与运算顺序（先修：') === 0, 'add10 锚点前缀：' + a2);
+  check(headOf(a2).split('、').length <= 3, 'add10 锚点先修只列 ≤3 项');
+  check(a2.indexOf('等 ') >= 0, 'add10 长链截断带「等 N 项」：' + a2);
+
+  check(K.anchorOf('percent').indexOf('图谱：百分数的意义（先修：') === 0, 'percent 锚点前缀');
+  check(K.skillAnchor('加进位').indexOf('图谱：四则运算与运算顺序（先修：') === 0, '技能点锚点前缀');
+  check(K.anchorOfNode('elem-lcm').indexOf('图谱：最小公倍数与最大公因数（先修：') === 0,
+    'anchorOfNode elem-lcm 前缀');
+  check(K.anchorOfNode('elem-shape').indexOf('图谱：平面与立体图形的认识（先修：') === 0,
+    'anchorOfNode elem-shape 前缀');
   eq(K.anchorOfNode('不存在'), '', 'anchorOfNode 不存在空串');
 }
 

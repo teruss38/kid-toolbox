@@ -1,25 +1,107 @@
 /* 知识图谱（先修地图）—— 手工整理，不引外部数据集。
-   节点：{ id, name, subj: math|zh|en, grade: 6=小学 / 7 / 8 / 9, prereq: [id,…] }
+   节点：{ id, name, subj: math|zh|en, grade: 1~9, prereq: [id,…] }
    语义：prereq 里的节点是学本节点前该先练熟的「先修」；空数组 = 根节点。
-   小学锚点（grade 6 及以下的 elem-*）让中学链有根；中学节点按课本常见顺序挂边。
-   用途：graph/ 查看页（自查自学计划）；cuoti / exam 经 assets/kmap-diag.js 接它做诊断
-   （kind / 技能点 → 节点 → 先修链提示；review 词表是自由文本，映射不了节点，不接）。
+   学段：1~6 = 小学（按年级细粒度，id 前缀 g1~g6），7/8/9 = 初中。
+   elem-* 是「小学综合锚点」：把小学细粒度节点综合成中学链能挂的根（cuoti / exam 经
+   assets/kmap-diag.js 按 kind / 技能点挂到这些锚点做诊断），先修指向小学细节点，
+   于是「小学细链 → 综合锚点 → 初中链」连成一整张图。
+   用途：graph/ 查看页（自查自学计划）；cuoti / exam 诊断（kind / 技能点 → 节点 → 先修链提示；
+   review 词表是自由文本，映射不了节点，不接）。
    边宁缺毋错：拿不准的先修不写，错边比没边更误导。 */
 (function (global) {
   'use strict';
 
   global.KMAP = {
     nodes: [
-      /* ---------- 小学锚点 ---------- */
-      { id: 'elem-num', name: '数的意义与数位', subj: 'math', grade: 6, prereq: [] },
-      { id: 'elem-ops', name: '四则运算与运算顺序', subj: 'math', grade: 6, prereq: [] },
-      { id: 'elem-frac', name: '分数的意义与运算', subj: 'math', grade: 6, prereq: ['elem-ops'] },
-      { id: 'elem-lcm', name: '最小公倍数与最大公因数', subj: 'math', grade: 6, prereq: ['elem-ops'] },
-      { id: 'elem-dec', name: '小数的意义与运算', subj: 'math', grade: 6, prereq: ['elem-ops'] },
-      { id: 'elem-pct', name: '百分数的意义', subj: 'math', grade: 6, prereq: ['elem-frac', 'elem-dec'] },
-      { id: 'elem-eq', name: '简易方程（用字母表示数）', subj: 'math', grade: 6, prereq: ['elem-ops'] },
-      { id: 'elem-angle', name: '角的认识与度量', subj: 'math', grade: 6, prereq: [] },
-      { id: 'elem-shape', name: '平面与立体图形的认识', subj: 'math', grade: 6, prereq: [] },
+      /* ---------- 小学 · 一年级 ---------- */
+      { id: 'g1-count', name: '数一数 · 1~5 的认识与书写', subj: 'math', grade: 1, prereq: [] },
+      { id: 'g1-compare', name: '比多少与大小比较', subj: 'math', grade: 1, prereq: ['g1-count'] },
+      { id: 'g1-pos', name: '位置 · 上下前后左右', subj: 'math', grade: 1, prereq: [] },
+      { id: 'g1-solid', name: '立体图形的认识', subj: 'math', grade: 1, prereq: [] },
+      { id: 'g1-clock', name: '认识钟表 · 整时与半时', subj: 'math', grade: 1, prereq: ['g1-count'] },
+      { id: 'g1-add10', name: '10 以内数的组成与加减', subj: 'math', grade: 1, prereq: ['g1-count'] },
+      { id: 'g1-pattern', name: '找规律', subj: 'math', grade: 1, prereq: ['g1-compare'] },
+      { id: 'g1-sub20', name: '20 以内退位减法', subj: 'math', grade: 1, prereq: ['g1-add10'] },
+      { id: 'g1-shape2', name: '平面图形的认识', subj: 'math', grade: 1, prereq: ['g1-solid'] },
+      { id: 'g1-classify', name: '分类与整理', subj: 'math', grade: 1, prereq: [] },
+      { id: 'g1-num100', name: '100 以内数的认识 · 数位与组成', subj: 'math', grade: 1, prereq: ['g1-add10'] },
+      { id: 'g1-money', name: '人民币的认识与简单计算', subj: 'math', grade: 1, prereq: ['g1-add10'] },
+      { id: 'g1-add100', name: '100 以内加减法 · 口算与竖式', subj: 'math', grade: 1, prereq: ['g1-num100', 'g1-sub20'] },
+
+      /* ---------- 小学 · 二年级 ---------- */
+      { id: 'g2-len', name: '长度单位 · 厘米米与线段', subj: 'math', grade: 2, prereq: [] },
+      { id: 'g2-add100v', name: '100 以内加减法 · 竖式与连加连减', subj: 'math', grade: 2, prereq: ['g1-add100'] },
+      { id: 'g2-angle', name: '角的初步认识 · 直角锐角钝角', subj: 'math', grade: 2, prereq: [] },
+      { id: 'g2-mult0', name: '乘法的初步认识', subj: 'math', grade: 2, prereq: ['g1-add10'] },
+      { id: 'g2-observe', name: '观察物体 · 前面上面左面', subj: 'math', grade: 2, prereq: ['g1-solid'] },
+      { id: 'g2-table', name: '表内乘法 · 乘法口诀', subj: 'math', grade: 2, prereq: ['g2-mult0'] },
+      { id: 'g2-div0', name: '除法的初步认识 · 平均分', subj: 'math', grade: 2, prereq: ['g2-table'] },
+      { id: 'g2-num1w', name: '万以内数的认识', subj: 'math', grade: 2, prereq: ['g1-num100'] },
+      { id: 'g2-gram', name: '克与千克', subj: 'math', grade: 2, prereq: ['g2-len'] },
+      { id: 'g2-move', name: '图形的运动 · 平移旋转轴对称初步', subj: 'math', grade: 2, prereq: ['g1-shape2'] },
+      { id: 'g2-data', name: '数据收集整理', subj: 'math', grade: 2, prereq: ['g1-classify'] },
+
+      /* ---------- 小学 · 三年级 ---------- */
+      { id: 'g3-time', name: '时、分、秒', subj: 'math', grade: 3, prereq: ['g1-clock'] },
+      { id: 'g3-measure', name: '测量 · 毫米分米千米吨', subj: 'math', grade: 3, prereq: ['g2-len'] },
+      { id: 'g3-add1w', name: '万以内加减法 · 笔算', subj: 'math', grade: 3, prereq: ['g2-add100v', 'g2-num1w'] },
+      { id: 'g3-times', name: '倍的认识', subj: 'math', grade: 3, prereq: ['g2-div0', 'g2-table'] },
+      { id: 'g3-mult1', name: '多位数乘一位数', subj: 'math', grade: 3, prereq: ['g2-table', 'g3-add1w'] },
+      { id: 'g3-perim', name: '长方形正方形的周长', subj: 'math', grade: 3, prereq: ['g2-len', 'g3-add1w'] },
+      { id: 'g3-frac0', name: '分数的初步认识', subj: 'math', grade: 3, prereq: ['g2-div0'] },
+      { id: 'g3-dir', name: '位置与方向 · 八个方向', subj: 'math', grade: 3, prereq: ['g1-pos'] },
+      { id: 'g3-div1', name: '除数是一位数的除法', subj: 'math', grade: 3, prereq: ['g2-div0', 'g2-table'] },
+      { id: 'g3-mult2', name: '两位数乘两位数', subj: 'math', grade: 3, prereq: ['g3-mult1'] },
+      { id: 'g3-area', name: '面积 · 面积单位与长方形正方形面积', subj: 'math', grade: 3, prereq: ['g3-perim', 'g3-measure'] },
+      { id: 'g3-year', name: '年、月、日 · 24 时计时法', subj: 'math', grade: 3, prereq: ['g3-time'] },
+      { id: 'g3-dec0', name: '小数的初步认识', subj: 'math', grade: 3, prereq: ['g3-frac0', 'g1-money'] },
+
+      /* ---------- 小学 · 四年级 ---------- */
+      { id: 'g4-bignum', name: '大数的认识 · 改写与近似数', subj: 'math', grade: 4, prereq: ['g2-num1w'] },
+      { id: 'g4-ha', name: '公顷与平方千米', subj: 'math', grade: 4, prereq: ['g3-area'] },
+      { id: 'g4-angle', name: '角的度量 · 量角画角', subj: 'math', grade: 4, prereq: ['g2-angle'] },
+      { id: 'g4-mult3', name: '三位数乘两位数', subj: 'math', grade: 4, prereq: ['g3-mult2'] },
+      { id: 'g4-trap', name: '平行四边形与梯形', subj: 'math', grade: 4, prereq: ['g1-shape2'] },
+      { id: 'g4-div2', name: '除数是两位数的除法', subj: 'math', grade: 4, prereq: ['g3-div1'] },
+      { id: 'g4-bar', name: '条形统计图', subj: 'math', grade: 4, prereq: ['g2-data'] },
+      { id: 'g4-law', name: '运算定律与简便计算', subj: 'math', grade: 4, prereq: ['g3-add1w', 'g3-mult2', 'g3-div1'] },
+      { id: 'g4-tri', name: '三角形的特性 · 内角和 · 分类', subj: 'math', grade: 4, prereq: ['g1-shape2', 'g4-angle'] },
+      { id: 'g4-dec', name: '小数的意义性质与加减', subj: 'math', grade: 4, prereq: ['g3-dec0'] },
+      { id: 'g4-avg', name: '平均数', subj: 'math', grade: 4, prereq: ['g3-add1w'] },
+
+      /* ---------- 小学 · 五年级 ---------- */
+      { id: 'g5-multdec', name: '小数乘法', subj: 'math', grade: 5, prereq: ['g4-dec', 'g4-mult3'] },
+      { id: 'g5-divdec', name: '小数除法', subj: 'math', grade: 5, prereq: ['g4-dec', 'g4-div2'] },
+      { id: 'g5-eq', name: '简易方程 · 用字母表示数与解方程', subj: 'math', grade: 5, prereq: ['g4-law'] },
+      { id: 'g5-area', name: '多边形的面积', subj: 'math', grade: 5, prereq: ['g3-area', 'g4-tri'] },
+      { id: 'g5-factor', name: '因数与倍数 · 质数合数', subj: 'math', grade: 5, prereq: ['g3-div1', 'g2-table'] },
+      { id: 'g5-solid', name: '长方体正方体 · 表面积与体积', subj: 'math', grade: 5, prereq: ['g3-area', 'g2-gram'] },
+      { id: 'g5-frac', name: '分数的意义与性质 · 约分通分', subj: 'math', grade: 5, prereq: ['g3-frac0', 'g5-factor'] },
+      { id: 'g5-addfrac', name: '异分母分数加减法', subj: 'math', grade: 5, prereq: ['g5-frac'] },
+      { id: 'g5-move3', name: '图形的运动 · 旋转', subj: 'math', grade: 5, prereq: ['g2-move'] },
+      { id: 'g5-line', name: '折线统计图', subj: 'math', grade: 5, prereq: ['g4-bar'] },
+
+      /* ---------- 小学 · 六年级 ---------- */
+      { id: 'g6-multfrac', name: '分数乘法', subj: 'math', grade: 6, prereq: ['g5-frac', 'g3-mult2'] },
+      { id: 'g6-divfrac', name: '分数除法', subj: 'math', grade: 6, prereq: ['g5-frac', 'g5-addfrac'] },
+      { id: 'g6-ratio', name: '比的意义与应用', subj: 'math', grade: 6, prereq: ['g6-divfrac', 'g3-times'] },
+      { id: 'g6-pct', name: '百分数的意义与应用', subj: 'math', grade: 6, prereq: ['g5-frac', 'g4-dec'] },
+      { id: 'g6-circle', name: '圆 · 周长与面积', subj: 'math', grade: 6, prereq: ['g4-angle', 'g3-area'] },
+      { id: 'g6-neg', name: '负数的初步认识', subj: 'math', grade: 6, prereq: ['g4-dec'] },
+      { id: 'g6-solid3', name: '圆柱与圆锥 · 体积', subj: 'math', grade: 6, prereq: ['g5-solid', 'g6-circle'] },
+      { id: 'g6-prop', name: '比例 · 正比例反比例', subj: 'math', grade: 6, prereq: ['g6-ratio'] },
+      { id: 'g6-review', name: '小学总复习 · 知识整理', subj: 'math', grade: 6, prereq: ['g6-multfrac', 'g6-divfrac', 'g6-pct', 'g6-circle'] },
+
+      /* ---------- 小学综合锚点（诊断用；先修指向小学细节点，连成一张图） ---------- */
+      { id: 'elem-num', name: '数的意义与数位', subj: 'math', grade: 6, prereq: ['g1-count', 'g1-num100'] },
+      { id: 'elem-ops', name: '四则运算与运算顺序', subj: 'math', grade: 6, prereq: ['g1-add10', 'g2-table', 'g2-div0', 'g3-div1', 'g4-law'] },
+      { id: 'elem-frac', name: '分数的意义与运算', subj: 'math', grade: 6, prereq: ['elem-ops', 'g3-frac0', 'g5-frac'] },
+      { id: 'elem-lcm', name: '最小公倍数与最大公因数', subj: 'math', grade: 6, prereq: ['elem-ops', 'g5-factor'] },
+      { id: 'elem-dec', name: '小数的意义与运算', subj: 'math', grade: 6, prereq: ['elem-ops', 'g3-dec0', 'g4-dec'] },
+      { id: 'elem-pct', name: '百分数的意义', subj: 'math', grade: 6, prereq: ['elem-frac', 'elem-dec', 'g6-pct'] },
+      { id: 'elem-eq', name: '简易方程（用字母表示数）', subj: 'math', grade: 6, prereq: ['elem-ops', 'g5-eq'] },
+      { id: 'elem-angle', name: '角的认识与度量', subj: 'math', grade: 6, prereq: ['g2-angle', 'g4-angle'] },
+      { id: 'elem-shape', name: '平面与立体图形的认识', subj: 'math', grade: 6, prereq: ['g1-solid', 'g1-shape2', 'g5-solid'] },
 
       /* ---------- 数学 · 七年级 ---------- */
       { id: 'pos-neg', name: '正数与负数', subj: 'math', grade: 7, prereq: ['elem-num'] },

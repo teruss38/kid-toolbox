@@ -13,7 +13,10 @@
   });
 
   var SUBJ_NAME = { math: '数学', zh: '语文', en: '英语' };
-  var GRADE_NAME = { 6: '小学', 7: '七年级', 8: '八年级', 9: '九年级' };
+  var GRADE_NAME = {
+    1: '一年级', 2: '二年级', 3: '三年级', 4: '四年级', 5: '五年级',
+    6: '六年级', 7: '七年级', 8: '八年级', 9: '九年级'
+  };
 
   var state = { subj: 'all', grade: 'all', q: '', sel: '' };
 
@@ -29,7 +32,9 @@
     var q = state.q.trim();
     return (global.KMAP.nodes || []).filter(function (n) {
       if (state.subj !== 'all' && n.subj !== state.subj) return false;
-      if (state.grade !== 'all' && String(n.grade) !== state.grade) return false;
+      /* 'elem' = 小学整体（1~6 年级）；其余按精确年级匹配 */
+      if (state.grade === 'elem') { if (!(n.grade <= 6)) return false; }
+      else if (state.grade !== 'all' && String(n.grade) !== state.grade) return false;
       if (q && n.name.indexOf(q) < 0) return false;
       return true;
     });
