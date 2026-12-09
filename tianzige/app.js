@@ -855,11 +855,16 @@
       srow.style.setProperty('--zcell', Math.min(zCellMM(), 9).toFixed(2) + 'mm');
       b.appendChild(srow);
     }
-    var row = zRow('copy', 'zcopyrow', 4);
+    var row = zRow('copy', 'zcopyrow', 5);
     row.setAttribute('data-py', py);
     row.setAttribute('aria-label', ch + ' ' + py);
     var i;
-    /* 拼音跟字走：只有描红的那格带描红拼音；空白格连拼音一起留空，给孩子抄 */
+    /* 最前面：全黑范字 + 黑拼音——描红淡红在灯光下容易看不清，给个实色参照 */
+    var mc = el('div', 'zcell');
+    if (data && data.s) mc.appendChild(svgCell(data, 'model'));
+    else mc.appendChild(el('span', 'zcharink', ch));
+    row.appendChild(zUnit(py, mc, '#1c1c1c'));
+    /* 拼音跟字走：描红格带淡红拼音；空白格连拼音一起留空，给孩子抄 */
     row.appendChild(zUnit(py, zTraceCell(ch, data), PY_TRACE_INK));
     row.appendChild(zUnit('', zTianBlankCell(true)));
     row.appendChild(zUnit('', zTianBlankCell(true)));
@@ -1240,7 +1245,7 @@
       : z
         ? ('综合练习：一字一块（' + (zc ? '紧凑：10mm 格 + 笔顺描红 + 整字 + 1 个组词' : '信息条 + 笔顺 + 笔顺描红 + 笔顺空白 + 整字 + 组词') + '），每行 ' + zCols(zCellMM()) + ' 格（按版心补满），每页 ' + (cfg.autoPage ? '约 ' : '') + cfg.perPage + ' 块' + (cfg.autoPage ? '（按块高自动分页）' : ''))
         : cp
-          ? '课堂抄写：笔顺分解（范字+逐笔）+ 拼音 + 4 格（首格描红、后三格空白）+ (词)(词) 描红组词；描红数 / 行数固定，可调格子大小、间距、组词、拼音。'
+          ? '课堂抄写：笔顺分解（范字+逐笔）+ 黑范字 + 描红 + 3 空格 + (词)(词) 描红组词；描红数 / 行数固定，可调格子大小、间距、组词、拼音。'
           : (cfg.autoCell
           ? '格子自动铺满：每格 ' + cellMM(p).toFixed(1) + 'mm（' + (cfg.perRow) + ' 格/行）'
           : (maxRow < 16 ? (cfg.paper + (cfg.orient === 'landscape' ? ' 横向' : ' 纵向') + ' 每行最多 ' + maxRow + ' 格') : ''));
