@@ -445,7 +445,7 @@
     (upto ? strokes.slice(0, upto) : strokes).forEach(function (d, i) {
       var p = svgTag('path');
       p.setAttribute('d', d);
-      p.setAttribute('fill', fill || (upto ? (i === upto - 1 ? '#d0342c' : '#c8c8c8') : '#1c1c1c'));
+      p.setAttribute('fill', fill || (upto ? (i === upto - 1 ? '#c62828' : '#1c1c1c') : '#1c1c1c'));
       g.appendChild(p);
     });
     return g;
@@ -540,7 +540,7 @@
         s.appendChild(glyph(data.s, '#1c1c1c'));
         if (cfg.numbers) s.appendChild(numberLayer(data.m));
       } else if (mode === 'red') s.appendChild(glyph(data.s, '#c62828'));
-      else if (mode === 'redstep') s.appendChild(glyph(data.s, '#c62828', step));
+      else if (mode === 'redstep') s.appendChild(glyph(data.s, null, step));
       else if (mode === 'trace') s.appendChild(glyph(data.s, '#f2adad'));
       else if (mode === 'tracestep') s.appendChild(glyphTrace(data.s, step));
       else if (mode === 'step') s.appendChild(glyphStep(data.s, step));
