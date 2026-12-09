@@ -475,6 +475,8 @@ window.TEXTBOOKS_ZH = [
             "c": "水",
             "py": "shuǐ",
             "words": [
+              "山水",
+              "河水",
               "喝水",
               "水果"
             ]
