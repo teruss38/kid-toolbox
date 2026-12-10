@@ -3,7 +3,7 @@
    全部通过打印 ALL PASS；任一失败退出码 1。纯 node、无依赖、不联网。 */
 'use strict';
 
-var FILES = ['kousuan.test.js', 'bishun.test.js', 'daka.test.js', 'share.test.js', 'exam.test.js', 'aoshu.test.js', 'review.test.js', 'cuoti.test.js', 'kmap.test.js', 'kmap-diag.test.js', 'geom.test.js', 'graphview.test.js'];
+var FILES = ['kousuan.test.js', 'bishun.test.js', 'daka.test.js', 'share.test.js', 'exam.test.js', 'aoshu.test.js', 'review.test.js', 'cuoti.test.js', 'kmap.test.js', 'kmap-diag.test.js', 'geom.test.js', 'graphview.test.js', 'textbook-subject.test.js'];
 
 var failed = [];
 
