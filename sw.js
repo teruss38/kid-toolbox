@@ -5,7 +5,7 @@
    - 静态资源（css/js/png/woff2）：缓存优先 + 后台更新 → 秒开
    - 只处理同源 GET
 */
-const VERSION = 'v3.91.0';
+const VERSION = 'v3.92.0';
 const CACHE = 'kt-' + VERSION;
 
 /* 首屏外壳：装 SW 时就抓下来 */
@@ -31,6 +31,7 @@ const PRECACHE = [
   'data/textbook.js',
   'data/textbook-zh.js',
   'data/zh-charlist-g1a.js',
+  'data/zh-words-g1a.js',
   'data/recite.js',
   'data/zh-detail.js',
   'data/zh-radical.js',
@@ -40,6 +41,7 @@ const PRECACHE = [
   'data/textbook-sci.js',
   'data/quiz-mor.js',
   'data/quiz-sci.js',
+  'data/quiz-zh.js',
   'data/pinyin.js',
   'assets/textbook-ui.js',
   'assets/syllable.js',

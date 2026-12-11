@@ -96,6 +96,11 @@
   /* 题量提示用（第三大题实际可能回退成「组词」） */
   var ZH_HINT_TITLES = ['看拼音写汉字', '选正确读音', '看拼音写词语', '写偏旁', '加一笔变新字', '连线'];
 
+  /* 语文卷的拓展两大题（单元题库 data/quiz-zh.js）：key 复用 fill / choose
+     的渲染与答案页文案，标题另起以免和数学大题混 */
+  var ZH_EXT_FILL_DEF = { key: 'fill', title: '拓展填空', cols: 1, rowH: 12.5, ansCols: 2 };
+  var ZH_EXT_CHOOSE_DEF = { key: 'choose', title: '拓展选择', cols: 1, rowH: 17.5, ansCols: 2 };
+
   /* 第三大题优先出「看拼音写词语」：本单元组词里够 6 个两字词就顶替「组词」，
      不够就回退原来的组词题，保证任何单元都有卷可出、总分仍是 100。
      题量 / 分值沿用档位（标准档 6×3=18）；两种题的行高、列数、答案列数一致。 */
@@ -1206,6 +1211,23 @@
       active.push(a);
     });
 
+    /* 拓展大题（单元题库 data/quiz-zh.js）：填一填 / 选一选复用 fill / choose
+       的渲染与配分；单元没铺题库 = 不出这两大题，语文卷行为与之前完全一致。
+       题量以题库存量为上限（maxCount），分值仍交给 planPoints 调。 */
+    var zqPools = quizPools('zh', book, picked);
+    if (zqPools.fill.length) {
+      active.push({
+        key: 'fill', def: ZH_EXT_FILL_DEF,
+        baseCount: 4, basePts: 5, maxCount: zqPools.fill.length
+      });
+    }
+    if (zqPools.choose.length) {
+      active.push({
+        key: 'choose', def: ZH_EXT_CHOOSE_DEF,
+        baseCount: 4, basePts: 6, maxCount: zqPools.choose.length
+      });
+    }
+
     var plan = planPoints(active, level);
     var secs = active.map(function (a, j) {
       var p = plan[j];
@@ -1278,6 +1300,13 @@
       buildZhLink(linkSec, linkChars, rnd);
     }
 
+    /* 七、八、拓展大题：单元题库（data/quiz-zh.js）的填一填 / 选一选，
+       复用 fill / choose 的渲染与答案页；没铺题库时上面 active 里就没有这两项 */
+    var extFillSec = zhSec('fill');
+    if (extFillSec) extFillSec.items = makeQuizFillItems(zqPools.fill, extFillSec.count, rnd);
+    var extChooseSec = zhSec('choose');
+    if (extChooseSec) extChooseSec.items = makeQuizChooseItems(zqPools.choose, extChooseSec.count, rnd);
+
     var totalQ = 0, score = 0;
     secs.forEach(function (sec) { totalQ += sec.items.length; score += sec.total; });
 
@@ -1296,6 +1325,7 @@
         charCount: pool.length,
         radicalCount: radCandidates.length,
         plusCount: plusBank.length,
+        extCount: zqPools.fill.length + zqPools.choose.length,
         rangeLabel: zhRangeLabel(picked, examType),
         rangeShort: zhRangeShort(picked, examType),
         score: score,
@@ -3687,6 +3717,7 @@
     if (QUIZ_OVERRIDE[subject]) return QUIZ_OVERRIDE[subject];
     if (subject === 'mor') return global.QUIZ_MOR || {};
     if (subject === 'sci') return global.QUIZ_SCI || {};
+    if (subject === 'zh') return global.QUIZ_ZH || {};
     return {};
   }
 
@@ -4550,8 +4581,12 @@ function el(tag, cls, txt) {
           (cfg.examType === 'unit'
             ? '（单元测试只考这一单元的写字）'
             : '（' + (cfg.examType === 'mid' ? '期中' : '期末') + '范围，单元选择已锁定）');
+        var zext = quizPools('zh', book, zp);
         cover.textContent = '本次覆盖 ' + zpool.length + ' 个会写字、' + zp.length + ' 个写字单元' +
           '（偏旁数据覆盖 ' + zhRadicalCandidates(zpool).length + ' 字）' +
+          (zext.fill.length || zext.choose.length
+            ? '（单元题库拓展：填一填 ' + zext.fill.length + ' 题、选一选 ' + zext.choose.length + ' 题）'
+            : '') +
           (totalUnits > writableCount ? '（已跳过 ' + (totalUnits - writableCount) + ' 个拼音单元）' : '') +
           bankNote + '。';
       }

@@ -324,6 +324,7 @@
     var el = {
       status: $('#status'),
       print: $('#printSheet'),
+      review: $('#toReview'),
       langEn: $('#langEn'),
       langZh: $('#langZh'),
       tbBlock: $('#tbBlock'),
@@ -856,6 +857,14 @@
       try { global.location.href = url; } catch (e) { }
     });
 
+    el.review.setAttribute('aria-label', '把当前词表送到复习卡排期');
+    el.review.addEventListener('click', function () {
+      var ws = parseWords(el.words.value);
+      var url = '../review/?words=' + encodeURIComponent(ws.join('\n'));
+      if (!ws.length) url = '../review/';
+      try { global.location.href = url; } catch (e) { }
+    });
+
     document.addEventListener('keydown', function (e) {
       if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
       var t = e.target || {};
@@ -970,9 +979,30 @@
       }
 
       function curBook() { return findBook(bookSel.value); }
+      /* 词语表（data/zh-words-g1a.js）：合成一个「词语表·全册」单元挂在册子
+         单元后面，带入后一行一个词；没铺词语表的册子不受影响。 */
+      function wordsUnitOf(b) {
+        var W = global.ZH_WORDS_G1A;
+        if (!W || !b || W.book !== b.id || !Array.isArray(W.lessons)) return null;
+        var out = [], seen = {};
+        W.lessons.forEach(function (L) {
+          String((L && L.words) || '').split(/\s+/).forEach(function (w) {
+            w = w.trim();
+            if (w && !seen[w]) { seen[w] = 1; out.push(w); }
+          });
+        });
+        if (!out.length) return null;
+        return { no: '__words', name: '词语表·全册', words: out };
+      }
+      function unitsOf(b) {
+        var units = ((b && b.units) || []).slice();
+        var wu = wordsUnitOf(b);
+        if (wu) units.push(wu);
+        return units;
+      }
       function curUnit() {
         var b = curBook();
-        var units = (b && b.units) || [];
+        var units = unitsOf(b);
         for (var i = 0; i < units.length; i++) if (String(units[i].no) === unitSel.value) return units[i];
         return units.length ? units[0] : null;
       }
@@ -981,6 +1011,10 @@
       function unitNote() {
         var u = curUnit();
         if (!u) { note('这本教材还没有单元。'); return; }
+        if (u.words && u.words.length) {
+          note(u.name + '（' + u.words.length + ' 词）· 按学校练习册整理，带入后一行一个词。');
+          return;
+        }
         var cs = charsOf(u);
         if (cs.length) {
           note(unitLabel(u) + '（' + cs.length + ' 字）· 按课本写字表整理，带入后一行一个字。');
@@ -1006,7 +1040,7 @@
       }
       function refreshUnits(preferNo) {
         var b = curBook();
-        var units = (b && b.units) || [];
+        var units = unitsOf(b);
         fillSel(unitSel, units.map(function (u) {
           return { value: String(u.no), label: unitLabel(u) };
         }), preferNo);
@@ -1018,27 +1052,28 @@
         var u = curUnit();
         if (!u) { note('请先选择单元。'); return; }
         var cs = charsOf(u), list = cs, kind = 'chars';
+        if (!list.length && u.words && u.words.length) { list = u.words; kind = 'words'; }
         if (!list.length) { list = rwWordsOf(u); kind = 'rw'; }
         if (!list.length) { note('这个单元还没有字和词，可以直接把词语贴进词表。'); return; }
         var text = list.join('\n');
         var cur = el.words.value || '';
         var tail = cur.replace(/\s+$/, '');
+        var kindCn = kind === 'rw' ? '读读写写词语' : (kind === 'words' ? '词语' : '生字');
         if (mode === 'add') {
           el.words.value = tail ? tail + '\n' + text : text;
         } else {
           if (cur.replace(/\s+/g, '') &&
               !global.confirm('词表里已经有内容，要用教材「' + unitLabel(u) + '」的' +
-                (kind === 'rw' ? '词语' : '生字') + '覆盖吗？')) return;
+                kindCn + '覆盖吗？')) return;
           el.words.value = text;
         }
         saveWords();
         refreshCount();
         var n = list.length;
         note(mode === 'add'
-          ? '已追加「' + unitLabel(u) + '」的 ' + n + (kind === 'rw' ? ' 个读读写写词语' : ' 个字') + '。'
-          : (kind === 'rw'
-            ? '已带入「' + unitLabel(u) + '」读读写写词语 ' + n + ' 个。'
-            : '已带入「' + unitLabel(u) + '」' + n + ' 个字（一行一个字）。'));
+          ? '已追加「' + unitLabel(u) + '」的 ' + n + ' 个' + kindCn + '。'
+          : '已带入「' + unitLabel(u) + '」' + n + ' 个' + kindCn +
+            (kind === 'chars' ? '（一行一个字）。' : '（一行一个词）。'));
       }
 
       gradeSel.addEventListener('change', function () { refreshTerms(); refreshBooks(); });

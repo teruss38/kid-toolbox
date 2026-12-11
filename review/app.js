@@ -461,6 +461,30 @@
       if (pendingWrong.length) importWrong();
       else renderWrong('错题本是空的，或错字 / 生词都已经在词表里了。');
     }
+    /* 从听写等页带 ?words= 过来（一行一个或逗号连）：预铺进词表，
+       只加词表里还没有的，不覆盖已有的内容 */
+    var wm = /[?&]words=([^&]*)/.exec(location.search || '');
+    if (wm) {
+      var added = 0;
+      try {
+        var haveW = {};
+        parseList(state.lines).forEach(function (it) { haveW[it.cue] = 1; });
+        var addW = [];
+        decodeURIComponent(wm[1]).split(/[\n,，、;；]+/).forEach(function (x) {
+          x = x.trim();
+          if (x && !haveW[x]) { haveW[x] = 1; addW.push(x); }
+        });
+        if (addW.length) {
+          state.lines = (state.lines.trim() ? state.lines.replace(/\s+$/, '') + '\n' : '') +
+            addW.join('\n') + '\n';
+          save();
+          $('#rvList').value = state.lines;
+          render();
+          added = addW.length;
+        }
+      } catch (e) { /* 链接不合法就算了，不打断页面 */ }
+      renderWrong(added ? '已从链接带进 ' + added + ' 个词，确认词表后排期。' : '链接里没有要新加的词。');
+    }
   }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', boot);

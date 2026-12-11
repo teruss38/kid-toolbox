@@ -135,7 +135,8 @@ function checkItems(paper, subName, bookId, tag) {
     sec.items.forEach(function (it, ii) {
       eq(it.n, ii + 1, subName + ' ' + bookId + ' ' + tag + ' ' + sec.key + ' 题号连续');
       if (sec.key === 'fill' || sec.key === 'judge') {
-        check(typeof it.text === 'string' && it.text.length >= 6, subName + ' ' + bookId + ' ' + tag + ' 题面非空');
+        /* 阈值 4 字：语文同音字填空题面短（「起（　　）」5 字）也合法 */
+        check(typeof it.text === 'string' && it.text.length >= 4, subName + ' ' + bookId + ' ' + tag + ' 题面非空');
         check(it.ans !== undefined && it.ans !== null && it.ans !== '', subName + ' ' + bookId + ' ' + tag + ' 答案非空');
         if (sec.key === 'judge') check(typeof it.ans === 'boolean', subName + ' ' + bookId + ' ' + tag + ' 判断答案是布尔');
         check(!seenText[it.text], subName + ' ' + bookId + ' ' + tag + ' 同卷不出重复题');
@@ -245,10 +246,82 @@ function testEdge() {
   eq(active[0].key, 'judge', 'activeList 项是 judge');
 }
 
+/* ---------- 语文拓展题库（data/quiz-zh.js，接语文卷的拓展填空 / 拓展选择） ---------- */
+function testZh() {
+  var ZH_BOOKS = loadBook('textbook-zh.js', 'TEXTBOOKS_ZH');
+  var QUIZ_ZH = loadBook('quiz-zh.js', 'QUIZ_ZH');
+  E.setQuizBank('zh', QUIZ_ZH);
+
+  /* 结构门：教材 id / 单元下标 / 单空 / 答案不泄题面 / 选项合法 / 册内不重复 */
+  Object.keys(QUIZ_ZH).forEach(function (bookId) {
+    var tb = null;
+    ZH_BOOKS.forEach(function (b) { if (b.id === bookId) tb = b; });
+    check(!!tb, 'quiz-zh 教材 id 在教材数据里存在：' + bookId);
+    if (!tb) return;
+    var units = tb.units || [];
+    var seen = { fill: {}, choose: {} };
+    var totals = { fill: 0, choose: 0 };
+    Object.keys(QUIZ_ZH[bookId]).forEach(function (uk) {
+      var idx = parseInt(uk, 10);
+      check(!isNaN(idx) && idx >= 0 && idx < units.length, 'quiz-zh 单元下标合法：' + uk);
+      var bucket = QUIZ_ZH[bookId][uk] || {};
+      ['fill', 'choose'].forEach(function (type) {
+        var list = bucket[type] || [];
+        check(Array.isArray(list) && list.length >= 1, bookId + '[' + uk + '] ' + type + ' 至少 1 题');
+        list.forEach(function (q, qi) {
+          var where = bookId + '[' + uk + '].' + type + '[' + qi + ']';
+          if (type === 'fill') {
+            eq(countBlank(q.text), 1, where + ' 恰好一个全角空');
+            check(typeof q.ans === 'string' && q.ans.trim().length > 0, where + ' ans 非空');
+            check(q.text.indexOf(q.ans) < 0, where + ' 答案不泄在题面里');
+            check(!seen.fill[q.text], where + ' 题面册内不重复');
+            seen.fill[q.text] = 1;
+          } else {
+            check(typeof q.q === 'string' && q.q.trim().length >= 4, where + ' q 非空');
+            check(Array.isArray(q.opts) && q.opts.length >= 2, where + ' opts 至少 2 个');
+            check(typeof q.ans === 'number' && q.ans >= 0 && q.ans < (q.opts || []).length,
+              where + ' ans 是选项下标');
+            check(!seen.choose[q.q], where + ' 题干册内不重复');
+            seen.choose[q.q] = 1;
+          }
+          totals[type]++;
+        });
+      });
+    });
+    check(totals.fill >= 8, 'quiz-zh fill 总量 ≥ 8（实际 ' + totals.fill + '）');
+    check(totals.choose >= 6, 'quiz-zh choose 总量 ≥ 6（实际 ' + totals.choose + '）');
+  });
+
+  /* 出卷门：第六单元进范围（单测 / 期中 / 期末）都带拓展两大题，总分 100、可复现 */
+  var book6 = null;
+  ZH_BOOKS.forEach(function (b) { if (b.id === 'zh-tb-1a') book6 = b; });
+  check(!!book6, 'zh-tb-1a 存在');
+  if (book6) {
+    [['unit', 5], ['mid', 0], ['final', 0]].forEach(function (sc) {
+      var et = sc[0], ui = sc[1];
+      var opts = { examType: et, unitIndex: ui, level: 'standard', seed: 9, answers: 1 };
+      var paper = E.buildExamPaper('zh', book6, opts);
+      eq(paper.score, 100, 'zh ' + et + ' 总分 100');
+      var titles = paper.sections.map(function (s) { return s.title; }).join('|');
+      check(titles.indexOf('拓展填空') >= 0, 'zh ' + et + ' 有拓展填空');
+      check(titles.indexOf('拓展选择') >= 0, 'zh ' + et + ' 有拓展选择');
+      checkItems(paper, '语文', 'zh-tb-1a', et);
+      var again = E.buildExamPaper('zh', book6, opts);
+      eq(JSON.stringify(again.sections), JSON.stringify(paper.sections), 'zh ' + et + ' seed 可复现');
+    });
+    /* 回归：没铺题库的单元不出拓展大题，卷面行为与之前一致 */
+    var p1 = E.buildExamPaper('zh', book6, { examType: 'unit', unitIndex: 0, level: 'standard', seed: 9, answers: 1 });
+    var t1 = p1.sections.map(function (s) { return s.title; }).join('|');
+    check(t1.indexOf('拓展') < 0, '第一单元没铺题库 → 不出拓展大题');
+    eq(p1.score, 100, '第一单元卷总分 100');
+  }
+}
+
 function run() {
   testStructure();
   testPapers();
   testEdge();
+  testZh();
   console.log('quiz.test: ' + count + ' 项断言通过');
 }
 
