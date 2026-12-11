@@ -18,7 +18,7 @@
 .bar .spacer{flex:1}
 #status{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
 
-/* 学科切换：英语 / 语文 / 数学 */
+/* 学科切换：英语 / 语文 / 数学 / 道法 / 科学 */
 .bar .seg-subject{flex:0 0 auto}
 .seg-subject button{flex:0 0 auto;min-width:54px;padding:0 12px}
 

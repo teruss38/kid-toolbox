@@ -1,4 +1,4 @@
-/* 测试卷 —— 英语 / 语文 / 数学，纯原生 JS：无框架、无网络请求，按本机教材数据出题。
+/* 测试卷 —— 英语 / 语文 / 数学 / 道法 / 科学，纯原生 JS：无框架、无网络请求，按本机教材数据出题。
    全部 var / function / IIFE（ES5 写法），双击 file:// 也能直接用。
 
    三科共用一套「五大题 + 档位 + 排版」框架：
@@ -44,9 +44,17 @@
     math: {
       name: '数学', title: '数学测试卷', dataKey: 'TEXTBOOKS_MATH',
       empty: '这个范围还没有可出的题型，先检查教材单元的 kinds。'
+    },
+    mor: {
+      name: '道法', title: '道法测试卷', dataKey: 'TEXTBOOKS_MOR',
+      empty: '这个范围还没有题库，先在 data/quiz-mor.js 里补上题目再出卷。'
+    },
+    sci: {
+      name: '科学', title: '科学测试卷', dataKey: 'TEXTBOOKS_SCI',
+      empty: '这个范围还没有题库，先在 data/quiz-sci.js 里补上题目再出卷。'
     }
   };
-  var SUBJECT_ORDER = ['en', 'zh', 'math'];
+  var SUBJECT_ORDER = ['en', 'zh', 'math', 'mor', 'sci'];
 
   /* 自定义题库：bank/ 页面写在本机 localStorage；考试卷只读。
      任何解析失败都当作「没有题库」，静默回退正式教材。 */
@@ -203,6 +211,7 @@
       sceneRowH: [10, 10.5, 11, 16, 16],
       zhCounts: [8, 5, 4, 4, 2, 2], zhPts: [5, 4, 4, 3, 3, 3],
       wordCounts: 4, wordPts: 5,
+      quizCounts: [4, 6, 4], quizPts: [6, 4, 6],
       zhDesc: '目标 25 题，单题分值高，适合第一次做整卷',
       desc: '26 题，单题分值高，适合第一次做整卷' },
     { id: 'standard', name: '标准', counts: [10, 8, 6, 6, 6], pts: [4, 3, 3, 2, 1],
@@ -211,6 +220,7 @@
       sceneRowH: [10, 10.5, 11, 16, 16],
       zhCounts: [10, 6, 6, 6, 3, 3], zhPts: [4, 3, 3, 2, 2, 2],
       wordCounts: 5, wordPts: 6,
+      quizCounts: [6, 8, 4], quizPts: [6, 4, 8],
       zhDesc: '目标 34 题，六种题型各就各位',
       desc: '36 题，五种题型各就各位' },
     { id: 'hard', name: '加强', counts: [12, 10, 8, 8, 8], pts: [4, 2, 2, 1, 1],
@@ -219,6 +229,7 @@
       sceneRowH: [8.2, 8.5, 9, 16, 16],
       zhCounts: [12, 8, 8, 8, 3, 3], zhPts: [4, 2, 2, 1, 2, 2],
       wordCounts: 6, wordPts: 5,
+      quizCounts: [8, 10, 6], quizPts: [5, 3, 5],
       zhDesc: '目标 42 题，题量更大，单题分值低',
       desc: '46 题，题量更大，单题分值低' }
   ];
@@ -3659,9 +3670,191 @@
     return subject === 'zh' ? zhRangeShort(picked, examType) : mathRangeShort(picked, examType);
   }
 
+  /* ================================================================== *
+   * 道法 / 科学：概念题库出卷
+   * 题库在 data/quiz-mor.js / data/quiz-sci.js（window.QUIZ_MOR / QUIZ_SCI）：
+   * 教材id → 单元下标 → { fill, judge, choose }。题目自拟、单空唯一答案，
+   * 结构门在 tools/test/quiz.test.js。出卷复用数学的排版 / 配分 machinery：
+   * 填一填走 'fill' 渲染（带拼音）、判断对错走新 'judge' 渲染、
+   * 选一选走 'choose' 渲染；planPoints 按题库存量封顶（maxCount）再把
+   * 总分正好配到 100。题库没铺的范围出空卷、UI 给提示。
+   * ================================================================== */
+
+  /* 题库注册表：浏览器里由 data/quiz-*.js 挂 window；node 测试用 setQuizBank 注入 */
+  var QUIZ_OVERRIDE = {};
+  function setQuizBank(subject, bank) { QUIZ_OVERRIDE[subject] = bank || {}; }
+  function quizBankFor(subject) {
+    if (QUIZ_OVERRIDE[subject]) return QUIZ_OVERRIDE[subject];
+    if (subject === 'mor') return global.QUIZ_MOR || {};
+    if (subject === 'sci') return global.QUIZ_SCI || {};
+    return {};
+  }
+
+  var QUIZ_SECTIONS = [
+    { key: 'fill', title: '填一填', cols: 1, rowH: 12.5, ansCols: 2 },
+    { key: 'judge', title: '判断对错', cols: 1, rowH: 11, ansCols: 4 },
+    { key: 'choose', title: '选一选', cols: 1, rowH: 17.5, ansCols: 2 }
+  ];
+  var QUIZ_TYPES = ['fill', 'judge', 'choose'];
+
+  /* 某书某单元某题型的题目列表（题库没铺 = 空数组） */
+  function quizUnitQuestions(subject, book, idx, type) {
+    var bank = quizBankFor(subject);
+    var entry = bank[book && book.id];
+    var bucket = entry && entry[String(idx)];
+    var list = (bucket && bucket[type]) || [];
+    return Array.isArray(list) ? list : [];
+  }
+  function quizUnitHasQuestions(subject, book, idx) {
+    for (var i = 0; i < QUIZ_TYPES.length; i++) {
+      if (quizUnitQuestions(subject, book, idx, QUIZ_TYPES[i]).length) return true;
+    }
+    return false;
+  }
+
+  /* 单元范围的题池：跨单元合并、按题面去重（期中 / 期末防止同题出两遍） */
+  function quizPools(subject, book, picked) {
+    var pools = { fill: [], judge: [], choose: [] };
+    var seen = { fill: {}, judge: {}, choose: {} };
+    (picked || []).forEach(function (p) {
+      QUIZ_TYPES.forEach(function (type) {
+        var list = quizUnitQuestions(subject, book, p.idx, type);
+        for (var i = 0; i < list.length; i++) {
+          var q = list[i];
+          if (!q) continue;
+          var key = type === 'choose' ? String(q.q || '') : String(q.text || '');
+          if (!key || seen[type][key]) continue;
+          seen[type][key] = 1;
+          pools[type].push(q);
+        }
+      });
+    });
+    return pools;
+  }
+
+  /* 题库里有题的大题才上卷；题量以题库存量为上限（maxCount） */
+  function quizActiveList(level, pools) {
+    var out = [];
+    var qc = level.quizCounts || [6, 8, 4];
+    var qp = level.quizPts || [6, 4, 8];
+    QUIZ_SECTIONS.forEach(function (def, i) {
+      var pool = (pools && pools[def.key]) || [];
+      if (!pool.length) return;
+      out.push({
+        key: def.key, def: def,
+        baseCount: qc[i], basePts: qp[i],
+        maxCount: pool.length
+      });
+    });
+    return out;
+  }
+
+  function makeQuizFillItems(pool, count, rnd) {
+    var list = pool.length > count ? shuffled(pool, rnd) : pool.slice();
+    var items = [];
+    for (var i = 0; i < count && i < list.length; i++) {
+      items.push({ n: i + 1, text: list[i].text, ans: list[i].ans });
+    }
+    return items;
+  }
+  function makeQuizJudgeItems(pool, count, rnd) {
+    var list = pool.length > count ? shuffled(pool, rnd) : pool.slice();
+    var items = [];
+    for (var i = 0; i < count && i < list.length; i++) {
+      items.push({ n: i + 1, text: list[i].text, ans: !!list[i].ans });
+    }
+    return items;
+  }
+  function makeQuizChooseItems(pool, count, rnd) {
+    var list = pool.length > count ? shuffled(pool, rnd) : pool.slice();
+    var items = [];
+    for (var i = 0; i < count && i < list.length; i++) {
+      var q = list[i];
+      var opts = (q.opts || []).map(function (text, idx) {
+        return { text: text, ok: idx === q.ans, letter: '' };
+      });
+      shuffleInPlace(opts, rnd);
+      var correct = null;
+      opts.forEach(function (o, j) {
+        o.letter = LETTERS.charAt(j);
+        if (o.ok) correct = o;
+      });
+      items.push({
+        n: i + 1, q: q.q, opts: opts,
+        ansLetter: correct ? correct.letter : 'A',
+        ansText: correct ? correct.text : ((q.opts || [])[q.ans] || '')
+      });
+    }
+    return items;
+  }
+
+  function buildQuizPaper(subject, book, opts) {
+    opts = opts || {};
+    var level = LEVEL_MAP[opts.level] || LEVEL_MAP.standard;
+    var examType = (opts.examType === 'mid' || opts.examType === 'final') ? opts.examType : 'unit';
+    var picked = pickMathUnits(book, examType, opts.unitIndex);
+    var pools = quizPools(subject, book, picked);
+    var seed = normSeed(opts.seed);
+
+    var activeList = quizActiveList(level, pools);
+    if (!activeList.length) {
+      return emptyPaper(subject, book, examType, level, seed, picked, opts);
+    }
+
+    var plan = planPoints(activeList, level);
+    var rnd = makeRnd(seed);
+
+    var secs = activeList.map(function (a, j) {
+      var def = a.def;
+      var p = plan[j];
+      return {
+        key: def.key, no: CN_NO.charAt(j), title: def.title,
+        cols: def.cols, rowH: def.rowH, ansCols: def.ansCols,
+        count: p.count, pts: p.pts, total: p.total,
+        items: [], right: null
+      };
+    });
+
+    secs.forEach(function (sec) {
+      var pool = pools[sec.key] || [];
+      if (sec.key === 'fill') sec.items = makeQuizFillItems(pool, sec.count, rnd);
+      else if (sec.key === 'judge') sec.items = makeQuizJudgeItems(pool, sec.count, rnd);
+      else if (sec.key === 'choose') sec.items = makeQuizChooseItems(pool, sec.count, rnd);
+    });
+
+    var totalQ = 0, score = 0;
+    secs.forEach(function (sec) { totalQ += sec.items.length; score += sec.total; });
+
+    return {
+      meta: {
+        subject: subject,
+        examType: examType,
+        examName: EXAM_NAME[examType],
+        levelId: level.id,
+        levelName: level.name,
+        seed: seed,
+        withAnswers: !!opts.answers,
+        bookId: (book && book.id) || '',
+        bookName: (book && book.name) || '教材',
+        unitCount: picked.length,
+        poolCount: pools.fill.length + pools.judge.length + pools.choose.length,
+        rangeLabel: mathRangeLabel(picked, examType),
+        rangeShort: mathRangeShort(picked, examType),
+        score: score,
+        totalQ: totalQ
+      },
+      sections: secs,
+      pages: layoutPages(secs),
+      answer: { height: answerHeight(secs), pages: 1 },
+      totalQ: totalQ,
+      score: score
+    };
+  }
+
   function buildExamPaper(subject, book, opts) {
     if (subject === 'zh') return buildZhPaper(book, opts);
     if (subject === 'math') return buildMathPaper(book, opts);
+    if (subject === 'mor' || subject === 'sci') return buildQuizPaper(subject, book, opts);
     return buildPaper(book, opts);
   }
 
@@ -3972,6 +4165,18 @@
         fallbackPlan: fallbackPlan,
         buildMathPaper: buildMathPaper,
         buildExamPaper: buildExamPaper,
+        QUIZ_SECTIONS: QUIZ_SECTIONS,
+        QUIZ_TYPES: QUIZ_TYPES,
+        buildQuizPaper: buildQuizPaper,
+        quizBankFor: quizBankFor,
+        setQuizBank: setQuizBank,
+        quizUnitQuestions: quizUnitQuestions,
+        quizUnitHasQuestions: quizUnitHasQuestions,
+        quizPools: quizPools,
+        quizActiveList: quizActiveList,
+        makeQuizFillItems: makeQuizFillItems,
+        makeQuizJudgeItems: makeQuizJudgeItems,
+        makeQuizChooseItems: makeQuizChooseItems,
         sectionRows: sectionRows,
         sectionHeight: sectionHeight,
         layoutPages: layoutPages,
@@ -3986,7 +4191,7 @@
    * ================================================================== */
 
   var cfg = { subject: 'en', examType: 'unit', bookId: '', unitIndex: 0, grade: 1, term: '上', level: 'standard', answers: 1, seed: 0 };
-  var booksBySubject = { en: [], zh: [], math: [] };
+  var booksBySubject = { en: [], zh: [], math: [], mor: [], sci: [] };
   var paper = null;
 
   function $(sel) { return document.querySelector(sel); }
@@ -4124,12 +4329,15 @@ function el(tag, cls, txt) {
     sel.disabled = ts.length < 1;
   }
 
-  /* 正式教材在前，自定义题库追加在后；顺序跟着 bank/ 列表（导入时间） */
+  /* 正式教材在前，自定义题库追加在后；顺序跟着 bank/ 列表（导入时间）。
+     道法 / 科学没有自定义题库（bank 只收 en / zh / math），只有正式教材。 */
   function refreshBankBooks() {
     booksBySubject = {
       en: (global.TEXTBOOKS || []).slice().concat(bankBooks('en')),
       zh: (global.TEXTBOOKS_ZH || []).slice().concat(bankBooks('zh')),
-      math: (global.TEXTBOOKS_MATH || []).slice().concat(bankBooks('math'))
+      math: (global.TEXTBOOKS_MATH || []).slice().concat(bankBooks('math')),
+      mor: (global.TEXTBOOKS_MOR || []).slice(),
+      sci: (global.TEXTBOOKS_SCI || []).slice()
     };
   }
 
@@ -4151,7 +4359,7 @@ function el(tag, cls, txt) {
     if (!q) return;
 
     var v = q.get('subject');
-    if (v === 'en' || v === 'zh' || v === 'math') cfg.subject = v;
+    if (v === 'en' || v === 'zh' || v === 'math' || v === 'mor' || v === 'sci') cfg.subject = v;
 
     v = q.get('exam');
     if (v === 'unit' || v === 'mid' || v === 'final') cfg.examType = v;
@@ -4240,8 +4448,15 @@ function el(tag, cls, txt) {
 
   function unitSelectable(u) {
     /* 初中册单元没有写字表，但有「读读写写」词条也能出卷；
-       数学单元没有 kinds（纯实践/观察单元）出不了笔头卷，下拉里禁选 */
+       数学单元没有 kinds（纯实践/观察单元）出不了笔头卷，下拉里禁选；
+       道法 / 科学单元在题库（data/quiz-*.js）里没铺题目的禁选 */
     if (cfg.subject === 'math') return ((u && u.kinds) || []).length > 0;
+    if (cfg.subject === 'mor' || cfg.subject === 'sci') {
+      var qb = currentBook();
+      if (!qb) return false;
+      var qi = (qb.units || []).indexOf(u);
+      return qi >= 0 && quizUnitHasQuestions(cfg.subject, qb, qi);
+    }
     return cfg.subject !== 'zh' || unitHasChars(u) || unitHasRw(u);
   }
 
@@ -4264,12 +4479,16 @@ function el(tag, cls, txt) {
       } else {
         var zhRwUnit = cfg.subject === 'zh' && !unitHasChars(u) && unitHasRw(u);
         var mathEmpty = cfg.subject === 'math' && !((u && u.kinds) || []).length;
+        var quizEmpty = (cfg.subject === 'mor' || cfg.subject === 'sci') &&
+          !quizUnitHasQuestions(cfg.subject, book, i);
         o.textContent = (u && u.name ? u.name : ('第 ' + (i + 1) + ' 单元')) +
           (cfg.subject === 'zh' && !unitHasChars(u)
             ? (zhRwUnit ? '（读读写写）' : '（拼音单元 · 没有写字）')
-            : (mathEmpty ? '（实践单元 · 不出笔头题）' : ''));
+            : (mathEmpty ? '（实践单元 · 不出笔头题）'
+              : (quizEmpty ? '（题库未铺 · 不能出卷）' : '')));
         if (cfg.subject === 'zh' && !unitHasChars(u) && !unitHasRw(u)) o.disabled = true;
         if (mathEmpty) o.disabled = true;
+        if (quizEmpty) o.disabled = true;
       }
       sel.appendChild(o);
     });
@@ -4336,7 +4555,7 @@ function el(tag, cls, txt) {
           (totalUnits > writableCount ? '（已跳过 ' + (totalUnits - writableCount) + ' 个拼音单元）' : '') +
           bankNote + '。';
       }
-    } else {
+    } else if (cfg.subject === 'math') {
       var mp = pickMathUnits(book, cfg.examType, cfg.unitIndex);
       var kinds = kindsOf(mp);
       var mlist = mathActiveList(lv, kinds);
@@ -4348,6 +4567,17 @@ function el(tag, cls, txt) {
       cover.textContent = '本次覆盖 ' + mp.length + ' 个单元 · 题型：' +
         (titles.length ? titles.join('、') : '无（这个范围的 kinds 里没有可出的题）') +
         bankNote + '。';
+    } else {
+      /* 道法 / 科学：题池按单元题库算 */
+      var qp = pickMathUnits(book, cfg.examType, cfg.unitIndex);
+      var pools = quizPools(cfg.subject, book, qp);
+      range.textContent = '范围：' + mathRangeLabel(qp, cfg.examType) +
+        (cfg.examType === 'unit'
+          ? '（单元测试只考这一单元）'
+          : '（' + (cfg.examType === 'mid' ? '期中' : '期末') + '范围，单元选择已锁定）');
+      cover.textContent = '本次覆盖 ' + qp.length + ' 个单元 · 题库存量：填一填 ' +
+        pools.fill.length + ' 题、判断对错 ' + pools.judge.length + ' 题、选一选 ' +
+        pools.choose.length + ' 题' + bankNote + '。';
     }
 
     var lh;
@@ -4381,6 +4611,17 @@ function el(tag, cls, txt) {
       lh = '语文六大题（目标题量）：' + zsegs.join('；') + '；总分 100。' +
         '偏旁 / 加一笔数据不足时自动减题，分差按比例分给其它大题。' +
         (lv.zhDesc || lv.desc) + '。';
+    } else if (cfg.subject === 'mor' || cfg.subject === 'sci') {
+      var qactive = quizActiveList(lv, quizPools(cfg.subject, book,
+        pickMathUnits(book, cfg.examType, cfg.unitIndex)));
+      var qplan = qactive.length ? planPoints(qactive, lv) : [];
+      var qsegs = [];
+      qactive.forEach(function (a, j) {
+        qsegs.push(a.def.title + ' ' + qplan[j].count + '×' + qplan[j].pts + ' 分');
+      });
+      lh = '本次题量：' + (qsegs.length ? qsegs.join('；') : '无（这个范围还没铺题库）') +
+        '；总分 100。题目取自本范围的单元题库；某种题型题目不够时自动少出，' +
+        '分差按比例分给其它大题。';
     } else {
       if (sceneEnabled(pool)) {
         var sceneQ = 0;
@@ -4404,9 +4645,12 @@ function el(tag, cls, txt) {
           ? ((!writableUnits(book).length && rwUnits(book).length)
             ? '初中册按「读读写写」出卷：期中＝前一半有词条的单元，期末＝全部有词条的单元。'
             : '期中＝有写字单元的前一半，期末＝全部写字单元；拼音单元不能出卷。')
-          : '期中＝前 ' + Math.min(3, ((book && book.units) || []).length) +
-            ' 个单元，期末＝全部 ' + ((book && book.units) || []).length +
-            ' 个单元；没有 kinds 的实践单元自动不计入题型。');
+          : (cfg.subject === 'mor' || cfg.subject === 'sci')
+            ? '期中＝前 ' + Math.min(3, ((book && book.units) || []).length) +
+              ' 个单元，期末＝全部单元；题目从单元题库抽，没铺题库的单元自动不计入。'
+            : '期中＝前 ' + Math.min(3, ((book && book.units) || []).length) +
+              ' 个单元，期末＝全部 ' + ((book && book.units) || []).length +
+              ' 个单元；没有 kinds 的实践单元自动不计入题型。');
     }
   }
 
@@ -4448,6 +4692,9 @@ function el(tag, cls, txt) {
     $('#tbUnit').disabled = cfg.examType !== 'unit';
     $('#withAnswers').checked = !!cfg.answers;
     $('#seedVal').textContent = String(cfg.seed || '—');
+    /* 自定义题库只收英/语/数；道法 / 科学没有「我的题库」入口，藏掉提示 */
+    var bh = $('#bankHint');
+    if (bh) bh.style.display = (cfg.subject === 'mor' || cfg.subject === 'sci') ? 'none' : '';
     updateHints();
   }
 
@@ -4613,6 +4860,12 @@ function el(tag, cls, txt) {
         : zhSpan('fill-text', it.text);
       if (String(it.text || '').length > 16) fsp.classList.add('long');
       row.appendChild(fsp);
+    } else if (sec.key === 'judge') {
+      /* 判断对错（道法 / 科学）：陈述句 + 括号里打 √ / ×；题干带拼音注音 */
+      var jsp = zhSpan('fill-text', it.text);
+      if (String(it.text || '').length > 16) jsp.classList.add('long');
+      row.appendChild(jsp);
+      row.appendChild(el('span', 'blank', '（　　）'));
     } else if (sec.key === 'word') {
       row.appendChild(el('span', 'fill-text word-text', it.text));
     } else if (sec.key === 'pic' || sec.key === 'eq') {
@@ -4703,6 +4956,9 @@ function el(tag, cls, txt) {
     if (sec.key === 'cmp') {
       return '（在○里填 >、< 或 =；每题 ' + sec.pts + ' 分，共 ' + sec.total + ' 分）';
     }
+    if (sec.key === 'judge') {
+      return '（对的打√、错的打×；每题 ' + sec.pts + ' 分，共 ' + sec.total + ' 分）';
+    }
     if (sec.key === 'choose') {
       return '（把正确答案的字母填在括号里；每题 ' + sec.pts + ' 分，共 ' + sec.total + ' 分）';
     }
@@ -4789,6 +5045,7 @@ function el(tag, cls, txt) {
     if (sec.key === 'calc' || sec.key === 'chain') return String(it.ans);
     if (sec.key === 'cmp') return it.ans;
     if (sec.key === 'fill') return String(it.ans);
+    if (sec.key === 'judge') return it.ans ? '√' : '×';
     if (sec.key === 'word') return it.ansText || String(it.ans);
     if (sec.key === 'pic' || sec.key === 'eq') return it.ansText;
     if (sec.key === 'choose') return it.ansLetter + '. ' + it.ansText;

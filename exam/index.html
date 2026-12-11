@@ -5,15 +5,15 @@
 <script src="../assets/theme.js"></script>
 <link rel="stylesheet" href="../assets/theme.css">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>测试卷 · 英语 / 语文 / 数学（单元 / 期中 / 期末）</title>
-<meta name="description" content="按教材单元自动出英语、语文、数学测试卷：单元测试、期中（前半册 / 前 3 单元）、期末（全册），A4 打印，附答案页，seed 可复现。">
+<title>测试卷 · 英语 / 语文 / 数学 / 道法 / 科学（单元 / 期中 / 期末）</title>
+<meta name="description" content="按教材单元自动出英语、语文、数学、道法、科学测试卷：单元测试、期中（前半册 / 前 3 单元）、期末（全册），A4 打印，附答案页，seed 可复现。">
 <link rel="canonical" href="https://teruss38.github.io/kid-toolbox/exam/">
 <meta name="theme-color" content="#2f6df6">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="小朋友工具箱">
-<meta property="og:title" content="测试卷 · 英语 / 语文 / 数学（单元 / 期中 / 期末）">
-<meta property="og:description" content="按教材单元自动出英语、语文、数学测试卷：单元测试、期中（前半册 / 前 3 单元）、期末（全册），A4 打印，附答案页，seed 可复现。">
+<meta property="og:title" content="测试卷 · 英语 / 语文 / 数学 / 道法 / 科学（单元 / 期中 / 期末）">
+<meta property="og:description" content="按教材单元自动出英语、语文、数学、道法、科学测试卷：单元测试、期中（前半册 / 前 3 单元）、期末（全册），A4 打印，附答案页，seed 可复现。">
 <meta property="og:url" content="https://teruss38.github.io/kid-toolbox/exam/">
 <meta property="og:image" content="https://teruss38.github.io/kid-toolbox/docs/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -29,6 +29,8 @@
     <button type="button" data-subject="en" class="on" aria-pressed="true">英语</button>
     <button type="button" data-subject="zh" aria-pressed="false">语文</button>
     <button type="button" data-subject="math" aria-pressed="false">数学</button>
+    <button type="button" data-subject="mor" aria-pressed="false">道法</button>
+    <button type="button" data-subject="sci" aria-pressed="false">科学</button>
   </div>
   <span class="sub" id="toolSub">单元 / 期中 / 期末 · 按教材出题</span>
   <span class="spacer"></span>
@@ -101,8 +103,8 @@
 </div>
 
 <footer class="site-foot no-print">
-  <p>英语 / 语文 / 数学测试卷 · 题目由本机教材数据生成，不联网、不上传、不收集任何信息。</p>
-  <p>教材里没有的单元，可以先在 <code>data/textbook.js</code>、<code>data/textbook-zh.js</code>、<code>data/textbook-math.js</code> 里补，再回来出卷。</p>
+  <p>英语 / 语文 / 数学 / 道法 / 科学测试卷 · 题目由本机教材与题库数据生成，不联网、不上传、不收集任何信息。</p>
+  <p>教材里没有的单元，可以先在 <code>data/textbook.js</code>、<code>data/textbook-zh.js</code>、<code>data/textbook-math.js</code> 里补；道法 / 科学的题目在 <code>data/quiz-mor.js</code>、<code>data/quiz-sci.js</code>，补完再回来出卷。</p>
 </footer>
 
 <script src="../data/textbook.js"></script>
@@ -117,6 +119,10 @@
 </script>
 <script src="../data/textbook-zh.js"></script>
 <script src="../data/textbook-math.js"></script>
+<script src="../data/textbook-mor.js"></script>
+<script src="../data/textbook-sci.js"></script>
+<script src="../data/quiz-mor.js"></script>
+<script src="../data/quiz-sci.js"></script>
 <script src="../data/zh-radical.js"></script>
 <script src="../data/zh-plus-stroke.js"></script>
 <script src="../data/pinyin.js"></script>
